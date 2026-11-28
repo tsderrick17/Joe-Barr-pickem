@@ -660,3 +660,14 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The owed PICK on the Big Board glows once (2.6 s) and then rests 5 s before the next glow (owner: "delayed 5 seconds between pulses").
 - Under a final score on the ticket, three or more players' names now sit side by side, as many to a line as fit, instead of one per line (owner: "we can be more space efficient"). Pictured: `clubhouse-ticket-many-pickers-phone-390.png`.
 - On a touch phone the clubhouse sheets keep no scrollbar gutter (for symmetry), so the floating scrollbar lay over the ticket's right-hand text (a pick's line). On a touch phone the sheets' scrollbar is now hidden; they still scroll under the finger. A mouse-driven screen keeps its gutter and bar. Test: the touch ticket state.
+
+### 2026-11-28 — Clubhouse batch: "@" on every game, a quieter your-row, Big Board before Ticket, Save keeps your place
+
+- Every game on the clubhouse ticket keeps a narrow "@" column between away and home, phone included: it breaks the row up and says which side is at home (owner). The switches above keep their columns over the teams.
+- Your row on the Big Board and Survivor is said more quietly: a faint warm tint and a fine muted-gold edge instead of the thick gold bar (owner: "less pronounced and classier").
+- The sheet's switch reads Bowl Pool / Survivor / Big Board / Ticket (Ticket and Big Board swapped, owner).
+- The Big Board's pick columns are a little narrower on a phone so a six-letter name (CONNOR) is no longer clipped; a three-way tie for the lead is pictured on the room's board (3-WAY TIE, three T1 lines) and on the Big Board.
+- Saving the Bowl Pool leaves you where you were on the ticket instead of back at the top (behavior test).
+- The constitution's Commissioner rule ends at "…handle a postponed game."
+- The ticket's paper grain is finer (an even tooth with a few long fibres); the tuck-away tab is cut from the same paper so it reads as part of the ticket; the pick lamps sit just off each logo's corner.
+- The Trophy Room's scroll bar stops where its last table does (the trailing padding is gone).

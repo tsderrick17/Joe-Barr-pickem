@@ -154,6 +154,11 @@
 /* a game abroad: a red pin and its city and country at the right end of the time line */
 .lab-board-venue { color: rgba(246, 242, 232, .78); float: right; letter-spacing: .04em; margin-left: 8px; white-space: nowrap; }
 .lab-board-at { display: none; }
+/* In the clubhouse every game keeps a narrow "@" between away and home, on a phone too (owner, 2026-11-28): it breaks the row up and says
+   which side is at home. */
+.clubhouse-page .lab-window-part > ol:not(.lab-bowl-standings) > li:not(.lab-bowl-game) { grid-template-columns: 1fr 1.4rem 1fr; }
+.clubhouse-page .lab-window-part li:not(.lab-bowl-game) > .lab-board-at { align-self: stretch; color: rgba(240, 180, 41, .75); display: grid; font-size: 1.05rem; font-weight: 700; place-items: center; }
+.clubhouse-page .lab-window-part li > .lab-board-time { grid-column: 1 / -1; }
 /* After kickoff the time line says how the game stands: a red LIVE badge while it is played (as on the Slate), FINAL once decided. */
 .lab-board-status { border-radius: 3px; display: inline-block; font-size: .7rem; font-weight: 900; letter-spacing: .12em; line-height: 1; margin-left: 10px; padding: 3px 6px; text-transform: uppercase; vertical-align: 1px; }
 .lab-board-status.is-live { background: rgb(190 40 34); color: rgb(255 246 240); }
@@ -365,7 +370,7 @@
 .lab-tote thead th:first-child { text-align: center; }
 .lab-tote tbody th, .lab-tote tbody td { background: rgb(8 10 9); border-radius: 5px; border-right: 2px solid rgb(18 40 30); height: 2.4rem; }   /* soft tiles, the felt between them */
 .lab-tote-col-wins { width: 2rem; }
-.lab-tote-col-pick { width: 27%; }
+.lab-tote-col-pick { width: 25.5%; }   /* leaves the name column room for a six-letter name like CONNOR on a phone (it was clipped at 27%) */
 .lab-tote-col-surv { width: 3.4rem; }
 .lab-tote .lab-tote-wins { color: rgb(240 178 74); font-family: "Courier New", monospace; font-weight: 900; text-align: center; text-shadow: 0 0 2px rgba(255, 160, 40, .3); }
 .lab-tote-name { font-weight: 800; letter-spacing: .06em; overflow: hidden; white-space: nowrap; }
@@ -407,7 +412,7 @@
 .lab-survivor-scroll .lab-survivor-name { box-shadow: 2px 0 0 rgb(18 40 30); left: 2.6rem; overflow: hidden; position: sticky; text-overflow: ellipsis; z-index: 1; }
 /* Your row, said quietly: the warm tint and gold name, a hairline YOU, no bar down its edge. */
 .lab-survivor-scroll tr.is-you .lab-survivor-name { box-shadow: 2px 0 0 rgb(18 40 30); color: rgb(255 214 120); }
-.lab-survivor-scroll tr.is-you > * { background: rgb(34 29 18); }
+.lab-survivor-scroll tr.is-you > * { background: rgb(27 25 19); }
 .lab-survivor-scroll tr.is-out .lab-survivor-name { color: rgba(240, 236, 226, .4); }   /* out: dimmed, not crossed off */
 .lab-survivor-scroll tr.is-out .lab-tote-logo:not(.is-l) { opacity: .5; }
 .lab-survivor-scroll .lab-tote-cover { justify-content: center; padding-left: 0; }
@@ -502,7 +507,7 @@
 /* All games | Pool action: one touching switch, like the chart's All | 6 Wk, in the left half of the row (owner, 2026-11-25). */
 .lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action { border: 1px solid rgba(201, 164, 95, .6); border-radius: 999px; gap: 0; grid-template-columns: 1fr 1fr; overflow: hidden; }
 .lab-ticket-switches { column-gap: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* each switch as wide as the column of game boxes under it */
-.clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { padding-right: 14px; }   /* the games there sit inside a 14px scrollbar gutter */
+.clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { column-gap: calc(1.4rem + 16px); padding-right: 14px; }   /* the games there sit inside a 14px scrollbar gutter; the gap spans the "@" between the teams */
 .lab-ticket-switch.lab-ticket-action button { min-height: 32px; }
 .lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action button { border: 0; border-radius: 0; font-size: .66rem; padding: 2px 4px; white-space: nowrap; }
 .lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action button + button { box-shadow: inset 1px 0 0 rgba(201, 164, 95, .6); }   /* the divider drawn inside, so the two halves stay the same width whatever the switch's width */
@@ -796,7 +801,6 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
   .clubhouse-page .lab-window-part > ol:not(.lab-bowl-standings) { column-gap: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* the Bowl Pool standings stay one list */
   .clubhouse-page .lab-window-part > ol:not(.lab-bowl-standings) > li { align-content: start; grid-template-columns: 1fr 1fr; }   /* a game beside a taller one (a final) starts level with it, at the top */
   .clubhouse-page .lab-window-part .lab-board-time { grid-column: 1 / -1; }
-  .clubhouse-page .lab-window-part .lab-board-at { display: none; }
   /* The Trophy Room: the turning table and the plaques use the whole width, three plaques to a row. */
   .clubhouse-page .lab-wall-table { margin-inline: auto; max-width: none; }
   .clubhouse-page .lab-wall-table .trophy-display { margin-inline: auto; max-width: min(720px, calc(100dvh - 240px)); width: 100%; }
@@ -976,6 +980,7 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 .clubhouse-page .trophy-display { border-radius: 8px; overflow: hidden; }
 /* The records follow the plaques closely: no page-sized space above the switch, and the table just under it. */
 .clubhouse-page .lab-wall-table > section[aria-labelledby="all-time"] { padding-top: 0; }
+.clubhouse-page .lab-wall-table > section:last-child { padding-bottom: 0; }   /* the scroll bar stops where the last table does (owner, 2026-11-28: it ran on past it) */
 .clubhouse-page .lab-wall-table .trophy-table-wrap { margin-top: 8px; }
 .clubhouse-page .trophy-table-wrap { --club-paper: #13221e; --club-paper-2: #182a25; --club-line: #2c453d; --club-ink: #efe6d2; --club-muted: #a8b4ab; border: 0; border-radius: 8px; color: var(--club-ink); }
 
@@ -1031,9 +1036,9 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 @media (prefers-reduced-motion: reduce) { .lab-savebar.is-pinned { animation: none; } }
 
 /* Accents (owner, 2026-11-27). Your row, the same on every board: a warm tint with a gold edge at its left. */
-.lab-tote tbody tr.is-you > * { background: rgb(34 29 18); }
-.lab-tote tbody tr.is-you > :first-child { box-shadow: inset 3px 0 0 var(--cw-gold); }
-.lab-survivor-scroll tr.is-you > .lab-survivor-status { box-shadow: -8px 0 0 rgb(18 40 30), inset 3px 0 0 var(--cw-gold); }
+.lab-tote tbody tr.is-you > * { background: rgb(27 25 19); }   /* your row, said quietly (owner, 2026-11-28: classier): a faint warm tint and a fine muted-gold edge */
+.lab-tote tbody tr.is-you > :first-child { box-shadow: inset 1.5px 0 0 rgba(201, 164, 95, .75); }
+.lab-survivor-scroll tr.is-you > .lab-survivor-status { box-shadow: -8px 0 0 rgb(18 40 30), inset 1.5px 0 0 rgba(201, 164, 95, .75); }
 /* Survivor: once a player is out, the weeks after are left blank, not empty boxes still to fill. */
 .lab-survivor-scroll tbody td.is-blank { background: transparent; }
 /* Big Board lamps are small bulbs: lit (a pick is in, hidden until kickoff) with a soft warm glow; unlit, a dark socket. */

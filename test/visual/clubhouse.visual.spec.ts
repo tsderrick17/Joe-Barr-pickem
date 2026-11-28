@@ -390,7 +390,7 @@ for (const [phase, homeExtra, table] of [
     }
     await room.getByRole("button", { name: "The Big Board", exact: true }).click();
     const tabs = page.getByRole("dialog", { name: "The Big Board" }).getByRole("navigation", { name: "Board" });
-    await expect(tabs.getByRole("button")).toHaveText(["Bowl Pool", "Survivor", "Ticket", "Big Board"], { timeout: 30_000 });
+    await expect(tabs.getByRole("button")).toHaveText(["Bowl Pool", "Survivor", "Big Board", "Ticket"], { timeout: 30_000 });
   });
 }
 
@@ -609,7 +609,7 @@ test("the Survivor pop-up wears the Big Board's housing, under the board's switc
   await expect(popup.locator(".survivor-ledger")).toHaveCount(0);   // not the classic ledger
   // The board's switch: Survivor is the lit one here, and Big Board and Ticket are the ways across.
   await expect(popup.locator(".club-deck-tabs [aria-current=page]")).toHaveText("Survivor");
-  await expect(popup.locator(".club-deck-tabs > *")).toHaveText(["Bowl Pool", "Survivor", "Ticket", "Big Board"]);
+  await expect(popup.locator(".club-deck-tabs > *")).toHaveText(["Bowl Pool", "Survivor", "Big Board", "Ticket"]);
   // A player who is out is dimmed (never crossed off), their lost week is the red ring, and the players still in say IN.
   await expect(popup.locator("tbody tr.is-out").first()).toBeVisible();
   expect(await popup.locator("tbody tr.is-out").first().locator("th").evaluate((cell) => getComputedStyle(cell).textDecorationLine)).toBe("none");
@@ -858,8 +858,13 @@ test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the s
   // Pick the open bowl, set the tiebreaker, save: only open bowls are sent, as the classic page sends them.
   await ticket.getByRole("button", { name: "Arizona -2.5" }).click();
   await ticket.getByRole("textbox", { name: /Tiebreaker/ }).fill("47");
+  // Saving leaves you where you are on the ticket, never back at the top.
+  const scroller = ticket.locator(".lab-window-scroll");
+  const before = await scroller.evaluate((node) => node.scrollTop);
+  expect(before, "scrolled down to the tiebreaker").toBeGreaterThan(0);
   await ticket.getByRole("button", { name: "Save picks" }).click();
   await expect.poll(() => sent.length).toBe(1);
+  await expect.poll(() => page.locator(".lab-bowl-ticket .lab-window-scroll").evaluate((node) => node.scrollTop)).toBeGreaterThan(before - 4);
   expect(sent[0]).toEqual({ optedIn: true, championshipTotalGuess: 47, selections: [{ gameId: "g3", teamId: "h3", side: "favorite" }, { gameId: "g4", teamId: "a4", side: "underdog" }] });
   // The standings are the Sheet's first column, so there is no separate Standings tab.
   await expect(ticket.getByRole("button", { name: "Standings", exact: true })).toHaveCount(0);
@@ -1193,6 +1198,23 @@ test("the room's Big Board keeps the leader on its top line and turns a page of 
   await expect(board.locator(".lab-room-leader")).toHaveText(leader!);
   await page.clock.runFor(8_000);
   await expect(board.locator("header")).toContainText("1/2");
+});
+
+test("three players level at the top: the room's board says a 3-way tie on its top line and lists all three as T1, and the Big Board shows them level", async ({ page }) => {
+  const home = homeResponse("regular-in");
+  const top = Math.max(...home.rows.map((row: { wins: number }) => row.wins));
+  const rows = home.rows.map((row: { wins: number }, index: number) => (index < 3 ? { ...row, wins: top } : row));
+  await openClubhouse(page, { homeExtra: { rows } });
+  const board = page.locator(".lab-room-screen.is-board");
+  await expect(board.locator(".lab-room-leader")).toContainText("3-WAY TIE", { timeout: 30_000 });
+  await expect(board.locator("li i").filter({ hasText: /^T1$/ })).toHaveCount(3);
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await expect(board).toHaveScreenshot("clubhouse-board-tie-phone-390.png", { maxDiffPixels: 80 });
+  await page.goto("/clubhouse#standings");
+  const sheet = page.locator(".lab-tote:not(.lab-survivor-tote)").first();
+  await expect(sheet.locator("tbody tr").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(sheet).toHaveScreenshot("clubhouse-bigboard-tie-phone-390.png", { maxDiffPixels: 60 });
 });
 
 test("the room's games board stands two games wide and shifts up a row every 7 seconds", async ({ page }) => {

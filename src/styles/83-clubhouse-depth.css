@@ -6,8 +6,8 @@
   /* walnut: long streaks of grain (two cuts, one running down the stiles and one along the rails), toned from dark heartwood to a warm figure */
   --depth-wood-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6 .008' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.3 0 0 0 -.3 .85 0 0 0 -.22 .5 0 0 0 -.15 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
   --depth-wood-across: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .6' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.3 0 0 0 -.3 .85 0 0 0 -.22 .5 0 0 0 -.15 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
-  /* card stock: a fine warm fibre, multiplied into the paper */
-  --depth-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* card stock: a fine, even tooth and a few long fibres laid along the sheet (owner, 2026-11-28: a better pass on the paper), multiplied in */
+  --depth-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .31 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .22 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
   /* felt: a short dark nap, laid softly over the cloth */
   --depth-nap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* the one shadow every sheet stands on: tight where it meets the room, soft and long beyond, thrown a little right by the lamp */
@@ -26,7 +26,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -2px 0 rgba(0, 0, 0, .4), inset 0 0 0 4px rgb(10 26 18), inset 0 0 0 5px rgba(201, 164, 95, .5), var(--depth-drop);
 }
 .clubhouse-page .lab-tote:not(.lab-survivor-tote, .club-chat) tbody :is(th, td) { box-shadow: inset 0 2px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .07); }
-.clubhouse-page .lab-tote:not(.lab-survivor-tote, .club-chat) tbody tr.is-you > :first-child { box-shadow: inset 3px 0 0 var(--cw-gold), inset 0 2px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .07); }
+.clubhouse-page .lab-tote:not(.lab-survivor-tote, .club-chat) tbody tr.is-you > :first-child { box-shadow: inset 1.5px 0 0 rgba(201, 164, 95, .75), inset 0 2px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .07); }
 /* the ticket sheet on the same lamp */
 .clubhouse-page .lab-bigboard.is-tote { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(201, 164, 95, .5), var(--depth-drop); }
 
@@ -104,6 +104,8 @@
 /* ---- 8 · The ticket: grain in the card, the edge of each round cut shaded where the card was punched (a half circle at the card's edge),
    and a soft crease beside the perforation. A phone's ticket is cut only along its top. */
 .clubhouse-page .slip { background-blend-mode: multiply, normal; background-image: var(--depth-grain), linear-gradient(180deg, var(--slip-paper), var(--slip-paper-2)); }
+/* the tuck-away tab is cut from the same card: the same paper and grain, so it reads as part of the ticket, not a tab stuck on */
+.clubhouse-page .club-ticket-tab { background-blend-mode: multiply, normal; background-color: var(--ticket-card); background-image: var(--depth-grain), linear-gradient(var(--ticket-card), var(--ticket-card)); }
 .clubhouse-page .slip::after {
   background:
     radial-gradient(circle 11px at calc(100% - var(--slip-stub)) 0, transparent 7px, rgba(60, 40, 15, .3) 7.5px, rgba(60, 40, 15, 0) 10.5px),

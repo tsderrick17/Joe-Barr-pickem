@@ -40,7 +40,7 @@
 .slip-place.is-survivor .slip-ring { border-style: dashed; border-color: rgba(33, 29, 23, .28); }   /* Survivor's dashed rim, as everywhere in the pool */
 /* The lamp sits at the logo's shoulder, ringed in the card's own colour like a jewel set into it: dark until picked, lit once in,
    green or red once decided; Survivor's is its spade. */
-.slip-mark .lab-lamp { box-shadow: 0 0 0 2px var(--slip-paper); height: .62rem; position: absolute; right: -6px; top: -3px; width: .62rem; }
+.slip-mark .lab-lamp { box-shadow: 0 0 0 2px var(--slip-paper); height: .62rem; position: absolute; right: -9px; top: -6px; width: .62rem; }
 .slip-mark .lab-lamp.is-in { box-shadow: 0 0 0 2px var(--slip-paper), 0 0 3px rgba(255, 176, 50, .3); }
 .slip-mark .lab-lamp.is-won { box-shadow: 0 0 0 2px var(--slip-paper), 0 0 3px rgba(60, 180, 100, .25); }
 .slip-mark .lab-lamp.is-lost { box-shadow: 0 0 0 2px var(--slip-paper), 0 0 3px rgba(210, 60, 50, .25); }
@@ -98,7 +98,7 @@
 .club-ticket-dock .slip.is-tucked .slip-body { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 /* Tucked, each place is its mark and words side by side, the pair centred in its share of the ticket (not pushed to the left). */
 .slip.is-tucked .slip-place { align-items: center; column-gap: 8px; grid-template-columns: auto minmax(0, max-content); justify-content: center; justify-items: start; text-align: left; }
-.slip.is-tucked .slip-mark .lab-lamp { height: .5rem; right: -4px; top: -2px; width: .5rem; }
+.slip.is-tucked .slip-mark .lab-lamp { height: .5rem; right: -7px; top: -5px; width: .5rem; }
 .slip.is-tucked .slip-words { justify-items: start; }
 .slip.is-tucked .slip-stub { gap: 1px; padding-block: 6px; }
 .slip.is-tucked .slip-stub i { display: none; }
