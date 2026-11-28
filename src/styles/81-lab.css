@@ -57,8 +57,8 @@
 .lab-room-screen.is-chalk .chalk-axis { opacity: .55; stroke-width: 1.5; }
 .lab-room-screen.is-chalk .chalk-tick { opacity: .45; stroke-width: 1.3; }
 .lab-room-screen.is-chalk .chalk-guide { opacity: .16; stroke-dasharray: 2 5; stroke-width: 1; }
-.lab-room-screen.is-chalk .chalk-line { opacity: .82; stroke-width: 2; }
-.lab-room-screen.is-chalk .chalk-halo path { opacity: .16; stroke-width: 5; }
+.lab-room-screen.is-chalk .chalk-line { opacity: .74; stroke-width: 2; }
+.lab-room-screen.is-chalk .chalk-halo path { opacity: .07; stroke-width: 3.5; }   /* a faint bloom, not a glow (owner, 2026-11-28: "a bit less glowy") */
 .lab-room-screen.is-chalk .chalk-end { opacity: .85; stroke: none; }
 .lab-room-screen.is-chalk .chalk-dust { fill: rgb(244 241 232 / .07); }
 .lab-room-screen.is-board header { align-items: baseline; border-bottom: 2px solid rgba(240, 180, 41, .45); display: flex; justify-content: space-between; padding: 4px 12px 2px; }
@@ -424,8 +424,8 @@
 .lab-window-problem { color: rgb(255 130 110); font-size: .8rem; font-weight: 700; margin: 6px 0 0; }
 .lab-window-ticket { border-top: 1px dashed rgba(240, 180, 41, .4); display: grid; gap: 10px; padding-top: 10px; }
 .lab-window-ticket dl { display: grid; gap: 4px; margin: 0; }
-.lab-window-ticket dl div { display: flex; gap: 8px; justify-content: space-between; }
-.lab-window-ticket dt { color: rgba(240, 180, 41, .7); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; }
+.lab-window-ticket dl div { align-items: baseline; display: flex; gap: 12px; }   /* each label right beside its pick (owner, 2026-11-28), the picks lined up */
+.lab-window-ticket dt { color: rgba(240, 180, 41, .7); flex: none; font-size: .7rem; letter-spacing: .12em; min-width: 7.5em; text-transform: uppercase; }
 .lab-window-ticket dd { color: var(--cw-cream); font-weight: 700; margin: 0; }
 .lab-window-submit { background: var(--cw-gold); border: 0; border-radius: 999px; color: rgb(14 14 12); cursor: pointer; font: inherit; font-weight: 800; letter-spacing: .08em; min-height: 3rem; }
 .lab-window-submit:disabled { background: transparent; box-shadow: inset 0 0 0 1px var(--cw-gold); color: var(--cw-gold-lt); cursor: default; }
@@ -1035,7 +1035,7 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 .lab-tote tbody tr.is-you > :first-child { box-shadow: inset 3px 0 0 var(--cw-gold); }
 .lab-survivor-scroll tr.is-you > .lab-survivor-status { box-shadow: -8px 0 0 rgb(18 40 30), inset 3px 0 0 var(--cw-gold); }
 /* Survivor: once a player is out, the weeks after are left blank, not empty boxes still to fill. */
-.lab-survivor-scroll tbody td.is-blank { background: transparent; }
+.lab-survivor-scroll tbody td.is-blank { background: transparent; border-color: transparent; box-shadow: none; }   /* nothing there: plain felt, no tile edges or lines (owner, 2026-11-28) */
 /* Big Board lamps are small bulbs: lit (a pick is in, hidden until kickoff) with a soft warm glow; unlit, a dark socket. */
 .lab-tote .lab-tote-cover .lab-lamp { height: 1rem; width: 1rem; }
 .lab-tote .lab-tote-cover .lab-lamp.is-in { box-shadow: inset 0 0 0 1px rgba(40, 24, 4, .55), 0 0 6px 1px rgba(255, 176, 60, .45); }

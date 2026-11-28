@@ -1,7 +1,7 @@
 "use client";
 
 import { haptic } from "@/lib/haptics-client";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { HiddenPick, Logo } from "@/components/clubhouse/lamps";
 import PlayerTrophyName from "@/components/player-trophy-name";
 import type { StandingsResponse } from "@/lib/api-contracts";
@@ -15,18 +15,23 @@ import type { StandingsResponse } from "@/lib/api-contracts";
  */
 
 /** The columns to show: every week up to the latest anyone has picked, plus the next one while Survivor is still being played (once it is
- * decided, or nobody is left in, there is no next week to show). */
-export function survivorWeekCount(rows: StandingsResponse["survivorRows"], decided = false) {
+ * decided, or nobody is left in, there is no next week to show), and never fewer than `minimum` while the season has that many. */
+export function survivorWeekCount(rows: StandingsResponse["survivorRows"], decided = false, minimum = 1) {
   const total = Math.max(0, ...rows.map((row) => row.picks.length));
   const last = Math.max(-1, ...rows.flatMap((row) => row.picks.map((pick, index) => (pick ? index : -1))));
   const over = decided || (rows.length > 0 && rows.every((row) => row.status !== "active"));
-  return Math.min(total, Math.max(1, last + (over ? 1 : 2)));
+  return Math.min(total, Math.max(minimum, last + (over ? 1 : 2)));
 }
+// A desktop has the room for six weeks side by side (owner, 2026-11-28): it always shows at least six columns.
+const DESKTOP = "(min-width: 1024px)";
+const watchDesktop = (change: () => void) => { const query = window.matchMedia(DESKTOP); query.addEventListener("change", change); return () => query.removeEventListener("change", change); };
 const mark = (value: string) => (value === "W" ? "W" : value === "L" ? "L" : null);
 
 export default function SurvivorToteBoard({ home, onBoard, onPick }: { home: StandingsResponse; onBoard?: () => void; onPick?: () => void }) {
   const rows = home.survivorRows ?? [];
-  const WEEKS = survivorWeekCount(rows, Boolean(home.survivorComplete));
+  const desktop = useSyncExternalStore(watchDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
+  const played = survivorWeekCount(rows, Boolean(home.survivorComplete));   // the weeks with something to show
+  const WEEKS = survivorWeekCount(rows, Boolean(home.survivorComplete), desktop ? 6 : 1);
   const scroller = useRef<HTMLDivElement>(null);
   // Open on the latest week, and stay there while the sheet and its logos settle, until the player scrolls it themselves.
   useLayoutEffect(() => {
@@ -83,7 +88,7 @@ export default function SurvivorToteBoard({ home, onBoard, onPick }: { home: Sta
                       const pick = row.picks[index];
                       const result = pick ? mark(pick.resultMark) : null;
                       return (
-                        <td className={out && !pick ? "is-blank" : undefined} key={index}>
+                        <td className={!pick && (out || index >= played) ? "is-blank" : undefined} key={index}>
                           {pick?.abbreviation
                             ? <span aria-label={`${pick.label ?? pick.abbreviation}${result === "W" ? ", win" : result === "L" ? ", loss" : ""}`} className={`lab-tote-logo${result ? ` is-${result.toLowerCase()}` : ""}`} role="img"><Logo team={pick.abbreviation} /></span>
                             : pick?.isHidden ? <HiddenPick label="Selection submitted and hidden until kickoff" survivor /> : null}
