@@ -660,3 +660,8 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The owed PICK on the Big Board glows once (2.6 s) and then rests 5 s before the next glow (owner: "delayed 5 seconds between pulses").
 - Under a final score on the ticket, three or more players' names now sit side by side, as many to a line as fit, instead of one per line (owner: "we can be more space efficient"). Pictured: `clubhouse-ticket-many-pickers-phone-390.png`.
 - On a touch phone the clubhouse sheets keep no scrollbar gutter (for symmetry), so the floating scrollbar lay over the ticket's right-hand text (a pick's line). On a touch phone the sheets' scrollbar is now hidden; they still scroll under the finger. A mouse-driven screen keeps its gutter and bar. Test: the touch ticket state.
+
+### 2026-11-28 — Season Snapshot: a scroll bar under the weeks; the chalkboard's legend and Players drop-down (trial)
+
+- The 6 Wk view has a scroll bar under the week names again (owner): its thumb is the six weeks in view along the season; drag it or press the bar and the graph follows, settling on the nearest week as a drag of the graph does. Dragging the graph still works. The regular season keeps the bar's room in All too (hidden), so the chart does not jump when the view switches.
+- On the clubhouse chalkboard (a trial, classic Pad unchanged): a legend in the chart's top right names who is drawn, with each total; the names to tick and the quick choices (Top 5, Me + Top 5, All, None) move into a Players drop-down under the chart that opens over it, so a pool of any size fits. Pressing off the list or Escape puts it away.

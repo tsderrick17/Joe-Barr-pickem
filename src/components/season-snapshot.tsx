@@ -415,7 +415,8 @@ function SnapshotChart({
       </div>
     </div>
     <p aria-hidden="true" className="season-snapshot-week-label">{axisName ?? (byDay ? "Game day" : "Week")}</p>
-    {scrolls ? <div className="season-snapshot-rail-row" style={{ paddingLeft: AXIS_WIDTH + PLOT_LEFT, paddingRight: PLOT_RIGHT }}><SnapshotRail scroller={scrollRef} step={step} thumb={railThumb} /></div> : null}
+    {/* The regular season keeps the bar's room in both views (hidden in All), so the chart stays put when the view switches. */}
+    {scrolls || (!byDay && !isPlayoff) ? <div aria-hidden={!scrolls} className="season-snapshot-rail-row" style={{ paddingLeft: AXIS_WIDTH + PLOT_LEFT, paddingRight: PLOT_RIGHT, visibility: scrolls ? undefined : "hidden" }}>{scrolls ? <SnapshotRail scroller={scrollRef} step={step} thumb={railThumb} /> : <div className="season-snapshot-rail" />}</div> : null}
   </section>;
 }
 

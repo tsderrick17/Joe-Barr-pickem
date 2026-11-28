@@ -91,7 +91,7 @@ test("in the 6 Wk view dragging the graph moves the weeks and lets go on exact w
   await expect(plot).toHaveClass(/is-windowed/);
   // The scroll bar sits under the week names, never over the chart.
   const rail = page.locator(".season-snapshot-rail");
-  await expect(rail).toHaveCount(1);
+  await expect(rail).toBeVisible();
   expect((await rail.boundingBox())!.y, "the bar is under the week names").toBeGreaterThan((await page.locator(".season-snapshot-week-label").boundingBox())!.y);
   const scrollLeft = () => plot.evaluate((element) => element.scrollLeft);
   const step = await plot.evaluate((element) => (element.clientWidth - 20) / 6);
@@ -138,7 +138,7 @@ test("in the 6 Wk view dragging the graph moves the weeks and lets go on exact w
   const windowed = await layout();
   await weeks.getByRole("button", { name: "All" }).click();
   await expect(plot).not.toHaveClass(/is-windowed/);
-  await expect(rail, "All has no bar").toHaveCount(0);
+  await expect(rail, "All has no bar to see").toBeHidden();
   expect(await layout()).toEqual(windowed);
 });
 
