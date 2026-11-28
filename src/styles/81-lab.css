@@ -156,7 +156,7 @@
 .lab-board-at { display: none; }
 /* In the clubhouse every game keeps a narrow "@" between away and home, on a phone too (owner, 2026-11-28): it breaks the row up and says
    which side is at home. */
-.clubhouse-page .lab-window-part > ol:not(.lab-bowl-standings) > li:not(.lab-bowl-game) { grid-template-columns: 1fr 1.4rem 1fr; }
+.clubhouse-page .lab-window-part > ol:not(.lab-bowl-standings) > li:not(.lab-bowl-game) { grid-template-columns: minmax(0, 1fr) 1.1rem minmax(0, 1fr); }
 .clubhouse-page .lab-window-part li:not(.lab-bowl-game) > .lab-board-at { align-self: stretch; color: rgba(240, 180, 41, .75); display: grid; font-size: 1.05rem; font-weight: 700; place-items: center; }
 .clubhouse-page .lab-window-part li > .lab-board-time { grid-column: 1 / -1; }
 /* After kickoff the time line says how the game stands: a red LIVE badge while it is played (as on the Slate), FINAL once decided. */
@@ -505,11 +505,11 @@
 .lab-ticket-switch button { border-radius: 8px; display: grid; gap: 1px; justify-items: center; min-height: 52px; padding: 4px 8px; }
 .lab-ticket-switch button small { font-size: .64rem; font-weight: 600; opacity: .85; }
 /* All games | Pool action: one touching switch, like the chart's All | 6 Wk, in the left half of the row (owner, 2026-11-25). */
-.lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action { border: 1px solid rgba(201, 164, 95, .6); border-radius: 999px; gap: 0; grid-template-columns: 1fr 1fr; overflow: hidden; }
+.lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action { border: 1px solid rgba(201, 164, 95, .6); border-radius: 999px; gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; }   /* two even halves even when the words would push one wider */
 .lab-ticket-switches { column-gap: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* each switch as wide as the column of game boxes under it */
-.clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { column-gap: calc(1.4rem + 16px); padding-right: 14px; }   /* the games there sit inside a 14px scrollbar gutter; the gap spans the "@" between the teams */
+.clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { column-gap: calc(1.1rem + 16px); padding-right: 14px; }   /* the games there sit inside a 14px scrollbar gutter; the gap spans the "@" between the teams */
 .lab-ticket-switch.lab-ticket-action button { min-height: 32px; }
-.lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action button { border: 0; border-radius: 0; font-size: .66rem; padding: 2px 4px; white-space: nowrap; }
+.lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action button { border: 0; border-radius: 0; font-size: .66rem; letter-spacing: 0; padding: 2px 2px; white-space: nowrap; }
 .lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action button + button { box-shadow: inset 1px 0 0 rgba(201, 164, 95, .6); }   /* the divider drawn inside, so the two halves stay the same width whatever the switch's width */
 .lab-room-leader { align-items: center; background: rgb(40 32 12); border-bottom: 1px solid rgba(240, 180, 41, .45); color: rgb(255 214 120); display: grid; font-size: 21px; gap: 10px; grid-template-columns: 40px 1fr auto; height: 26px; margin: 3px 8px 0; padding: 0 10px; }
 .lab-room-leader i { color: rgb(240 180 41); font-size: 13px; font-style: normal; letter-spacing: .08em; }
