@@ -306,9 +306,18 @@ export async function buildRoom(q) {
   const TRANSOM = 2.9, GX0 = -0.43, GX1 = 2.52, LEAF = (GX1 - GX0) / 4;
   const gable = new THREE.Shape(); gable.moveTo(X0, TRANSOM); gable.lineTo(X1, TRANSOM); gable.lineTo(X1, WH); gable.lineTo(0, RIDGE); gable.lineTo(X0, WH); gable.closePath();
   add(room, new THREE.ShapeGeometry(gable), glass, [0, 0, ZB], { cast: false });
-  for (let i = 0; i <= 9; i++) { const x = X0 + (i * RW) / 9, h = WH + (RIDGE - WH) * (1 - Math.abs(x) / (RW / 2)) - TRANSOM; add(room, box(0.06, h, 0.1), frameMat, [x, TRANSOM + h / 2, ZB]); }
-  add(room, box(RW, 0.08, 0.12), frameMat, [0, TRANSOM, ZB]); add(room, box(GX1 - GX0, 0.03, 0.2), frameMat, [(GX0 + GX1) / 2, 0.015, ZB + 0.03]);
-  for (const side of [-1, 1]) add(room, box(len, 0.08, 0.12), frameMat, [side * RW / 4, (WH + RIDGE) / 2, ZB], { rot: [0, 0, side * -slope] });
+  // The glazing above the doors (owner, 2026-11-28: the top wanted the same care as the bottom): white timber, not dark metal, so it
+  // reads as one design with the doors and windows below. A deep white header with a cap over the transoms, the gable's mullions in
+  // white, and two rows of muntins across it, so the tall glass is cut into lights the size of the windows' own.
+  const gableTop = (x) => WH + (RIDGE - WH) * (1 - Math.abs(x) / (RW / 2));
+  for (let i = 0; i <= 9; i++) { const x = X0 + (i * RW) / 9, h = gableTop(x) - TRANSOM; add(room, box(0.08, h, 0.1), whiteWood, [x, TRANSOM + h / 2, ZB + 0.01]); }
+  for (const y of [TRANSOM + 1.05, TRANSOM + 2.15]) {
+    const half = y <= WH ? RW / 2 : (RW / 2) * (1 - (y - WH) / (RIDGE - WH));
+    if (half > 0.2) add(room, box(2 * half - 0.05, 0.05, 0.08), whiteWood, [0, y, ZB + 0.01]);
+  }
+  add(room, box(RW, 0.16, 0.2), whiteWood, [0, TRANSOM + 0.02, ZB + 0.04]);
+  add(room, box(RW, 0.03, 0.26), whiteWood, [0, TRANSOM + 0.115, ZB + 0.06]);   // the header's cap, standing proud add(room, box(GX1 - GX0, 0.03, 0.2), frameMat, [(GX0 + GX1) / 2, 0.015, ZB + 0.03]);
+  for (const side of [-1, 1]) add(room, box(len, 0.08, 0.12), whiteWood, [side * RW / 4, (WH + RIDGE) / 2, ZB], { rot: [0, 0, side * -slope] });
   // The opening below the transom, redrawn (owner, 2026-11-28: "a more thoughtfully designed window and screen entrance onto a deck";
   // no curtains): a pair of teak screen doors in the middle, the left one standing a little open, under a three-light transom; either
   // side a shiplap knee wall with a deep sill, a divided-light window over it and its own transom; everything cased in white trim like
@@ -519,7 +528,7 @@ export async function buildRoom(q) {
   add(book, tile(rbox(2.9, 1.05, 0.7, 0.03), 1), barWood, [SX - 0.15, 0.525, ZB + 0.75]);
   add(book, box(3.0, 0.05, 0.8), brass, [SX - 0.15, 1.075, ZB + 0.75]);
   if (night) {                                                                                                                          // the same blue under the counter's lip
-    add(book, box(2.9, 0.012, 0.012), glow(0x3aa8ff, 6), [SX - 0.15, 1.04, ZB + 1.15], { cast: false });
+    add(book, box(2.9, 0.012, 0.012), glow(0x3aa8ff, 3), [SX - 0.15, 1.04, ZB + 1.15], { cast: false });
     const l = new THREE.PointLight(0x3a9cff, 0.45, 3, 2); l.position.set(SX - 0.15, 0.22, ZB + 1.8); book.add(l);   // low, wide and soft: a wash on the floor, no bright spot
   }
   for (const dx of [-1.2, -0.15, 0.9]) add(book, box(0.2, 0.03, 0.12), white, [SX + dx, 1.115, ZB + 0.8], { cast: false });       // ticket pads
@@ -539,11 +548,13 @@ export async function buildRoom(q) {
   add(bar, tile(rbox(0.06, 0.07, BL + 0.04, 0.015), 1), barWood, [FRONT + 0.02, 1.0, BZ]);                                                    // moulding under the top
   add(bar, rbox(0.98, 0.09, BL + 0.14, 0.035), m.marble, [BXc + 0.02, 1.1, BZ]);                                                     // the marble top
   add(bar, cyl(0.028, 0.028, BL, 16), brass, [FRONT + 0.16, 0.22, BZ], { rot: [Math.PI / 2, 0, 0] });                                  // foot rail
+  // (Night toned down, owner 2026-11-28: "a bit too shiny": the blue lines, the shelf strips and lamps, the spot and the sign's glow
+  // are all softer at night.)
   // At night a blue neon line runs under the lip of the marble and another along the foot of the bar, washing the fluted front
   // and the floor in front of it: the room's one cool light, where people gather.
   if (night) {
-    add(bar, box(0.012, 0.012, BL + 0.08), glow(0x3aa8ff, 6), [FRONT + 0.1, 1.045, BZ], { cast: false });
-    add(bar, box(0.012, 0.012, BL - 0.1), glow(0x3aa8ff, 4), [FRONT + 0.05, 0.125, BZ], { cast: false });
+    add(bar, box(0.012, 0.012, BL + 0.08), glow(0x3aa8ff, 3), [FRONT + 0.1, 1.045, BZ], { cast: false });
+    add(bar, box(0.012, 0.012, BL - 0.1), glow(0x3aa8ff, 2.2), [FRONT + 0.05, 0.125, BZ], { cast: false });
     // five soft lights low and well out from the front, so the blue spreads evenly along the bar instead of pooling on a plaque
     for (const dz of [-2.2, -1.1, 0, 1.1, 2.2]) { const l = new THREE.PointLight(0x3a9cff, 0.5, 3.2, 2); l.position.set(FRONT + 0.7, 0.2, BZ + dz); bar.add(l); }
   }
@@ -571,7 +582,7 @@ export async function buildRoom(q) {
   // a brass picture lamp just past the neon (toward the front), its light washing the walnut beside the sign
   add(bar, cyl(0.016, 0.016, 0.16, 10), brass, [WALL + 0.14, 3.16, -8.25], { rot: [0, 0, Math.PI / 2] });
   add(bar, cyl(0.03, 0.03, 0.26, 16), brass, [WALL + 0.21, 3.18, -8.25], { rot: [Math.PI / 2, 0, 0] });
-  { const lamp = new THREE.SpotLight(0xffd9a0, night ? 2.4 : 1.6, 1.6, 0.9, 0.7, 1.5); lamp.position.set(WALL + 0.24, 3.12, -8.25); lamp.target.position.set(WALL + 0.04, 2.6, -8.25); bar.add(lamp); bar.add(lamp.target); }                                                              // the panel above, where the neon hangs
+  { const lamp = new THREE.SpotLight(0xffd9a0, night ? 1.7 : 1.6, 1.6, 0.9, 0.7, 1.5); lamp.position.set(WALL + 0.24, 3.12, -8.25); lamp.target.position.set(WALL + 0.04, 2.6, -8.25); bar.add(lamp); bar.add(lamp.target); }                                                              // the panel above, where the neon hangs
   add(bar, tile(rbox(0.14, 0.1, BL + 0.2, 0.02), 1), barWood, [WALL + 0.07, 3.27, BZ]);                                                       // cornice
   add(bar, box(0.03, 0.03, BL), brass, [WALL + 0.1, 2.38, BZ]);
   // The bottles: clear or tinted glass with the spirit inside it (whiskey and bourbon amber, rum dark, tequila pale gold, gin and vodka
@@ -607,7 +618,7 @@ export async function buildRoom(q) {
   const SHELVES = [1.16, 1.58, 2.0];
   SHELVES.forEach((y, sIndex) => {
     add(bar, box(0.24, 0.016, BL - 0.4), glass, [WALL + 0.14, y, BZ], { cast: false });
-    add(bar, box(0.01, 0.012, BL - 0.4), glow(0xffd9a0, night ? 2.2 : 1.1), [WALL + 0.24, y - 0.014, BZ], { cast: false });              // a lamp strip under the shelf's front edge
+    add(bar, box(0.01, 0.012, BL - 0.4), glow(0xffd9a0, night ? 1.2 : 1.1), [WALL + 0.24, y - 0.014, BZ], { cast: false });              // a lamp strip under the shelf's front edge
     // Bottles fill the far two bays only (the near bay is the espresso station), and no two runs look alike: each bottle its own
     // size, a little forward or back, set close or with a gap, now and then a pair of the same.
     let z = BZ - BL / 2 + 0.3, last = null;
@@ -633,7 +644,7 @@ export async function buildRoom(q) {
       add(bar, new THREE.PlaneGeometry(0.052, 0.06 + (i % 3) * 0.012), labels[(i * 3 + sIndex) % labels.length], [labelX, labelY, z], { cast: false, rot: [0, Math.PI / 2, 0] });
       z += (0.074 + rand() * 0.03) * scale + (rand() < 0.12 ? 0.06 + rand() * 0.06 : 0);
     }
-    { const l = new THREE.PointLight(0xffc98a, night ? 0.9 : 0.7, 2.2, 1.6); l.position.set(WALL + 0.4, y + 0.2, BZ); bar.add(l); }   // the shelf lamps are on by day too: the back bar is in shade
+    { const l = new THREE.PointLight(0xffc98a, night ? 0.4 : 0.7, 2.2, 1.6); l.position.set(WALL + 0.4, y + 0.2, BZ); bar.add(l); }   // the shelf lamps are on by day too: the back bar is in shade
   });
   // glassware on the back counter: rocks glasses and coupes in neat rows, upturned on a bar mat
   const crystal = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, transmission: 1, thickness: 0.02, ior: 1.5, clearcoat: 1, envMapIntensity: 1.4, side: THREE.DoubleSide });
@@ -688,12 +699,12 @@ export async function buildRoom(q) {
   // behind, and real pink light thrown on the walnut and the shelves round it.
   {
     const NY = 2.8, NZ = -10.0, face = { cast: false, rot: [0, Math.PI / 2, 0] };
-    add(bar, new THREE.PlaneGeometry(3.0, 0.8), new THREE.MeshBasicMaterial({ map: readable(neon("Lead Pipe Locks", "glow")), transparent: true, depthWrite: false, toneMapped: false, opacity: night ? 1 : 0.7 }), [WALL + 0.087, NY, NZ], face).renderOrder = 1;
+    add(bar, new THREE.PlaneGeometry(3.0, 0.8), new THREE.MeshBasicMaterial({ map: readable(neon("Lead Pipe Locks", "glow")), transparent: true, depthWrite: false, toneMapped: false, opacity: night ? 0.7 : 0.7 }), [WALL + 0.087, NY, NZ], face).renderOrder = 1;
     add(bar, new THREE.PlaneGeometry(2.6, 0.51), new THREE.MeshBasicMaterial({ map: readable(neon("Lead Pipe Locks", "shadow")), transparent: true, depthWrite: false, opacity: night ? 0.35 : 0.8 }), [WALL + 0.089, NY - 0.018, NZ - 0.012], face).renderOrder = 1;
     add(bar, box(0.006, 0.6, 2.7), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.2, transmission: 0.95, thickness: 0.006, ior: 1.49, transparent: true, opacity: 0.12 }), [WALL + 0.112, NY, NZ], { cast: false });   // the acrylic barely there: its lit edge read as a grey line under the sign (owner, 2026-11-28)
     for (const dy of [-0.24, 0.24]) for (const dz of [-1.28, 1.28]) add(bar, cyl(0.009, 0.009, 0.05, 12), brass, [WALL + 0.095, NY + dy, NZ + dz], { cast: false, rot: [0, 0, Math.PI / 2] });
     add(bar, new THREE.PlaneGeometry(2.6, 0.51), new THREE.MeshBasicMaterial({ map: readable(neon("Lead Pipe Locks")), transparent: true, toneMapped: false }), [WALL + 0.125, NY, NZ], face).renderOrder = 2;
-    const pink = new THREE.PointLight(0xff4f9a, night ? 1.1 : 0.5, 1.8, 1.8); pink.position.set(WALL + 0.4, NY, NZ); bar.add(pink);
+    const pink = new THREE.PointLight(0xff4f9a, night ? 0.75 : 0.5, 1.8, 1.8); pink.position.set(WALL + 0.4, NY, NZ); bar.add(pink);
   }
   // on the bar top: the tap tower, a cocktail shaker, a pair of glasses
   add(bar, box(0.08, 0.08, 0.5), brass, [BXc - 0.1, 1.55, BZ - 1.0]);
@@ -703,8 +714,8 @@ export async function buildRoom(q) {
   for (const z of [BZ + 2.55]) {                                                                                                       // a brass lamp with a pleated shade (none at the far end: it stood in front of the spreads board)
     add(bar, cyl(0.07, 0.09, 0.03, 20), brass, [BXc - 0.12, 1.16, z]);
     add(bar, cyl(0.012, 0.012, 0.36, 8), brass, [BXc - 0.12, 1.34, z]);
-    add(bar, cyl(0.07, 0.14, 0.2, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xf3ead3, emissive: 0xffd9a0, emissiveIntensity: night ? 0.9 : 0.3, roughness: 0.9, side: THREE.DoubleSide }), [BXc - 0.12, 1.58, z], { cast: false });
-    if (night) { const l = new THREE.PointLight(0xffc27a, 1.6, 3, 1.6); l.position.set(BXc + 0.1, 1.6, z); bar.add(l); }
+    add(bar, cyl(0.07, 0.14, 0.2, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xf3ead3, emissive: 0xffd9a0, emissiveIntensity: night ? 0.6 : 0.3, roughness: 0.9, side: THREE.DoubleSide }), [BXc - 0.12, 1.58, z], { cast: false });
+    if (night) { const l = new THREE.PointLight(0xffc27a, 1.1, 3, 1.6); l.position.set(BXc + 0.1, 1.6, z); bar.add(l); }
   }
   const chat = group("chat");
   add(chat, rbox(0.27, 0.02, 0.38, 0.008), std(0xa8adb2, { metalness: 0.7, roughness: 0.3 }), [BXc + 0.05, 1.18, CHAT_Z]);
@@ -1067,7 +1078,7 @@ export async function buildRoom(q) {
     }
     movers.push({ name: `plant${movers.length}`, kind: "sway", parts: leaves });
   };
-  plant(2.0, ZB + 0.75, 1.3);
+  plant(2.05, ZB + 1.2, 1.1);   // in from the glass, so its fronds stay in the room (owner, 2026-11-28: it looked to go through the window)
   monstera(2.15, -7.95, 0.9);
   // More green, kept out of the way: a monstera at the near end of the bar, so the long dark front of it has a soft end (clear of the
   // aisle and of the Bowl board), and, along the ledge of the clerestory windows over the bar back, a row of small plants of every
