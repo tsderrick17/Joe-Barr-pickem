@@ -172,7 +172,7 @@
 .lab-board-final em { font-size: .72rem; font-style: normal; font-weight: 700; letter-spacing: .08em; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; text-align: right; }.lab-board-final.is-live { justify-content: flex-end; }   /* while the game is played: just who took the side */
 /* The players who took the team, each name underlined. */
 .lab-board-final em i { font-style: normal; }
-.lab-board-final em.is-stacked { display: flex; flex-direction: column; gap: 3px; }   /* three or more names: one per line, never a stray name on a second line */
+.lab-board-final em.is-stacked { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: flex-end; }   /* three or more names: side by side, as many to a line as fit (owner, 2026-11-28: not one per line) */
 .lab-board-final em.is-stacked i { display: none; }
 .lab-board-final em u { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .lab-board-cell.is-locked { background: rgb(17 17 15); }   /* a game under way or done: a shade darker, never faded, so its words and numbers stay easy to read */

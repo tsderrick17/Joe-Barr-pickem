@@ -1329,6 +1329,18 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
   });
 }
 
+test("a final with many players on one side lists their names side by side, as many to a line as fit (not one per line)", async ({ page }) => {
+  const crowded = (response: BoardRead) => ({ ...response, games: response.games.map((game, index) => (index === 0 ? { ...game, awayPickers: ["Ron", "Connor", "Rick", "Dana", "Al"], homePickers: [] } : game)) });
+  await openClubhouse(page, { scenarios: ["live-mixed-locks-survivor"], at: "/clubhouse#slate", shapeBoard: crowded });
+  const form = page.getByRole("dialog", { name: "Your ticket" });
+  const names = form.locator("ol > li").first().locator(".lab-board-final em").first();
+  await expect(names.locator("u")).toHaveCount(5, { timeout: 30_000 });
+  const rows = await names.locator("u").evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().top))).size);
+  expect(rows, "five names share fewer than five lines").toBeLessThan(5);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(form.locator("ol > li").first()).toHaveScreenshot("clubhouse-ticket-many-pickers-phone-390.png", { maxDiffPixels: 40 });
+});
+
 test("side by side teams on the games board keep their names level when one side's pickers run to a second line", async ({ page }) => {
   await openClubhouse(page);
   await page.getByRole("navigation", { name: "Clubhouse rooms" }).getByRole("button", { name: "Make your picks", exact: true }).click();
