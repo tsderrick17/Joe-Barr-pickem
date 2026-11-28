@@ -1666,6 +1666,10 @@ test.describe("on a touch phone", () => {
       return { left: Math.round(box.left - sheet.left), right: Math.round(sheet.right - box.right) };
     });
     expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(3);
+    // With no gutter, a floating scrollbar would lie over the picks' lines at the right: the scroll area shows none, and still scrolls.
+    const scroller = form.locator(".lab-window-scroll");
+    expect(await scroller.evaluate((node) => getComputedStyle(node).scrollbarWidth)).toBe("none");
+    expect(await scroller.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot("clubhouse-ticket-touch-phone-390.png", { maxDiffPixels: 60 });
