@@ -309,25 +309,72 @@ export async function buildRoom(q) {
   for (let i = 0; i <= 9; i++) { const x = X0 + (i * RW) / 9, h = WH + (RIDGE - WH) * (1 - Math.abs(x) / (RW / 2)) - TRANSOM; add(room, box(0.06, h, 0.1), frameMat, [x, TRANSOM + h / 2, ZB]); }
   add(room, box(RW, 0.08, 0.12), frameMat, [0, TRANSOM, ZB]); add(room, box(GX1 - GX0, 0.03, 0.2), frameMat, [(GX0 + GX1) / 2, 0.015, ZB + 0.03]);
   for (const side of [-1, 1]) add(room, box(len, 0.08, 0.12), frameMat, [side * RW / 4, (WH + RIDGE) / 2, ZB], { rot: [0, 0, side * -slope] });
-  const door = (x0, z) => {
-    for (const x of [x0 + 0.025, x0 + LEAF - 0.025]) add(room, box(0.05, TRANSOM - 0.08, 0.04), frameMat, [x, (TRANSOM - 0.04) / 2, z]);
-    for (const y of [0.06, TRANSOM - 0.08]) add(room, box(LEAF, 0.06, 0.04), frameMat, [x0 + LEAF / 2, y, z]);
-    add(room, new THREE.PlaneGeometry(LEAF - 0.1, TRANSOM - 0.2), glass, [x0 + LEAF / 2, TRANSOM / 2, z], { cast: false });
+  // The opening below the transom, redrawn (owner, 2026-11-28: "a more thoughtfully designed window and screen entrance onto a deck";
+  // no curtains): a pair of teak screen doors in the middle, the left one standing a little open, under a three-light transom; either
+  // side a shiplap knee wall with a deep sill, a divided-light window over it and its own transom; everything cased in white trim like
+  // the side windows. Through it, a teak deck the width of the opening with a white rail, open where the doors lead out.
+  const XC = (GX0 + GX1) / 2, DW = 0.56, DH = 2.15, SILL = 0.8, TRIM = 0.08, zw = ZB + 0.03;
+  const teak = new THREE.MeshStandardMaterial({ ...timberGrain([150, 104, 62], [1, 1]), bumpScale: 1.1, roughness: 0.55 });
+  const mesh = new THREE.MeshStandardMaterial({ color: 0x1d2224, roughness: 0.9, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
+  const trimMat = whiteWood;
+  // the casing: posts either side of the doors and at each end, the head over doors and windows, and the transom bar at the top
+  for (const x of [GX0 + TRIM / 2, XC - DW - TRIM / 2, XC + DW + TRIM / 2, GX1 - TRIM / 2]) add(room, box(TRIM, TRANSOM, 0.14), trimMat, [x, TRANSOM / 2, zw]);
+  add(room, box(GX1 - GX0, TRIM, 0.14), trimMat, [XC, DH + TRIM / 2, zw]);
+  add(room, box(GX1 - GX0, 0.1, 0.16), trimMat, [XC, TRANSOM - 0.05, zw]);
+  // the transoms: a row of lights over each part, glass between thin white bars
+  const tH = TRANSOM - 0.1 - (DH + TRIM), tY = DH + TRIM + tH / 2;
+  const lights = (x0, x1, n) => {
+    add(room, new THREE.PlaneGeometry(x1 - x0, tH), glass, [(x0 + x1) / 2, tY, zw], { cast: false });
+    for (let i = 1; i < n; i++) add(room, box(0.035, tH, 0.05), trimMat, [x0 + ((x1 - x0) * i) / n, tY, zw]);
   };
-  door(GX0, ZB); door(GX0 + 0.07, ZB + 0.06); door(GX1 - LEAF, ZB); door(GX1 - LEAF - 0.07, ZB + 0.06);
-  const sheer = new THREE.MeshStandardMaterial({ color: 0xfbf8f0, roughness: 1, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
-  for (const [x, lean] of [[GX0 + LEAF + 0.02, 1], [GX1 - LEAF - 0.02, -1]]) {
-    const cloth = new THREE.PlaneGeometry(0.5, TRANSOM - 0.1, 30, 10), cp = cloth.attributes.position;
-    for (let i = 0; i < cp.count; i++) { const u = cp.getX(i) / 0.5 + 0.5, down = 0.5 - cp.getY(i) / (TRANSOM - 0.1); cp.setZ(i, 0.035 * Math.sin(u * Math.PI * 9) + 0.22 * down * down * (lean > 0 ? u : 1 - u)); }   // gathered, and lifting a little on the breeze
-    cloth.computeVertexNormals();
-    add(room, cloth, sheer, [x, (TRANSOM - 0.1) / 2, ZB + 0.16], { cast: false });
+  const L0 = GX0 + TRIM, L1 = XC - DW - TRIM, R0 = XC + DW + TRIM, R1 = GX1 - TRIM;
+  lights(L0, L1, 2); lights(XC - DW, XC + DW, 3); lights(R0, R1, 2);
+  // the windows: a shiplap knee wall, a sill that stands proud, then a sash of divided lights (two across, three up)
+  for (const [x0, x1] of [[L0, L1], [R0, R1]]) {
+    const w = x1 - x0, xm = (x0 + x1) / 2;
+    add(room, box(w, SILL, 0.12), wallMat, [xm, SILL / 2, zw]);
+    add(room, box(w + 0.1, 0.045, 0.24), trimMat, [xm, SILL + 0.0225, zw + 0.05]);
+    add(room, box(w, 0.06, 0.08), trimMat, [xm, SILL + 0.075, zw]);
+    const wy0 = SILL + 0.105, wy1 = DH, wh = wy1 - wy0;
+    add(room, new THREE.PlaneGeometry(w, wh), glass, [xm, (wy0 + wy1) / 2, zw], { cast: false });
+    add(room, box(0.04, wh, 0.05), trimMat, [xm, (wy0 + wy1) / 2, zw + 0.01]);
+    for (const k of [1, 2]) add(room, box(w, 0.035, 0.05), trimMat, [xm, wy0 + (wh * k) / 3, zw + 0.01]);
   }
-  add(room, cyl(0.012, 0.012, GX1 - GX0, 8), brass, [(GX0 + GX1) / 2, TRANSOM - 0.08, ZB + 0.16], { rot: [0, 0, Math.PI / 2], cast: false });
+  // the screen doors: teak stiles and rails, a middle rail at hand height, a solid kick panel, the screen above; a brass pull
+  const screenDoor = (hinge, dir, open) => {
+    const leaf = new THREE.Group(); leaf.position.set(hinge, 0, zw + 0.02); leaf.rotation.y = dir * open; room.add(leaf);
+    const at = (x) => dir * x;
+    for (const x of [0.035, DW - 0.035]) add(leaf, box(0.07, DH, 0.045), teak, [at(x), DH / 2, 0]);
+    for (const [y, h] of [[0.06, 0.12], [0.95, 0.09], [DH - 0.05, 0.1]]) add(leaf, box(DW, h, 0.045), teak, [at(DW / 2), y, 0]);
+    add(leaf, box(DW - 0.14, 0.78, 0.025), teak, [at(DW / 2), 0.51, 0]);
+    add(leaf, new THREE.PlaneGeometry(DW - 0.14, DH - 1.09), mesh, [at(DW / 2), (1.0 + DH - 0.1) / 2, 0], { cast: false });
+    add(leaf, cyl(0.012, 0.012, 0.16, 10), brass, [at(DW - 0.09), 1.05, 0.04]);
+  };
+  screenDoor(XC - DW, 1, 0.55); screenDoor(XC + DW, -1, 0);
+  add(room, box(2 * DW, 0.025, 0.2), teak, [XC, 0.0125, zw]);   // the threshold
 
   // ----- outside: the pool patio, loungers, palms, the sea and the sky
   const out = group(null);
   add(out, box(29, 0.1, 22), new THREE.MeshStandardMaterial({ map: pavers(), roughness: 0.85 }), [-5.5, -0.06, ZB - 11], { cast: false });   // the patio stops at the beach on the sea side
   add(out, box(10.6, 0.12, 4.6), std(0xf4efe4), [0.6, 0.0, ZB - 6.2], { cast: false });
+  // the deck outside the screen doors: teak boards running out from the wall, a white rail on posts round its edge, open opposite the
+  // doors where it steps down onto the patio
+  {
+    const D0 = GX0 - 0.35, D1 = GX1 + 0.35, DD = 1.25, deckWood = new THREE.MeshStandardMaterial({ ...timberGrain([146, 102, 62], [1, 1]), bumpScale: 1.3, roughness: 0.7 });
+    for (let x = D0; x < D1 - 0.01; x += 0.14) add(out, box(0.13, 0.06, DD), deckWood, [x + 0.065, 0.0, ZB - DD / 2], { cast: false });
+    add(out, box(D1 - D0, 0.18, 0.06), deckWood, [(D0 + D1) / 2, -0.06, ZB - DD], { cast: false });
+    const XC = (GX0 + GX1) / 2, gap = 0.62, railH = 0.95;
+    const rail = (a, b) => {
+      add(out, box(b - a, 0.05, 0.08), whiteWood, [(a + b) / 2, railH, ZB - DD + 0.04]);
+      add(out, box(b - a, 0.04, 0.04), whiteWood, [(a + b) / 2, 0.14, ZB - DD + 0.04]);
+      for (let x = a + 0.06; x < b - 0.03; x += 0.11) add(out, box(0.03, railH - 0.14, 0.03), whiteWood, [x, (railH + 0.14) / 2, ZB - DD + 0.04]);
+      for (const x of [a, b]) add(out, box(0.09, railH + 0.06, 0.09), whiteWood, [x, (railH + 0.06) / 2, ZB - DD + 0.04]);
+    };
+    rail(D0, XC - gap); rail(XC + gap, D1);
+    for (const side of [-1, 1]) for (let z = ZB - DD + 0.3; z < ZB - 0.1; z += 0.4) add(out, box(0.03, railH - 0.14, 0.03), whiteWood, [side < 0 ? D0 : D1, (railH + 0.14) / 2, z]);
+    for (const [side, x] of [[-1, D0], [1, D1]]) add(out, box(0.05, 0.05, DD), whiteWood, [x, railH, ZB - DD / 2]);
+    add(out, box(2 * gap, 0.05, 0.32), deckWood, [XC, -0.035, ZB - DD - 0.16], { cast: false });   // the step down
+  }
   const water = new THREE.MeshPhysicalMaterial({ color: night ? 0x18a6cf : 0x2fc0e0, roughness: 0.06, clearcoat: 1, emissive: night ? 0x0a7aa0 : 0x0a4a5a, emissiveIntensity: night ? 1.5 : 0.35 });
   add(out, box(10, 0.06, 4.0), water, [0.6, 0.04, ZB - 6.2], { cast: false });
   for (const x of [-3.4, -2.2, 2.6, 3.8]) {
@@ -345,7 +392,8 @@ export async function buildRoom(q) {
   // is still stepped the 57 draws the old palms took, so nothing else in the room moves.
   const trunkBark = new THREE.MeshStandardMaterial({ ...palmBark([1, 1]), color: 0x9a948a, bumpScale: 4, roughness: 0.95 });
   const nut = std(0x5a3a1a, { roughness: 0.8 }), nutGreen = std(0x6f7f2e, { roughness: 0.55 }), boot = std(0x6a5038, { roughness: 1 }), frondDark = leafMat([47, 122, 58], 0.55, 6);
-  const frondMat = (sheet) => { const m = new THREE.MeshStandardMaterial({ map: sheet, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.62 }); m.userData.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: sheet, alphaTest: 0.45 }); return m; };
+  const frondMat = (sheet) => { const m = new THREE.MeshStandardMaterial({ map: sheet, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 });   // matte: a shinier frond caught the sun as a glare spot (owner, 2026-11-28)
+   m.userData.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: sheet, alphaTest: 0.45 }); return m; };
   const frondMats = [frondMat(palmFrondSheet(201)), frondMat(palmFrondSheet(202)), frondMat(palmFrondSheet(203))], deadMat = frondMat(palmFrondSheet(204, true));
   // one frond: along +x, rising from the crown then arching over and down (`hang`), its leaflets hung from the midrib in a V
   const frondRibbon = (L, HW, arch, hang) => {
@@ -642,7 +690,7 @@ export async function buildRoom(q) {
     const NY = 2.8, NZ = -10.0, face = { cast: false, rot: [0, Math.PI / 2, 0] };
     add(bar, new THREE.PlaneGeometry(3.0, 0.8), new THREE.MeshBasicMaterial({ map: readable(neon("Lead Pipe Locks", "glow")), transparent: true, depthWrite: false, toneMapped: false, opacity: night ? 1 : 0.7 }), [WALL + 0.087, NY, NZ], face).renderOrder = 1;
     add(bar, new THREE.PlaneGeometry(2.6, 0.51), new THREE.MeshBasicMaterial({ map: readable(neon("Lead Pipe Locks", "shadow")), transparent: true, depthWrite: false, opacity: night ? 0.35 : 0.8 }), [WALL + 0.089, NY - 0.018, NZ - 0.012], face).renderOrder = 1;
-    add(bar, box(0.008, 0.6, 2.7), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: 0.95, thickness: 0.008, ior: 1.49, transparent: true, opacity: 0.35, clearcoat: 1 }), [WALL + 0.112, NY, NZ], { cast: false });
+    add(bar, box(0.006, 0.6, 2.7), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.2, transmission: 0.95, thickness: 0.006, ior: 1.49, transparent: true, opacity: 0.12 }), [WALL + 0.112, NY, NZ], { cast: false });   // the acrylic barely there: its lit edge read as a grey line under the sign (owner, 2026-11-28)
     for (const dy of [-0.24, 0.24]) for (const dz of [-1.28, 1.28]) add(bar, cyl(0.009, 0.009, 0.05, 12), brass, [WALL + 0.095, NY + dy, NZ + dz], { cast: false, rot: [0, 0, Math.PI / 2] });
     add(bar, new THREE.PlaneGeometry(2.6, 0.51), new THREE.MeshBasicMaterial({ map: readable(neon("Lead Pipe Locks")), transparent: true, toneMapped: false }), [WALL + 0.125, NY, NZ], face).renderOrder = 2;
     const pink = new THREE.PointLight(0xff4f9a, night ? 1.1 : 0.5, 1.8, 1.8); pink.position.set(WALL + 0.4, NY, NZ); bar.add(pink);
