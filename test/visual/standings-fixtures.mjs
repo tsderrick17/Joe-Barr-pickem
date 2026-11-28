@@ -47,9 +47,13 @@ function rows({ maxPicks, playoff }) {
   });
 }
 
+// In the order /api/home sends them: still in first, by name; then those out, the most recently eliminated first (ties by name).
 function survivorRows({ viewerOutWeek }) {
-  return NAMES.map((firstName, playerIndex) => {
-    const out = playerIndex === 2 ? viewerOutWeek : playerIndex >= 5 ? 3 : null; // index 2 is the viewer
+  const outWeek = (playerIndex) => (playerIndex === 2 ? viewerOutWeek : playerIndex >= 5 ? 3 : null);
+  const order = NAMES.map((firstName, playerIndex) => ({ firstName, playerIndex, out: outWeek(playerIndex) }))
+    .sort((a, b) => (a.out === null) !== (b.out === null) ? (a.out === null ? -1 : 1) : a.out === null ? a.firstName.localeCompare(b.firstName) : b.out - a.out || a.firstName.localeCompare(b.firstName));
+  return order.map(({ firstName, playerIndex }) => {
+    const out = outWeek(playerIndex); // index 2 is the viewer
     const played = out ?? 5;
     const picks = Array.from({ length: 18 }, (_, week) => {
       if (week >= played) return null;
