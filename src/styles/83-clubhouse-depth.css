@@ -124,3 +124,21 @@
 
 /* ---- 10 · Lit glass: the LIVE badge is a little lit sign, bright along its top and glowing faintly. */
 .clubhouse-page .lab-board-status.is-live { background: linear-gradient(180deg, rgb(222 78 66), rgb(190 40 34) 55%, rgb(160 30 24)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 8px rgba(224, 80, 60, .4); }
+
+/* ---- Survivor on the ticket (owner, 2026-11-28): the same green felt as the Survivor table, and each team the pool's own poker chip,
+   tossed when you pick it; a used team's chip is greyed, as on the Slate. The cell's own box and gold fill give way to the chip. */
+.clubhouse-page .lab-window-part.is-felt {
+  background-blend-mode: soft-light, normal;
+  background-color: rgb(18 40 30);
+  background-image: var(--depth-nap), radial-gradient(120% 110% at 50% 40%, rgb(21 46 34), rgb(15 34 25) 85%);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 3px rgb(59 42 24), inset 0 0 0 4px rgb(30 21 11), inset 0 0 0 5px rgba(201, 164, 95, .5), inset 0 0 30px rgba(0, 0, 0, .35);
+  padding: 8px 12px 4px;
+}
+.lab-window-part.is-felt li { border-bottom-color: rgba(240, 236, 226, .1); }
+.lab-window-part.is-felt .lab-board-cell.is-survivor { background: transparent; border-color: transparent; grid-template-columns: 1fr; justify-items: center; padding: 4px 0 2px; row-gap: 3px; text-align: center; }
+.lab-window-part.is-felt .lab-board-cell.is-survivor .lab-board-trace { display: none; }
+.lab-window-part.is-felt .lab-board-cell.is-survivor .lab-board-team { color: rgb(240 236 226); font-size: .8rem; justify-content: center; letter-spacing: .1em; }
+.lab-window-part.is-felt .lab-board-cell.is-survivor.is-picked .lab-board-team { color: var(--cw-gold-lt); }
+.lab-window-part.is-felt .lab-board-used { min-height: .8em; text-align: center; }
+.lab-board-chip { display: block; height: 3.4rem; width: 3.4rem; }

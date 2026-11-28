@@ -7,6 +7,7 @@ import { useStableCallback } from "@/lib/use-stable-callback";
 import { gameOf, inOrder, lineOf, WeekChoice, type Ticket } from "@/components/clubhouse/big-board";
 import { Lamp, LAMP_SAYS, lampFor, Logo, type LampState } from "@/components/clubhouse/lamps";
 import { SaveBar } from "@/components/clubhouse/save-bar";
+import SurvivorPokerChip from "@/components/survivor-poker-chip";
 
 /**
  * Your ticket, opened from your row: the week's games as plain rows, twice. First pick against the spread; then, while you are
@@ -32,6 +33,8 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, s
   const shownGames = actionOnly ? view.games.filter((game) => game.action) : view.games;
   const [picks, setPicks] = useState(view.mine.picks);
   const [chip, setChip] = useState(view.mine.survivor);
+  // Each tap on a chip tosses it, as on the Slate: the count remounts the chip so its flip plays again.
+  const [tossed, setTossed] = useState<Record<string, number>>({});
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState("");
   // A full ticket asked to take one more team: which team, until the player says which pick it replaces (or cancels).
@@ -133,7 +136,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, s
 
       {/* The games, the ticket and its send button scroll as one, under the heading that stands still. */}
       <div className="lab-window-scroll">
-      <section aria-label={mode === "survivor" ? "Survivor" : "Pick’em"} className="lab-window-part">
+      <section aria-label={mode === "survivor" ? "Survivor" : "Pick’em"} className={`lab-window-part${mode === "survivor" ? " is-felt" : ""}`}>
         {shownGames.length === 0 ? <p className="lab-board-note">No pool action in this week’s games yet. Switch to All games to see them.</p> : null}
         {mode === "pickem" && anyMoving ? <p className={`lab-line-key${anyLocked ? " is-keyed" : ""}`}>{anyLocked ? <><span><b className="is-gold">Gold line:</b>{" "}locked.</span><span><b>White line:</b>{" "}moves until 8 AM on game day.</span></> : <>Lines can move until 8 AM on game day, then lock in gold.</>}</p> : null}
         <ol>
@@ -144,8 +147,10 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, s
                 const entry = survivor.teams[team];
                 const picked = chip === team;
                 return (
-                  <button aria-label={name(team)} aria-pressed={picked} className={`lab-board-cell is-survivor ${picked ? "is-picked" : ""}${picked && view.mine.survivor === team ? " is-sent" : ""} ${entry.free ? "" : "is-locked"}`} disabled={!entry.free} onClick={() => { haptic(picked ? "lightTick" : "lockIn"); setChip(picked ? null : team); }} type="button">
-                    <span className="lab-board-team"><Logo team={team} />{team}</span>
+                  <button aria-label={name(team)} aria-pressed={picked} className={`lab-board-cell is-survivor ${picked ? "is-picked" : ""}${picked && view.mine.survivor === team ? " is-sent" : ""} ${entry.free ? "" : "is-locked"}`} disabled={!entry.free} onClick={() => { haptic(picked ? "lightTick" : "lockIn"); setChip(picked ? null : team); if (!picked) setTossed((at) => ({ ...at, [team]: (at[team] ?? 0) + 1 })); }} type="button">
+                    {/* Survivor on the felt (owner, 2026-11-28): each team is the pool's own poker chip, tossed when you pick it. */}
+                    <span className="lab-board-chip"><SurvivorPokerChip abbreviation={team} animate={Boolean(tossed[team])} key={`${team}-${tossed[team] ?? 0}`} official={picked && view.mine.survivor === team} selected={picked} size="slate" teamName={name(team)} unavailable={!entry.free} /></span>
+                    <span className="lab-board-team">{team}</span>
                     <span className="lab-board-used">{entry.usedWeek ? `USED WK ${entry.usedWeek}` : entry.used ? "USED" : entry.locked ? "KICKED OFF" : picked ? "YOUR PICK" : ""}</span>
                     <span aria-hidden="true" className="lab-board-trace" />
                   </button>

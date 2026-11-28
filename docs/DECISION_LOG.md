@@ -660,3 +660,7 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The owed PICK on the Big Board glows once (2.6 s) and then rests 5 s before the next glow (owner: "delayed 5 seconds between pulses").
 - Under a final score on the ticket, three or more players' names now sit side by side, as many to a line as fit, instead of one per line (owner: "we can be more space efficient"). Pictured: `clubhouse-ticket-many-pickers-phone-390.png`.
 - On a touch phone the clubhouse sheets keep no scrollbar gutter (for symmetry), so the floating scrollbar lay over the ticket's right-hand text (a pick's line). On a touch phone the sheets' scrollbar is now hidden; they still scroll under the finger. A mouse-driven screen keeps its gutter and bar. Test: the touch ticket state.
+
+### 2026-11-28 — Survivor on the ticket: green felt and the pool's poker chips
+
+The ticket's Survivor side is laid on the same green felt as the Survivor table (wood rail, soft nap), and every team is the pool's own poker chip, the one the Slate uses: tapping a team tosses its chip and picks it, a used team's chip is greyed, and the picked chip wears its stamp. The team's name and USED / KICKED OFF / YOUR PICK sit under each chip (owner). Test: "Survivor on the ticket is the green felt…".
