@@ -21,14 +21,18 @@ const MAX_SCALE = 1.2;
 const STRENGTH = 1.6;
 const ALPHA_THRESHOLD = 24;
 
+// A mark that fills little of its own box (the Cowboys' star: points and air) reads smaller than its box says, so a logo whose ink fills
+// less of its box than the typical logo counts as smaller, by the square root of the shortfall. Solid marks are unchanged.
 const files = (await readdir(directory)).filter((name) => name.endsWith(".png")).sort();
 const sizes = {};
+const coverage = {};
 for (const file of files) {
   const { data, info } = await sharp(path.join(directory, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  let minX = info.width, minY = info.height, maxX = -1, maxY = -1;
+  let minX = info.width, minY = info.height, maxX = -1, maxY = -1, inked = 0;
   for (let y = 0; y < info.height; y += 1) {
     for (let x = 0; x < info.width; x += 1) {
       if (data[(y * info.width + x) * info.channels + 3] > ALPHA_THRESHOLD) {
+        inked += 1;
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
@@ -39,10 +43,14 @@ for (const file of files) {
   const inkWidth = (maxX - minX + 1) / info.width;
   const inkHeight = (maxY - minY + 1) / info.height;
   sizes[file.replace(/\.png$/, "")] = Math.sqrt(inkWidth * inkHeight);
+  coverage[file.replace(/\.png$/, "")] = inked / ((maxX - minX + 1) * (maxY - minY + 1));
 }
+const typicalCoverage = Object.values(coverage).sort((a, b) => a - b)[Math.floor(files.length / 2)];
 
 const ordered = Object.values(sizes).sort((a, b) => a - b);
 const median = ordered[Math.floor(ordered.length / 2)];
+// after the median, so the sparse marks grow toward it and every solid mark keeps its size
+for (const team of Object.keys(sizes)) sizes[team] *= Math.sqrt(Math.min(1, coverage[team] / typicalCoverage));
 const scales = Object.fromEntries(Object.entries(sizes).map(([team, size]) => {
   const raw = (median / size) ** STRENGTH;
   return [team, Math.round(Math.min(MAX_SCALE, Math.max(MIN_SCALE, raw)) * 100) / 100];

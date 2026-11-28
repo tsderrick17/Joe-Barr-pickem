@@ -172,7 +172,7 @@
 .lab-board-final em { font-size: .72rem; font-style: normal; font-weight: 700; letter-spacing: .08em; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; text-align: right; }.lab-board-final.is-live { justify-content: flex-end; }   /* while the game is played: just who took the side */
 /* The players who took the team, each name underlined. */
 .lab-board-final em i { font-style: normal; }
-.lab-board-final em.is-stacked { display: flex; flex-direction: column; gap: 3px; }   /* three or more names: one per line, never a stray name on a second line */
+.lab-board-final em.is-stacked { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: flex-end; }   /* three or more names: side by side, as many to a line as fit (owner, 2026-11-28: not one per line) */
 .lab-board-final em.is-stacked i { display: none; }
 .lab-board-final em u { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .lab-board-cell.is-locked { background: rgb(17 17 15); }   /* a game under way or done: a shade darker, never faded, so its words and numbers stay easy to read */
@@ -464,7 +464,7 @@
 /* Your row on the Big Board is your ticket: its cells are buttons, an owed pick reads PICK in amber, and a bar under the board says so. */
 .lab-tote-mine { background: transparent; border: 0; color: inherit; cursor: pointer; display: block; font: inherit; margin: -4px; min-height: 44px; padding: 4px; text-align: inherit; width: calc(100% + 8px); }
 .lab-tote-mine:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: -2px; }
-.lab-tote-owed { animation: owed-breathe 2.6s ease-in-out infinite; border: 1px dashed rgb(255 176 46); border-radius: 3px; color: rgb(255 176 46); display: inline-block; font-family: "Courier New", monospace; font-size: .74rem; font-weight: 800; letter-spacing: .1em; padding: 3px 7px; }
+.lab-tote-owed { animation: owed-breathe 7.6s ease-in-out infinite; border: 1px dashed rgb(255 176 46); border-radius: 3px; color: rgb(255 176 46); display: inline-block; font-family: "Courier New", monospace; font-size: .74rem; font-weight: 800; letter-spacing: .1em; padding: 3px 7px; }
 .lab-tote-won { color: rgb(255 176 46); font-size: .66rem; font-weight: 800; letter-spacing: .12em; }
 /* The way to your ticket under the Big Board: a small ticket of the same card as the one at the foot of the clubhouse, its words on the
    cream and the verb on a dark stub across a notched perforation, so the way to your ticket looks the same on the board and in the room. */
@@ -773,7 +773,7 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 .lab-tote tr.is-out .lab-tote-player { color: rgba(240, 236, 226, .45); }   /* out of the race: dimmed, not crossed off */
 .lab-tote tr.is-out .lab-tote-wins, .lab-tote tr.is-out .lab-tote-logo:not(.is-l) { opacity: .5; }   /* the loss that put a player out keeps its logo in full colour */
 .lab-tote-race { color: rgb(240 236 226); font-size: .74rem; font-weight: 700; letter-spacing: .04em; margin: 0 4px 6px; }
-.lab-tote-owed-ring { animation: owed-breathe 2.6s ease-in-out infinite; border: 1.5px dashed rgb(255 176 46); border-radius: 50%; color: rgb(255 176 46); display: inline-grid; font-size: .44rem; font-weight: 900; height: 26px; letter-spacing: .04em; place-items: center; vertical-align: middle; width: 26px; }
+.lab-tote-owed-ring { animation: owed-breathe 7.6s ease-in-out infinite; border: 1.5px dashed rgb(255 176 46); border-radius: 50%; color: rgb(255 176 46); display: inline-grid; font-size: .44rem; font-weight: 900; height: 26px; letter-spacing: .04em; place-items: center; vertical-align: middle; width: 26px; }
 
 /* ---- The clubhouse on a desktop: the pop-ups use the width, stay clear of the site's bar, and the room answers the pointer ---- */
 @media (hover: hover) {
@@ -830,7 +830,8 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 @media (hover: none) and (pointer: coarse) {
   .clubhouse-page .cw-sheet-body > :is(.lab-tote, .lab-bigboard, .lab-rules) > :is(.lab-tote-data, .lab-survivor-scroll, .lab-window-scroll, .lab-rules-body),
   .clubhouse-page .cw-sheet-body > .lab-wall-table,
-  .clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { padding-right: 0; }
+  .clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { padding-right: 0; scrollbar-width: none; }   /* and with no gutter the
+     bar itself would lie over the right-hand text (owner, 2026-11-28: over a pick's line), so it is hidden; the sheet still scrolls under the finger */
   .clubhouse-page .cw-sheet-body .lab-window-scroll .lab-savebar.is-pinned { margin-right: 0; }   /* no gutter to reach into: it stops at the edge */
 }
 /* The sheets scroll up and down only: nothing in them (the pinned Save bar reaches 4px past its edges) can slide them sideways (owner, 2026-11-28). Survivor keeps its own sideways scroll for the weeks. */
@@ -1040,8 +1041,8 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 .lab-tote .lab-tote-cover .lab-lamp.is-in { box-shadow: inset 0 0 0 1px rgba(40, 24, 4, .55), 0 0 6px 1px rgba(255, 176, 60, .45); }
 .lab-tote .lab-tote-cover .lab-lamp.is-off { background: rgb(14 14 12); border-color: rgb(4 5 4); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .07); }
 .lab-tote .lab-tote-cover .lab-lamp.is-survivor.is-in { filter: drop-shadow(0 0 4px rgba(255, 176, 60, .5)); }
-/* Your PICK still owed on the board breathes: a soft gold glow every few seconds. Reduced motion keeps it still. */
-@keyframes owed-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 46, 0); } 50% { box-shadow: 0 0 0 5px rgba(255, 176, 46, .28); } }
+/* Your PICK still owed on the board breathes: one soft gold glow (2.6 s), then 5 s at rest (owner, 2026-11-28). Reduced motion keeps it still. */
+@keyframes owed-breathe { 0%, 34%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 46, 0); } 17% { box-shadow: 0 0 0 5px rgba(255, 176, 46, .28); } }
 @media (prefers-reduced-motion: reduce) { .lab-tote-owed, .lab-tote-owed-ring { animation: none; } }
 /* The ticket: a pick that is sent is filled warm gold with a gold edge; right after Submit the gold sweeps in from the left. */
 .trace-gilt .lab-board-cell.is-sent { background: linear-gradient(180deg, rgb(226 192 120), rgb(196 156 82)); border-color: var(--cw-gold); box-shadow: inset 0 1px 0 rgba(255, 244, 214, .5); }
