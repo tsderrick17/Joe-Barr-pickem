@@ -81,15 +81,18 @@ test("6 Wk windows the chart to six weeks that scroll; All fits the whole season
   await expect(plot).not.toHaveClass(/is-windowed/);
 });
 
-test("in the 6 Wk view there is no bar over the chart: dragging the graph moves the weeks and lets go on exact weeks; All has no drag", async ({ page }) => {
+test("in the 6 Wk view dragging the graph moves the weeks and lets go on exact weeks, and a scroll bar under the week names does the same; All has neither", async ({ page }) => {
   await open(page);
   await flipButton(page).click();
   await page.getByRole("group", { name: "Season half shown" }).getByRole("button", { name: "Season" }).click();
   const weeks = page.getByRole("group", { name: "Weeks shown" });
   await weeks.getByRole("button", { name: "6 Wk" }).click();
   const plot = page.locator(".season-snapshot-plot-scroll");
-  await expect(page.locator(".season-snapshot-rail"), "no bar over the chart").toHaveCount(0);
   await expect(plot).toHaveClass(/is-windowed/);
+  // The scroll bar sits under the week names, never over the chart.
+  const rail = page.locator(".season-snapshot-rail");
+  await expect(rail).toHaveCount(1);
+  expect((await rail.boundingBox())!.y, "the bar is under the week names").toBeGreaterThan((await page.locator(".season-snapshot-week-label").boundingBox())!.y);
   const scrollLeft = () => plot.evaluate((element) => element.scrollLeft);
   const step = await plot.evaluate((element) => (element.clientWidth - 20) / 6);
   // It opens on the latest six of nine weeks; a sideways drag of the graph carries the weeks with the finger.
@@ -117,6 +120,16 @@ test("in the 6 Wk view there is no bar over the chart: dragging the graph moves 
   await page.mouse.move(box.x + box.width - 10, y, { steps: 10 });
   await page.mouse.up();
   await expect.poll(scrollLeft).toBe(0);
+  // The bar's thumb sits at the start now; dragging it right by most of a week's share settles the weeks on exactly one week along.
+  const thumb = page.locator(".season-snapshot-rail-thumb");
+  await expect.poll(async () => Math.round((await thumb.boundingBox())!.x - (await rail.boundingBox())!.x)).toBeLessThanOrEqual(1);
+  const railBox = (await rail.boundingBox())!, thumbBox = (await thumb.boundingBox())!;
+  const perWeek = railBox.width * step / await plot.evaluate((element) => element.scrollWidth);
+  await page.mouse.move(thumbBox.x + thumbBox.width / 2, thumbBox.y + thumbBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(thumbBox.x + thumbBox.width / 2 + perWeek * 0.8, thumbBox.y + thumbBox.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.abs((await scrollLeft()) - step) < 2, { message: "the bar lets go on an exact week" }).toBe(true);
   // Both views draw the axis and the week numbers in exactly the same place.
   const layout = () => page.evaluate(() => ["season-snapshot-yaxis", "season-snapshot-week-label"].map((name) => {
     const rect = document.querySelector(`.${name}`)!.getBoundingClientRect();
@@ -125,6 +138,7 @@ test("in the 6 Wk view there is no bar over the chart: dragging the graph moves 
   const windowed = await layout();
   await weeks.getByRole("button", { name: "All" }).click();
   await expect(plot).not.toHaveClass(/is-windowed/);
+  await expect(rail, "All has no bar").toHaveCount(0);
   expect(await layout()).toEqual(windowed);
 });
 
