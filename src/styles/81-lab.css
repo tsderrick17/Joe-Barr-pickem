@@ -647,7 +647,7 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 .lab-bowl-gauge .bowl-score-tile.is-large .bowl-flap-half > span { font-size: 1.4rem; }
 /* The sheet's win counts: navy flaps with cream figures, like the games-left counter (the ticket's cream ink once fell on cream flaps). */
 .lab-bowl-sheet-rec .bowl-score-tile { --flap-bg: rgb(15 24 48); --flap-edge: rgba(179, 139, 77, .75); --flap-ink: rgb(240 232 214); --flap-seam: rgba(255, 255, 255, .14); }
-.lab-bowl-ticket .lab-ticket-switch.lab-ticket-action button { min-height: 30px; padding-block: 2px; }
+.lab-bowl-ticket .lab-ticket-switch.lab-ticket-action button { background: rgb(18 28 50); min-height: 30px; padding-block: 2px; }   /* a solid navy face: the ticket's linen never shows through a button (owner, 2026-11-28) */
 .lab-bowl-gauge-track { fill: none; stroke-linecap: round; stroke-width: 5; stroke: rgba(240, 232, 214, .12); }
 .lab-bowl-gauge-bezel { fill: none; stroke: rgba(226, 182, 70, .55); stroke-width: .8; }
 .lab-bowl-gauge-bezel.is-inner { stroke: rgba(226, 182, 70, .22); stroke-width: .6; }

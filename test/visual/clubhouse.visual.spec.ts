@@ -929,6 +929,25 @@ test("on the Bowl Sheet an up-and-down scroll comes to rest on a whole row, as a
   expect(await scroller.evaluate((node) => node.scrollTop), "and it did scroll").toBeGreaterThan(rowHeight * 2);
 });
 
+test("the Bowl Sheet always ends on a whole row: no name is ever cut in half at its foot, at any screen height", async ({ page }) => {
+  const read = bowlRead();
+  read.standings = [...read.standings, ...Array.from({ length: 16 }, (_, index) => ({ playerId: `x${index}`, playerName: `Player ${index + 1}`, wins: 0, losses: 1 }))];
+  for (const size of [{ width: 390, height: 844 }, { width: 390, height: 700 }, { width: 375, height: 667 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(size);
+    await openClubhouse(page, { at: "/clubhouse#bowl", bowl: read, size });
+    const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-ticket");
+    await ticket.getByRole("button", { name: "Sheet", exact: true }).click({ timeout: 30_000 });
+    const scroller = ticket.locator(".lab-bowl-sheet-scroll");
+    await expect(ticket.locator(".lab-bowl-sheet tbody tr")).toHaveCount(18);
+    // The rows' share of the Sheet's height, in rows: a whole number.
+    await expect.poll(() => scroller.evaluate((node) => {
+      const head = node.querySelector("thead")!.getBoundingClientRect().height, row = node.querySelector("tbody tr")!.getBoundingClientRect().height;
+      const inside = node.clientHeight - parseFloat(getComputedStyle(node).paddingBottom) - head;
+      return Math.abs(inside / row - Math.round(inside / row));
+    }), { message: `whole rows at ${size.width}x${size.height}` }).toBeLessThan(0.03);
+  }
+});
+
 test("the Bowl tiebreaker sits in the title game's own box, and saving without it reminds you", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
   const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-ticket");
