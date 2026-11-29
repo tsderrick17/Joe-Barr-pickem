@@ -71,7 +71,7 @@
 .lab-room-dots { display: flex; gap: 4px; }
 .lab-room-dots i { background: rgba(255, 176, 46, .3); border-radius: 50%; height: 6px; width: 6px; }
 .lab-room-dots i.is-on { background: rgb(255 176 46); box-shadow: 0 0 4px rgb(255 176 46); }
-.lab-room-live-light { display: inline-block; margin-right: 5px; vertical-align: 1px; animation: room-live 1.6s ease-in-out infinite; background: rgb(225 60 50); border-radius: 50%; box-shadow: 0 0 5px rgb(225 60 50); height: 7px; width: 7px; }
+.lab-room-live-light { display: inline-block; margin-right: 5px; vertical-align: calc(.3em - 3.5px); animation: room-live 1.6s ease-in-out infinite; background: rgb(225 60 50); border-radius: 50%; box-shadow: 0 0 5px rgb(225 60 50); height: 7px; width: 7px; }
 @keyframes room-live { 50% { opacity: .35; } }
 .lab-room-screen.is-board ol { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .lab-roll { height: 131px; margin: 3px 8px 0; overflow: hidden; }   /* five rows and a little to spare, the board no taller than that (owner, 2026-11-29: no black under the last row) */
@@ -82,7 +82,8 @@
 .lab-room-screen.is-board li em { font-size: 14px; font-style: normal; letter-spacing: .02em; text-align: right; }
 .lab-room-screen.is-board li em.is-up { color: rgb(95 211 154); }
 .lab-room-screen.is-board li em.is-down { color: rgb(217 88 74); }
-.lab-room-screen.is-board li i { align-self: center; background: rgba(255, 176, 46, .12); border: 1px solid rgba(255, 176, 46, .45); border-radius: 2px; box-sizing: border-box; color: rgb(255 176 46); display: grid; font-size: 14px; font-style: normal; height: 18px; justify-self: stretch; line-height: 1; place-items: center; }
+.lab-room-screen.is-board li i { align-self: center; background: rgba(255, 176, 46, .12); border: 1px solid rgba(255, 176, 46, .45); border-radius: 2px; box-sizing: border-box; color: rgb(255 176 46); display: block; font-size: 14px; font-style: normal; height: 18px; justify-self: stretch; line-height: 16px; text-align: center; }
+.lab-room-screen.is-board li i small { font-size: 1.07em; }   /* the tie's T as tall as the number beside it (a Courier capital sits lower than its figures) */
 .lab-room-screen.is-board li b { color: rgb(255 176 46); text-shadow: 0 0 2px rgba(255, 150, 30, .55), 0 0 6px rgba(255, 140, 30, .18); }
 .lab-room-screen.is-spreads { display: flex; flex-direction: column; }
 .lab-room-screen.is-spreads .lab-ticker-view { flex: 1; margin: 5px 6px 1px; }   /* two rows of games, each with 4px under it */

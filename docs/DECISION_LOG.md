@@ -729,3 +729,8 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 
 - Notifications and the rule book are the same cotton paper as the ticket (owner: "the paper should match"); the old grain is gone everywhere.
 - Pinch-zoomed in on the room's boards, a tap opened the pop-up zoomed in too, far too big (owner, iPhone). Opening any clubhouse pop-up now zooms the page back out first (the page briefly limits zoom to 1, then puts its setting back, so pinching still works). Unit test: `test/unzoom.test.mjs`.
+
+### 2026-11-29 — Room boards: live dot and tie mark line up
+
+- The red LIVE dot on a lines-board card sits centred on the day and time beside it (it sat high).
+- On the standings board a tie's T is set a touch larger, so it stands as tall as the place number beside it (a Courier capital is shorter than its figures, so "T7" looked uneven; owner, iPhone).

@@ -174,7 +174,7 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
           <ol data-page={page + 1} key={page}>
             {standings.map((row, index) => (
               <li key={`${row.name}-${index}`} style={{ ["--row" as string]: index }}>
-                <i>{row.tied ? "T" : ""}{row.place}</i><span>{row.name}</span>{row.move ? <em className={row.move > 0 ? "is-up" : "is-down"}>{row.move > 0 ? "▲" : "▼"}{Math.abs(row.move)}</em> : <em />}<b>{row.wins}</b>
+                <i>{row.tied ? <small>T</small> : null}{row.place}</i><span>{row.name}</span>{row.move ? <em className={row.move > 0 ? "is-up" : "is-down"}>{row.move > 0 ? "▲" : "▼"}{Math.abs(row.move)}</em> : <em />}<b>{row.wins}</b>
               </li>
             ))}
           </ol>
