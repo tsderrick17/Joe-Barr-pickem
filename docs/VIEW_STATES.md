@@ -167,6 +167,7 @@ Shot as the chat element alone, at phone 390 and desktop 1280, day and night. Fo
 | Clubhouse ticket on a touch phone: no scrollbar gutter, the games as far from the sheet's right edge as from its left (`clubhouse-ticket-touch-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone, touch) |
 | Clubhouse ticket just after Submit: it stays open, the sent picks filled gold with dark text (`clubhouse-ticket-sent-gold-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 | Clubhouse ticket, a final with five players on one side: their names side by side, as many to a line as fit, never one per line (`clubhouse-ticket-many-pickers-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
+| The top bar's way into the clubhouse: a neon OPEN sign, lit in the clubhouse and dark on the classic site (`site-nav-neon-open-lit.png`, `site-nav-neon-open-dark.png`) | `test/visual/clubhouse.visual.spec.ts` |
 | Clubhouse Survivor table with players out: your row tinted with a gold edge, a loss a thin red slash over its logo in full colour, the weeks after a player is out blank (`clubhouse-survivor-table-out-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 | Clubhouse ticket header on a phone: your lamps on the left, the week bubble exactly where and as big as the Big Board's, no arrows (`clubhouse-ticket-swap-phone-390.png` and the bubble test) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 

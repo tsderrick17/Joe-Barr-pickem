@@ -17,36 +17,31 @@ body {
 /* Keep the theme control at the true right edge, separate from account links. */
 .site-nav-account .theme-toggle, .site-nav-account .view-switch { order: 2; }
 
-/* The Commissioner's light switch (classic site down, clubhouse up): an ivory wall plate with a rocker lever, no label. */
+/* The way into the clubhouse (owner, 2026-11-28): a little neon OPEN sign on a dark plate. In the classic site its tubes are dark, with
+   now and then the faint stutter of a sign about to catch; in the clubhouse it is lit, pink and glowing, and buzzes on as you walk in. */
 .view-switch {
-  background: linear-gradient(160deg, rgb(246 240 226), rgb(217 207 186));
-  border: 1px solid rgb(168 156 132);
+  align-items: center;
+  background: linear-gradient(180deg, rgb(34 28 32), rgb(20 16 19));
+  border: 1px solid rgb(70 58 62);
   border-radius: 5px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 rgb(14 22 26);
-  display: block;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 0 rgb(14 22 26);
+  display: flex;
   flex: none;
-  height: 2rem;
+  height: 1.9rem;
+  justify-content: center;
+  padding: 0 .4rem;
   position: relative;
-  width: 1.4rem;
 }
-.view-switch.is-small { height: 1.75rem; width: 1.25rem; }
-/* The plate's two screws. */
-.view-switch::before { background: rgb(141 131 113); border-radius: 50%; box-shadow: 0 calc(2rem - 8px) 0 rgb(141 131 113); content: ""; height: 2px; left: calc(50% - 1px); position: absolute; top: 2px; width: 2px; }
-.view-switch.is-small::before { box-shadow: 0 calc(1.75rem - 8px) 0 rgb(141 131 113); }
-.view-switch-lever {
-  background: linear-gradient(180deg, rgb(139 132 114) 0 50%, rgb(251 247 236) 50% 100%);
-  border: 1px solid rgb(141 131 113);
-  border-radius: 2px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  height: 52%;
-  left: 28%;
-  position: absolute;
-  top: 24%;
-  transition: background 160ms ease;
-  width: 44%;
-}
-.view-switch[data-on="true"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 rgb(14 22 26), 0 0 10px rgba(255, 200, 80, 0.55); }
-.view-switch[data-on="true"] .view-switch-lever { background: linear-gradient(180deg, rgb(251 247 236) 0 50%, rgb(139 132 114) 50% 100%); }
+.view-switch.is-small { height: 1.7rem; padding: 0 .3rem; }
+.view-switch-neon { animation: neon-stutter 9s steps(1, end) infinite; color: rgba(255, 150, 190, .26); font: 800 .78rem/1 Arial, sans-serif; letter-spacing: .14em; text-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
+.view-switch.is-small .view-switch-neon { font-size: .7rem; }
+.view-switch[data-on="true"] .view-switch-neon { animation: neon-on .9s steps(1, end) both; color: rgb(255 214 232); text-shadow: 0 0 2px rgb(255 120 170), 0 0 6px rgb(255 70 140), 0 0 12px rgba(255, 60, 130, .75); }
+.view-switch[data-on="true"] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 0 rgb(14 22 26), 0 0 12px rgba(255, 70, 140, .35); }
+.view-switch:hover .view-switch-neon { color: rgba(255, 170, 205, .5); }
+.view-switch[data-on="true"]:hover .view-switch-neon { color: rgb(255 228 240); }
+@keyframes neon-on { 0%, 12%, 30% { opacity: .25; } 8%, 20%, 42%, 100% { opacity: 1; } }
+@keyframes neon-stutter { 0%, 93%, 96%, 100% { color: rgba(255, 150, 190, .26); text-shadow: 0 1px 0 rgba(0, 0, 0, .6); } 94%, 97.5% { color: rgb(255 200 222); text-shadow: 0 0 4px rgb(255 70 140); } }
+@media (prefers-reduced-motion: reduce) { .view-switch-neon, .view-switch[data-on="true"] .view-switch-neon { animation: none; } }
 .view-switch:focus-visible { outline: 2px solid rgb(166 240 229); outline-offset: 2px; }
 
 /* The button never moves in the bar: hover lightens it and a press sinks it in place. */

@@ -660,3 +660,7 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The owed PICK on the Big Board glows once (2.6 s) and then rests 5 s before the next glow (owner: "delayed 5 seconds between pulses").
 - Under a final score on the ticket, three or more players' names now sit side by side, as many to a line as fit, instead of one per line (owner: "we can be more space efficient"). Pictured: `clubhouse-ticket-many-pickers-phone-390.png`.
 - On a touch phone the clubhouse sheets keep no scrollbar gutter (for symmetry), so the floating scrollbar lay over the ticket's right-hand text (a pick's line). On a touch phone the sheets' scrollbar is now hidden; they still scroll under the finger. A mouse-driven screen keeps its gutter and bar. Test: the touch ticket state.
+
+### 2026-11-28 — The way into the clubhouse is a neon OPEN sign
+
+The little light switch in the top bar (the Commissioner and the players let into the clubhouse) is now a small neon OPEN sign on a dark plate, to draw players into the clubhouse (owner chose it from four ideas): on the classic site its tubes are dark, with now and then the faint stutter of a sign about to catch; in the clubhouse it is lit pink and glowing, and buzzes on as you walk in. It is still one tap either way and remembered on the device. Reduced motion keeps it still. Pictured lit and dark (`site-nav-neon-open-lit.png`, `site-nav-neon-open-dark.png`).
