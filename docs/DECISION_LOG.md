@@ -689,3 +689,6 @@ The ticket's Survivor side is laid on the same green felt as the Survivor table 
 ### 2026-11-28 — Bowl Pool: a player who sat out sees the Sheet alone
 
 A player who opted out (or never claimed a seat) sees, once the first bowl has kicked off and entry is closed, the Bowl Pool's Sheet alone: no picks, no counts, no switch, with a line that they sat this one out and the pool opens again next December. Before the first kickoff they still see Claim your seat; next season, when the Bowl Pool opens, they can claim a seat again (owner). The Bowl Pool's read already gives every player the public sheet (picks only once their bowl has kicked off), so nothing private is shown. Test: "a player who sat the Bowl Pool out sees the Sheet alone…".
+### 2026-11-28 — Bowl Sheet rows stop on a whole name
+
+Scrolling the Bowl Sheet up and down now comes to rest with a whole row just under the header that stays at the top, the way a sideways swipe already stops on a whole bowl (owner). The Sheet scrolls both ways in its own box, so both are the browser's own snapping; the header's height (which follows the bowl names' wrapping) is measured into `--sheet-head`. Test: "on the Bowl Sheet an up-and-down scroll comes to rest on a whole row…" (fails without the snapping).

@@ -904,6 +904,31 @@ test("a player who sat the Bowl Pool out sees the Sheet alone once the first bow
   await expect(page).toHaveScreenshot("clubhouse-bowl-outsider-phone-390.png", { maxDiffPixels: 60 });
 });
 
+test("on the Bowl Sheet an up-and-down scroll comes to rest on a whole row, as a sideways swipe rests on a whole bowl", async ({ page }) => {
+  const read = bowlRead();
+  read.standings = [...read.standings, ...Array.from({ length: 16 }, (_, index) => ({ playerId: `x${index}`, playerName: `Player ${index + 1}`, wins: 0, losses: 1 }))];
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: read });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-ticket");
+  await ticket.getByRole("button", { name: "Sheet", exact: true }).click({ timeout: 30_000 });
+  const scroller = ticket.locator(".lab-bowl-sheet-scroll");
+  await expect(ticket.locator(".lab-bowl-sheet tbody tr")).toHaveCount(18);
+  // How far the nearest row's top is from the foot of the header that stays at the top.
+  const offset = () => scroller.evaluate((node) => {
+    const headFoot = node.querySelector("thead")!.getBoundingClientRect().bottom;
+    return Math.min(...[...node.querySelectorAll(".lab-bowl-sheet tbody tr")].map((row) => Math.abs(row.getBoundingClientRect().top - headFoot)));
+  });
+  const rowHeight = await ticket.locator(".lab-bowl-sheet tbody tr").first().evaluate((row) => row.getBoundingClientRect().height);
+  // A wheel turn that stops part-way into a row: the sheet settles with a whole row just under the header.
+  const box = (await scroller.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, rowHeight * 3.3);
+  // Once the scroll has come to rest (the same place twice running), a whole row sits just under the header.
+  let last = -1;
+  await expect.poll(async () => { const now = await scroller.evaluate((node) => node.scrollTop); const still = now === last; last = now; return still; }, { intervals: [250] }).toBe(true);
+  expect(await offset(), "a row rests just under the header").toBeLessThan(1.5);
+  expect(await scroller.evaluate((node) => node.scrollTop), "and it did scroll").toBeGreaterThan(rowHeight * 2);
+});
+
 test("the Bowl tiebreaker sits in the title game's own box, and saving without it reminds you", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
   const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-ticket");

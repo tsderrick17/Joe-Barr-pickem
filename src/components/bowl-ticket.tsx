@@ -218,6 +218,17 @@ function BowlSheet({ sheet }: { sheet: BowlSheetData }) {
     const held = node.querySelector<HTMLElement>("thead th.lab-bowl-sheet-game");
     if (column && held) node.scrollLeft = column.offsetLeft - held.offsetLeft;
   }, [sheet.todayIndex]);
+  // Up and down, the rows stop on a whole name the way a swipe stops on a whole bowl (owner, 2026-11-28): the stylesheet snaps the rows
+  // under the header that stays at the top, so it needs the header's height, which follows the bowl names' wrapping.
+  useLayoutEffect(() => {
+    const node = scroller.current, head = node?.querySelector("thead");
+    if (!node || !head) return;
+    const fit = () => node.style.setProperty("--sheet-head", `${Math.round(head.getBoundingClientRect().height)}px`);
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(head);
+    return () => watch.disconnect();
+  }, []);
   // The bowls clumped by day, in order: each day's label and how many bowls it has, and which columns start a day.
   const days = sheet.games.reduce<Array<{ label: string; start: number; count: number }>>((list, game, index) => {
     const last = list.at(-1);
