@@ -1676,6 +1676,17 @@ test.describe("on a touch phone", () => {
   });
 });
 
+test("on a desktop the Survivor table shows at least six weeks, and a week nobody played is plain felt", async ({ page }) => {
+  // Survivor decided in week 5: a phone shows the five weeks played, a desktop a sixth, empty column beside them.
+  await openClubhouse(page, { size: SIZES["desktop-1280"], at: "/clubhouse#survivor", homeExtra: { survivorComplete: true, survivorChampionPlayerId: "p0", survivorChampionName: "Gary", survivorRows: homeResponse("regular-out").survivorRows } });
+  const table = page.locator(".lab-survivor-scroll");
+  await expect(table.locator("thead th")).toHaveCount(2 + 6, { timeout: 30_000 });
+  await expect(table.locator("tbody tr").first().locator("td.is-blank")).toHaveCount(1);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-survivor-six-weeks-desktop-1280.png", { maxDiffPixels: 60 });
+});
+
 test("the Survivor table: your row tinted with a gold edge, a loss a thin slash over the logo, the weeks after a player is out left blank", async ({ page }) => {
   await openClubhouse(page, { homeExtra: { survivorRows: homeResponse("regular-out").survivorRows } });
   const room = page.getByRole("navigation", { name: "Clubhouse rooms" });

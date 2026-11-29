@@ -660,3 +660,12 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The owed PICK on the Big Board glows once (2.6 s) and then rests 5 s before the next glow (owner: "delayed 5 seconds between pulses").
 - Under a final score on the ticket, three or more players' names now sit side by side, as many to a line as fit, instead of one per line (owner: "we can be more space efficient"). Pictured: `clubhouse-ticket-many-pickers-phone-390.png`.
 - On a touch phone the clubhouse sheets keep no scrollbar gutter (for symmetry), so the floating scrollbar lay over the ticket's right-hand text (a pick's line). On a touch phone the sheets' scrollbar is now hidden; they still scroll under the finger. A mouse-driven screen keeps its gutter and bar. Test: the touch ticket state.
+
+### 2026-11-28 — Survivor six weeks on a desktop, plain felt for empty cells, Bowl day cloth, ticket summary tightened
+
+- On a desktop (1024 px and wider) the clubhouse Survivor table always shows at least six week columns; a phone still shows only the weeks played (and the next one while Survivor runs). Test: "on a desktop the Survivor table shows at least six weeks".
+- A Survivor cell with nothing in it (after a player is out, or a week nobody has played) is plain felt: no tile, edge or line.
+- The Bowl Pool's game-day cards are their own cloth (smooth, a shade lighter, a soft speckle, lit along the top) instead of letting the ticket's linen weave show through: the two go together without being the same (owner).
+- The ticket's crease beside the perforation is gone (owner: "isn't doing it for me"); the half-circle cuts stay.
+- The room's chalkboard drawing glows less (owner: "a bit less glowy").
+- The ticket's summary puts each label right beside its pick (PICK 1  CHI −1.5), and its note is only "Change any pick until its game kicks off."

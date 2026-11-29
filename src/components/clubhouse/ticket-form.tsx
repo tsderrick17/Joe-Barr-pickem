@@ -185,7 +185,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, s
           {lines.map((line) => <div key={line.label}><dt>{line.label}</dt><dd>{line.value ?? "—"}</dd></div>)}
         </dl>
         {problem ? <p className="lab-window-problem" role="alert">{problem}</p> : null}
-        <p className="lab-board-note">{view.playoff ? "Pick every game against the spread. Send the whole round at once, and change any pick until its game kicks off." : view.champion ? `Survivor is decided: ${view.champion} won it.` : "Tap a team to pick it; tap again to take it back. Change any pick until its game kicks off."}</p>
+        <p className="lab-board-note">{view.playoff ? "Pick every game against the spread. Send the whole round at once, and change any pick until its game kicks off." : view.champion ? `Survivor is decided: ${view.champion} won it.` : "Change any pick until its game kicks off."}</p>
       </section>
       {/* The send button rides a bar pinned to the foot of the ticket while there is something to send, so it is never a scroll away. */}
       <SaveBar changes={changes} pinned={changed || Boolean(swap)} prompt={swap ? (
