@@ -714,3 +714,4 @@ From the mock-up (owner: "Yes!!!", without the LED dots, the LPL badge or the CO
 ### 2026-11-28 — The Bowl Sheet always ends on a whole row
 
 The Bowl Sheet's height is the header and a whole number of rows, measured against the room below it on each screen (and again when the screen changes), so its foot never cuts a name in half (owner: "it should always fit the rows perfectly"). Together with the row snapping, every resting view shows only whole rows. Test: "the Bowl Sheet always ends on a whole row…" at four screen sizes (fails without the fit).
+- The Bowl ticket's Picks / Sheet buttons have a solid navy face: the ticket's linen no longer shows through the one not chosen (owner).
