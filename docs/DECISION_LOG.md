@@ -724,3 +724,8 @@ The room's standings board is cut to just the leader and five rows (no black und
 ### 2026-11-29 — The clubhouse ticket is cotton paper
 
 The owner found the ticket's grain and top-to-bottom shading looked like cheap plastic. Of four tried side by side (the grain, matte card, cotton paper, laid paper) the owner chose cotton paper: a flat cream sheet with a soft, uneven tone and a few faint flecks, no sheen. The tuck-away tab is the same paper. Notifications and the rule book keep their card stock. Screenshots: the clubhouse ticket states.
+
+### 2026-11-29 — Notifications and the rule book on cotton paper; pop-ups open unzoomed
+
+- Notifications and the rule book are the same cotton paper as the ticket (owner: "the paper should match"); the old grain is gone everywhere.
+- Pinch-zoomed in on the room's boards, a tap opened the pop-up zoomed in too, far too big (owner, iPhone). Opening any clubhouse pop-up now zooms the page back out first (the page briefly limits zoom to 1, then puts its setting back, so pinching still works). Unit test: `test/unzoom.test.mjs`.
