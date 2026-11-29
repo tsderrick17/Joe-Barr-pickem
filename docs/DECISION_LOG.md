@@ -716,3 +716,7 @@ From the mock-up (owner: "Yes!!!", without the LED dots, the LPL badge or the CO
 The Bowl Sheet's height is the header and a whole number of rows, measured against the room below it on each screen (and again when the screen changes), so its foot never cuts a name in half (owner: "it should always fit the rows perfectly"). Together with the row snapping, every resting view shows only whole rows. Test: "the Bowl Sheet always ends on a whole row…" at four screen sizes (fails without the fit).
 - The Bowl ticket's Picks / Sheet buttons have a solid navy face: the ticket's linen no longer shows through the one not chosen (owner).
 - On an iPhone the room's standings board still cut its last row and set the LEAD tag low (owner): the 21px names' line was taller than their 24–26px rows, so each row's content grew past its box (more on an iPhone). The rows' line is now as tall as the type, the tags have a fixed height centred in the row, and the rows have a little room to spare. Behavior test checks the tags are centred (in the board's own layout) and that room is left under the last row.
+
+### 2026-11-29 — The clubhouse ticket is cotton paper
+
+The owner found the ticket's grain and top-to-bottom shading looked like cheap plastic. Of four tried side by side (the grain, matte card, cotton paper, laid paper) the owner chose cotton paper: a flat cream sheet with a soft, uneven tone and a few faint flecks, no sheen. The tuck-away tab is the same paper. Notifications and the rule book keep their card stock. Screenshots: the clubhouse ticket states.
