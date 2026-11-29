@@ -669,10 +669,12 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The ticket's crease beside the perforation is gone (owner: "isn't doing it for me"); the half-circle cuts stay.
 - The room's chalkboard drawing glows less (owner: "a bit less glowy").
 - The ticket's summary puts each label right beside its pick (PICK 1  CHI −1.5), and its note is only "Change any pick until its game kicks off."
+
 ### 2026-11-28 — Season Snapshot: a scroll bar under the weeks; the chalkboard's legend and Players drop-down (trial)
 
 - The 6 Wk view has a scroll bar under the week names again (owner): its thumb is the six weeks in view along the season; drag it or press the bar and the graph follows, settling on the nearest week as a drag of the graph does. Dragging the graph still works. The regular season keeps the bar's room in All too (hidden), so the chart does not jump when the view switches.
 - On the clubhouse chalkboard (a trial, classic Pad unchanged): a legend in the chart's top right names who is drawn, with each total; the names to tick and the quick choices (Top 5, Me + Top 5, All, None) move into a Players drop-down under the chart that opens over it, so a pool of any size fits. Pressing off the list or Escape puts it away.
+
 ### 2026-11-28 — Clubhouse batch: "@" on every game, a quieter your-row, Big Board before Ticket, Save keeps your place
 
 - Every game on the clubhouse ticket keeps a narrow "@" column between away and home, phone included: it breaks the row up and says which side is at home (owner). The switches above keep their columns over the teams.
@@ -683,18 +685,23 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The constitution's Commissioner rule ends at "…handle a postponed game."
 - The ticket's paper grain is finer (an even tooth with a few long fibres); the tuck-away tab is cut from the same paper so it reads as part of the ticket; the pick lamps sit just off each logo's corner.
 - The Trophy Room's scroll bar stops where its last table does (the trailing padding is gone).
+
 ### 2026-11-28 — Survivor on the ticket: green felt and the pool's poker chips
 
 The ticket's Survivor side is laid on the same green felt as the Survivor table (wood rail, soft nap), and every team is the pool's own poker chip, the one the Slate uses: tapping a team tosses its chip and picks it, a used team's chip is greyed, and the picked chip wears its stamp. The team's name and USED / KICKED OFF / YOUR PICK sit under each chip (owner). Test: "Survivor on the ticket is the green felt…".
+
 ### 2026-11-28 — Bowl Pool: a player who sat out sees the Sheet alone
 
 A player who opted out (or never claimed a seat) sees, once the first bowl has kicked off and entry is closed, the Bowl Pool's Sheet alone: no picks, no counts, no switch, with a line that they sat this one out and the pool opens again next December. Before the first kickoff they still see Claim your seat; next season, when the Bowl Pool opens, they can claim a seat again (owner). The Bowl Pool's read already gives every player the public sheet (picks only once their bowl has kicked off), so nothing private is shown. Test: "a player who sat the Bowl Pool out sees the Sheet alone…".
+
 ### 2026-11-28 — Bowl Sheet rows stop on a whole name
 
 Scrolling the Bowl Sheet up and down now comes to rest with a whole row just under the header that stays at the top, the way a sideways swipe already stops on a whole bowl (owner). The Sheet scrolls both ways in its own box, so both are the browser's own snapping; the header's height (which follows the bowl names' wrapping) is measured into `--sheet-head`. Test: "on the Bowl Sheet an up-and-down scroll comes to rest on a whole row…" (fails without the snapping).
+
 ### 2026-11-28 — The room's back wall: screen doors onto a deck
 
 The glass wall behind the lounge is redrawn (owner: "a more thoughtfully designed window and screen entrance onto a deck"; no curtains): a pair of teak screen doors in the middle, the left one a little open, under a three-light transom; either side a shiplap knee wall with a deep sill and a divided-light window over it; all cased in white trim like the side windows. Above, the gable's glazing is white timber with two rows of muntins and a deep white header (it was dark metal). Outside, a teak deck the width of the opening with a white rail, open where the doors lead out, stepping down to the patio. Also: the sign's clear backer is barely there (its lit edge read as a grey line under the neon), palm fronds are matte (one caught the sun as a glare spot), the kentia palm stands in from the glass, and the bar is calmer at night (blue lines, shelf strips and lamps, the spot, the sign's glow and the table lamp all softer). Test renders were approved before the final render.
+
 ### 2026-11-28 — The way into the clubhouse is a neon OPEN sign
 
 The little light switch in the top bar (the Commissioner and the players let into the clubhouse) is now a small neon OPEN sign on a dark plate, to draw players into the clubhouse (owner chose it from four ideas): on the classic site its tubes are dark, with now and then the faint stutter of a sign about to catch; in the clubhouse it is lit pink and glowing, and buzzes on as you walk in. It is still one tap either way and remembered on the device. Reduced motion keeps it still. Pictured lit and dark (`site-nav-neon-open-lit.png`, `site-nav-neon-open-dark.png`).
