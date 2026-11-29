@@ -168,6 +168,7 @@ Shot as the chat element alone, at phone 390 and desktop 1280, day and night. Fo
 | Clubhouse ticket just after Submit: it stays open, the sent picks filled gold with dark text (`clubhouse-ticket-sent-gold-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 | Clubhouse ticket, a final with five players on one side: their names side by side, as many to a line as fit, never one per line (`clubhouse-ticket-many-pickers-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 | Clubhouse Season Snapshot, the Players drop-down open over the chart: every name to tick, the quick choices and the count; the legend in the chart's top right names who is drawn (`clubhouse-snapshot-picker-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
+| Clubhouse, three players level for the lead: the room's board says 3-WAY TIE and lists the three as T1; the Big Board shows them level (`clubhouse-board-tie-phone-390.png`, `clubhouse-bigboard-tie-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 | Clubhouse Survivor table with players out: your row tinted with a gold edge, a loss a thin red slash over its logo in full colour, the weeks after a player is out blank (`clubhouse-survivor-table-out-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 | Clubhouse ticket header on a phone: your lamps on the left, the week bubble exactly where and as big as the Big Board's, no arrows (`clubhouse-ticket-swap-phone-390.png` and the bubble test) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 

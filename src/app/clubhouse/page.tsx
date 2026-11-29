@@ -297,10 +297,10 @@ export default function ClubhousePage() {
   const tuckTicket = useCallback((tucked: boolean) => { haptic("tick"); writeTicketTuck(tucked); }, []);
   const popup = (...panes: Pane[]) => Boolean(shown && panes.includes(shown) && (shown === "standings" || shown === "slate" ? newBoard : true));
   const classic: "standings" | "slate" | null = shown === "standings" || shown === "slate" ? (newBoard ? null : shown) : null;
-  // The board's sheet: which pane it shows, and its switch, always all four: the Bowl Pool, Survivor, Ticket and the Big Board.
+  // The board's sheet: which pane it shows, and its switch, always all four: the Bowl Pool, Survivor, the Big Board and Ticket.
   const deck: Pane | null = shown && DECK.includes(shown) && popup(shown) && (shown === "survivor" || shown === "bowl" || view) ? shown : null;
-  // Bowl Pool, Survivor, Ticket, then the Big Board at the right.
-  const tabs: DeckTab[] = [{ pane: "bowl", label: "Bowl Pool" }, { pane: "survivor", label: "Survivor" }, ...(view ? [{ pane: "slate", label: "Ticket" }, { pane: "standings", label: "Big Board" }] : [])];
+  // Bowl Pool, Survivor, the Big Board, then your Ticket at the right (owner, 2026-11-28: Ticket and Big Board swapped).
+  const tabs: DeckTab[] = [{ pane: "bowl", label: "Bowl Pool" }, { pane: "survivor", label: "Survivor" }, ...(view ? [{ pane: "standings", label: "Big Board" }, { pane: "slate", label: "Ticket" }] : [])];
   // The Bowl Pool's read, fetched ahead once its spot is in the room, so its ticket opens already full.
   const bowlInRoom = Boolean(room?.feed.bowl);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Bowl Pool's read, as the classic page takes it

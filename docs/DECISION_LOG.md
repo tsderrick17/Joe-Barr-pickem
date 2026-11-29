@@ -673,3 +673,13 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 
 - The 6 Wk view has a scroll bar under the week names again (owner): its thumb is the six weeks in view along the season; drag it or press the bar and the graph follows, settling on the nearest week as a drag of the graph does. Dragging the graph still works. The regular season keeps the bar's room in All too (hidden), so the chart does not jump when the view switches.
 - On the clubhouse chalkboard (a trial, classic Pad unchanged): a legend in the chart's top right names who is drawn, with each total; the names to tick and the quick choices (Top 5, Me + Top 5, All, None) move into a Players drop-down under the chart that opens over it, so a pool of any size fits. Pressing off the list or Escape puts it away.
+### 2026-11-28 — Clubhouse batch: "@" on every game, a quieter your-row, Big Board before Ticket, Save keeps your place
+
+- Every game on the clubhouse ticket keeps a narrow "@" column between away and home, phone included: it breaks the row up and says which side is at home (owner). The switches above keep their columns over the teams.
+- Your row on the Big Board and Survivor is said more quietly: a faint warm tint and a fine muted-gold edge instead of the thick gold bar (owner: "less pronounced and classier").
+- The sheet's switch reads Bowl Pool / Survivor / Big Board / Ticket (Ticket and Big Board swapped, owner).
+- The Big Board's pick columns are a little narrower on a phone so a six-letter name (CONNOR) is no longer clipped; a three-way tie for the lead is pictured on the room's board (3-WAY TIE, three T1 lines) and on the Big Board.
+- Saving the Bowl Pool leaves you where you were on the ticket instead of back at the top (behavior test).
+- The constitution's Commissioner rule ends at "…handle a postponed game."
+- The ticket's paper grain is finer (an even tooth with a few long fibres); the tuck-away tab is cut from the same paper so it reads as part of the ticket; the pick lamps sit just off each logo's corner.
+- The Trophy Room's scroll bar stops where its last table does (the trailing padding is gone).
