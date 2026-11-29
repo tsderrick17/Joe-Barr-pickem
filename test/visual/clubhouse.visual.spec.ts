@@ -1230,11 +1230,32 @@ test("the chalkboard is a still chalk drawing that opens the Season Snapshot (no
   await expect(chalk).toHaveText("");   // no names, numbers or title on the board
   await page.getByRole("button", { name: "Season Snapshot", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
-  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(8);
+  // Who is drawn is named in the legend in the chart's top right; the names to tick are in the Players drop-down, closed until pressed.
+  await expect(sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem")).toHaveCount(8);
+  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(0);
   await expect(sheet.getByRole("group", { name: "Pool shown" })).toHaveCount(0);   // no Bowl side before 10 bowls are final
   await expect(page).toHaveURL(/#snapshot$/);
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("clubhouse-snapshot-phone-390.png", { maxDiffPixels: 40 });
+});
+
+test("the chalkboard's Players drop-down opens over the chart with every name to tick and the quick choices, and a name ticked off leaves the legend", async ({ page }) => {
+  await openClubhouse(page, { homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
+  await page.getByRole("button", { name: "Season Snapshot", exact: true }).click({ timeout: 30_000 });
+  const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
+  const legend = sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem");
+  await expect(legend).toHaveCount(8);
+  await sheet.getByRole("button", { name: /^Players/ }).click();
+  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(8);
+  await expect(sheet.getByRole("group", { name: "Players to show" })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-snapshot-picker-phone-390.png", { maxDiffPixels: 40 });
+  await sheet.locator(".season-snapshot-key-row").first().click();
+  await expect(legend).toHaveCount(7);
+  // Pressing anywhere off the list puts it away; the sheet stays open.
+  await sheet.locator(".season-snapshot-chart").click({ position: { x: 40, y: 40 } });
+  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(0);
+  await expect(sheet).toBeVisible();
 });
 
 test("once 10 bowls are final the Season Snapshot switches to the Bowl Pool too, a point a bowl day", async ({ page }) => {
@@ -1243,7 +1264,7 @@ test("once 10 bowls are final the Season Snapshot switches to the Bowl Pool too,
   await page.getByRole("button", { name: "Season Snapshot", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
   await sheet.getByRole("button", { name: "Bowl", exact: true }).click();
-  await expect(sheet.locator(".season-snapshot-key-row")).toHaveText([/Earls*1/, /Tylers*1/]);
+  await expect(sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem")).toHaveText([/Earl\s*1/, /Tyler\s*1/]);
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("clubhouse-snapshot-bowl-phone-390.png", { maxDiffPixels: 40 });
   // The choice is remembered on this device.

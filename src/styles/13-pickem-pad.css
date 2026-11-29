@@ -259,6 +259,11 @@ body:has(.pickem-scoreboard-ledger) .pool-chat-dock > div:not(.pool-chat) {
 .season-snapshot-plot-track { position: relative; }
 .season-snapshot-plot-track svg { display: block; max-width: none; }
 .season-snapshot-week-label { color: #536077; font: 800 10px/1 Arial, sans-serif; letter-spacing: .12em; margin: .15rem 0 0; padding-left: 30px; text-align: center; text-transform: uppercase; }
+/* The 6 Wk view's scroll bar under the week names: the thumb is the six weeks in view along the season; drag it or press the bar. */
+.season-snapshot-rail-row { margin-top: .35rem; }
+.season-snapshot-rail { background: rgb(83 96 119 / .14); border-radius: 999px; cursor: pointer; height: 8px; position: relative; touch-action: none; }
+.season-snapshot-rail-thumb { background: rgb(83 96 119 / .55); border-radius: 999px; height: 100%; position: absolute; top: 0; }
+.season-snapshot-rail:hover .season-snapshot-rail-thumb { background: rgb(83 96 119 / .75); }
 
 /* All / 6 Wk sits between the title and the flip button. */
 /* Two equal columns: both halves take the wider label's width. */

@@ -111,6 +111,38 @@ const WINDOW_WEEKS = 6;
 const KEY_MIN_REM = 6.6;
 
 /**
+ * The 6-week view's scroll bar, under the week numbers (owner, 2026-11-28): its thumb is the six weeks in view along the whole season.
+ * Drag the thumb, or press the bar, and the graph follows; let go and it settles on the nearest week, as a drag of the graph does.
+ */
+function SnapshotRail({ scroller, step, thumb }: { scroller: RefObject<HTMLDivElement | null>; step: number; thumb: RefObject<HTMLDivElement | null> }) {
+  const grab = useRef<{ x: number; left: number; scale: number } | null>(null);
+  const settle = (element: HTMLDivElement) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element.scrollTo({ behavior: reduced ? "auto" : "smooth", left: snapshotRailStop(element.scrollLeft, step, element.scrollWidth - element.clientWidth) });
+  };
+  const furthest = (element: HTMLDivElement) => element.scrollWidth - element.clientWidth;
+  return <div aria-hidden="true" className="season-snapshot-rail"
+    onLostPointerCapture={() => { const element = scroller.current; if (grab.current && element) { grab.current = null; settle(element); } }}
+    onPointerDown={(event) => {
+      const element = scroller.current, track = event.currentTarget.getBoundingClientRect();
+      if (!element || (event.pointerType === "mouse" && event.button !== 0)) return;
+      const scale = element.scrollWidth / track.width;
+      // A press off the thumb brings the thumb's middle to the finger first, then the drag carries on from there.
+      if (event.target !== thumb.current) element.scrollTo({ behavior: "instant", left: Math.min(Math.max(0, (event.clientX - track.left) * scale - element.clientWidth / 2), furthest(element)) });
+      grab.current = { x: event.clientX, left: element.scrollLeft, scale };
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }}
+    onPointerMove={(event) => {
+      const element = scroller.current;
+      if (!grab.current || !element) return;
+      element.scrollTo({ behavior: "instant", left: Math.min(Math.max(0, grab.current.left + (event.clientX - grab.current.x) * grab.current.scale), furthest(element)) });
+    }}
+    onPointerUp={(event) => event.currentTarget.releasePointerCapture(event.pointerId)}>
+    <div className="season-snapshot-rail-thumb" ref={thumb} />
+  </div>;
+}
+
+/**
  * Moving the 6-week view: drag the graph itself, sideways, and it follows the finger or mouse; let go and it settles on the nearest
  * week, so it always rests on exact weeks. A vertical swipe is left to the page (the pop-up scrolls, or pulls closed), so a flick up or
  * down never shifts the weeks. The arrow keys step a week when the graph has focus (Home and End go to the first and latest weeks).
@@ -271,10 +303,15 @@ function SnapshotChart({
   const drag = usePlotDrag(scrollRef, step, scrolls);
   const gridWindow = useRef<SVGRectElement>(null);
   const lineWindow = useRef<SVGRectElement>(null);
+  const railThumb = useRef<HTMLDivElement>(null);
   const fitWindow = () => {
-    const left = scrollRef.current?.scrollLeft ?? 0;
+    const element = scrollRef.current, left = element?.scrollLeft ?? 0;
     gridWindow.current?.setAttribute("x", String(left));
     lineWindow.current?.setAttribute("x", String(left + PLOT_LEFT));
+    if (element && railThumb.current && element.scrollWidth > 0) {
+      railThumb.current.style.left = `${(100 * left) / element.scrollWidth}%`;
+      railThumb.current.style.width = `${(100 * element.clientWidth) / element.scrollWidth}%`;
+    }
   };
   useLayoutEffect(() => {
     const element = scrollRef.current;
@@ -378,6 +415,8 @@ function SnapshotChart({
       </div>
     </div>
     <p aria-hidden="true" className="season-snapshot-week-label">{axisName ?? (byDay ? "Game day" : "Week")}</p>
+    {/* The regular season keeps the bar's room in both views (hidden in All), so the chart stays put when the view switches. */}
+    {scrolls || (!byDay && !isPlayoff) ? <div aria-hidden={!scrolls} className="season-snapshot-rail-row" style={{ paddingLeft: AXIS_WIDTH + PLOT_LEFT, paddingRight: PLOT_RIGHT, visibility: scrolls ? undefined : "hidden" }}>{scrolls ? <SnapshotRail scroller={scrollRef} step={step} thumb={railThumb} /> : <div className="season-snapshot-rail" />}</div> : null}
   </section>;
 }
 
@@ -404,6 +443,16 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
     return new Set(standings.map((player) => player.id).filter((id) => !shown.has(id)));
   });
   const [hoverId, setHoverId] = useState<string | null>(null);
+  // The chalkboard picks its players from a drop-down list (owner, 2026-11-28), so a pool of any size fits; a legend names who is drawn.
+  const [picking, setPicking] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!picking) return;
+    const away = (event: PointerEvent) => { if (!pickerRef.current?.contains(event.target as Node)) setPicking(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") { event.stopPropagation(); setPicking(false); } };
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", escape, true);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", escape, true); };
+  }, [picking]);
 
   // Colors follow the person, never their rank or who is visible.
   const colors = snapshotColors(standings, snapshot.colorOrder, chalk);
@@ -463,7 +512,38 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
         ? <SnapshotChart baseline={playoffBaseline} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff onHover={setHoverId} players={visible} showTitle={false} title="Playoffs" weeks={snapshot.playoffs} />
         : <SnapshotChart baseline={{}} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} />}
     </div>
-    <div aria-label="Players shown on the chart" className="season-snapshot-key" ref={keyRef} style={keyColumns ? { "--key-columns": keyColumns } as CSSProperties : undefined}>
+    {chalk ? <>
+      <ol aria-label="Players drawn" className="season-snapshot-legend">
+        {keyRows.filter(({ player }) => !hidden.has(player.id)).map(({ player, total }) => <li className={hoverId && hoverId !== player.id ? "is-dim" : undefined} key={player.id} onMouseEnter={() => setHoverId(player.id)} onMouseLeave={() => setHoverId(null)}>
+          <span aria-hidden="true" className="season-snapshot-swatch" style={{ backgroundColor: colors.get(player.id) }} />
+          <span className="season-snapshot-key-name">{player.firstName}</span><strong>{total}</strong>
+        </li>)}
+      </ol>
+      <div className="season-snapshot-picker" ref={pickerRef}>
+        <button aria-expanded={picking} className="season-snapshot-picker-button" onClick={() => setPicking((open) => !open)} type="button">
+          Players <span>{visible.length} of {standings.length}</span><span aria-hidden="true" className="season-snapshot-picker-caret">▾</span>
+        </button>
+        {picking ? <div className="season-snapshot-picker-list">
+          <div aria-label="Players shown on the chart" className="season-snapshot-key" ref={keyRef} style={keyColumns ? { "--key-columns": keyColumns } as CSSProperties : undefined}>
+            {keyRows.map(({ player, total }) => {
+              const shown = !hidden.has(player.id);
+              return <button aria-label={`${player.firstName}, ${total} wins. ${shown ? "Shown; press to hide" : "Hidden; press to show"}`} aria-pressed={shown} className={`season-snapshot-key-row ${shown ? "" : "is-hidden"}`} key={player.id} onBlur={() => setHoverId(null)} onClick={() => toggle(player.id)} onFocus={() => shown && setHoverId(player.id)} onMouseEnter={() => shown && setHoverId(player.id)} onMouseLeave={() => setHoverId(null)} type="button">
+                <span aria-hidden="true" className="season-snapshot-swatch" style={{ backgroundColor: colors.get(player.id) }} />
+                <span className="season-snapshot-key-name">{player.firstName}</span><strong>{total}</strong>
+              </button>;
+            })}
+            <div aria-label="Players to show" className="season-snapshot-presets" role="group">
+              {presets.map(({ key, label }) => {
+                const shown = snapshotPreset(key, keyRows.map(({ player }) => player.id), viewerId, chartTotals);
+                const on = shown.size === visible.length && visible.every((player) => shown.has(player.id));
+                return <button aria-pressed={on} className="season-snapshot-show-all" key={key} onClick={() => chooseHidden(new Set(standings.map((player) => player.id).filter((id) => !shown.has(id))))} type="button">{label}</button>;
+              })}
+              <span className="season-snapshot-count">{visible.length} of {standings.length} shown</span>
+            </div>
+          </div>
+        </div> : null}
+      </div>
+    </> : <div aria-label="Players shown on the chart" className="season-snapshot-key" ref={keyRef} style={keyColumns ? { "--key-columns": keyColumns } as CSSProperties : undefined}>
       {keyRows.map(({ player, total }) => {
         const shown = !hidden.has(player.id);
         return <button aria-label={`${player.firstName}, ${total} wins. ${shown ? "Shown; press to hide" : "Hidden; press to show"}`} aria-pressed={shown} className={`season-snapshot-key-row ${shown ? "" : "is-hidden"}`} key={player.id} onBlur={() => setHoverId(null)} onClick={() => toggle(player.id)} onFocus={() => shown && setHoverId(player.id)} onMouseEnter={() => shown && setHoverId(player.id)} onMouseLeave={() => setHoverId(null)} type="button">
@@ -479,7 +559,7 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
         })}
         <span className="season-snapshot-count">{visible.length} of {standings.length} shown</span>
       </div>
-    </div>
+    </div>}
   </div>;
 }
 
