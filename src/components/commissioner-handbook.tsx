@@ -76,7 +76,7 @@ export const POOL_CONSTITUTION: Array<{ part: string; articles: Array<{ title: s
         "Reminders go out Sunday at 11:00 AM and 3:00 PM Eastern and before the Sunday and Monday night games, only if you still have a pick to make. The weekly recap arrives Tuesday morning.",
       ] },
       { title: "Article X · The Commissioner", clauses: [
-        "The Commissioner plays by the same rules as everyone else, and can fix a wrong score or handle a postponed game but can never make or change your pick.",
+        "The Commissioner plays by the same rules as everyone else, and can fix a wrong score or handle a postponed game.",
         "Every change the Commissioner makes is kept on the record.",
       ] },
     ],

@@ -390,7 +390,7 @@ for (const [phase, homeExtra, table] of [
     }
     await room.getByRole("button", { name: "The Big Board", exact: true }).click();
     const tabs = page.getByRole("dialog", { name: "The Big Board" }).getByRole("navigation", { name: "Board" });
-    await expect(tabs.getByRole("button")).toHaveText(["Bowl Pool", "Survivor", "Ticket", "Big Board"], { timeout: 30_000 });
+    await expect(tabs.getByRole("button")).toHaveText(["Bowl Pool", "Survivor", "Big Board", "Ticket"], { timeout: 30_000 });
   });
 }
 
@@ -537,6 +537,23 @@ test("the Big Board's week is a button: choosing another week shows that week's 
   await expect(board.locator(".lab-tote-ticket")).toBeVisible();
 });
 
+test("Survivor on the ticket is the green felt with every team as its poker chip: a used team greyed, and a tap tosses the chip and picks it", async ({ page }) => {
+  await openClubhouse(page, { scenarios: ["upcoming-unpicked"], at: "/clubhouse#slate" });
+  const ticket = page.getByRole("dialog", { name: "Your ticket" });
+  await ticket.getByRole("group", { name: "What to pick" }).getByRole("button", { name: /^Survivor/ }).click({ timeout: 30_000 });
+  const felt = ticket.locator(".lab-window-part.is-felt");
+  await expect(felt).toBeVisible();
+  const chips = felt.locator(".lab-board-cell.is-survivor .survivor-poker-chip");
+  await expect(chips.first()).toBeVisible();
+  expect(await chips.count()).toBe(await felt.locator(".lab-board-cell.is-survivor").count());
+  const open = felt.locator(".lab-board-cell.is-survivor:not([disabled])").first();
+  await open.click();
+  await expect(open).toHaveAttribute("aria-pressed", "true");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-ticket-survivor-felt-phone-390.png", { maxDiffPixels: 60 });
+});
+
 test("the ticket has the Slate's All games / Pool action switch, kept on the player's profile", async ({ page }) => {
   // The first two games are over with nobody's pick in them: Pool action leaves them out.
   const emptied = (response: BoardRead) => ({ ...response, games: response.games.map((game, index) => (index < 2 ? { ...game, awayPickers: [], homePickers: [] } : game)) });
@@ -609,7 +626,7 @@ test("the Survivor pop-up wears the Big Board's housing, under the board's switc
   await expect(popup.locator(".survivor-ledger")).toHaveCount(0);   // not the classic ledger
   // The board's switch: Survivor is the lit one here, and Big Board and Ticket are the ways across.
   await expect(popup.locator(".club-deck-tabs [aria-current=page]")).toHaveText("Survivor");
-  await expect(popup.locator(".club-deck-tabs > *")).toHaveText(["Bowl Pool", "Survivor", "Ticket", "Big Board"]);
+  await expect(popup.locator(".club-deck-tabs > *")).toHaveText(["Bowl Pool", "Survivor", "Big Board", "Ticket"]);
   // A player who is out is dimmed (never crossed off), their lost week is the red ring, and the players still in say IN.
   await expect(popup.locator("tbody tr.is-out").first()).toBeVisible();
   expect(await popup.locator("tbody tr.is-out").first().locator("th").evaluate((cell) => getComputedStyle(cell).textDecorationLine)).toBe("none");
@@ -858,13 +875,58 @@ test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the s
   // Pick the open bowl, set the tiebreaker, save: only open bowls are sent, as the classic page sends them.
   await ticket.getByRole("button", { name: "Arizona -2.5" }).click();
   await ticket.getByRole("textbox", { name: /Tiebreaker/ }).fill("47");
+  // Saving leaves you where you are on the ticket, never back at the top.
+  const scroller = ticket.locator(".lab-window-scroll");
+  const before = await scroller.evaluate((node) => node.scrollTop);
+  expect(before, "scrolled down to the tiebreaker").toBeGreaterThan(0);
   await ticket.getByRole("button", { name: "Save picks" }).click();
   await expect.poll(() => sent.length).toBe(1);
+  await expect.poll(() => page.locator(".lab-bowl-ticket .lab-window-scroll").evaluate((node) => node.scrollTop)).toBeGreaterThan(before - 4);
   expect(sent[0]).toEqual({ optedIn: true, championshipTotalGuess: 47, selections: [{ gameId: "g3", teamId: "h3", side: "favorite" }, { gameId: "g4", teamId: "a4", side: "underdog" }] });
   // The standings are the Sheet's first column, so there is no separate Standings tab.
   await expect(ticket.getByRole("button", { name: "Standings", exact: true })).toHaveCount(0);
   await ticket.getByRole("button", { name: "Sheet", exact: true }).click();
   await expect(ticket.locator(".lab-bowl-sheet tbody tr.is-you")).toContainText("Tyler");
+});
+
+test("a player who sat the Bowl Pool out sees the Sheet alone once the first bowl has kicked off: no picks, no counts, no seat to claim", async ({ page }) => {
+  const read = { ...bowlRead(false), entryOpen: false };
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: read });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-ticket");
+  await expect(ticket).toBeVisible({ timeout: 30_000 });
+  await expect(ticket.locator(".lab-bowl-sheet")).toBeVisible();
+  await expect(ticket.getByText(/You sat this one out/)).toBeVisible();
+  await expect(ticket.getByRole("group", { name: "Bowl Pool view" })).toHaveCount(0);
+  await expect(ticket.locator(".lab-bowl-counts")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Claim your seat/ })).toHaveCount(0);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-bowl-outsider-phone-390.png", { maxDiffPixels: 60 });
+});
+
+test("on the Bowl Sheet an up-and-down scroll comes to rest on a whole row, as a sideways swipe rests on a whole bowl", async ({ page }) => {
+  const read = bowlRead();
+  read.standings = [...read.standings, ...Array.from({ length: 16 }, (_, index) => ({ playerId: `x${index}`, playerName: `Player ${index + 1}`, wins: 0, losses: 1 }))];
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: read });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-ticket");
+  await ticket.getByRole("button", { name: "Sheet", exact: true }).click({ timeout: 30_000 });
+  const scroller = ticket.locator(".lab-bowl-sheet-scroll");
+  await expect(ticket.locator(".lab-bowl-sheet tbody tr")).toHaveCount(18);
+  // How far the nearest row's top is from the foot of the header that stays at the top.
+  const offset = () => scroller.evaluate((node) => {
+    const headFoot = node.querySelector("thead")!.getBoundingClientRect().bottom;
+    return Math.min(...[...node.querySelectorAll(".lab-bowl-sheet tbody tr")].map((row) => Math.abs(row.getBoundingClientRect().top - headFoot)));
+  });
+  const rowHeight = await ticket.locator(".lab-bowl-sheet tbody tr").first().evaluate((row) => row.getBoundingClientRect().height);
+  // A wheel turn that stops part-way into a row: the sheet settles with a whole row just under the header.
+  const box = (await scroller.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, rowHeight * 3.3);
+  // Once the scroll has come to rest (the same place twice running), a whole row sits just under the header.
+  let last = -1;
+  await expect.poll(async () => { const now = await scroller.evaluate((node) => node.scrollTop); const still = now === last; last = now; return still; }, { intervals: [250] }).toBe(true);
+  expect(await offset(), "a row rests just under the header").toBeLessThan(1.5);
+  expect(await scroller.evaluate((node) => node.scrollTop), "and it did scroll").toBeGreaterThan(rowHeight * 2);
 });
 
 test("the Bowl tiebreaker sits in the title game's own box, and saving without it reminds you", async ({ page }) => {
@@ -1195,6 +1257,23 @@ test("the room's Big Board keeps the leader on its top line and turns a page of 
   await expect(board.locator("header")).toContainText("1/2");
 });
 
+test("three players level at the top: the room's board says a 3-way tie on its top line and lists all three as T1, and the Big Board shows them level", async ({ page }) => {
+  const home = homeResponse("regular-in");
+  const top = Math.max(...home.rows.map((row: { wins: number }) => row.wins));
+  const rows = home.rows.map((row: { wins: number }, index: number) => (index < 3 ? { ...row, wins: top } : row));
+  await openClubhouse(page, { homeExtra: { rows } });
+  const board = page.locator(".lab-room-screen.is-board");
+  await expect(board.locator(".lab-room-leader")).toContainText("3-WAY TIE", { timeout: 30_000 });
+  await expect(board.locator("li i").filter({ hasText: /^T1$/ })).toHaveCount(3);
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await expect(board).toHaveScreenshot("clubhouse-board-tie-phone-390.png", { maxDiffPixels: 80 });
+  await page.goto("/clubhouse#standings");
+  const sheet = page.locator(".lab-tote:not(.lab-survivor-tote)").first();
+  await expect(sheet.locator("tbody tr").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(sheet).toHaveScreenshot("clubhouse-bigboard-tie-phone-390.png", { maxDiffPixels: 60 });
+});
+
 test("the room's games board stands two games wide and shifts up a row every 7 seconds", async ({ page }) => {
   await openClubhouse(page);
   const ticker = page.locator(".lab-ticker");
@@ -1230,11 +1309,32 @@ test("the chalkboard is a still chalk drawing that opens the Season Snapshot (no
   await expect(chalk).toHaveText("");   // no names, numbers or title on the board
   await page.getByRole("button", { name: "Season Snapshot", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
-  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(8);
+  // Who is drawn is named in the legend in the chart's top right; the names to tick are in the Players drop-down, closed until pressed.
+  await expect(sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem")).toHaveCount(8);
+  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(0);
   await expect(sheet.getByRole("group", { name: "Pool shown" })).toHaveCount(0);   // no Bowl side before 10 bowls are final
   await expect(page).toHaveURL(/#snapshot$/);
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("clubhouse-snapshot-phone-390.png", { maxDiffPixels: 40 });
+});
+
+test("the chalkboard's Players drop-down opens over the chart with every name to tick and the quick choices, and a name ticked off leaves the legend", async ({ page }) => {
+  await openClubhouse(page, { homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
+  await page.getByRole("button", { name: "Season Snapshot", exact: true }).click({ timeout: 30_000 });
+  const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
+  const legend = sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem");
+  await expect(legend).toHaveCount(8);
+  await sheet.getByRole("button", { name: /^Players/ }).click();
+  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(8);
+  await expect(sheet.getByRole("group", { name: "Players to show" })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-snapshot-picker-phone-390.png", { maxDiffPixels: 40 });
+  await sheet.locator(".season-snapshot-key-row").first().click();
+  await expect(legend).toHaveCount(7);
+  // Pressing anywhere off the list puts it away; the sheet stays open.
+  await sheet.locator(".season-snapshot-chart").click({ position: { x: 40, y: 40 } });
+  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(0);
+  await expect(sheet).toBeVisible();
 });
 
 test("once 10 bowls are final the Season Snapshot switches to the Bowl Pool too, a point a bowl day", async ({ page }) => {
@@ -1243,7 +1343,7 @@ test("once 10 bowls are final the Season Snapshot switches to the Bowl Pool too,
   await page.getByRole("button", { name: "Season Snapshot", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
   await sheet.getByRole("button", { name: "Bowl", exact: true }).click();
-  await expect(sheet.locator(".season-snapshot-key-row")).toHaveText([/Earls*1/, /Tylers*1/]);
+  await expect(sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem")).toHaveText([/Earl\s*1/, /Tyler\s*1/]);
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("clubhouse-snapshot-bowl-phone-390.png", { maxDiffPixels: 40 });
   // The choice is remembered on this device.
@@ -1277,6 +1377,22 @@ test("every pop-up scrolls only its data, under a heading that stands still, on 
       return scrolling.length === 1 && scrolling[0].includes(scroller) ? "data only" : JSON.stringify(scrolling);
     }, { message: `${at} at ${size.width}px`, timeout: 20_000 }).toBe("data only");
   }
+});
+
+test("the way into the clubhouse is a neon OPEN sign: lit in the clubhouse, dark on the classic site", async ({ page }) => {
+  await openClubhouse(page);
+  const sign = page.locator(".view-switch:visible");
+  await expect(sign).toHaveText("OPEN", { timeout: 30_000 });
+  await expect(sign).toHaveAttribute("data-on", "true");
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await expect(sign).toHaveScreenshot("site-nav-neon-open-lit.png", { maxDiffPixels: 10 });
+  await sign.click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/clubhouse"), { timeout: 30_000 });
+  const dark = page.locator(".view-switch:visible");
+  await expect(dark).toHaveAttribute("data-on", "false");
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.mouse.move(0, 400);
+  await expect(dark).toHaveScreenshot("site-nav-neon-open-dark.png", { maxDiffPixels: 10 });
 });
 
 test("the top bar holds still when day and night flip and when the switch goes between the clubhouse and the classic site", async ({ page }) => {

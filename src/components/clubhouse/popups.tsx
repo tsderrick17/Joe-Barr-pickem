@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BowlClaimSeat } from "@/components/bowl-pool-marks";
 import { BowlTicketCard } from "@/components/bowl-ticket";
 import ForfeitPanel from "@/components/forfeit-panel";
@@ -215,6 +215,15 @@ export function BowlPopup({ viewerPlayerId, onDirty }: { viewerPlayerId: string 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Bowl Pool's read, as the classic page takes it
   const [payload, setPayload] = useState<any>(lastBowlRead);
   const [reads, setReads] = useState(0);
+  // Saving reads the pool again and redraws the ticket; where you were on it is kept, so Save leaves you where you are (owner, 2026-11-28)
+  // instead of back at the top.
+  const keepPlace = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (keepPlace.current === null) return;
+    const scroller = document.querySelector<HTMLElement>(".lab-bowl-ticket .lab-window-scroll");
+    if (scroller) scroller.scrollTop = keepPlace.current;
+    keepPlace.current = null;
+  }, [reads]);
   const [message, setMessage] = useState("");
   const [claiming, setClaiming] = useState(false);
 
@@ -271,6 +280,7 @@ export function BowlPopup({ viewerPlayerId, onDirty }: { viewerPlayerId: string 
       await send({ optedIn: true, selections, championshipTotalGuess: guess.trim() === "" ? null : Number(guess) });
       haptic("success");
       setSavedAt(savedTime());
+      keepPlace.current = document.querySelector<HTMLElement>(".lab-bowl-ticket .lab-window-scroll")?.scrollTop ?? null;
       load();
     } catch (reason) {
       if (reason instanceof SessionUnavailableError) { window.location.replace("/login"); return ""; }
@@ -298,7 +308,9 @@ export function BowlPopup({ viewerPlayerId, onDirty }: { viewerPlayerId: string 
   if (!view.optedIn) {
     return view.entryOpen
       ? <div className="club-bowl-claim"><BowlClaimSeat busy={claiming} onClaim={() => void claim()} /></div>
-      : <p className="lab-board-note">Bowl Pool entry closed at the first kickoff. Check back next year.</p>;
+      // Sat out, and entry has closed (owner, 2026-11-28): the Sheet alone, from the first kickoff, to follow the pool; a seat comes again
+      // next year, when the Bowl Pool opens.
+      : view.sheet ? <BowlTicketCard onSave={() => undefined} outsider view={view} /> : <p className="lab-board-note">Bowl Pool entry closed at the first kickoff. Check back next year.</p>;
   }
   return <BowlTicketCard key={reads} onDirty={onDirty} onOptOut={() => void optOut()} onSave={save} savedAt={savedAt} view={view} />;
 }
