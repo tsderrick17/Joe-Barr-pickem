@@ -75,13 +75,13 @@
 @keyframes room-live { 50% { opacity: .35; } }
 .lab-room-screen.is-board ol { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .lab-roll { height: 130px; margin: 3px 8px 0; overflow: hidden; }
-.lab-room-screen.is-board li { align-items: center; animation: room-row-in .45s cubic-bezier(.3, .1, .2, 1) calc(var(--row, 0) * 60ms) both; background: rgba(255, 255, 255, .04); border-radius: 2px; display: grid; font-size: 21px; gap: 10px; grid-template-columns: 40px 1fr 40px auto; height: 24px; padding: 0 10px; transform-origin: 50% 0; }
+.lab-room-screen.is-board li { align-items: center; animation: room-row-in .45s cubic-bezier(.3, .1, .2, 1) calc(var(--row, 0) * 60ms) both; background: rgba(255, 255, 255, .04); border-radius: 2px; display: grid; font-size: 21px; gap: 10px; grid-template-columns: 58px 1fr 40px auto; height: 24px; padding: 0 10px; transform-origin: 50% 0; }   /* the rank column as wide as the leader's tag, so every name starts in one line (owner, 2026-11-28) */
 @keyframes room-row-in { from { opacity: 0; transform: rotateX(-80deg); } }
 @media (prefers-reduced-motion: reduce) { .lab-room-screen.is-board li, .lab-room-live-light { animation: none; } }
 .lab-room-screen.is-board li em { font-size: 14px; font-style: normal; letter-spacing: .02em; text-align: right; }
 .lab-room-screen.is-board li em.is-up { color: rgb(95 211 154); }
 .lab-room-screen.is-board li em.is-down { color: rgb(217 88 74); }
-.lab-room-screen.is-board li i { background: rgba(255, 176, 46, .12); border: 1px solid rgba(255, 176, 46, .45); border-radius: 2px; color: rgb(255 176 46); font-size: 14px; font-style: normal; line-height: 18px; text-align: center; }
+.lab-room-screen.is-board li i { justify-self: start; width: 40px; background: rgba(255, 176, 46, .12); border: 1px solid rgba(255, 176, 46, .45); border-radius: 2px; color: rgb(255 176 46); font-size: 14px; font-style: normal; line-height: 18px; text-align: center; }
 .lab-room-screen.is-board li b { color: rgb(255 176 46); text-shadow: 0 0 2px rgba(255, 150, 30, .55), 0 0 6px rgba(255, 140, 30, .18); }
 .lab-room-screen.is-spreads { display: flex; flex-direction: column; }
 .lab-room-screen.is-spreads header { padding-block: 2px; }
@@ -526,8 +526,8 @@
 .lab-ticket-switch.lab-ticket-action button { min-height: 32px; }
 .lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action button { border: 0; border-radius: 0; font-size: .66rem; letter-spacing: 0; padding: 2px 2px; white-space: nowrap; }
 .lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action button + button { box-shadow: inset 1px 0 0 rgba(201, 164, 95, .6); }   /* the divider drawn inside, so the two halves stay the same width whatever the switch's width */
-.lab-room-leader { align-items: center; background: linear-gradient(90deg, rgba(201, 164, 95, .32), rgba(201, 164, 95, .08)); border-bottom: 1px solid rgba(240, 180, 41, .45); color: rgb(255 214 120); display: grid; font-size: 21px; gap: 10px; grid-template-columns: auto 1fr auto; height: 26px; margin: 3px 8px 0; padding: 0 10px; }
-.lab-room-leader i { background: var(--cw-gold); border-radius: 2px; color: rgb(20 16 10); font: 900 10px/1 Arial, sans-serif; font-style: normal; letter-spacing: .1em; padding: 4px 3px; text-align: center; }
+.lab-room-leader { align-items: center; background: linear-gradient(90deg, rgba(201, 164, 95, .32), rgba(201, 164, 95, .08)); border-bottom: 1px solid rgba(240, 180, 41, .45); color: rgb(255 214 120); display: grid; font-size: 21px; gap: 10px; grid-template-columns: 58px 1fr auto; height: 26px; margin: 3px 8px 0; padding: 0 10px; }
+.lab-room-leader i { justify-self: start; background: var(--cw-gold); border-radius: 2px; color: rgb(20 16 10); font: 900 10px/1 Arial, sans-serif; font-style: normal; letter-spacing: .1em; padding: 4px 3px; text-align: center; }
 .lab-room-leader span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lab-room-leader b { color: rgb(255 176 46); text-shadow: 0 0 2px rgba(255, 150, 30, .55), 0 0 6px rgba(255, 140, 30, .18); }
 .lab-roll ol { align-content: space-evenly; height: 100%; }

@@ -1253,6 +1253,9 @@ test("the room's Big Board keeps the leader on its top line and turns a page of 
   await page.clock.runFor(1_000);
   await expect(board.locator("header")).toContainText("2/2");
   await expect(board.locator(".lab-room-leader")).toHaveText(leader!);
+  // The leader's name starts where every other name on the board does.
+  const starts = await board.evaluate((node) => [node.querySelector(".lab-room-leader span")!, ...node.querySelectorAll("li > span")].map((name) => Math.round(name.getBoundingClientRect().left)));
+  expect(new Set(starts).size, "one left edge for every name").toBe(1);
   await page.clock.runFor(8_000);
   await expect(board.locator("header")).toContainText("1/2");
 });
