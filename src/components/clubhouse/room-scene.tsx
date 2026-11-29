@@ -167,7 +167,7 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
         {/* One family of video board (owner, 2026-11-28): a gold band across the top (the board's name, the week, a dot a page), the
             leader on a gold slab, each page turning over a row at a time. */}
         <header><b>PICK’EM</b><span>{feed.week.toUpperCase()}<span className="lab-room-dots">{Array.from({ length: pages }, (_, at) => <i className={at === page ? "is-on" : undefined} key={at} />)}</span><span className="sr-only">{page + 1}/{pages}</span></span></header>
-        {leaders.length ? <p className="lab-room-leader"><i>{leaders.length === 1 ? "LEADER" : "TIED"}</i><span>{leaders.length === 1 ? leaders[0].name : `${leaders.length}-WAY TIE`}</span><b>{leaders[0].wins}</b></p> : null}
+        {leaders.length ? <p className="lab-room-leader"><i>{leaders.length === 1 ? "LEAD" : "TIED"}</i><span>{leaders.length === 1 ? leaders[0].name : `${leaders.length}-WAY TIE`}</span><b>{leaders[0].wins}</b></p> : null}
         <div className="lab-roll">
           <ol data-page={page + 1} key={page}>
             {standings.map((row, index) => (
