@@ -146,6 +146,9 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
   }, [pages]);
   const standings = board[page % pages] ?? [];
   const games = feed.games;
+  // A game under way (kicked off, not yet final) puts a red LIVE light in the lines board's band.
+  const [now] = useState(() => Date.now());
+  const live = games.some((game) => game.at !== undefined && game.at <= now && !game.final);
   // The games stand two wide, so two whole games are always up. Every 7 seconds the board shifts up one row, like a slot machine or the
   // ticker along the bottom of ESPN; the first row is repeated at the foot so the last shift runs on into the first with no jump.
   const rowCount = Math.ceil(games.length / 2);
@@ -161,12 +164,14 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
     <div aria-hidden="true" className="lab-room-live">
       <Screen box={frame} className={`is-chalk${night ? " is-night" : ""}`} corners={picture.screens?.chalkboard} h={152} w={240}><ChalkSketch /></Screen>
       <Screen box={frame} className="is-board" corners={picture.screens?.board} h={206} w={288}>
-        <header><b>PICK’EM</b><span>{feed.week.toUpperCase()} · {page + 1}/{pages}</span></header>
-        {leaders.length ? <p className="lab-room-leader"><i>LEAD</i><span>{leaders.length === 1 ? leaders[0].name : `${leaders.length}-WAY TIE`}</span><b>{leaders[0].wins}</b></p> : null}
+        {/* One family of video board (owner, 2026-11-28): a gold band across the top (the board's name, the week, a dot a page), the
+            leader on a gold slab, each page turning over a row at a time. */}
+        <header><b>PICK’EM</b><span>{feed.week.toUpperCase()}<span className="lab-room-dots">{Array.from({ length: pages }, (_, at) => <i className={at === page ? "is-on" : undefined} key={at} />)}</span><span className="sr-only">{page + 1}/{pages}</span></span></header>
+        {leaders.length ? <p className="lab-room-leader"><i>{leaders.length === 1 ? "LEADER" : "TIED"}</i><span>{leaders.length === 1 ? leaders[0].name : `${leaders.length}-WAY TIE`}</span><b>{leaders[0].wins}</b></p> : null}
         <div className="lab-roll">
-          <ol data-page={page + 1}>
+          <ol data-page={page + 1} key={page}>
             {standings.map((row, index) => (
-              <li key={`${row.name}-${index}`}>
+              <li key={`${row.name}-${index}`} style={{ ["--row" as string]: index }}>
                 <i>{row.tied ? "T" : ""}{row.place}</i><span>{row.name}</span>{row.move ? <em className={row.move > 0 ? "is-up" : "is-down"}>{row.move > 0 ? "▲" : "▼"}{Math.abs(row.move)}</em> : <em />}<b>{row.wins}</b>
               </li>
             ))}
@@ -174,6 +179,7 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
         </div>
       </Screen>
       <Screen box={frame} className={`is-spreads${feed.owed ? " is-owed" : ""}`} corners={picture.screens?.spreads} h={103} w={360}>
+        <header><b>LINES</b><span>{live ? <i aria-hidden="true" className="lab-room-live-light" /> : null}{feed.week.toUpperCase()}</span></header>
         <div className="lab-ticker-view">
           <div className={`lab-ticker${step === 0 ? " is-snap" : ""}`} onTransitionEnd={() => setStep((at) => (at >= rowCount ? 0 : at))} style={{ ["--rows" as string]: rowCount + 1, ["--step" as string]: step }}>
             {gameRows.map((row, index) => (
