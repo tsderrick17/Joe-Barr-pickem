@@ -732,5 +732,5 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 
 ### 2026-11-29 — Room boards: live dot and tie mark line up
 
-- The red LIVE dot on a lines-board card sits centred on the day and time beside it (it sat high).
+- The red LIVE dot on a lines-board card sits centred on the day and time beside it (it sat high). Still high on the owner's iPhone, whose Courier measures differently, so the dot no longer leans on the font's baseline: the kickoff text's box is trimmed to its capitals (`text-box: trim-both cap alphabetic`) and the dot is centred on that box, the same on any phone.
 - On the standings board a tie's T is set a touch larger, so it stands as tall as the place number beside it (a Courier capital is shorter than its figures, so "T7" looked uneven; owner, iPhone).

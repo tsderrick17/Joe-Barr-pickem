@@ -766,8 +766,8 @@ test("a game still to play shows only its line on the ticker, with no small spre
   await openClubhouse(page, { size: SIZES["desktop-1280"] });
   const cards = page.locator(".lab-room-screen.is-spreads p");
   await expect(cards.first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator(".lab-room-screen.is-spreads p span.is-final")).toHaveCount(0);
-  expect(await cards.first().locator("span").first().locator("em").innerText()).toMatch(/^([+-]\d+(\.\d)?|PK)$/);
+  await expect(page.locator(".lab-room-screen.is-spreads p > span.is-final")).toHaveCount(0);
+  expect(await cards.first().locator(":scope > span").first().locator("em").innerText()).toMatch(/^([+-]\d+(\.\d)?|PK)$/);
 });
 
 test("a pop-up has no X: sliding it down, tapping its handle or the space above it puts it away, and each one slides closed", async ({ page }) => {
