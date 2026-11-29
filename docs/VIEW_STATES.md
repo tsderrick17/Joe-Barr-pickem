@@ -171,6 +171,7 @@ Shot as the chat element alone, at phone 390 and desktop 1280, day and night. Fo
 | Clubhouse, three players level for the lead: the room's board says 3-WAY TIE and lists the three as T1; the Big Board shows them level (`clubhouse-board-tie-phone-390.png`, `clubhouse-bigboard-tie-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 | Clubhouse ticket on Survivor: the green felt, every team as its poker chip (a used team greyed), the picked chip stamped (`clubhouse-ticket-survivor-felt-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 | Clubhouse Bowl Pool, a player who sat it out, after the first kickoff: the Sheet alone, with a line that they sat this one out (`clubhouse-bowl-outsider-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
+| The top bar's way into the clubhouse: a neon OPEN sign, lit in the clubhouse and dark on the classic site (`site-nav-neon-open-lit.png`, `site-nav-neon-open-dark.png`) | `test/visual/clubhouse.visual.spec.ts` |
 | Clubhouse Survivor table with players out: your row tinted with a gold edge, a loss a thin red slash over its logo in full colour, the weeks after a player is out blank (`clubhouse-survivor-table-out-phone-390.png`) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 | Clubhouse ticket header on a phone: your lamps on the left, the week bubble exactly where and as big as the Big Board's, no arrows (`clubhouse-ticket-swap-phone-390.png` and the bubble test) | `test/visual/clubhouse.visual.spec.ts` (phone) |
 

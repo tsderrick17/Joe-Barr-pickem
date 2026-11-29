@@ -155,7 +155,8 @@ export default function SiteNav() {
     };
   }, [pathname]);
 
-  // The Commissioner and the players let into the clubhouse beta: a little light switch beside the day/night button swaps between the
+  // The Commissioner and the players let into the clubhouse beta: a little neon OPEN sign beside the day/night button (owner, 2026-11-28;
+  // it was a light switch) swaps between the
   // site as it is (classic, switch down) and the clubhouse (switch up). It carries no label. Other players never see it. The switch is a mode, remembered on this device: with
   // it up, opening the app (the Standings address) lands in the clubhouse, until it is put back down.
   const inClubhouse = pathname.startsWith("/clubhouse");
@@ -180,7 +181,7 @@ export default function SiteNav() {
       onClick={() => setClubhouseMode(!inClubhouse)}
       title={inClubhouse ? "Classic view" : "Clubhouse view"}
     >
-      <span aria-hidden="true" className="view-switch-lever" />
+      <span aria-hidden="true" className="view-switch-neon">OPEN</span>
     </Link>
   ) : null;
 
