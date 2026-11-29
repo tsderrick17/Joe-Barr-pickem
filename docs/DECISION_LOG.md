@@ -686,3 +686,6 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 ### 2026-11-28 — Survivor on the ticket: green felt and the pool's poker chips
 
 The ticket's Survivor side is laid on the same green felt as the Survivor table (wood rail, soft nap), and every team is the pool's own poker chip, the one the Slate uses: tapping a team tosses its chip and picks it, a used team's chip is greyed, and the picked chip wears its stamp. The team's name and USED / KICKED OFF / YOUR PICK sit under each chip (owner). Test: "Survivor on the ticket is the green felt…".
+### 2026-11-28 — Bowl Pool: a player who sat out sees the Sheet alone
+
+A player who opted out (or never claimed a seat) sees, once the first bowl has kicked off and entry is closed, the Bowl Pool's Sheet alone: no picks, no counts, no switch, with a line that they sat this one out and the pool opens again next December. Before the first kickoff they still see Claim your seat; next season, when the Bowl Pool opens, they can claim a seat again (owner). The Bowl Pool's read already gives every player the public sheet (picks only once their bowl has kicked off), so nothing private is shown. Test: "a player who sat the Bowl Pool out sees the Sheet alone…".

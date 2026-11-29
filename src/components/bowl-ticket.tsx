@@ -45,7 +45,7 @@ export type BowlSheetData = {
  * title game) is entered in the ticket's own box beside Save, where it is always in sight, and Save reminds a player who left it blank.
  * `onDirty` hears whether there are picks or a tiebreaker not saved yet, with a way to save them (see TicketForm's).
  */
-export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onDirty, savedAt = "" }: {
+export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onDirty, savedAt = "", outsider = false }: {
   view: BowlTicketData;
   onSave: (picks: Record<string, BowlSide>, guess: string) => Promise<string | void> | string | void;
   onOptOut?: () => void;
@@ -53,8 +53,10 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
   onDirty?: (save: (() => Promise<boolean>) | null) => void;
   /** When the picks were last saved ("7:42 PM"), kept by the page across the ticket being read again after a save. */
   savedAt?: string;
+  /** A player who sat this year out, once entry has closed: they see the Sheet alone (no picks, no counts), to follow the pool. */
+  outsider?: boolean;
 }) {
-  const [tab, setTab] = useState<"picks" | "standings" | "sheet">("picks");
+  const [tab, setTab] = useState<"picks" | "standings" | "sheet">(outsider ? "sheet" : "picks");
   const [picks, setPicks] = useState<Record<string, BowlSide>>(view.saved);
   const [guess, setGuess] = useState(view.guess);
   const [sending, setSending] = useState(false);
@@ -101,22 +103,22 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
       {/* One compact block: the title over a single row of figures (to pick, picked, games left, all alike), the season dial beside both. */}
       <header className="lab-bowl-head">
         <h3>Bowl Pool</h3>
-        <dl className="lab-bowl-counts">
+        {outsider ? <p className="lab-bowl-outsider">You sat this one out. Follow along on the Sheet; the Bowl Pool opens again next December.</p> : <dl className="lab-bowl-counts">
           {/* Your picks at a glance: how many are still to make (gold while any are) and how many are in. */}
           {view.owed ? <>
             <div className="is-owed"><dt>To pick</dt><dd>{view.owed}</dd></div>
             <div><dt>Picked</dt><dd>{view.picked ?? 0}</dd></div>
           </> : <div className="is-clear"><dt>Picks</dt><dd>{view.decided === view.total && view.total ? "All decided" : "All in"}</dd></div>}
           {view.total > view.decided ? <div className="is-left"><dt>{view.total - view.decided === 1 ? "Game left" : "Games left"}</dt><dd>{view.total - view.decided}</dd></div> : null}
-        </dl>
+        </dl>}
         <BowlGauge bare played={view.decided} total={view.total} />
       </header>
 
-      <div aria-label="Bowl Pool view" className="lab-chips lab-ticket-switch lab-ticket-action" role="group">
+      {outsider ? null : <div aria-label="Bowl Pool view" className="lab-chips lab-ticket-switch lab-ticket-action" role="group">
         <button aria-pressed={tab === "picks"} onClick={() => { haptic("tick"); setTab("picks"); }} type="button">Picks</button>
         {/* With the sheet (the real Bowl Pool) the standings are its first column, so there is no separate Standings tab. */}
         {view.sheet ? <button aria-pressed={tab === "sheet"} onClick={() => { haptic("tick"); setTab("sheet"); }} type="button">Sheet</button> : <button aria-pressed={tab === "standings"} onClick={() => setTab("standings")} type="button">Standings</button>}
-      </div>
+      </div>}
 
       {/* Everything under the heading scrolls as one, under the heading that stands still. */}
       <div className="lab-window-scroll">

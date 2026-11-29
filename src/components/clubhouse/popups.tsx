@@ -308,7 +308,9 @@ export function BowlPopup({ viewerPlayerId, onDirty }: { viewerPlayerId: string 
   if (!view.optedIn) {
     return view.entryOpen
       ? <div className="club-bowl-claim"><BowlClaimSeat busy={claiming} onClaim={() => void claim()} /></div>
-      : <p className="lab-board-note">Bowl Pool entry closed at the first kickoff. Check back next year.</p>;
+      // Sat out, and entry has closed (owner, 2026-11-28): the Sheet alone, from the first kickoff, to follow the pool; a seat comes again
+      // next year, when the Bowl Pool opens.
+      : view.sheet ? <BowlTicketCard onSave={() => undefined} outsider view={view} /> : <p className="lab-board-note">Bowl Pool entry closed at the first kickoff. Check back next year.</p>;
   }
   return <BowlTicketCard key={reads} onDirty={onDirty} onOptOut={() => void optOut()} onSave={save} savedAt={savedAt} view={view} />;
 }
