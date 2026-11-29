@@ -202,7 +202,7 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
                   };
                   const when = game.final ? `FINAL · ${game.kickoff.split(" ")[0].toUpperCase()}` : game.kickoff.toUpperCase();
                   const live = game.at !== undefined && game.at <= now && !game.final;
-                  return <p className={game.bowl ? "is-bowl" : undefined} key={`${game.id}-${index}`}><small>{live ? <i aria-hidden="true" className="lab-room-live-light" /> : null}{game.bowl ? `${game.bowl} · ${when}` : when}</small>{side("away")}{side("home")}</p>;
+                  return <p className={game.bowl ? "is-bowl" : undefined} key={`${game.id}-${index}`}><small>{live ? <i aria-hidden="true" className="lab-room-live-light" /> : null}<span>{game.bowl ? `${game.bowl} · ${when}` : when}</span></small>{side("away")}{side("home")}</p>;
                 })}
               </div>
             ))}
