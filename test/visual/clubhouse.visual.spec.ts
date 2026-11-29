@@ -1277,6 +1277,24 @@ test("three players level at the top: the room's board says a 3-way tie on its t
   await expect(sheet).toHaveScreenshot("clubhouse-bigboard-tie-phone-390.png", { maxDiffPixels: 60 });
 });
 
+test("everything on the room's two screens sits inside them: every standings row whole, every game card whole, nothing spilling", async ({ page }) => {
+  // A final on the lines board (two scores, the taller row) is the tightest fit.
+  const finals = (response: BoardRead) => ({ ...response, games: response.games.map((game, index) => (index < 2 ? { ...game, status: "final", awayScore: 39, homeScore: 38 } : game)) });
+  await openClubhouse(page, { scenarios: ["live-mixed-locks-survivor"], shapeBoard: finals });
+  const board = page.locator(".lab-room-screen.is-board");
+  await expect(board.locator("li").first()).toBeVisible({ timeout: 30_000 });
+  const spills = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const screen of document.querySelectorAll<HTMLElement>(".lab-room-screen.is-board, .lab-room-screen.is-spreads")) {
+      const box = screen.getBoundingClientRect();
+      for (const row of screen.querySelectorAll<HTMLElement>("li, .lab-room-leader")) { const r = row.getBoundingClientRect(); if (r.bottom > box.bottom + 0.5 || r.top < box.top - 0.5) out.push(`row ${row.textContent}`); }
+      for (const card of screen.querySelectorAll<HTMLElement>(".lab-ticker p")) if (card.scrollHeight > card.clientHeight + 1) out.push(`card ${card.textContent} ${card.scrollHeight}/${card.clientHeight}`);
+    }
+    return out;
+  });
+  expect(spills).toEqual([]);
+});
+
 test("the room's games board stands two games wide and shifts up a row every 7 seconds", async ({ page }) => {
   await openClubhouse(page);
   const ticker = page.locator(".lab-ticker");
