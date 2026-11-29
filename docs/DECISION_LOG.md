@@ -717,6 +717,9 @@ The Bowl Sheet's height is the header and a whole number of rows, measured again
 - The Bowl ticket's Picks / Sheet buttons have a solid navy face: the ticket's linen no longer shows through the one not chosen (owner).
 - On an iPhone the room's standings board still cut its last row and set the LEAD tag low (owner): the 21px names' line was taller than their 24–26px rows, so each row's content grew past its box (more on an iPhone). The rows' line is now as tall as the type, the tags have a fixed height centred in the row, and the rows have a little room to spare. Behavior test checks the tags are centred (in the board's own layout) and that room is left under the last row.
 
+### 2026-11-29 — The room's lines board shows two rows of games
+
+The room's standings board is cut to just the leader and five rows (no black under them) and made a little narrower; the lines board under it drops its LINES band, comes up to just under the standings board and down a little, and shows two rows of two games. It still shifts a row every 7 seconds, so each game is up for 14 seconds instead of 7 (owner). A game under way shows its red LIVE light beside its kickoff instead of in the band. Four games or fewer stand still; one row of games stands in the middle. The room pictures were re-rendered with the TVs at the new sizes. Behavior test: "everything on the room's two screens sits inside them" now also checks six names fill the board and two whole rows of games fill the lines board.
 ### 2026-11-29 — The clubhouse ticket is cotton paper
 
 The owner found the ticket's grain and top-to-bottom shading looked like cheap plastic. Of four tried side by side (the grain, matte card, cotton paper, laid paper) the owner chose cotton paper: a flat cream sheet with a soft, uneven tone and a few faint flecks, no sheen. The tuck-away tab is the same paper. Notifications and the rule book keep their card stock. Screenshots: the clubhouse ticket states.

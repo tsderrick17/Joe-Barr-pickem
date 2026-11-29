@@ -65,38 +65,39 @@
    leader on a gold slab; each page turning over a row at a time. No LED dots, no badges. */
 .lab-room-screen:is(.is-board, .is-spreads) { background: radial-gradient(120% 90% at 50% 0%, rgb(14 20 17), rgb(5 7 6) 70%); }   /* no drawn bezel: the TV in the picture has its own, and a line of ours never sat exactly on it (owner, 2026-11-28) */
 .lab-room-screen:is(.is-board, .is-spreads)::after { background: linear-gradient(165deg, rgba(255, 255, 255, .06), transparent 38%); content: ""; inset: 0; pointer-events: none; position: absolute; }
-.lab-room-screen:is(.is-board, .is-spreads) header { align-items: center; background: linear-gradient(180deg, rgb(44 34 18), rgb(24 19 11)); border-bottom: 1px solid rgba(201, 164, 95, .7); box-sizing: border-box; display: flex; height: 30px; justify-content: space-between; line-height: 1; padding: 0 12px; }   /* a fixed height, so the rows below fit whatever the phone's fonts measure */
-.lab-room-screen:is(.is-board, .is-spreads) header b { font-family: var(--font-serif); font-size: 20px; letter-spacing: .16em; }
-.lab-room-screen:is(.is-board, .is-spreads) header > span { align-items: center; color: rgb(240 180 41); display: flex; font-size: 13px; gap: 8px; letter-spacing: .08em; white-space: nowrap; }
+.lab-room-screen.is-board header { align-items: center; background: linear-gradient(180deg, rgb(44 34 18), rgb(24 19 11)); border-bottom: 1px solid rgba(201, 164, 95, .7); box-sizing: border-box; display: flex; height: 30px; justify-content: space-between; line-height: 1; padding: 0 12px; }   /* a fixed height, so the rows below fit whatever the phone's fonts measure */
+.lab-room-screen.is-board header b { font-family: var(--font-serif); font-size: 20px; letter-spacing: .16em; }
+.lab-room-screen.is-board header > span { align-items: center; color: rgb(240 180 41); display: flex; font-size: 13px; gap: 8px; letter-spacing: .08em; white-space: nowrap; }
 .lab-room-dots { display: flex; gap: 4px; }
 .lab-room-dots i { background: rgba(255, 176, 46, .3); border-radius: 50%; height: 6px; width: 6px; }
 .lab-room-dots i.is-on { background: rgb(255 176 46); box-shadow: 0 0 4px rgb(255 176 46); }
-.lab-room-live-light { animation: room-live 1.6s ease-in-out infinite; background: rgb(225 60 50); border-radius: 50%; box-shadow: 0 0 5px rgb(225 60 50); height: 7px; width: 7px; }
+.lab-room-live-light { display: inline-block; margin-right: 5px; vertical-align: 1px; animation: room-live 1.6s ease-in-out infinite; background: rgb(225 60 50); border-radius: 50%; box-shadow: 0 0 5px rgb(225 60 50); height: 7px; width: 7px; }
 @keyframes room-live { 50% { opacity: .35; } }
 .lab-room-screen.is-board ol { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.lab-roll { height: 140px; margin: 3px 8px 0; overflow: hidden; }   /* five rows and room to spare, so an iPhone's taller type never pushes the last one out (owner, 2026-11-28) */
+.lab-roll { height: 131px; margin: 3px 8px 0; overflow: hidden; }   /* five rows and a little to spare, the board no taller than that (owner, 2026-11-29: no black under the last row) */
 .lab-room-screen.is-board li { align-items: center; animation: room-row-in .45s cubic-bezier(.3, .1, .2, 1) calc(var(--row, 0) * 60ms) both; background: rgba(255, 255, 255, .04); border-radius: 2px; display: grid; font-size: 21px; gap: 10px; grid-template-columns: 44px 1fr 40px auto; height: 24px; line-height: 1; padding: 0 10px; transform-origin: 50% 0; }   /* the rank column as wide as the LEAD tag, so every name starts in one line (owner, 2026-11-28) */
 @keyframes room-row-in { from { opacity: 0; transform: rotateX(-80deg); } }
 @media (prefers-reduced-motion: reduce) { .lab-room-screen.is-board li, .lab-room-live-light { animation: none; } }
+.lab-room-screen.is-board li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* a long name trims rather than pushing the wins off the narrower board */
 .lab-room-screen.is-board li em { font-size: 14px; font-style: normal; letter-spacing: .02em; text-align: right; }
 .lab-room-screen.is-board li em.is-up { color: rgb(95 211 154); }
 .lab-room-screen.is-board li em.is-down { color: rgb(217 88 74); }
 .lab-room-screen.is-board li i { align-self: center; background: rgba(255, 176, 46, .12); border: 1px solid rgba(255, 176, 46, .45); border-radius: 2px; box-sizing: border-box; color: rgb(255 176 46); display: grid; font-size: 14px; font-style: normal; height: 18px; justify-self: stretch; line-height: 1; place-items: center; }
 .lab-room-screen.is-board li b { color: rgb(255 176 46); text-shadow: 0 0 2px rgba(255, 150, 30, .55), 0 0 6px rgba(255, 140, 30, .18); }
 .lab-room-screen.is-spreads { display: flex; flex-direction: column; }
-.lab-room-screen.is-spreads header { height: 22px; }
-.lab-room-screen.is-spreads header b { font-size: 15px; }
-.lab-room-screen.is-spreads .lab-ticker-view { flex: 1; margin: 3px 6px 4px; }
+.lab-room-screen.is-spreads .lab-ticker-view { flex: 1; margin: 5px 6px 1px; }   /* two rows of games, each with 4px under it */
 .lab-ticker-view { height: 100%; overflow: hidden; position: relative; }
 /* Two games a row; the strip is every row end to end and each step slides it up one row (the last row is the first again, then it snaps back). */
-.lab-ticker { height: calc(var(--rows) * 100%); left: 0; position: absolute; top: 0; transform: translateY(calc(var(--step) * -100% / var(--rows))); transition: transform .7s cubic-bezier(.45, 0, .2, 1); width: 100%; display: grid; grid-template-rows: repeat(var(--rows), 1fr); }
+.lab-ticker { height: calc(var(--rows) * 50%); left: 0; position: absolute; top: 0; transform: translateY(calc(var(--step) * -100% / var(--rows))); transition: transform .7s cubic-bezier(.45, 0, .2, 1); width: 100%; display: grid; grid-template-rows: repeat(var(--rows), 1fr); }
 .lab-ticker.is-snap { transition: none; }
-.lab-ticker > div { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; min-height: 0; overflow: hidden; }   /* a row never spills into the one below */
+.lab-ticker.is-single { top: 25%; }   /* one row of games (two or fewer) stands in the middle */
+.lab-ticker > div { box-sizing: border-box; display: grid; gap: 10px; padding-bottom: 4px; grid-template-columns: 1fr 1fr; min-height: 0; overflow: hidden; }   /* a row never spills into the one below */
 /* A game on the ticker reads as it does on the ticket: the kickoff over the two teams, each a dark cell of logo, team and line. */
 /* One matchup, one card: the kickoff on top, the away team over the home team, each with its logo and line; your pick lit in gold. */
 .lab-room-screen.is-spreads p { box-sizing: border-box; height: 100%; overflow: hidden; background: rgba(255, 255, 255, .04); border: 1px solid rgba(201, 164, 95, .4); border-radius: 3px; display: grid; flex: none; grid-template-rows: 12px 1fr 1fr; margin: 0; min-width: 0; padding: 1px 8px 2px; }
 .lab-room-screen.is-spreads small { color: rgba(240, 180, 41, .8); font-size: 10px; letter-spacing: .1em; line-height: 12px; }
-.lab-room-screen.is-spreads p > span { align-items: center; border-radius: 2px; display: grid; gap: 7px; grid-template-columns: 22px 1fr auto; padding: 0 4px; }
+.lab-room-screen.is-spreads p > span { align-items: center; border-radius: 2px; display: grid; gap: 7px; grid-template-columns: 22px 1fr auto; line-height: 1; min-height: 0; overflow: hidden; padding: 0 4px; }   /* the line as tall as the type, so two rows of cards fit whatever the phone's fonts measure */
+.lab-room-screen.is-spreads .lab-room-logo { height: 20px; width: 20px; }
 .lab-room-screen.is-spreads p > span + span { border-top: 1px solid rgba(255, 255, 255, .1); }
 .lab-room-screen.is-spreads p b { font-size: 17px; letter-spacing: .1em; }
 .lab-room-screen.is-spreads p em { color: rgb(255 176 46); font-size: 17px; font-style: normal; text-shadow: 0 0 6px rgba(240, 180, 41, .5); }
