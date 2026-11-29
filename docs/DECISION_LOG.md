@@ -683,3 +683,6 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The constitution's Commissioner rule ends at "…handle a postponed game."
 - The ticket's paper grain is finer (an even tooth with a few long fibres); the tuck-away tab is cut from the same paper so it reads as part of the ticket; the pick lamps sit just off each logo's corner.
 - The Trophy Room's scroll bar stops where its last table does (the trailing padding is gone).
+### 2026-11-28 — Survivor on the ticket: green felt and the pool's poker chips
+
+The ticket's Survivor side is laid on the same green felt as the Survivor table (wood rail, soft nap), and every team is the pool's own poker chip, the one the Slate uses: tapping a team tosses its chip and picks it, a used team's chip is greyed, and the picked chip wears its stamp. The team's name and USED / KICKED OFF / YOUR PICK sit under each chip (owner). Test: "Survivor on the ticket is the green felt…".
