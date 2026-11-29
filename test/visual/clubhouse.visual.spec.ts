@@ -867,6 +867,21 @@ test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the s
   await expect(ticket.locator(".lab-bowl-sheet tbody tr.is-you")).toContainText("Tyler");
 });
 
+test("a player who sat the Bowl Pool out sees the Sheet alone once the first bowl has kicked off: no picks, no counts, no seat to claim", async ({ page }) => {
+  const read = { ...bowlRead(false), entryOpen: false };
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: read });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-ticket");
+  await expect(ticket).toBeVisible({ timeout: 30_000 });
+  await expect(ticket.locator(".lab-bowl-sheet")).toBeVisible();
+  await expect(ticket.getByText(/You sat this one out/)).toBeVisible();
+  await expect(ticket.getByRole("group", { name: "Bowl Pool view" })).toHaveCount(0);
+  await expect(ticket.locator(".lab-bowl-counts")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Claim your seat/ })).toHaveCount(0);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-bowl-outsider-phone-390.png", { maxDiffPixels: 60 });
+});
+
 test("the Bowl tiebreaker sits in the title game's own box, and saving without it reminds you", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
   const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-ticket");

@@ -607,7 +607,8 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 .lab-bigboard.lab-bowl-ticket { gap: 6px; --bowl-ink: rgb(240 232 214); --bowl-gold-lt: rgb(222 192 136); background: rgb(18 28 50); border-color: rgb(12 19 36); box-shadow: inset 0 0 0 1px rgba(179, 139, 77, .6), 0 8px 18px rgba(0, 0, 0, .35); color: var(--bowl-gold-lt); font-family: var(--font-graduate), Georgia, serif; }
 .lab-bowl-ticket .lab-bowl-head { align-items: center; border-bottom: 1px solid rgba(179, 139, 77, .5); column-gap: 10px; display: grid; grid-template-areas: "title dial" "counts dial"; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 6px; row-gap: 3px; }
 .lab-bowl-ticket .lab-bowl-head > h3 { grid-area: title; }
-.lab-bowl-ticket .lab-bowl-head > .lab-bowl-counts { grid-area: counts; }
+.lab-bowl-ticket .lab-bowl-head > :is(.lab-bowl-counts, .lab-bowl-outsider) { grid-area: counts; }
+.lab-bowl-outsider { color: var(--bowl-ink); font: italic .82rem/1.35 Georgia, serif; margin: 0; opacity: .85; }   /* a player who sat the year out, in place of the counts */
 .lab-bowl-ticket .lab-bowl-head > .lab-bowl-gauge { grid-area: dial; }
 /* the dial with no caption, no glow of its own, so the figures and the dial read as one block */
 .lab-bowl-gauge.is-bare { align-self: start; background: none; display: block; margin-top: 3px; padding: 0; width: 108px; }   /* as tall as the words beside it: its top moon level with the title's capitals, its hub level with the foot of the figures' labels */

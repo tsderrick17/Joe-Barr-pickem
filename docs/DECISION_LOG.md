@@ -660,3 +660,7 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The owed PICK on the Big Board glows once (2.6 s) and then rests 5 s before the next glow (owner: "delayed 5 seconds between pulses").
 - Under a final score on the ticket, three or more players' names now sit side by side, as many to a line as fit, instead of one per line (owner: "we can be more space efficient"). Pictured: `clubhouse-ticket-many-pickers-phone-390.png`.
 - On a touch phone the clubhouse sheets keep no scrollbar gutter (for symmetry), so the floating scrollbar lay over the ticket's right-hand text (a pick's line). On a touch phone the sheets' scrollbar is now hidden; they still scroll under the finger. A mouse-driven screen keeps its gutter and bar. Test: the touch ticket state.
+
+### 2026-11-28 — Bowl Pool: a player who sat out sees the Sheet alone
+
+A player who opted out (or never claimed a seat) sees, once the first bowl has kicked off and entry is closed, the Bowl Pool's Sheet alone: no picks, no counts, no switch, with a line that they sat this one out and the pool opens again next December. Before the first kickoff they still see Claim your seat; next season, when the Bowl Pool opens, they can claim a seat again (owner). The Bowl Pool's read already gives every player the public sheet (picks only once their bowl has kicked off), so nothing private is shown. Test: "a player who sat the Bowl Pool out sees the Sheet alone…".
