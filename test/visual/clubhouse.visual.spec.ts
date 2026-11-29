@@ -1349,9 +1349,12 @@ test("the chalkboard is a still chalk drawing that opens the Season Snapshot (no
   await expect(chalk).toHaveText("");   // no names, numbers or title on the board
   await page.getByRole("button", { name: "Season Snapshot", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
-  // Who is drawn is named in the legend in the chart's top right; the names to tick are in the Players drop-down, closed until pressed.
+  // Who is drawn is named in the legend in the chart's top left; the names to tick are in the Players drop-down, closed until pressed.
   await expect(sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem")).toHaveCount(8);
   await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(0);
+  // The legend sits in the chart's top left, clear of the leaders' lines that end at the top right.
+  const sides = await sheet.evaluate((node) => { const chart = node.querySelector(".season-snapshot-chart")!.getBoundingClientRect(), legend = node.querySelector(".season-snapshot-legend")!.getBoundingClientRect(); return { left: legend.left - chart.left, right: chart.right - legend.right }; });
+  expect(sides.left, "the legend hugs the left").toBeLessThan(sides.right);
   await expect(sheet.getByRole("group", { name: "Pool shown" })).toHaveCount(0);   // no Bowl side before 10 bowls are final
   await expect(page).toHaveURL(/#snapshot$/);
   await page.evaluate(() => document.fonts.ready);
