@@ -223,10 +223,23 @@ function BowlSheet({ sheet }: { sheet: BowlSheetData }) {
   useLayoutEffect(() => {
     const node = scroller.current, head = node?.querySelector("thead");
     if (!node || !head) return;
-    const fit = () => node.style.setProperty("--sheet-head", `${Math.round(head.getBoundingClientRect().height)}px`);
+    // The Sheet is only ever as tall as the header and a whole number of rows, so its foot never cuts a row in half (owner, 2026-11-28),
+    // whatever the screen: it measures the room below it and keeps the rows that fit whole.
+    const area = node.closest<HTMLElement>(".lab-window-scroll");
+    const fit = () => {
+      const headHeight = head.getBoundingClientRect().height;
+      node.style.setProperty("--sheet-head", `${Math.round(headHeight)}px`);
+      const row = node.querySelector("tbody tr")?.getBoundingClientRect().height ?? 0;
+      if (!area || row <= 0) return;
+      const chrome = (node.offsetHeight - node.clientHeight) + parseFloat(getComputedStyle(node).paddingBottom || "0");   // the sideways bar and the room kept for it
+      const room = area.getBoundingClientRect().bottom - node.getBoundingClientRect().top - chrome - headHeight;
+      const rows = Math.max(1, Math.floor(room / row + 0.01));
+      node.style.maxHeight = `${headHeight + rows * row + chrome}px`;
+    };
     fit();
     const watch = new ResizeObserver(fit);
     watch.observe(head);
+    if (area) watch.observe(area);
     return () => watch.disconnect();
   }, []);
   // The bowls clumped by day, in order: each day's label and how many bowls it has, and which columns start a day.
