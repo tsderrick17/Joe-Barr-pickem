@@ -705,3 +705,7 @@ The glass wall behind the lounge is redrawn (owner: "a more thoughtfully designe
 ### 2026-11-28 — The way into the clubhouse is a neon OPEN sign
 
 The little light switch in the top bar (the Commissioner and the players let into the clubhouse) is now a small neon OPEN sign on a dark plate, to draw players into the clubhouse (owner chose it from four ideas): on the classic site its tubes are dark, with now and then the faint stutter of a sign about to catch; in the clubhouse it is lit pink and glowing, and buzzes on as you walk in. It is still one tap either way and remembered on the device. Reduced motion keeps it still. Pictured lit and dark (`site-nav-neon-open-lit.png`, `site-nav-neon-open-dark.png`).
+
+### 2026-11-28 — The room's screens as one family of video board
+
+From the mock-up (owner: "Yes!!!", without the LED dots, the LPL badge or the COVERED tag): both of the room's screens get a gold band across the top (the board's name and the week; the standings board a dot a page in place of "1/2"; the lines board a red LIVE light while a game with a known kickoff is under way), a thin gold bezel line and a little glass. The standings board puts the leader on a gold slab with a LEAD tag (TIED and "3-WAY TIE" when level), each rank in a small amber box, and turns each page over a row at a time. The lines board keeps its reel, two games up and a row at a time; the side that covered lights green, and your pick carries a small gold dot. Reduced motion keeps the rows and the light still.
