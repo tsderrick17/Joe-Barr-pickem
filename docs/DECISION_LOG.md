@@ -673,7 +673,7 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 ### 2026-11-28 — Season Snapshot: a scroll bar under the weeks; the chalkboard's legend and Players drop-down (trial)
 
 - The 6 Wk view has a scroll bar under the week names again (owner): its thumb is the six weeks in view along the season; drag it or press the bar and the graph follows, settling on the nearest week as a drag of the graph does. Dragging the graph still works. The regular season keeps the bar's room in All too (hidden), so the chart does not jump when the view switches.
-- On the clubhouse chalkboard (a trial, classic Pad unchanged): a legend in the chart's top right names who is drawn, with each total; the names to tick and the quick choices (Top 5, Me + Top 5, All, None) move into a Players drop-down under the chart that opens over it, so a pool of any size fits. Pressing off the list or Escape puts it away.
+- On the clubhouse chalkboard (a trial, classic Pad unchanged): a legend in the chart's top left (moved from the top right, owner) names who is drawn, with each total; the names to tick and the quick choices (Top 5, Me + Top 5, All, None) move into a Players drop-down under the chart that opens over it, so a pool of any size fits. Pressing off the list or Escape puts it away.
 
 ### 2026-11-28 — Clubhouse batch: "@" on every game, a quieter your-row, Big Board before Ticket, Save keeps your place
 

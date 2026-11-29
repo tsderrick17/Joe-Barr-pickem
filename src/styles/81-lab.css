@@ -974,10 +974,10 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 .is-chalkboard .season-snapshot-axis-label, .is-chalkboard .season-snapshot-week-label { color: var(--chalk-dim); fill: var(--chalk-dim); }
 .is-chalkboard .season-snapshot-rail { background: var(--chalk-faint); }
 .is-chalkboard .season-snapshot-rail-thumb { background: var(--chalk-dim); }
-/* The chalkboard's players (owner, 2026-11-28, a trial): a legend in the chart's top right names who is drawn, and a Players drop-down
+/* The chalkboard's players (owner, 2026-11-28, a trial): a legend in the chart's top left (owner, 2026-11-28: clear of the leaders' lines) names who is drawn, and a Players drop-down
    under the chart holds the names to tick and the quick choices, so a pool of any size fits. */
 .is-chalkboard .season-snapshot-layout { position: relative; }
-.season-snapshot-legend { background: rgb(33 43 38 / .82); border: 1px solid var(--chalk-faint); border-radius: 8px; color: var(--chalk); display: grid; font: 700 .68rem/1.25 Arial, sans-serif; gap: 1px 10px; grid-template-columns: auto auto; list-style: none; margin: 0; max-width: 60%; padding: 5px 8px; position: absolute; right: 22px; top: 4px; z-index: 1; }
+.season-snapshot-legend { background: rgb(33 43 38 / .82); border: 1px solid var(--chalk-faint); border-radius: 8px; color: var(--chalk); display: grid; font: 700 .68rem/1.25 Arial, sans-serif; gap: 1px 10px; grid-template-columns: auto auto; list-style: none; margin: 0; max-width: 60%; padding: 5px 8px; left: 42px; position: absolute; top: 4px; z-index: 1; }
 .season-snapshot-legend li { align-items: center; display: grid; gap: 5px; grid-template-columns: .55rem minmax(0, 1fr) auto; min-width: 0; transition: opacity .15s; }
 .season-snapshot-legend li.is-dim { opacity: .35; }
 .season-snapshot-legend .season-snapshot-swatch { border-radius: 2px; height: 3px; width: .55rem; }
