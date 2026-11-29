@@ -660,3 +660,7 @@ Owner approved the depth ideas (mock-up review): one lamp up and to the left giv
 - The owed PICK on the Big Board glows once (2.6 s) and then rests 5 s before the next glow (owner: "delayed 5 seconds between pulses").
 - Under a final score on the ticket, three or more players' names now sit side by side, as many to a line as fit, instead of one per line (owner: "we can be more space efficient"). Pictured: `clubhouse-ticket-many-pickers-phone-390.png`.
 - On a touch phone the clubhouse sheets keep no scrollbar gutter (for symmetry), so the floating scrollbar lay over the ticket's right-hand text (a pick's line). On a touch phone the sheets' scrollbar is now hidden; they still scroll under the finger. A mouse-driven screen keeps its gutter and bar. Test: the touch ticket state.
+
+### 2026-11-28 — Bowl Sheet rows stop on a whole name
+
+Scrolling the Bowl Sheet up and down now comes to rest with a whole row just under the header that stays at the top, the way a sideways swipe already stops on a whole bowl (owner). The Sheet scrolls both ways in its own box, so both are the browser's own snapping; the header's height (which follows the bowl names' wrapping) is measured into `--sheet-head`. Test: "on the Bowl Sheet an up-and-down scroll comes to rest on a whole row…" (fails without the snapping).
