@@ -1312,6 +1312,17 @@ test("everything on the room's two screens sits inside them: every standings row
     return out;
   });
   expect(spills).toEqual([]);
+  // The LEAD tag and every rank box sit centred in their rows, top and bottom alike.
+  // Measured in the board's own layout (the screen is tilted into the picture, so page coordinates are skewed).
+  const offCentre = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".lab-room-screen.is-board :is(.lab-room-leader, li)")].map((row) => {
+    const tag = row.querySelector<HTMLElement>("i")!;
+    const above = tag.offsetTop - row.offsetTop - row.clientTop, below = row.clientHeight - (above + tag.offsetHeight);
+    return Math.abs(above - below);
+  }));
+  expect(Math.max(...offCentre), "tags centred in their rows").toBeLessThan(1.6);
+  // Some room is left under the last row, so taller type on a phone cannot push it out.
+  const slack = await page.evaluate(() => { const roll = document.querySelector<HTMLElement>(".lab-roll")!, rows = [...document.querySelectorAll<HTMLElement>(".lab-roll li")], last = rows[rows.length - 1]; return roll.clientHeight - (last.offsetTop - roll.offsetTop + last.offsetHeight); });
+  expect(slack, "room to spare under the last row").toBeGreaterThan(2);
 });
 
 test("the room's games board stands two games wide and shifts up a row every 7 seconds", async ({ page }) => {
