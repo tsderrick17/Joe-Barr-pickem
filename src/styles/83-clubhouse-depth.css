@@ -1,4 +1,4 @@
-/* Clubhouse depth (owner, 2026-11-28): one light, up and to the left, over everything in the room; card stock with a fine grain; the
+/* Clubhouse depth (owner, 2026-11-28): one light, up and to the left, over everything in the room; cotton paper; the
    Big Board as a real framed board; Survivor on felt; the Bowl Pool's linen and gold leaf; a framed
    chalkboard with its tray; rules engraved in two tones; the ticket's cut edges; the rule book's pressed headings; lit glass; and the
    room stepping back behind an open sheet. Drawn only here, in the stylesheet: no pictures. The plaques stay plain brass. */
@@ -6,10 +6,8 @@
   /* walnut: long streaks of grain (two cuts, one running down the stiles and one along the rails), toned from dark heartwood to a warm figure */
   --depth-wood-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6 .008' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.3 0 0 0 -.3 .85 0 0 0 -.22 .5 0 0 0 -.15 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
   --depth-wood-across: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .6' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.3 0 0 0 -.3 .85 0 0 0 -.22 .5 0 0 0 -.15 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
-  /* card stock: a fine, even tooth and a few long fibres laid along the sheet (owner, 2026-11-28: a better pass on the paper), multiplied in */
   /* the ticket's cotton paper: a soft, uneven tone and a few faint flecks on a flat sheet, no sheen (owner, 2026-11-29: the grain looked like cheap plastic) */
   --depth-cotton: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .33 0 0 0 0 .22 0 0 0 1.6 -1.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23s)' opacity='.35'/%3E%3C/svg%3E");
-  --depth-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .31 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .22 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
   /* felt: a short dark nap, laid softly over the cloth */
   --depth-nap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* the one shadow every sheet stands on: tight where it meets the room, soft and long beyond, thrown a little right by the lamp */
@@ -106,9 +104,9 @@
 .club-chalk-tray .is-violet { --c: rgb(161 132 247); --w: 23px; --x: calc(9% + 177px); }
 .club-chalk-tray .is-eraser { background: linear-gradient(180deg, rgb(150 104 62) 0 55%, rgb(70 70 74) 55%); border-radius: 2px; box-shadow: 0 1px 2px rgb(0 0 0 / .5); height: 9px; right: 9%; width: 38px; }
 
-/* ---- 2 · Card stock with a fine grain: the ticket, Notifications and the rule book (never the brass plaques). */
-.clubhouse-page .club-notify-card { background-blend-mode: multiply, normal; background-image: var(--depth-grain), linear-gradient(180deg, var(--ticket-card), var(--ticket-card-2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), var(--depth-drop); }
-.clubhouse-page .lab-rules { background-blend-mode: multiply; background-color: var(--club-paper); background-image: var(--depth-grain); box-shadow: inset 0 0 0 4px var(--club-paper), inset 0 0 0 5px var(--club-gold), var(--depth-drop); }
+/* ---- 2 · Cotton paper: the ticket, Notifications and the rule book (never the brass plaques). */
+.clubhouse-page .club-notify-card { background: var(--depth-cotton), var(--ticket-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), var(--depth-drop); }
+.clubhouse-page .lab-rules { background: var(--depth-cotton), var(--club-paper); box-shadow: inset 0 0 0 4px var(--club-paper), inset 0 0 0 5px var(--club-gold), var(--depth-drop); }
 
 /* ---- 8 · The ticket: cotton paper, the edge of each round cut shaded where the card was punched (a half circle at the card's edge),
    no crease (owner, 2026-11-28: dropped). A phone's ticket is cut only along its top. */

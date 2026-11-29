@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { haptic } from "@/lib/haptics-client";
+import { unzoom } from "@/lib/unzoom";
 import { useRouter } from "next/navigation";
 import { Sheet } from "@/components/commissioner/wheel-parts";
 import { BoardPopup, BowlPopup, ClubChat, prefetchBowlPool, prefetchPoolChat, prefetchTrophyRoom, DeckTabs, savedTime, SurvivorPopup, TicketPanel, TrophyPopup, UnsentPicks, type DeckTab } from "@/components/clubhouse/popups";
@@ -227,6 +228,7 @@ export default function ClubhousePage() {
   // Which side your ticket opens on: Pick'em, or Survivor when the Survivor table's Pick button opened it (only for that one opening).
   const [ticketStart, setTicketStart] = useState<"pickem" | "survivor">("pickem");
   const show = useCallback((next: Pane, start: "pickem" | "survivor" = "pickem") => {
+    unzoom();   // a pop-up opened while pinch-zoomed on the room would open zoomed too
     setChatOpen(false);
     setTicketStart(start);
     if (paneFromHash(window.location.hash)) window.history.replaceState(null, "", `/clubhouse#${next}`);   // page to page: still one step back to the room
