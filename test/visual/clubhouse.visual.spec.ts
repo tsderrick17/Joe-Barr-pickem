@@ -1323,6 +1323,21 @@ test("everything on the room's two screens sits inside them: every standings row
   // Some room is left under the last row, so taller type on a phone cannot push it out.
   const slack = await page.evaluate(() => { const roll = document.querySelector<HTMLElement>(".lab-roll")!, rows = [...document.querySelectorAll<HTMLElement>(".lab-roll li")], last = rows[rows.length - 1]; return roll.clientHeight - (last.offsetTop - roll.offsetTop + last.offsetHeight); });
   expect(slack, "room to spare under the last row").toBeGreaterThan(2);
+  // The board holds exactly the leader and five rows (owner, 2026-11-29: no black left under them), and the lines board exactly two
+  // whole rows of games, each card inside its row.
+  const fit = await page.evaluate(() => {
+    // Measured as room for rows (a page may hold fewer when the pages are kept even), in the board's own layout.
+    const board = document.querySelector<HTMLElement>(".lab-room-screen.is-board")!, roll = board.querySelector<HTMLElement>(".lab-roll")!, rows = [...roll.querySelectorAll<HTMLElement>("li")];
+    const pitch = rows[1].offsetTop - rows[0].offsetTop, rowHeight = rows[0].offsetHeight, fits = Math.floor((roll.clientHeight - rowHeight) / pitch) + 1;
+    const lastBottom = roll.offsetTop + rows[0].offsetTop - roll.offsetTop + (fits - 1) * pitch + rowHeight;
+    const view = document.querySelector<HTMLElement>(".lab-ticker-view")!, gameRows = [...view.querySelectorAll<HTMLElement>(".lab-ticker > div")];
+    const cardSpill = gameRows.flatMap((row) => [...row.querySelectorAll<HTMLElement>("p")].map((card) => card.offsetTop + card.offsetHeight - row.offsetTop - row.clientHeight)).filter((over) => over > 0.5);
+    return { names: fits + 1, underLast: board.clientHeight - lastBottom, twoRows: Math.abs(2 * gameRows[0].offsetHeight - view.clientHeight), cardSpill };
+  });
+  expect(fit.names).toBe(6);
+  expect(fit.underLast, "no empty band under the last row").toBeLessThan(10);
+  expect(fit.twoRows, "two whole rows of games fill the lines board (to the rounded pixel)").toBeLessThanOrEqual(1);
+  expect(fit.cardSpill).toEqual([]);
 });
 
 test("the room's games board stands two games wide and shifts up a row every 7 seconds", async ({ page }) => {

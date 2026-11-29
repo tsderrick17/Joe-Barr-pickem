@@ -118,6 +118,8 @@ function Screen({ corners, box, w, h, className, children }: { corners: Point[] 
 const BOARD_PAGE = 5;
 const BOARD_PAGE_MS = 8_000;
 const TICKER_MS = 7_000;
+/** The lines board's height in its own pixels: two rows of games (the TV in the picture is drawn to the same proportions). */
+const SPREADS_H = 131;
 
 /** One player's line on the Big Board. */
 export type RoomStanding = { name: string; wins: number; place: number | null; tied: boolean; move?: number };
@@ -146,24 +148,24 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
   }, [pages]);
   const standings = board[page % pages] ?? [];
   const games = feed.games;
-  // A game under way (kicked off, not yet final) puts a red LIVE light in the lines board's band.
+  // A game under way (kicked off, not yet final) shows a red LIVE light by its kickoff.
   const [now] = useState(() => Date.now());
-  const live = games.some((game) => game.at !== undefined && game.at <= now && !game.final);
-  // The games stand two wide, so two whole games are always up. Every 7 seconds the board shifts up one row, like a slot machine or the
-  // ticker along the bottom of ESPN; the first row is repeated at the foot so the last shift runs on into the first with no jump.
+  // The games stand two wide and two rows deep, so four whole games are always up. Every 7 seconds the board shifts up one row, like a
+  // slot machine or the ticker along the bottom of ESPN, so each game is up for two shifts; the first two rows are repeated at the foot
+  // so the last shift runs on into the first with no jump. The board has no band of its own (owner, 2026-11-29): the room says what it is.
   const rowCount = Math.ceil(games.length / 2);
   const [step, setStep] = useState(0);
   useEffect(() => {
-    if (rowCount < 2) return;
+    if (rowCount <= 2) return;
     const timer = window.setInterval(() => setStep((at) => (at >= rowCount ? 1 : at + 1)), TICKER_MS);
     return () => window.clearInterval(timer);
   }, [rowCount]);
-  // One row only (two games or fewer) stands still; none at all leaves the board dark.
-  const gameRows = rowCount === 0 ? [] : Array.from({ length: rowCount < 2 ? 1 : rowCount + 1 }, (_, row) => (games.length === 1 ? [games[0]] : [0, 1].map((side) => games[(2 * (row % rowCount) + side) % games.length])));
+  // Two rows or fewer (four games or fewer) stand still; none at all leaves the board dark.
+  const gameRows = rowCount === 0 ? [] : Array.from({ length: rowCount <= 2 ? rowCount : rowCount + 2 }, (_, row) => (games.length === 1 ? [games[0]] : [0, 1].map((side) => games[(2 * (row % rowCount) + side) % games.length])));
   return (
     <div aria-hidden="true" className="lab-room-live">
       <Screen box={frame} className={`is-chalk${night ? " is-night" : ""}`} corners={picture.screens?.chalkboard} h={152} w={240}><ChalkSketch /></Screen>
-      <Screen box={frame} className="is-board" corners={picture.screens?.board} h={206} w={288}>
+      <Screen box={frame} className="is-board" corners={picture.screens?.board} h={196} w={267}>
         {/* One family of video board (owner, 2026-11-28): a gold band across the top (the board's name, the week, a dot a page), the
             leader on a gold slab, each page turning over a row at a time. */}
         <header><b>PICK’EM</b><span>{feed.week.toUpperCase()}<span className="lab-room-dots">{Array.from({ length: pages }, (_, at) => <i className={at === page ? "is-on" : undefined} key={at} />)}</span><span className="sr-only">{page + 1}/{pages}</span></span></header>
@@ -178,10 +180,9 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
           </ol>
         </div>
       </Screen>
-      <Screen box={frame} className={`is-spreads${feed.owed ? " is-owed" : ""}`} corners={picture.screens?.spreads} h={103} w={360}>
-        <header><b>LINES</b><span>{live ? <i aria-hidden="true" className="lab-room-live-light" /> : null}{feed.week.toUpperCase()}</span></header>
+      <Screen box={frame} className={`is-spreads${feed.owed ? " is-owed" : ""}`} corners={picture.screens?.spreads} h={SPREADS_H} w={360}>
         <div className="lab-ticker-view">
-          <div className={`lab-ticker${step === 0 ? " is-snap" : ""}`} onTransitionEnd={() => setStep((at) => (at >= rowCount ? 0 : at))} style={{ ["--rows" as string]: rowCount + 1, ["--step" as string]: step }}>
+          <div className={`lab-ticker${step === 0 ? " is-snap" : ""}${rowCount === 1 ? " is-single" : ""}`} onTransitionEnd={() => setStep((at) => (at >= rowCount ? 0 : at))} style={{ ["--rows" as string]: gameRows.length, ["--step" as string]: step }}>
             {gameRows.map((row, index) => (
               <div key={index}>
                 {row.map((game) => {
@@ -200,7 +201,8 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
                     return <span className={`${picked ? "is-picked" : ""}${done?.covered ? " is-covered" : ""}${done ? " is-final" : ""}`}>{done || game.bowl ? null : <Logo eager team={team} />}<b>{team}</b>{done ? <i>{line}</i> : null}<em>{done ? done.score : line}</em></span>;
                   };
                   const when = game.final ? `FINAL · ${game.kickoff.split(" ")[0].toUpperCase()}` : game.kickoff.toUpperCase();
-                  return <p className={game.bowl ? "is-bowl" : undefined} key={`${game.id}-${index}`}><small>{game.bowl ? `${game.bowl} · ${when}` : when}</small>{side("away")}{side("home")}</p>;
+                  const live = game.at !== undefined && game.at <= now && !game.final;
+                  return <p className={game.bowl ? "is-bowl" : undefined} key={`${game.id}-${index}`}><small>{live ? <i aria-hidden="true" className="lab-room-live-light" /> : null}{game.bowl ? `${game.bowl} · ${when}` : when}</small>{side("away")}{side("home")}</p>;
                 })}
               </div>
             ))}
