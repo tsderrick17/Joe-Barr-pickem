@@ -1,0 +1,467 @@
+// The clubhouse room: the picture, its boards, lights, chalkboard, Notifications, and who is let in.
+import { expect, test } from "@playwright/test";
+
+import { SIZES, type BoardRead, openClubhouse } from "./clubhouse-helpers";
+
+
+for (const [label, size] of Object.entries(SIZES)) {
+  for (const theme of label === "phone-390" ? ["day", "night"] : ["day"]) {
+    test(`the clubhouse fills the screen with the room, the real boards in it, at ${label} by ${theme}`, async ({ page }) => {
+      await openClubhouse(page, { theme, size });
+      const room = page.getByRole("navigation", { name: "Clubhouse rooms" });
+      await expect(room).toBeVisible({ timeout: 30_000 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+      await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+      // The room covers the whole screen under the site's bar: as wide as the screen at least, and as tall as what is left.
+      const stage = (await page.locator(".lab-room-stage").boundingBox())!;
+      expect(stage.width).toBe(size.width);
+      expect(Math.abs(stage.y + stage.height - size.height)).toBeLessThanOrEqual(1);
+      const above = await page.locator("main").evaluate((main) => main.previousElementSibling?.getBoundingClientRect().bottom ?? 0);
+      expect(stage.y).toBeGreaterThanOrEqual(above - 1);
+      // Every name plate is on screen.
+      const plates = await room.locator(".lab-room-tag").evaluateAll((tags) => tags.map((tag) => ({ box: tag.getBoundingClientRect(), text: tag.textContent })).map(({ box, text }) => ({ text, left: box.left, right: box.right })));
+      for (const plate of plates) { expect(plate.left).toBeGreaterThanOrEqual(0); expect(plate.right).toBeLessThanOrEqual(size.width); }
+      await page.waitForTimeout(300);
+      await expect(page).toHaveScreenshot(`clubhouse-room-${theme}-${label}.png`, { maxDiffPixels: 40 });
+    });
+  }
+}
+
+test("with a line locked, the key gives each colour its own line, the label beside its words, the two lines starting together", async ({ page }) => {
+  await openClubhouse(page, { scenarios: ["live-mixed-locks"], at: "/clubhouse#slate" });
+  const key = page.getByRole("dialog", { name: "Your ticket" }).locator(".lab-line-key");
+  await expect(key).toContainText("White line:", { timeout: 30_000 });
+  // Each label starts the line its words are on: never a label left at the end of one line with its words on the next.
+  const apart = await key.locator("b").evaluateAll((labels) => labels.map((label) => {
+    const range = document.createRange();
+    const words = label.parentElement!.lastChild!;   // the words after the label (its own text node)
+    range.setStart(words, 0); range.setEnd(words, 1);
+    return Math.abs(range.getBoundingClientRect().top - label.getBoundingClientRect().top) > 4;
+  }));
+  expect(apart).toEqual([false, false]);
+  // The two lines start at the same left edge: gold right above white.
+  const lefts = await key.locator("b").evaluateAll((labels) => labels.map((label) => Math.round(label.getBoundingClientRect().left)));
+  expect(lefts[0]).toBe(lefts[1]);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(key).toHaveScreenshot("clubhouse-ticket-line-key-locked-phone-390.png", { maxDiffPixels: 20 });
+});
+
+test("the switch is a mode: up, opening the app lands in the clubhouse; down, it does not", async ({ page }) => {
+  await openClubhouse(page, { at: "/board" });
+  const nav = page.getByRole("navigation", { name: "Account navigation" });
+  await nav.getByRole("link", { name: "Clubhouse view" }).click();
+  await expect(page).toHaveURL(/\/clubhouse$/, { timeout: 30_000 });
+  await page.goto("/");   // the app's front door
+  await expect(page).toHaveURL(/\/clubhouse$/, { timeout: 30_000 });
+  await nav.getByRole("link", { name: "Classic view" }).click();
+  await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Standings", level: 1 })).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("with the switch up, opening the app goes straight to the clubhouse without waiting for the account (the Standings never show first)", async ({ page }) => {
+  await openClubhouse(page, { at: "/board" });
+  await page.evaluate(() => window.localStorage.setItem("pickem-clubhouse-mode", "on"));
+  let profileAnsweredAt = 0;
+  await page.route("**/api/profile**", async (route) => { await new Promise((resolve) => setTimeout(resolve, 3000)); profileAnsweredAt = Date.now(); await route.fulfill({ json: { firstName: "Tyler", isCommissioner: true, showPoolChat: false } }); });
+  await page.goto("/");
+  await page.waitForURL(/\/clubhouse$/, { timeout: 30_000 });
+  expect(profileAnsweredAt).toBe(0);   // left for the clubhouse before the account was read
+});
+
+test("with the switch up, the Standings link on another page goes straight to the clubhouse, never through the classic Standings", async ({ page }) => {
+  await openClubhouse(page, { at: "/board" });
+  await page.evaluate(() => window.localStorage.setItem("pickem-clubhouse-mode", "on"));
+  await page.goto("/board");
+  const standings = page.locator("nav a:visible", { hasText: "Standings" }).first();
+  await expect(standings).toHaveAttribute("href", "/clubhouse", { timeout: 30_000 });
+  // The classic Standings page never renders on the way.
+  let classicShown = false;
+  await page.exposeFunction("classicStandingsShown", () => { classicShown = true; });
+  await page.evaluate(() => new MutationObserver(() => { if (document.querySelector("h1")?.textContent?.trim() === "Standings") (window as unknown as { classicStandingsShown: () => void }).classicStandingsShown(); }).observe(document.body, { childList: true, subtree: true }));
+  await standings.click();
+  await page.waitForURL(/\/clubhouse$/, { timeout: 30_000 });
+  await page.waitForTimeout(500);
+  expect(classicShown).toBe(false);
+  // With the switch down it is the classic Standings again.
+  await page.evaluate(() => window.localStorage.setItem("pickem-clubhouse-mode", "off"));
+  await page.goto("/board");
+  await expect(page.locator("nav a:visible", { hasText: "Standings" }).first()).toHaveAttribute("href", "/", { timeout: 30_000 });
+});
+
+test("a player sent back from the clubhouse has the switch put down, so the Standings do not send them straight back", async ({ page }) => {
+  await openClubhouse(page, { at: "/board", commissioner: false, clubhouseAccess: false });
+  await page.evaluate(() => window.localStorage.setItem("pickem-clubhouse-mode", "on"));
+  await page.goto("/");
+  // Off to the clubhouse, refused, the switch put down, and back to the Standings to stay.
+  await expect.poll(() => page.evaluate(() => window.localStorage.getItem("pickem-clubhouse-mode")), { timeout: 30_000 }).toBe("off");
+  await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Standings", level: 1 })).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(/\/$/);   // and it stays
+});
+
+test("a player who is not the Commissioner is sent to the Standings and has no switch", async ({ page }) => {
+  await openClubhouse(page, { commissioner: false });
+  await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+  await expect(page.getByRole("link", { name: /Clubhouse view|Classic view/ })).toHaveCount(0);
+});
+
+test("a player the Commissioner has let into the clubhouse beta gets the room and the switch", async ({ page }) => {
+  await openClubhouse(page, { commissioner: false, clubhouseAccess: true });
+  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/clubhouse$/);
+  await expect(page.getByRole("link", { name: "Classic view" }).first()).toBeVisible();
+});
+
+test("a player the Commissioner has not let in is sent to the Standings, whatever the clubhouse beta says of others", async ({ page }) => {
+  await openClubhouse(page, { commissioner: false, clubhouseAccess: false });
+  await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+  await expect(page.getByRole("link", { name: /Clubhouse view|Classic view/ })).toHaveCount(0);
+});
+
+test("by night the Notifications sheet stays cream, so its green ticks (“You’re using the app”, “Notifications are on”) stay dark green, never mint on cream", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#notifications", theme: "night" });
+  const phone = page.getByRole("dialog", { name: "Notifications" }).locator(".club-notify-phone");
+  await expect(phone).toBeVisible({ timeout: 30_000 });
+  const ink = await phone.evaluate((node) => { const tick = document.createElement("p"); tick.className = "text-green-800"; node.append(tick); const color = getComputedStyle(tick).color; tick.remove(); return color; });
+  expect(ink).toBe("rgb(28, 98, 56)");
+});
+
+test("Notifications reads like a phone's settings: a switch for pool emails, the plan in three plain choices, every email folded under Choose each email, and Save", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#notifications", theme: "day" });
+  const sheet = page.getByRole("dialog", { name: "Notifications" });
+  const emails = sheet.getByRole("switch", { name: /Send me pool emails/ });
+  await emails.check({ timeout: 30_000 });
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  const plans = sheet.getByRole("group", { name: "Email plan" });
+  await plans.getByRole("button", { name: "Regular" }).click();
+  await expect(plans.getByRole("button", { name: "Regular" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.getByText("Essentials, plus the Slate")).toBeVisible();
+  // One email switched off by hand: no plan is chosen any more, and the line says it is your own mix.
+  await sheet.getByRole("button", { name: "Choose each email" }).click();
+  await sheet.getByRole("switch", { name: /Fresh Slate on Wednesday/ }).uncheck();
+  await expect(plans.getByRole("button", { name: "Regular" })).toHaveAttribute("aria-pressed", "false");
+  await expect(sheet.getByText("Your own mix")).toBeVisible();
+  await sheet.getByRole("group", { name: "Email plan" }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await expect(page).toHaveScreenshot("clubhouse-notifications-plans-phone-390.png", { maxDiffPixels: 40 });
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(sheet.getByRole("status")).toHaveText(/saved/i);
+});
+
+test("Notifications is a plate in the room's glass doors, like the others: it opens the player's notification settings in place, and the name menu leaves it out", async ({ page }) => {
+  await openClubhouse(page);
+  const room = page.getByRole("navigation", { name: "Clubhouse rooms" });
+  await expect(room).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("navigation", { name: "Account navigation" }).getByRole("button", { name: /Tyler/ }).click();
+  await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Notifications" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await room.getByRole("button", { name: "Notifications", exact: true }).click();
+  await expect(page).toHaveURL(/\/clubhouse#notifications$/);
+  await expect(page.getByRole("dialog", { name: "Notifications" }).getByText("Send me pool emails")).toBeVisible({ timeout: 30_000 });
+});
+
+test("the rules' list of articles scrolls to the article and stays on the rules", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#rules" });
+  const rules = page.getByRole("dialog", { name: "Constitution" });
+  await expect(rules).toBeVisible({ timeout: 30_000 });
+  // No sub-line under the title, and no second "Constitution" heading above it: the page's own "Pool Constitution" is the only title shown.
+  await expect(rules).not.toContainText("Everything you need to know");
+  expect((await rules.locator("h2").boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
+  await rules.getByRole("navigation", { name: "Articles" }).getByRole("link").nth(3).click();
+  await expect(rules).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Your ticket" })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/clubhouse#rules$/);
+  // Every clause is lettered, (a) (b) (c), so it can be cited like a lawyer's: Article III(b).
+  const letters = await rules.locator(".lab-rules-article").first().locator("li").evaluateAll((items) => items.map((item) => getComputedStyle(item, "::before").content));
+  expect(letters.length).toBeGreaterThan(2);
+  for (const content of letters) expect(content).toContain("counter(clause, lower-alpha)");   // a, b, c in order; the browser keeps the counter in the computed value
+});
+
+test("opening the clubhouse loads one room picture (the one on screen), never the phone's on a desktop, and reads the Trophy Room only once the room has settled", async ({ page }) => {
+  const asked: Array<{ at: number; path: string }> = [];
+  const start = Date.now();
+  page.on("request", (request) => { const path = new URL(request.url()).pathname; if (path.includes("/lab/clubhouse/room-") || path.startsWith("/api/trophy-room")) asked.push({ at: Date.now() - start, path }); });
+  await openClubhouse(page, { size: SIZES["desktop-1280"], theme: "night" });
+  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
+  const shown = Date.now() - start;
+  const early = asked.filter((entry) => entry.at <= shown + 500).map((entry) => entry.path);
+  expect(early.filter((path) => path.includes("/room-"))).toEqual(["/lab/clubhouse/room-night-wide.webp"]);
+  expect(early.some((path) => path.startsWith("/api/trophy-room"))).toBe(false);
+  await expect.poll(() => asked.some((entry) => entry.path.startsWith("/api/trophy-room")), { timeout: 10_000 }).toBe(true);
+  expect(asked.some((entry) => entry.path.endsWith("-full.webp"))).toBe(false);
+});
+
+test("until the loading football's spin frames are ready it shows the ball itself, still, never a grey ghost of one", async ({ page }) => {
+  await openClubhouse(page);
+  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
+  // Open it again with the frames never arriving and the pool's read held, so the loading screen stays up.
+  await page.route("**/football-spin.webp", (route) => route.abort());
+  await page.route("**/api/home**", () => undefined);
+  await page.goto("/clubhouse", { waitUntil: "commit" });
+  const ball = page.locator(".football-loader-ball").first();
+  await expect(ball).toBeVisible({ timeout: 30_000 });
+  await expect(ball).not.toHaveClass(/is-ready/);
+  expect(await ball.evaluate((node) => getComputedStyle(node).backgroundImage)).toContain("football-still.webp");
+});
+
+test("pulling down to refresh in the clubhouse reads the room again in place: no reload, no loading screen", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));   // pull to refresh runs in the installed app
+  let homeReads = 0;
+  page.on("request", (request) => { if (new URL(request.url()).pathname === "/api/home") homeReads += 1; });
+  await openClubhouse(page);
+  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("html")).toHaveClass(/has-pull-refresh/);
+  await page.evaluate(() => { (window as unknown as { stayed: boolean }).stayed = true; });
+  const before = homeReads;
+  await page.evaluate(() => {
+    const target = document.body;
+    const touch = (y: number) => new Touch({ identifier: 1, target, clientX: 195, clientY: y });
+    const send = (type: string, y: number | null) => target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: y === null ? [] : [touch(y)], changedTouches: [touch(y ?? 0)] }));
+    send("touchstart", 100);
+    for (let step = 1; step <= 10; step += 1) send("touchmove", 100 + (160 * step) / 10);
+    send("touchend", null);
+  });
+  await expect.poll(() => homeReads, { timeout: 10_000 }).toBeGreaterThan(before);
+  await expect(page.locator(".pull-refresh-cover")).toHaveCount(0);   // no loading screen over the room
+  await expect(page.locator(".pull-chain")).toHaveCount(0, { timeout: 10_000 });   // the chain goes once the room is read
+  expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);   // the same page: no reload
+});
+
+test("a game still to play shows only its line on the ticker, with no small spread beside it", async ({ page }) => {
+  await openClubhouse(page, { size: SIZES["desktop-1280"] });
+  const cards = page.locator(".lab-room-screen.is-spreads p");
+  await expect(cards.first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".lab-room-screen.is-spreads p > span.is-final")).toHaveCount(0);
+  expect(await cards.first().locator(":scope > span").first().locator("em").innerText()).toMatch(/^([+-]\d+(\.\d)?|PK)$/);
+});
+
+test("tapping the room's ceiling light turns the lights down for night, and again back up for day", async ({ page }) => {
+  await openClubhouse(page);
+  const lamp = page.getByRole("button", { name: /Turn the lights down \(night\): the ceiling light/ });
+  await lamp.click({ timeout: 30_000 });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+  await page.getByRole("button", { name: /Turn the lights up \(day\): the ceiling light/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
+});
+
+test("only the ceiling light changes day and night: the bar has no lamp that does, on a desktop or a phone", async ({ page }) => {
+  for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size);
+    await openClubhouse(page);
+    await expect(page.getByRole("button", { name: /Turn the lights (down|up).*ceiling light/ })).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.getByRole("button", { name: /bar lamp/ })).toHaveCount(0);
+  }
+});
+
+// The room on a phone and a desktop: every tap spot is thumb-sized however small its thing looks, and no two name plates overlap or leave the
+// picture. (These held the Lab's sample room until the room went live; the real room is the same RoomScene.)
+for (const [label, size] of Object.entries(SIZES)) {
+  test(`the room's tap spots are thumb-sized and its name plates never overlap, at ${label}`, async ({ page }) => {
+    await openClubhouse(page, { size });
+    const room = page.getByRole("navigation", { name: "Clubhouse rooms" });
+    await expect(room).toBeVisible({ timeout: 30_000 });
+    for (const spot of await room.locator(".lab-room-spot").all()) {
+      const box = (await spot.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+    const plates = await room.locator(".lab-room-tag").evaluateAll((tags) => tags.map((tag) => { const box = tag.getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom }; }));
+    expect(plates.length).toBeGreaterThanOrEqual(5);
+    for (const [index, plate] of plates.entries()) {
+      for (const other of plates.slice(index + 1)) expect(plate.right <= other.left || other.right <= plate.left || plate.bottom <= other.top || other.bottom <= plate.top, "plates do not overlap").toBe(true);
+    }
+  });
+}
+
+test("everything on the room's two screens sits inside them: every standings row whole, every game card whole, nothing spilling", async ({ page }) => {
+  // A final on the lines board (two scores, the taller row) is the tightest fit.
+  const finals = (response: BoardRead) => ({ ...response, games: response.games.map((game, index) => (index < 2 ? { ...game, status: "final", awayScore: 39, homeScore: 38 } : game)) });
+  await openClubhouse(page, { scenarios: ["live-mixed-locks-survivor"], shapeBoard: finals });
+  const board = page.locator(".lab-room-screen.is-board");
+  await expect(board.locator("li").first()).toBeVisible({ timeout: 30_000 });
+  const spills = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const screen of document.querySelectorAll<HTMLElement>(".lab-room-screen.is-board, .lab-room-screen.is-spreads")) {
+      const box = screen.getBoundingClientRect();
+      for (const row of screen.querySelectorAll<HTMLElement>("li, .lab-room-leader")) { const r = row.getBoundingClientRect(); if (r.bottom > box.bottom + 0.5 || r.top < box.top - 0.5) out.push(`row ${row.textContent}`); }
+      for (const card of screen.querySelectorAll<HTMLElement>(".lab-ticker p")) if (card.scrollHeight > card.clientHeight + 1) out.push(`card ${card.textContent} ${card.scrollHeight}/${card.clientHeight}`);
+    }
+    return out;
+  });
+  expect(spills).toEqual([]);
+  // The LEAD tag and every rank box sit centred in their rows, top and bottom alike.
+  // Measured in the board's own layout (the screen is tilted into the picture, so page coordinates are skewed).
+  const offCentre = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".lab-room-screen.is-board :is(.lab-room-leader, li)")].map((row) => {
+    const tag = row.querySelector<HTMLElement>("i")!;
+    const above = tag.offsetTop - row.offsetTop - row.clientTop, below = row.clientHeight - (above + tag.offsetHeight);
+    return Math.abs(above - below);
+  }));
+  expect(Math.max(...offCentre), "tags centred in their rows").toBeLessThan(1.6);
+  // Some room is left under the last row, so taller type on a phone cannot push it out.
+  const slack = await page.evaluate(() => { const roll = document.querySelector<HTMLElement>(".lab-roll")!, rows = [...document.querySelectorAll<HTMLElement>(".lab-roll li")], last = rows[rows.length - 1]; return roll.clientHeight - (last.offsetTop - roll.offsetTop + last.offsetHeight); });
+  expect(slack, "room to spare under the last row").toBeGreaterThan(2);
+  // The board holds exactly the leader and five rows (owner, 2026-11-29: no black left under them), and the lines board exactly two
+  // whole rows of games, each card inside its row.
+  const fit = await page.evaluate(() => {
+    // Measured as room for rows (a page may hold fewer when the pages are kept even), in the board's own layout.
+    const board = document.querySelector<HTMLElement>(".lab-room-screen.is-board")!, roll = board.querySelector<HTMLElement>(".lab-roll")!, rows = [...roll.querySelectorAll<HTMLElement>("li")];
+    const pitch = rows[1].offsetTop - rows[0].offsetTop, rowHeight = rows[0].offsetHeight, fits = Math.floor((roll.clientHeight - rowHeight) / pitch) + 1;
+    const lastBottom = roll.offsetTop + rows[0].offsetTop - roll.offsetTop + (fits - 1) * pitch + rowHeight;
+    const view = document.querySelector<HTMLElement>(".lab-ticker-view")!, gameRows = [...view.querySelectorAll<HTMLElement>(".lab-ticker > div")];
+    const cardSpill = gameRows.flatMap((row) => [...row.querySelectorAll<HTMLElement>("p")].map((card) => card.offsetTop + card.offsetHeight - row.offsetTop - row.clientHeight)).filter((over) => over > 0.5);
+    return { names: fits + 1, underLast: board.clientHeight - lastBottom, twoRows: Math.abs(2 * gameRows[0].offsetHeight - view.clientHeight), cardSpill };
+  });
+  expect(fit.names).toBe(6);
+  expect(fit.underLast, "no empty band under the last row").toBeLessThan(10);
+  expect(fit.twoRows, "two whole rows of games fill the lines board (to the rounded pixel)").toBeLessThanOrEqual(1);
+  expect(fit.cardSpill).toEqual([]);
+});
+
+test("the room's games board stands two games wide and shifts up a row every 7 seconds", async ({ page }) => {
+  await openClubhouse(page);
+  const ticker = page.locator(".lab-ticker");
+  await expect(ticker.locator("p").first()).toBeVisible({ timeout: 30_000 });
+  await expect(ticker.locator("> div").first().locator("p")).toHaveCount(2);   // two games a row
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const step = () => ticker.evaluate((node) => (node as HTMLElement).style.getPropertyValue("--step"));
+  expect(await step()).toBe("0");
+  await page.clock.runFor(5_500);
+  expect(await step()).toBe("0");   // not yet: a row stays up most of the 7 seconds
+  await page.clock.runFor(1_700);
+  await expect.poll(step).toBe("1");
+});
+
+test("the chalkboard's Players drop-down opens over the chart with every name to tick and the quick choices, and a name ticked off leaves the legend", async ({ page }) => {
+  await openClubhouse(page, { homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
+  await page.getByRole("button", { name: "Season Snapshot", exact: true }).click({ timeout: 30_000 });
+  const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
+  const legend = sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem");
+  await expect(legend).toHaveCount(8);
+  await sheet.getByRole("button", { name: /^Players/ }).click();
+  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(8);
+  await expect(sheet.getByRole("group", { name: "Players to show" })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-snapshot-picker-phone-390.png", { maxDiffPixels: 40 });
+  await sheet.locator(".season-snapshot-key-row").first().click();
+  await expect(legend).toHaveCount(7);
+  // Pressing anywhere off the list puts it away; the sheet stays open.
+  await sheet.locator(".season-snapshot-chart").click({ position: { x: 40, y: 40 } });
+  await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(0);
+  await expect(sheet).toBeVisible();
+});
+
+test("the way into the clubhouse is a neon OPEN sign: lit in the clubhouse, dark on the classic site", async ({ page }) => {
+  await openClubhouse(page);
+  const sign = page.locator(".view-switch:visible");
+  await expect(sign).toHaveText("OPEN", { timeout: 30_000 });
+  await expect(sign).toHaveAttribute("data-on", "true");
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await expect(sign).toHaveScreenshot("site-nav-neon-open-lit.png", { maxDiffPixels: 10 });
+  await sign.click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/clubhouse"), { timeout: 30_000 });
+  const dark = page.locator(".view-switch:visible");
+  await expect(dark).toHaveAttribute("data-on", "false");
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.mouse.move(0, 400);
+  await expect(dark).toHaveScreenshot("site-nav-neon-open-dark.png", { maxDiffPixels: 10 });
+});
+
+test("the top bar holds still when day and night flip and when the switch goes between the clubhouse and the classic site", async ({ page }) => {
+  for (const size of [SIZES["desktop-1280"], SIZES["phone-390"]]) {
+    await openClubhouse(page, { size });
+    await expect(page.locator(".view-switch:visible")).toBeVisible({ timeout: 30_000 });   // the account is read: the bar is whole
+    await page.clock.runFor(1_500);
+    // Where each thing in the bar is centred (a turning icon keeps its centre), and how tall the tabs are.
+    const bar = () => page.evaluate(() => [...document.querySelectorAll(".site-nav-brand, .site-nav-links, .theme-toggle, .theme-toggle-icon, .view-switch, .account-menu")]
+      .filter((node) => node.getBoundingClientRect().width > 0)
+      .map((node) => { const box = node.getBoundingClientRect(); return `${node.className.toString().split(" ")[0]} ${Math.round(box.x + box.width / 2)},${Math.round(box.y + box.height / 2)}${node.classList.contains("site-nav-links") ? ` h${Math.round(box.height)}` : ""}`; }));
+    const start = await bar();
+    await page.locator(".theme-toggle:visible").click();
+    await page.mouse.move(0, 400);
+    await page.clock.runFor(1_000);
+    expect(await bar(), `day to night at ${size.width}px`).toEqual(start);
+    await page.locator(".view-switch:visible").click();
+    await page.waitForURL((url) => !url.pathname.startsWith("/clubhouse"), { timeout: 30_000 });
+    await page.mouse.move(0, 400);
+    await page.clock.runFor(1_500);
+    expect(await bar(), `clubhouse to classic at ${size.width}px`).toEqual(start);
+  }
+});
+
+test("a refresh pulled down in the clubhouse blinks the lit lamps (never with reduce motion)", async ({ page }) => {
+  await openClubhouse(page);
+  await expect(page.locator(".lab-lamp.is-in").first()).toBeVisible({ timeout: 30_000 });
+  const blinking = () => page.evaluate(() => [...document.querySelectorAll(".clubhouse-page .lab-lamp:not(.is-off)")].some((lamp) => getComputedStyle(lamp).animationName.startsWith("lamp-blink")));
+  const pull = () => page.evaluate(() => window.dispatchEvent(new CustomEvent("pickem-pull-refresh", { cancelable: true, detail: { done: null } })));
+  expect(await blinking(), "quiet until a refresh").toBe(false);
+  await pull();   // with "reduce motion" on, a refresh is still read but nothing blinks
+  await page.waitForTimeout(1_500);
+  expect(await blinking(), "reduce motion").toBe(false);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await pull();
+  await expect.poll(blinking, { intervals: [50], timeout: 15_000 }).toBe(true);
+});
+
+for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280", SIZES["desktop-1280"]]] as const) {
+  test(`the Trophy Room's plaque shelf has just its title, no extra line, at ${label}`, async ({ page }) => {
+    await openClubhouse(page, { size });
+    await page.getByRole("navigation", { name: "Clubhouse rooms" }).getByRole("button", { name: "Trophy Room", exact: true }).click();
+    const wall = page.getByRole("dialog", { name: "Trophy Room" }).locator(".lab-case.lab-wall");
+    await expect(wall.getByRole("region", { name: "Plaques" })).toBeVisible({ timeout: 30_000 });
+    await expect(wall.getByRole("heading", { name: "Plaques" })).toHaveCount(0);
+    await expect(page.getByText("one for every season")).toHaveCount(0);
+    await wall.scrollIntoViewIfNeeded();
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+    await expect(wall).toHaveScreenshot(`clubhouse-plaques-${label}.png`, { maxDiffPixels: 40 });
+  });
+}
+
+test("a final with many players on one side lists their names side by side, as many to a line as fit (not one per line)", async ({ page }) => {
+  const crowded = (response: BoardRead) => ({ ...response, games: response.games.map((game, index) => (index === 0 ? { ...game, awayPickers: ["Ron", "Connor", "Rick", "Dana", "Al"], homePickers: [] } : game)) });
+  await openClubhouse(page, { scenarios: ["live-mixed-locks-survivor"], at: "/clubhouse#slate", shapeBoard: crowded });
+  const form = page.getByRole("dialog", { name: "Your ticket" });
+  const names = form.locator("ol > li").first().locator(".lab-board-final em").first();
+  await expect(names.locator("u")).toHaveCount(5, { timeout: 30_000 });
+  const rows = await names.locator("u").evaluateAll((nodes) => new Set(nodes.map((node) => Math.round(node.getBoundingClientRect().top))).size);
+  expect(rows, "five names share fewer than five lines").toBeLessThan(5);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(form.locator("ol > li").first()).toHaveScreenshot("clubhouse-ticket-many-pickers-phone-390.png", { maxDiffPixels: 40 });
+});
+
+test("side by side teams on the games board keep their names level when one side's pickers run to a second line", async ({ page }) => {
+  await openClubhouse(page);
+  await page.getByRole("navigation", { name: "Clubhouse rooms" }).getByRole("button", { name: "Make your picks", exact: true }).click();
+  const row = page.getByRole("dialog", { name: "Your ticket" }).locator("li:has(.lab-board-at)").first();
+  await expect(row).toBeVisible({ timeout: 30_000 });
+  // Give the left side a tall list of pickers (the right side has none): its box grows, the other's stretches to match.
+  await row.locator(".lab-board-cell").first().evaluate((cell) => {
+    const note = document.createElement("span");
+    note.className = "lab-board-final";
+    note.innerHTML = `<b>30</b><em>${"SOME LONG NAME · ".repeat(8)}</em>`;
+    cell.appendChild(note);
+  });
+  const tops = await row.locator(".lab-board-team").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
+  expect(tops[0]).toBe(tops[1]);
+  const heights = await row.locator(".lab-board-cell").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().height)));
+  expect(heights[0]).toBe(heights[1]);
+});
+
+test("the sun and the moon sit in the exact middle of the day and night button", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openClubhouse(page);
+  const toggle = page.locator("button.theme-toggle:visible").first();
+  await expect(toggle).toBeVisible({ timeout: 30_000 });
+  for (let turn = 0; turn < 2; turn++) {
+    await page.waitForTimeout(600);   // let the turn settle
+    const box = (await toggle.boundingBox())!;
+    const glyph = (await toggle.locator("svg").boundingBox())!;
+    expect(Math.abs(glyph.x + glyph.width / 2 - box.x - box.width / 2)).toBeLessThan(1);
+    expect(Math.abs(glyph.y + glyph.height / 2 - box.y - box.height / 2)).toBeLessThan(1);
+    await toggle.click();
+  }
+});

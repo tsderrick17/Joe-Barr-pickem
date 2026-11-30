@@ -1,0 +1,77 @@
+/* The pool chat in the clubhouse wears the Big Board's housing: green and gold, each message a black slat, the names in gold. */
+.club-chat .pool-chat { background: transparent; border: 0; color: rgb(240 236 226); padding: 0 4px; }
+.club-chat .pool-chat-composer { border-color: rgba(201, 164, 95, .35); }
+.club-chat .pool-chat-composer button[aria-expanded] { background: rgb(8 10 9); border-color: rgba(201, 164, 95, .55); }
+.club-chat [aria-label="Emoji picker"] { border-color: rgba(201, 164, 95, .35); }
+.club-chat .pool-chat .pool-chat-input { background: rgb(8 10 9); border-color: rgba(201, 164, 95, .55); border-radius: 4px; color: rgb(240 236 226); }
+.club-chat .pool-chat .pool-chat-input::placeholder { color: rgba(240, 236, 226, .5); }
+.club-chat .pool-chat .pool-chat-input:focus { border-color: var(--cw-gold-lt); }
+.club-chat .pool-chat-composer button[type="submit"] { background: var(--cw-gold); border-radius: 4px; color: rgb(14 14 12); font-family: "Courier New", monospace; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.club-chat .pool-chat-composer button[type="submit"]:disabled { background: rgba(201, 164, 95, .3); color: rgba(14, 14, 12, .6); }
+.club-chat .pool-chat-note, .club-chat .pool-chat-empty { color: rgba(240, 236, 226, .65); }
+.club-chat .pool-chat-hide { color: var(--cw-gold-lt); }
+.club-chat .pool-chat-message { background: rgb(8 10 9); border: 0; border-radius: 3px; margin-bottom: 4px; padding: .5rem .65rem; }
+.club-chat .pool-chat-message.is-moderator { box-shadow: inset 3px 0 0 var(--cw-gold); }
+.club-chat .pool-chat-message.is-deleted .pool-chat-body { color: rgba(240, 236, 226, .45); }
+.club-chat .pool-chat-body { color: rgb(240 236 226); }
+.club-chat .pool-chat-message-meta strong { color: rgb(255 176 46); font-family: "Courier New", monospace; letter-spacing: .06em; text-transform: uppercase; }
+.club-chat .pool-chat-message-meta time { color: rgba(240, 236, 226, .5); }
+.club-chat .pool-chat-message-meta span { color: var(--cw-gold-lt); }
+.club-chat .pool-chat-message-meta button { color: rgba(240, 236, 226, .55); }
+
+/* Notifications opens like every other clubhouse pop-up (a floating panel that rises and slides away), dressed like your ticket: warm
+   card paper in dark ink, brass rules, cognac accents and a walnut button. The page's own settings, re-dressed here only (the
+   Notifications page keeps its paper). Everything is dark ink on paper, so it reads easily. */
+/* ---- Clubhouse Notifications: a card of the ticket's paper set like a phone's settings (src/components/clubhouse/notifications.tsx).
+   Sections are rounded white panels; every on/off is a switch at the row's right; plans and the final-lines pace are one pill row. */
+.club-notify-card {
+  --notify-ink: rgb(33 29 23); --notify-soft: rgb(96 86 70); --notify-rule: rgba(125, 101, 56, .28); --notify-cognac: rgb(138 75 42); --notify-panel: rgb(255 253 248);
+  background: linear-gradient(180deg, var(--ticket-card), var(--ticket-card-2)); border-radius: 14px; box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
+  color: var(--notify-ink); margin: 0 auto; max-width: 560px; padding: 18px 16px 16px; width: 100%;
+}
+.club-notify-head { border-bottom: 1px solid var(--notify-rule); display: grid; gap: 1px; margin-bottom: 14px; padding: 0 4px 10px; }
+.club-notify-head i { color: var(--notify-soft); font-size: .6rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.club-notify-head h3 { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; letter-spacing: .16em; line-height: 1.1; margin: 0; }
+.club-notify-section { display: grid; gap: 8px; margin-top: 16px; }
+.club-notify-section h4 { color: var(--notify-soft); font-size: .6rem; font-weight: 800; letter-spacing: .16em; margin: 0 4px; text-transform: uppercase; }
+.club-notify-section h5 { font-family: var(--font-serif); font-size: .92rem; font-weight: 700; margin: 10px 4px 0; }
+.club-notify-list { background: var(--notify-panel); border: 1px solid var(--notify-rule); border-radius: 12px; overflow: hidden; }
+.club-notify-phone { --color-green-700: rgb(28 98 56); --color-green-800: rgb(28 98 56); background: var(--notify-panel); border: 1px solid var(--notify-rule); border-radius: 12px; overflow: hidden; padding: 4px 14px 12px; }   /* the sheet is cream by night too, so its green stays dark green (night mode turns green text mint) */
+.club-switch-row { align-items: center; cursor: pointer; display: flex; gap: 14px; justify-content: space-between; min-height: 52px; padding: 10px 14px; }
+.club-switch-row + .club-switch-row, .club-switch-row + .club-notify-field { border-top: 1px solid var(--notify-rule); }
+.club-switch-words { display: grid; gap: 2px; min-width: 0; }
+.club-switch-words b { font-size: .95rem; font-weight: 700; }
+.club-switch-words small { color: var(--notify-soft); font-size: .8rem; line-height: 1.35; }
+.club-notify-note { color: var(--notify-soft); font-size: .8rem; line-height: 1.35; margin: 0 4px; }
+.club-notify-note.is-sender { margin-top: 6px; overflow-wrap: anywhere; }
+/* The switch: a pill that slides its knob right and turns cognac when on. */
+.club-switch { appearance: none; background: rgb(214 206 191); border-radius: 999px; cursor: pointer; flex: none; height: 30px; margin: 0; position: relative; transition: background .2s ease; width: 50px; }
+.club-switch::after { background: white; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); content: ""; height: 26px; left: 2px; position: absolute; top: 2px; transition: transform .22s cubic-bezier(.32, .72, 0, 1); width: 26px; }
+.club-switch:checked { background: var(--notify-cognac); }
+.club-switch:checked::after { transform: translateX(20px); }
+.club-switch:focus-visible { outline: 2px solid var(--notify-cognac); outline-offset: 2px; }
+.club-notify-field { display: grid; gap: 6px; padding: 10px 14px 14px; }
+.club-notify-field span { color: var(--notify-soft); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.club-notify-field input { background: white; border: 1px solid var(--notify-rule); border-radius: 10px; color: var(--notify-ink); font-size: 1rem; min-height: 44px; padding: 8px 12px; width: 100%; }
+.club-notify-field input:focus { border-color: var(--notify-cognac); outline: 2px solid rgba(138, 75, 42, .3); }
+.club-choices { background: rgba(125, 101, 56, .12); border-radius: 12px; display: grid; gap: 4px; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; padding: 4px; }
+.club-choices button { background: transparent; border: 0; border-radius: 9px; color: var(--notify-soft); cursor: pointer; font-size: .86rem; font-weight: 800; min-height: 40px; padding: 6px 4px; }
+.club-choices button[aria-pressed="true"] { background: var(--notify-panel); box-shadow: 0 1px 3px rgba(60, 40, 20, .25); color: var(--notify-cognac); }
+.club-notify-fold { align-items: center; background: var(--notify-panel); border: 1px solid var(--notify-rule); border-radius: 12px; color: var(--notify-ink); cursor: pointer; display: flex; font-size: .95rem; font-weight: 700; justify-content: space-between; margin-top: 6px; min-height: 48px; padding: 10px 14px; }
+.club-notify-fold svg { color: rgb(108 99 84); transition: transform .3s cubic-bezier(.32, .72, 0, 1); }
+.club-notify-fold[aria-expanded="true"] svg { transform: rotate(-180deg); }
+.club-notify-each { display: grid; gap: 8px; }
+.club-notify-said { color: rgb(45 106 69); font-size: .86rem; font-weight: 700; margin: 4px 4px 0; }
+.club-notify-said.is-error { color: rgb(160 47 34); }
+.club-notify-save { background: linear-gradient(180deg, rgb(92 58 36), rgb(58 34 20)); border: 0; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 220, 170, .3); color: rgb(255 248 234); cursor: pointer; font-family: var(--font-serif); font-size: .95rem; font-weight: 700; letter-spacing: .14em; margin-top: 10px; min-height: 48px; text-transform: uppercase; }
+.club-notify-save:disabled { opacity: .6; }
+/* The phone panel holds the shared Get the app card and phone-alerts switch: their words and buttons in the card's ink. */
+.club-notify-phone :is(h1, h2, h3, strong, label) { color: inherit; }
+.club-notify-phone [class*="text-slate"], .club-notify-phone [class*="text-zinc"] { color: var(--notify-soft); }
+/* The two shared pieces come with a page's spacing and heavy rules; in the panel they sit flush, with a hairline between them. */
+.club-notify-phone > * { border: 0; margin: 0; padding-block: 10px; }
+.club-notify-phone > * + * { border-top: 1px solid var(--notify-rule); }
+.club-notify-phone > :empty { display: none; }
+.club-notify-phone [class*="bg-(color"], .club-notify-phone [class*="bg-[#"] { background: transparent; color: inherit; }
+.club-notify-phone button { border-radius: 10px; }
+.club-notify-phone [class*="rounded-full"][class*="bg-[#"], .club-notify-phone button[class*="bg-[#"] { background: var(--notify-cognac); color: rgb(255 248 234); }

@@ -1,0 +1,163 @@
+/* The bowl-season moon: a night-sky dial in a soft navy well, five moons waxing round it (dim until the season reaches them, then lit
+   in pale gold), the gold track filling behind the needle. */
+.lab-bowl-gauge { background: radial-gradient(ellipse 80% 90% at 50% 100%, rgba(60, 84, 140, .38), rgba(10, 18, 36, .2) 70%, transparent); border-radius: 14px 14px 8px 8px; align-items: center; column-gap: 6px; display: grid; grid-template-columns: auto 5.2rem; margin: 0; padding: 2px 4px; }   /* games left to the left of the dial (owner, 2026-11-25) */
+.lab-bowl-gauge svg { display: block; overflow: visible; width: 100%; }
+.lab-bowl-gauge figcaption { align-items: center; color: rgba(240, 232, 214, .75); display: flex; flex-direction: column; font-size: .56rem; gap: 3px; letter-spacing: .14em; order: -1; white-space: nowrap; }
+/* The games left turn on split-flap tiles, the classic Bowl Card's own, in the ticket's navy and gold. */
+.lab-bowl-gauge .bowl-score-tile.is-large { --flap-bg: rgb(15 24 48); --flap-ink: rgb(230 214 180); --flap-edge: rgb(179 139 77); --flap-seam: rgba(255, 255, 255, .18); font-size: .85rem; letter-spacing: 0; margin-top: 0; }
+.lab-bowl-gauge .bowl-score-tile.is-large .bowl-flap { height: 1.9rem; width: 1.2rem; }
+.lab-bowl-gauge .bowl-score-tile.is-large .bowl-flap-half > span { font-size: 1.4rem; }
+/* The sheet's win counts: navy flaps with cream figures, like the games-left counter (the ticket's cream ink once fell on cream flaps). */
+.lab-bowl-sheet-rec .bowl-score-tile { --flap-bg: rgb(15 24 48); --flap-edge: rgba(179, 139, 77, .75); --flap-ink: rgb(240 232 214); --flap-seam: rgba(255, 255, 255, .14); }
+.lab-bowl-ticket .lab-ticket-switch.lab-ticket-action button { background: rgb(18 28 50); min-height: 30px; padding-block: 2px; }   /* a solid navy face: the ticket's linen never shows through a button (owner, 2026-11-28) */
+.lab-bowl-gauge-face { fill: rgb(18 28 50); }   /* solid: the cloth never shows through the dial */
+.lab-bowl-gauge-track { fill: none; stroke-linecap: round; stroke-width: 5; stroke: rgb(45 53 72); }   /* solid, the old faint cream laid on the navy face */
+.lab-bowl-gauge-bezel { fill: none; stroke: rgba(226, 182, 70, .55); stroke-width: .8; }
+.lab-bowl-gauge-bezel.is-inner { stroke: rgba(226, 182, 70, .22); stroke-width: .6; }
+.lab-bowl-gauge-tick { stroke: rgba(240, 232, 214, .3); stroke-linecap: round; stroke-width: .6; }
+.lab-bowl-gauge-tick.is-major { stroke-width: 1; }
+.lab-bowl-gauge-tick.is-passed { stroke: rgba(240, 210, 140, .75); }
+.lab-bowl-gauge-pin { fill: rgb(18 28 50); }
+/* Your picks under the title: two figures, how many to make (gold) and how many are in. */
+.lab-bowl-counts { display: flex; gap: 14px; margin: 0; }
+.lab-bowl-counts > .is-left { border-left: 1px solid rgba(179, 139, 77, .35); padding-left: 14px; }   /* the season's figure, set off from your own */
+.lab-bowl-counts > .is-clear dd { color: rgba(240, 232, 214, .7); font-size: .9rem; line-height: 1.33; }
+.lab-bowl-counts > div { display: grid; gap: 1px; }
+.lab-bowl-counts dt { color: rgba(240, 232, 214, .6); font-size: .58rem; letter-spacing: .16em; order: 2; text-transform: uppercase; }
+.lab-bowl-counts dd { color: var(--bowl-ink); font-family: var(--font-graduate), Georgia, serif; font-size: 1.2rem; line-height: 1; margin: 0; }
+.lab-bowl-counts .is-owed dd { color: var(--bowl-gold-lt); }
+.lab-bowl-gauge-fill { fill: none; filter: drop-shadow(0 0 2px rgba(226, 182, 70, .35)); stroke-linecap: round; stroke-width: 5; stroke: var(--bowl-slip-gold); }
+.lab-bowl-moon-dark { fill: rgb(30 42 70); stroke: rgba(240, 232, 214, .28); stroke-width: .8; }
+.lab-bowl-moon-lit { fill: rgb(89 96 112); }   /* solid, as the dial is */
+.lab-bowl-moon.is-reached .lab-bowl-moon-dark { stroke: rgba(246, 226, 170, .6); }
+.lab-bowl-moon.is-reached .lab-bowl-moon-lit { fill: rgb(246 228 176); filter: drop-shadow(0 0 1.5px rgba(246, 228, 176, .55)); }
+.lab-bowl-gauge-needle { fill: var(--bowl-ink); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); stroke: rgba(18, 28, 50, .5); stroke-linejoin: round; stroke-width: .4; }
+.lab-bowl-gauge-hub { stroke: rgb(18 28 50); stroke-width: .8; }
+.lab-bowl-ticket .lab-chips button { border-color: rgba(179, 139, 77, .55); color: var(--bowl-gold-lt); font-family: var(--font-graduate), Georgia, serif; letter-spacing: .08em; }
+.lab-bowl-ticket .lab-chips button[aria-pressed="true"] { background: var(--bowl-slip-gold); border-color: var(--bowl-slip-gold); color: rgb(18 28 50); }
+/* Each game day is a card of its own: a gold tab with the weekday, the date beside it, the day's count of bowls at the right. */
+.lab-bowl-ticket .lab-window-part { gap: 12px; }
+.lab-bowl-day { background: rgba(240, 232, 214, .035); border: 1px solid rgba(179, 139, 77, .32); border-radius: 12px; display: grid; gap: 2px; overflow: hidden; padding: 0 10px 2px; }
+.lab-bowl-day h4 { align-items: center; background: rgba(8, 14, 28, .45); border-bottom: 1px solid rgba(179, 139, 77, .35); color: var(--bowl-gold-lt); display: flex; font-size: .9rem; gap: 10px; letter-spacing: .12em; margin: 0 -10px; padding: 8px 12px; }
+.lab-bowl-day h4 b { background: var(--bowl-slip-gold); border-radius: 6px; color: rgb(18 28 50); font-size: .8rem; letter-spacing: .14em; padding: 3px 8px; }
+.lab-bowl-day h4 small { color: rgba(240, 232, 214, .55); font-size: .66rem; letter-spacing: .14em; margin-left: auto; }
+.lab-bowl-ticket .lab-bowl-day li.lab-bowl-game:last-child { box-shadow: none; }
+.lab-bowl-ticket .lab-bowl-game { border-left: 3px solid transparent; box-shadow: inset 0 -1px 0 rgba(240, 232, 214, .08); grid-template-columns: 1fr 1fr; padding: 8px 0 10px 8px; }
+.lab-bowl-ticket .lab-bowl-game.is-owed { background: linear-gradient(90deg, rgba(179, 139, 77, .14), transparent 60%); border-left-color: var(--bowl-slip-gold); }
+.lab-bowl-name { align-items: center; display: flex; gap: 10px; grid-column: 1 / -1; min-width: 0; }
+.lab-bowl-name > span:last-child { display: grid; min-width: 0; }
+.lab-bowl-round { color: var(--bowl-slip-gold); font-size: .62rem; font-style: normal; font-weight: 800; letter-spacing: .14em; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }   /* which playoff round a bowl hosts */
+.lab-bowl-name b { color: var(--bowl-ink); font-size: .82rem; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* a game's name never wraps (owner, 2026-11-25) */
+.lab-bowl-name small { color: rgba(240, 232, 214, .6); font-family: Georgia, serif; font-size: .7rem; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-bowl-game.is-owed .lab-bowl-name small { color: var(--bowl-gold-lt); font-weight: 700; }
+.lab-bowl-game.is-missed .lab-bowl-name small { color: rgb(236 150 132); }
+.lab-bowl-ticket .lab-board-at { display: none; }
+/* Each school's own colours down its box's edge (primary, then a thin line of its second colour), once the schedule has them. */
+.lab-bowl-ticket .lab-board-cell { background: rgb(26 38 64); border-color: rgba(240, 232, 214, .08); box-shadow: inset 4px 0 0 var(--team-primary, transparent), inset 6px 0 0 var(--team-secondary, transparent); }
+.lab-bowl-ticket .lab-board-team { font-family: Georgia, serif; font-size: .95rem; letter-spacing: .02em; min-width: 0; }
+.lab-bowl-ticket .lab-board-line { color: var(--bowl-gold-lt); text-shadow: none; }
+.lab-bowl-ticket .lab-board-final.is-covered { color: var(--bowl-gold-lt); }
+.lab-bowl-flag { display: inline-block; flex: none; position: relative; width: 6.75rem; }   /* a smidge bigger (owner, 2026-11-21) */
+.lab-bowl-flag.is-small { width: 1.6rem; }
+.lab-bowl-flag svg { display: block; overflow: visible; width: 100%; }
+.lab-bowl-flag-cloth { fill: rgb(30 46 80); stroke: rgba(179, 139, 77, .8); stroke-width: 1.2; }
+.lab-bowl-flag-hoist { fill: var(--bowl-slip-gold); }
+.lab-bowl-flag-name { dominant-baseline: central; fill: var(--bowl-gold-lt); font-family: var(--font-graduate), Georgia, serif; letter-spacing: .04em; }
+.lab-bowl-flag.is-logo { width: 7.25rem; }   /* shorter (owner, 2026-11-25), so every game's name has the room for one line */
+/* the logo sits on a cream patch, so a dark logo reads on any banner */
+.lab-bowl-flag-patch { fill: rgb(248 243 230); stroke: rgba(20, 30, 50, .18); stroke-width: .8; }
+/* A logo pennant: felt in the bowl's colour with a soft shadow on the ticket, a fine stitch line round its edge, a round pole. */
+.lab-bowl-flag.is-logo svg { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.lab-bowl-flag.is-logo .lab-bowl-flag-cloth { fill: var(--flag-cloth); stroke: rgba(0, 0, 0, .35); stroke-width: .8; }
+.lab-bowl-flag-stitch { fill: none; stroke: rgba(240, 232, 214, .45); stroke-dasharray: 2.2 1.8; stroke-width: .7; }
+.lab-bowl-flag.is-logo .lab-bowl-flag-hoist { fill: var(--flag-hoist); }
+.lab-bowl-flag.is-logo.is-missed { filter: grayscale(1); }
+.lab-bowl-flag.is-owed:not(.is-logo) .lab-bowl-flag-cloth { fill: var(--bowl-slip-gold); stroke: var(--bowl-gold-lt); }
+.lab-bowl-flag.is-owed:not(.is-logo) .lab-bowl-flag-hoist { fill: var(--bowl-ink); }
+.lab-bowl-flag.is-owed .lab-bowl-flag-name { fill: rgb(18 28 50); }
+.lab-bowl-flag.is-missed { opacity: .5; }
+.lab-bowl-flag.is-missed:not(.is-logo) .lab-bowl-flag-cloth { fill: rgb(70 74 84); stroke: rgba(240, 232, 214, .3); }
+.lab-bowl-flag.is-missed:not(.is-logo) .lab-bowl-flag-hoist { fill: rgb(120 120 120); }
+.lab-bowl-flag.is-missed .lab-bowl-flag-name { fill: rgba(240, 232, 214, .7); }
+.lab-bowl-flag.is-done { opacity: .75; }
+/* The tiebreaker, in the ticket's own box beside Save: always in sight, gold-edged while it is still blank. */
+.lab-bowl-guess { grid-column: 1 / -1; align-items: center; border: 1px solid rgba(179, 139, 77, .5); border-radius: 6px; color: var(--bowl-ink); display: grid; font-family: Georgia, serif; font-size: .86rem; gap: 12px; grid-template-columns: 1fr auto; line-height: 1.35; padding: 10px 12px; }
+.lab-bowl-guess b { color: var(--bowl-gold-lt); display: block; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+.lab-bowl-guess.is-empty { border-color: var(--bowl-gold-lt); box-shadow: 0 0 0 1px var(--bowl-gold-lt); }
+.lab-bowl-guess input { background: rgb(26 38 64); border: 1px solid var(--bowl-slip-gold); border-radius: 4px; color: var(--bowl-ink); font: inherit; font-size: 1.15rem; font-weight: 700; min-height: 2.75rem; text-align: center; width: 5rem; }
+.lab-bowl-guess input:focus-visible { outline: 2px solid var(--bowl-gold-lt); outline-offset: 2px; }
+.lab-bowl-guess input::placeholder { color: rgba(240, 232, 214, .4); font-weight: 400; }
+.lab-bowl-ticket .lab-window-ticket { border-top-color: rgba(179, 139, 77, .5); }
+.lab-bowl-ticket .lab-window-ticket dt { color: var(--bowl-gold-lt); font-family: Georgia, serif; }
+.lab-bowl-ticket .lab-window-ticket dd { color: var(--bowl-ink); }
+.lab-bowl-ticket .lab-window-submit { background: var(--bowl-slip-gold); color: rgb(18 28 50); font-family: var(--font-graduate), Georgia, serif; }
+.lab-bowl-ticket .lab-window-submit:disabled { background: transparent; box-shadow: inset 0 0 0 1px var(--bowl-slip-gold); color: var(--bowl-gold-lt); }
+.lab-bowl-ticket .lab-window-part h4 small { color: rgba(240, 232, 214, .6); font-family: Georgia, serif; }
+/* The Bowl sheet: everyone's picks on every bowl, scrolling sideways under held record and name columns. */
+.lab-bowl-sheet-scroll { overflow-x: auto; overscroll-behavior-x: contain; padding: 0 0 6px; scroll-padding-left: 8.7rem; scroll-padding-top: var(--sheet-head, 0px); scroll-snap-type: both mandatory; scrollbar-color: rgba(179, 139, 77, .5) transparent; scrollbar-width: thin; }
+.lab-bowl-sheet table { border-collapse: separate; border-spacing: 0; min-width: 100%; table-layout: fixed; }   /* every bowl column the same width */
+.lab-bowl-sheet :is(thead th.lab-bowl-sheet-game, tbody td:nth-child(n+3)) { scroll-snap-align: start; }   /* a swipe stops with a bowl's column framed just past the held record and name, as on the Bowl Card; up and down, a row stops just under the header */
+.lab-bowl-sheet-col-rec { width: 3.2rem; }
+.lab-bowl-sheet-col-name { width: 5.5rem; }
+.lab-bowl-sheet-col-game { width: 6.6rem; }
+.lab-bowl-sheet-col-tb { width: 6.2rem; }
+.lab-bowl-sheet .lab-bowl-sheet-tb { border-left: 1px solid rgba(179, 139, 77, .45); color: var(--bowl-ink); font-family: "Courier New", monospace; font-size: .9rem; font-weight: 800; }   /* the title-game guess, last, as on the Bowl Card */
+.lab-bowl-sheet thead th.lab-bowl-sheet-tb { box-shadow: inset 0 -1px 0 rgba(179, 139, 77, .35); color: var(--bowl-slip-gold); font-family: inherit; font-size: .62rem; vertical-align: bottom; }
+.lab-bowl-sheet th, .lab-bowl-sheet td { border-bottom: 1px solid rgba(240, 232, 214, .08); height: 2.6rem; overflow: hidden; padding: 0 6px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.lab-bowl-sheet thead th { height: auto; padding-block: 6px; color: var(--bowl-slip-gold); font-size: .62rem; letter-spacing: .1em; vertical-align: bottom; }
+.lab-bowl-sheet thead th span { display: block; font-size: .62rem; line-height: 1.25; white-space: normal; }   /* the Bowl Card's own bowl names, wrapped to the column */
+.lab-bowl-sheet thead th small { color: rgba(240, 232, 214, .55); display: block; font-family: Georgia, serif; font-size: .6rem; letter-spacing: .04em; }
+.lab-bowl-sheet .lab-bowl-sheet-rec { background: rgb(18 28 50); box-shadow: -8px 0 0 rgb(18 28 50); color: var(--bowl-gold-lt); font-family: "Courier New", monospace; font-weight: 800; left: 0; min-width: 3.2rem; position: sticky; z-index: 1; }
+.lab-bowl-sheet .lab-bowl-sheet-name { background: rgb(18 28 50); position: sticky; z-index: 1; box-shadow: 4px 0 6px -4px rgba(0, 0, 0, .6); color: var(--bowl-ink); font-family: Georgia, serif; font-size: .95rem; left: 3.2rem; max-width: 7rem; min-width: 5.5rem; overflow: hidden; text-align: left; text-overflow: ellipsis; }
+.lab-bowl-sheet tbody tr.is-you > * { background: rgb(40 44 58); }
+/* The matchup under each bowl's name: favourite over underdog, each with its line, in quiet small type (the same size on every screen);
+   one "Teams TBD" before the schools are set. */
+.lab-bowl-sheet thead th .lab-bowl-sheet-matchup { display: grid; gap: 1px; margin: 4px 0 2px; }
+.lab-bowl-sheet thead th .lab-bowl-sheet-matchup > span { color: var(--bowl-ink); font-family: Georgia, serif; font-size: .7rem; letter-spacing: .02em; line-height: 1.25; white-space: nowrap; }
+.lab-bowl-sheet-matchup b { font-weight: 700; }
+.lab-bowl-sheet-matchup i { color: var(--bowl-gold-lt); font-style: normal; }
+.lab-bowl-sheet thead th .lab-bowl-sheet-matchup > .is-tbd { color: rgba(240, 232, 214, .5); font-style: italic; }
+.lab-bowl-sheet-pick { display: block; font-family: Georgia, serif; font-size: .82rem; line-height: 1.15; white-space: normal; }   /* the Bowl Card's school names, wrapped to the column */
+.lab-bowl-sheet-pick.is-w { color: rgb(95 211 154); }
+.lab-bowl-sheet-pick.is-l { color: rgb(217 88 74); }   /* a loss: red, not crossed off */
+.lab-bowl-sheet-pick.is-open { color: rgb(238 194 104); }
+.lab-bowl-sheet-pick.is-missed { color: rgba(240, 232, 214, .4); }
+.lab-bowl-sheet .lab-lamp { height: .95rem; width: .95rem; }
+/* The bowls' heading row (names, matchups, spreads, days) stays in sight down a long list of players. In the clubhouse the sheet's own
+   scroller takes over the ticket's vertical scroll, so one box scrolls both ways: the heading row holds at its top and the record and name
+   columns at its left, with the corner over both. */
+.lab-bowl-sheet thead { position: sticky; top: 0; z-index: 2; }
+.lab-bowl-sheet thead th { background: rgb(18 28 50); border-bottom: 0; }
+.lab-bowl-sheet thead th:is(.lab-bowl-sheet-rec, .lab-bowl-sheet-name) { box-shadow: inset 0 -1px 0 rgba(179, 139, 77, .35); vertical-align: bottom; z-index: 1; }
+.lab-bowl-sheet thead th.lab-bowl-sheet-name { box-shadow: inset 0 -1px 0 rgba(179, 139, 77, .35), 4px 0 6px -4px rgba(0, 0, 0, .6); }
+/* each day over its bowls, as the classic Bowl Card clumps them, with a fine gold rule down the left of every day; the day's label rides along its band as the bowls scroll by, just right of the held columns, so a long day never hides its date */
+.lab-bowl-sheet thead th.lab-bowl-sheet-day { border-bottom: 1px solid rgba(179, 139, 77, .3); color: var(--bowl-gold-lt); font-size: .6rem; letter-spacing: .14em; overflow: visible; padding: 4px 0 3px; text-align: left; }
+.lab-bowl-sheet thead th.lab-bowl-sheet-day > span { left: 8.7rem; letter-spacing: inherit; padding-left: .14em; position: sticky; text-align: center; width: 6.6rem; }   /* centred (its letter spacing evened) over the day's first bowl, and over the first one in view as the sheet slides */
+.lab-bowl-sheet .is-day-start { border-left: 1px solid rgba(179, 139, 77, .3); }
+/* the bowl names, centred on one line with each other however many lines each takes */
+.lab-bowl-sheet thead th.lab-bowl-sheet-game { line-height: 1.25; padding-block: 4px 0; vertical-align: middle; white-space: normal; }
+.lab-bowl-sheet thead th.lab-bowl-sheet-lines { box-shadow: inset 0 -1px 0 rgba(179, 139, 77, .35); padding-block: 0 4px; vertical-align: top; }
+.clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-window-scroll:has(> .lab-bowl-sheet) { display: flex; flex-direction: column; overflow: hidden; padding-right: 0; }
+.lab-window-scroll > .lab-bowl-sheet { display: flex; flex-direction: column; min-height: 0; }
+.lab-window-scroll > .lab-bowl-sheet > .lab-bowl-sheet-scroll { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.lab-bowl-ticket .lab-bowl-standings li { border-bottom: 1px solid rgba(240, 232, 214, .08); color: var(--bowl-ink); grid-template-columns: 2.5rem 1fr auto; padding: 9px 4px; }
+.lab-bowl-standings span { color: var(--bowl-gold-lt); font-size: .8rem; }
+.lab-bowl-standings b { font-family: Georgia, serif; font-size: 1.05rem; }
+.lab-bowl-standings em { font-style: normal; letter-spacing: .06em; }
+.lab-bowl-ticket .lab-bowl-standings li.is-you { background: rgba(179, 139, 77, .16); box-shadow: inset 3px 0 0 var(--bowl-slip-gold); }
+.lab-bowl-optout { background: none; border: 0; color: rgba(240, 232, 214, .6); cursor: pointer; font-family: Georgia, serif; font-size: .78rem; justify-self: center; min-height: 44px; text-decoration: underline; }
+
+/* ---- The Big Board in a playoff round: a column a game, the pick as its team's logo, the race under each name ---- */
+.lab-tote-col-game { width: 2.3rem; }
+.lab-tote table.is-playoff td.lab-tote-surv { padding: 0; }
+.lab-tote table.is-playoff .lab-tote-logo { height: 26px; width: 26px; }
+.lab-tote th.lab-tote-game { display: table-cell; font-size: .5rem; letter-spacing: .04em; line-height: 1.15; padding: 0 0 3px; text-align: center; }
+.lab-tote th.lab-tote-game span { display: block; }
+.lab-tote th.lab-tote-game span + span::before { content: "@"; display: block; opacity: .6; }
+.lab-tote-name small { color: rgba(240, 236, 226, .6); display: block; font-size: .56rem; font-weight: 800; letter-spacing: .12em; line-height: 1.2; }
+.lab-tote tr.is-out .lab-tote-player { color: rgba(240, 236, 226, .45); }   /* out of the race: dimmed, not crossed off */
+.lab-tote tr.is-out .lab-tote-wins, .lab-tote tr.is-out .lab-tote-logo:not(.is-l) { opacity: .5; }   /* the loss that put a player out keeps its logo in full colour */
+.lab-tote-race { color: rgb(240 236 226); font-size: .74rem; font-weight: 700; letter-spacing: .04em; margin: 0 4px 6px; }
+.lab-tote-owed-ring { animation: owed-breathe 7.6s ease-in-out infinite; border: 1.5px dashed rgb(255 176 46); border-radius: 50%; color: rgb(255 176 46); display: inline-grid; font-size: .44rem; font-weight: 900; height: 26px; letter-spacing: .04em; place-items: center; vertical-align: middle; width: 26px; }
+
+/* ---- The clubhouse on a desktop: the pop-ups use the width, stay clear of the site's bar, and the room answers the pointer ---- */
