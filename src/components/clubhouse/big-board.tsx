@@ -139,7 +139,7 @@ function owedCount(view: BoardView) {
 /**
  * The week as a button: tapping it opens the phone's own week list (a select laid over the words), and choosing one changes the board.
  */
-export function WeekChoice({ view, onWeek, text }: { view: BoardView; onWeek: (weekId: string) => void; text: string }) {
+export function WeekChoice({ view, onWeek, text }: { view: BoardView; onWeek: (weekId: string) => void; text: ReactNode }) {
   return (
     <label className="lab-tote-week">
       <span>{text} <i aria-hidden="true">▾</i></span>
@@ -151,16 +151,49 @@ export function WeekChoice({ view, onWeek, text }: { view: BoardView; onWeek: (w
 }
 
 /**
+ * The week in its bubble: the week alone ("WEEK 3", a long playoff round shortened to "DIVISIONAL" or "CONFERENCE"), so the bubble is never
+ * wider than its fixed place beside the year (owner, 2026-11-29: the year in exactly the same spot on the Big Board, the ticket and Survivor).
+ * The full name and the status ("FINAL") are still read aloud, and both are in the week list ("Week 3 — Final").
+ */
+const SHORT_WEEK: Record<string, string> = { "DIVISIONAL ROUND": "DIVISIONAL", "CONFERENCE CHAMPIONSHIPS": "CONFERENCE" };
+export function weekWords(view: BoardView): ReactNode {
+  const short = SHORT_WEEK[view.week];
+  return <>{short ? <><span aria-hidden="true">{short}</span><span className="sr-only">{view.week}</span></> : view.week}{view.status ? <span className="sr-only"> · {view.status}</span> : null}</>;
+}
+
+/** The season the sheet shows and the seasons it can show: every one the pool has run, newest first. */
+export type YearPick = { year: number; years: number[]; onYear: (year: number) => void };
+
+/**
+ * The year as a button, the week's twin: tapping it opens the phone's own list of seasons, and choosing one turns the whole sheet (the Big
+ * Board, the ticket, Survivor and the Bowl Pool) to that season. It shows even while there is only one season, so it is where players expect it.
+ */
+export function YearChoice({ pick, className = "" }: { pick: YearPick; className?: string }) {
+  return (
+    <label className={`lab-tote-week lab-tote-year${className ? ` ${className}` : ""}`}>
+      <span>{pick.year} <i aria-hidden="true">▾</i></span>
+      <select aria-label="Change season" onChange={(event) => { haptic("tick"); pick.onYear(Number(event.target.value)); }} value={pick.year}>
+        {pick.years.map((year) => <option key={year} value={year}>{year}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/**
  * `savedAt`: when this player's picks for the week on the board were last saved here ("7:42 PM"), so the bar can say they are safe.
  */
-export function ToteBoard({ view, onOpen, onSurvivor, onWeek, sent = false, savedAt = null }: { view: BoardView; onOpen: () => void; onSurvivor?: () => void; onWeek?: (weekId: string) => void; sent?: boolean; savedAt?: string | null }) {
+export function ToteBoard({ view, onOpen, onSurvivor, onWeek, year, sent = false, savedAt = null }: { view: BoardView; onOpen: () => void; onSurvivor?: () => void; onWeek?: (weekId: string) => void; year?: YearPick; sent?: boolean; savedAt?: string | null }) {
   const owed = owedCount(view);
-  const weekText = `${view.week}${view.status ? ` · ${view.status}` : ""}`;
+  const weekText = weekWords(view);
   return (
     <div className="lab-tote">
       <header>
         <h3>PICK’EM</h3>
-        {onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span>{weekText}</span>}
+        {/* The year just left of the week (owner, 2026-11-29): any season, then any week of it. */}
+        <span className="lab-tote-when">
+          {year ? <YearChoice pick={year} /> : null}
+          <span className="lab-tote-slot">{onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span>{weekText}</span>}</span>
+        </span>
       </header>
       {onSurvivor ? (
         <div className="lab-tote-links">

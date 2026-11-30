@@ -14,5 +14,5 @@ test("Slate loads do not wait on pool-wide maintenance or unpublished picks", as
   assert.match(route, /const startedGameIds = \(games\)/);
   assert.match(route, /\.in\("game_id", startedGameIds\)/);
   // Survivor is read only outside the playoffs.
-  assert.match(route, /period\.period_type !== "playoff" \? readSurvivorSelection\(/);
+  assert.match(route, /period\.period_type !== "playoff"(?: && !pastYear)? \? readSurvivorSelection\(/);
 });
