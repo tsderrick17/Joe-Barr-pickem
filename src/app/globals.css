@@ -21,6 +21,19 @@
 @import "../styles/60-bowl-pool.css";
 @import "../styles/80-commissioner-assets.css";
 @import "../styles/81-lab.css";
+@import "../styles/81a-clubhouse-room.css";
+@import "../styles/81b-clubhouse-boards.css";
+@import "../styles/81c-clubhouse-trophy-room.css";
+@import "../styles/81d-lab-pad-skins.css";
+@import "../styles/81e-clubhouse-big-board.css";
+@import "../styles/81f-clubhouse-rule-book.css";
+@import "../styles/81g-clubhouse-lamps.css";
+@import "../styles/81h-clubhouse-page.css";
+@import "../styles/81i-clubhouse-bowl-ticket.css";
+@import "../styles/81j-clubhouse-sheets.css";
+@import "../styles/81k-clubhouse-chat-notifications.css";
+@import "../styles/81l-clubhouse-chalkboard.css";
+@import "../styles/81m-clubhouse-finishing.css";
 @import "../styles/82-clubhouse-ticket.css";
 @import "../styles/83-clubhouse-depth.css";
 

@@ -1,0 +1,84 @@
+/* Trophy Room: a lit case; plaques of engraved brass on walnut. Only the trophy moves in the real room; here a plaque never moves. */
+.lab-case { background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255, 230, 170, .25), transparent 70%), linear-gradient(rgb(46 30 22), rgb(26 17 12)); border: 6px solid rgb(74 50 34); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(230, 207, 152, .25), 0 8px 18px rgba(37, 30, 18, .3); color: var(--cw-cream); display: grid; gap: 14px; overflow: hidden; padding: 10px 12px; }
+.lab-case-shelf { border-bottom: 4px solid rgb(74 50 34); display: grid; gap: 12px; grid-template-columns: minmax(0, 15rem); justify-content: center; padding-bottom: 8px; }
+/* The Trophy Room as one tall wall, top to bottom: banners in the rafters, trophies on the mantle, plaques down the front of the bar. */
+.lab-wall { gap: 8px; justify-items: center; }
+.lab-wall-part { display: grid; gap: 6px; justify-items: center; width: 100%; }
+.lab-wall-part h4 { font-family: var(--font-serif); font-size: 1.05rem; margin: 0; text-align: center; }
+.lab-wall-part h4 small { color: var(--cw-gold-lt); display: block; font-family: Arial, Helvetica, sans-serif; font-size: .78rem; font-weight: 400; }
+.lab-wall .lab-chips { justify-content: center; }
+.lab-wall-table { max-width: 34rem; width: 100%; }
+/* The plaque, kept quiet: satin brass on bevelled walnut. Its details are few and deliberate: indented corners (the walnut shows in
+   each), one engraved keyline that follows them, the year over a diamond rule, dotted leaders to each name. */
+.lab-plaque { background: linear-gradient(135deg, rgb(92 58 36), rgb(58 34 20) 60%, rgb(76 46 28)); border-radius: 4px; box-shadow: inset 1px 1px 0 rgba(255, 220, 170, .25), inset -1px -1px 0 rgba(0, 0, 0, .5), 0 4px 8px rgba(0, 0, 0, .55); padding: 8px; }
+.lab-plaque-plate {
+  --plaque-corner: 7px;
+  background: linear-gradient(rgba(255, 253, 247, .4), transparent 45%), repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px), linear-gradient(var(--cw-brass-3), var(--cw-gold));
+  color: var(--cw-pip-ink);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-image: radial-gradient(circle at 0 0, transparent var(--plaque-corner), rgb(0 0 0) calc(var(--plaque-corner) + .5px)), radial-gradient(circle at 100% 0, transparent var(--plaque-corner), rgb(0 0 0) calc(var(--plaque-corner) + .5px)), radial-gradient(circle at 0 100%, transparent var(--plaque-corner), rgb(0 0 0) calc(var(--plaque-corner) + .5px)), radial-gradient(circle at 100% 100%, transparent var(--plaque-corner), rgb(0 0 0) calc(var(--plaque-corner) + .5px));
+  mask-image: radial-gradient(circle at 0 0, transparent var(--plaque-corner), rgb(0 0 0) calc(var(--plaque-corner) + .5px)), radial-gradient(circle at 100% 0, transparent var(--plaque-corner), rgb(0 0 0) calc(var(--plaque-corner) + .5px)), radial-gradient(circle at 0 100%, transparent var(--plaque-corner), rgb(0 0 0) calc(var(--plaque-corner) + .5px)), radial-gradient(circle at 100% 100%, transparent var(--plaque-corner), rgb(0 0 0) calc(var(--plaque-corner) + .5px));
+  padding: 11px 14px 12px;
+  position: relative;
+  text-align: center;
+}
+/* The keyline: four straight hairlines and four arcs, each arc drawn round the plate's own corner so it runs level with the cut. */
+.lab-plaque-plate::before {
+  --ink: rgba(42, 31, 0, .5);
+  --arc: transparent 10px, var(--ink) 10px 11px, transparent 11px;
+  background:
+    radial-gradient(circle at -4px -4px, var(--arc)) 0 0 / 6.25px 6.25px no-repeat,
+    radial-gradient(circle at calc(100% + 4px) -4px, var(--arc)) 100% 0 / 6.25px 6.25px no-repeat,
+    radial-gradient(circle at -4px calc(100% + 4px), var(--arc)) 0 100% / 6.25px 6.25px no-repeat,
+    radial-gradient(circle at calc(100% + 4px) calc(100% + 4px), var(--arc)) 100% 100% / 6.25px 6.25px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 50% 0 / calc(100% - 12.5px) 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 50% 100% / calc(100% - 12.5px) 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 50% / 1px calc(100% - 12.5px) no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 100% 50% / 1px calc(100% - 12.5px) no-repeat;
+  content: ""; inset: 4px; pointer-events: none; position: absolute;
+}
+.lab-plaque-season { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; letter-spacing: .08em; line-height: 1.1; margin: 0; text-shadow: 0 1px 0 rgba(255, 253, 247, .5); }
+/* A hairline either side of a small diamond. */
+.lab-plaque-rule { background: linear-gradient(90deg, rgba(42, 31, 0, .45) 0 calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), rgba(42, 31, 0, .45) calc(50% + 7px)) 50% / 100% 1px no-repeat; display: block; height: 7px; margin: 4px 6px 6px; position: relative; }
+.lab-plaque-rule::before { background: rgba(42, 31, 0, .6); content: ""; height: 4px; left: calc(50% - 2px); position: absolute; top: 1.5px; transform: rotate(45deg); width: 4px; }
+.lab-plaque dl { display: grid; gap: 5px; margin: 0; }
+.lab-plaque dl div { align-items: baseline; display: flex; font-size: .8rem; gap: 5px; }
+.lab-plaque dt { align-items: baseline; display: flex; flex: 1; font-size: .58rem; font-weight: 800; gap: 5px; letter-spacing: .1em; min-width: 0; text-transform: uppercase; white-space: nowrap; }
+.lab-plaque dt::after { border-bottom: 1px dotted rgba(42, 31, 0, .5); content: ""; flex: 1; min-width: .5rem; }
+.lab-plaque dd { color: rgb(20 14 0); font-family: var(--font-serif); font-weight: 700; margin: 0; text-shadow: 0 1px 0 rgba(255, 253, 247, .45); white-space: nowrap; }
+/* A champion is crowned: their pennant swings down from the rod and settles, once. */
+
+@media (min-width: 768px) {
+  .lab-bigboard li { grid-template-columns: 9rem 1fr 1.6rem 1fr; }
+  .lab-board-time { grid-column: auto; }
+  .lab-board-at { color: rgba(240, 180, 41, .6); display: block; text-align: center; }
+  .lab-case-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; }
+}
+
+/* ---- Pick'em Pad skins: one pad, five materials ----
+   The same table in every skin: place, player, wins, and this week's two picks (team, line, W or L), another player's pick covered
+   until kickoff. A skin changes paper, ink, lettering treatment and edges only; no font or text-size changes to the data. */
+.lab-skins-room { display: grid; gap: 16px; }
+.lab-skins-controls { display: grid; gap: 8px; }
+.lab-pad { border-radius: 6px; margin: 0 auto; max-width: 560px; padding: 12px 10px 10px; width: 100%; }
+.lab-pad header { align-items: baseline; display: flex; gap: 10px; justify-content: space-between; margin-bottom: 8px; padding: 0 4px; }
+.lab-pad h3 { font-size: 1.2rem; margin: 0; }
+.lab-pad header span { font-size: .66rem; font-weight: 800; letter-spacing: .14em; }
+.lab-pad table { border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; width: 100%; }
+.lab-pad th, .lab-pad td { font-size: .8rem; padding: 0 4px; text-align: left; vertical-align: middle; }
+.lab-pad thead th { font-size: .56rem; font-weight: 800; letter-spacing: .14em; padding-bottom: 2px; }
+.lab-pad-col-place { width: 2rem; }
+.lab-pad-col-wins { width: 2.2rem; }
+.lab-pad-col-pick { width: 30%; }
+.lab-pad .lab-pad-place, .lab-pad .lab-pad-wins { text-align: center; }
+.lab-pad tbody th, .lab-pad tbody td { height: 2.2rem; }
+.lab-pad-name { font-weight: 800; letter-spacing: .06em; overflow: hidden; white-space: nowrap; }
+.lab-pad-slip { align-items: baseline; display: flex; gap: 4px; white-space: nowrap; }
+.lab-pad-slip small { font-size: .7rem; opacity: .8; }
+.lab-pad-mark { font-family: Georgia, serif; font-size: .95rem; margin-left: auto; }
+.lab-pad-pick.is-w .lab-pad-mark { color: rgb(22 131 78); }
+.lab-pad-pick.is-l .lab-pad-mark { color: rgb(189 48 40); }
+.lab-pad-cover { display: block; font-size: .7rem; text-align: center; }
+.lab-pad-note { font-size: .62rem; letter-spacing: .06em; margin: 8px 0 0; opacity: .75; text-align: center; }
+
