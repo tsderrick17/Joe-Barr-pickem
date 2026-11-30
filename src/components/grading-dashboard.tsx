@@ -154,17 +154,18 @@ export default function GradingDashboard({ view = "today" }: { view?: "today" | 
   // The Health page's activity log, on the numbers pages' cards: the workers' last runs, what happened lately, and the incidents.
   if (view === "log") {
     const audit = data?.audit ?? [];
-    return <Plate label="Activity log" line={data ? `${data.workerRuns.length} worker runs · ${audit.length} events · ${openIncidents.length} open incident${openIncidents.length === 1 ? "" : "s"}` : loading ? "Loading…" : undefined} title="Activity log">
+    // Each line its name and one short time; the full times are behind its "i" (owner, 2026-11-29: less copy up front).
+    return <Plate info={data ? `${data.workerRuns.length} worker runs, ${audit.length} events and ${openIncidents.length} open incident${openIncidents.length === 1 ? "" : "s"} on record.` : undefined} label="Activity log" title="Activity log">
       {error ? <p className="cd-error" role="alert">{error}</p> : null}
       {data ? <>
         <h4 className="cd-sub">Workers</h4>
-        {data.workerRuns.length ? <ul className="cd-list">{data.workerRuns.map((run, index) => <Line key={`${run.jobType}-${run.startedAt}-${index}`} right={<State tone={run.status === "success" ? "ok" : run.status === "failed" ? "bad" : "warn"}>{run.status}</State>} sub={`Started ${local(run.startedAt)} · ${run.completedAt ? `finished ${local(run.completedAt)}` : run.error ?? "still running"}`} title={run.jobType.replaceAll("_", " ")} tone={run.status === "failed" ? "bad" : undefined} />)}</ul> : <p className="cd-line-right">No score or line-lock worker runs recorded.</p>}
+        {data.workerRuns.length ? <ul className="cd-list">{data.workerRuns.map((run, index) => <Line key={`${run.jobType}-${run.startedAt}-${index}`} right={<State tone={run.status === "success" ? "ok" : run.status === "failed" ? "bad" : "warn"}>{run.status}</State>} sub={run.completedAt ? local(run.completedAt) : run.error ?? "Still running"} info={`Started ${local(run.startedAt)}${run.completedAt ? `, finished ${local(run.completedAt)}` : ""}.${run.error ? ` ${run.error}` : ""}`} title={run.jobType.replaceAll("_", " ")} tone={run.status === "failed" ? "bad" : undefined} />)}</ul> : <p className="cd-line-right">No score or line-lock worker runs recorded.</p>}
         <h4 className="cd-sub">Lately{audit.length > 3 ? <button aria-expanded={showAllAudit} className="cd-more" onClick={() => setShowAllAudit((current) => !current)} type="button">{showAllAudit ? "Show latest 3" : `Show all ${audit.length}`}</button> : null}</h4>
-        {audit.length ? <ol className="cd-list">{audit.slice(0, showAllAudit ? audit.length : 3).map((entry) => <Line key={entry.id} right={<time dateTime={entry.createdAt}>{local(entry.createdAt)}</time>} sub={entry.entityType} title={entry.action.replaceAll("_", " ")} />)}</ol> : <p className="cd-line-right">No recent grading events.</p>}
+        {audit.length ? <ol className="cd-list">{audit.slice(0, showAllAudit ? audit.length : 3).map((entry) => <Line key={entry.id} right={<time dateTime={entry.createdAt}>{local(entry.createdAt)}</time>} title={entry.action.replaceAll("_", " ")} />)}</ol> : <p className="cd-line-right">No recent grading events.</p>}
         <h4 className="cd-sub">Incidents</h4>
         <ul aria-label="Incident posture" className="cd-list">
-          {openIncidents.length ? openIncidents.map((incident) => <Line key={incident.id} right={<State tone="bad">{incident.severity}</State>} sub={`Detected ${local(incident.detectedAt)} · last seen ${local(incident.lastSeenAt)}`} title={incident.title} tone="bad" />) : <Line right={<State tone="ok">Clear</State>} title="No open watchdog incidents." />}
-          {resolvedIncidents.slice(0, 5).map((incident) => <Line key={incident.id} right={<State tone="off">Resolved</State>} sub={`Detected ${local(incident.detectedAt)} · cleared ${local(incident.resolvedAt)}`} title={incident.title} />)}
+          {openIncidents.length ? openIncidents.map((incident) => <Line key={incident.id} right={<State tone="bad">{incident.severity}</State>} sub={`Last seen ${local(incident.lastSeenAt)}`} info={`Detected ${local(incident.detectedAt)}, last seen ${local(incident.lastSeenAt)}.`} title={incident.title} tone="bad" />) : <Line right={<State tone="ok">Clear</State>} title="No open watchdog incidents." />}
+          {resolvedIncidents.slice(0, 5).map((incident) => <Line key={incident.id} right={<State tone="off">Resolved</State>} sub={`Cleared ${local(incident.resolvedAt)}`} title={incident.title} />)}
         </ul>
         {resolvedIncidents.length > 5 ? <p className="cd-line-right">{resolvedIncidents.length} resolved incidents · the latest 5 shown</p> : null}
       </> : null}

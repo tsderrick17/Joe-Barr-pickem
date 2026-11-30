@@ -37,7 +37,7 @@ export default function SentryVerification() {
   return (
     <Tool
       action={<Switch busy={sending} onClick={() => void sendTest()}>{sending ? "Sending…" : "Send test"}</Switch>}
-      line="Sends one harmless test error, to check that error alerts reach Sentry."
+      info="Sends one harmless test error, to check that error alerts reach Sentry."
       note={message || undefined}
       title="Error alerts"
     />

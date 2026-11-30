@@ -38,7 +38,7 @@ export default function PlayerSignInHardening() {
   return (
     <Tool
       action={<Switch busy={busy} disabled={Boolean(message)} onClick={() => void hardenAccounts()}>{busy ? "Hardening…" : message ? "Hardened" : "Harden sign-ins"}</Switch>}
-      line="Replaces old, guessable account passwords with protected ones. Player PINs stay the same. Audited, and safe to run again."
+      info="Replaces old, guessable account passwords with protected ones. Player PINs stay the same. Audited, and safe to run again."
       note={message || error ? <span className={error ? "cd-error" : undefined}>{error || message}</span> : undefined}
       title="Player sign-ins"
     />

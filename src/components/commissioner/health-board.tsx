@@ -131,12 +131,13 @@ export default function HealthBoard({ log, tools }: { log?: ReactNode; tools?: R
         <Switch busy={busy === "read"} disabled={busy !== null} onClick={() => void refresh()}>{busy === "read" ? "Checking…" : "Refresh"}</Switch>
         <Switch busy={busy === "watchdog"} disabled={busy !== null} lit onClick={() => void runWatchdog()}>{busy === "watchdog" ? "Checking…" : "Run watchdog now"}</Switch>
       </>}
-      line={`The watchdog checks every five minutes and emails and texts you only when something needs you. Last check ${watchdog?.lastRun?.completed_at ? when(watchdog.lastRun.completed_at) : "not run yet"}.`}
+      info="The watchdog checks every five minutes. It emails and texts you only when a new problem needs you, never for harmless retries or a single bad email address."
+      line={`Last check ${watchdog?.lastRun?.completed_at ? when(watchdog.lastRun.completed_at) : "not run yet"}`}
       title={!loaded ? "Checking the pool…" : needs ? `${needs} ${needs === 1 ? "thing needs" : "things need"} you` : "All quiet"}
       tone={!loaded ? "off" : needs ? "bad" : "ok"}
     >
       {needs ? <ul aria-label="What needs you" className="cd-list">
-        {alerts.map((alert) => <Line key={alert.id} right={<State tone="bad">{alert.severity}</State>} sub={<>{alert.detail}<br />Opened {when(alert.detected_at)} · {alert.notified_at ? "you were notified" : alert.notification_error ? `email retry pending: ${alert.notification_error}` : "notification pending"}</>} title={alert.title} tone="bad" />)}
+        {alerts.map((alert) => <Line key={alert.id} right={<State tone="bad">{alert.severity}</State>} info={`Opened ${when(alert.detected_at)} · ${alert.notified_at ? "you were notified" : alert.notification_error ? `email retry pending: ${alert.notification_error}` : "notification pending"}.`} sub={alert.detail} title={alert.title} tone="bad" />)}
         {problems.map((problem) => <Line key={problem} right={<State tone="warn">Automation</State>} title={problem} tone="warn" />)}
       </ul> : null}
     </Verdict>
@@ -163,18 +164,18 @@ export default function HealthBoard({ log, tools }: { log?: ReactNode; tools?: R
       </Gauges>
     </Plate> : null}
 
-    {warnings ? <Plate line="What the automation worked around without stopping. Not incidents, and no email." title={warnings.length ? `Warnings this week · ${warnings.length}` : "No warnings this week"}>
+    {warnings ? <Plate info="What the automation worked around without stopping. These are not incidents and send no email." title={warnings.length ? `Warnings this week · ${warnings.length}` : "No warnings this week"}>
       {warnings.length ? <ul className="cd-list">
-        {warnings.map((warning) => <Tape key={warning.id} right={`×${warning.occurrences} · ${clock(warning.last_seen_at)}`}>{warning.message}{Object.keys(warning.details).length ? ` (${detailText(warning.details)})` : ""} · {JOB_NAMES[warning.job] ?? warning.job}</Tape>)}
+        {warnings.map((warning) => <Tape info={`${JOB_NAMES[warning.job] ?? warning.job}${Object.keys(warning.details).length ? ` · ${detailText(warning.details)}` : ""} · seen ${warning.occurrences} ${warning.occurrences === 1 ? "time" : "times"}, last ${when(warning.last_seen_at)}.`} key={warning.id} right={`×${warning.occurrences} · ${clock(warning.last_seen_at)}`}>{warning.message}</Tape>)}
       </ul> : null}
     </Plate> : null}
 
     {log}
 
-    <Plate line="For a verified emergency only. Each keeps the sign-in checks, the overlap guard, the line locks, the week pins and the database's own checks." title="Emergency switches">
+    <Plate info="For a verified emergency only. Each keeps the sign-in checks, the overlap guard, the line locks, the week pins and the database's own checks." title="Emergency switches">
       <ul className="cd-list">
-        <Tool action={<Switch busy={busy === "scores"} disabled={busy !== null || !health} onClick={() => void runEmergency("scores")}>{busy === "scores" ? "Checking…" : "Run score check"}</Switch>} line="Skips the automatic score schedule. Costs 2 odds credits." title="Check final scores now" />
-        <Tool action={<Switch busy={busy === "schedule"} disabled={busy !== null || !health} onClick={() => void runEmergency("schedule")}>{busy === "schedule" ? "Refreshing…" : "Override cooldown"}</Switch>} line="Refreshes the NFL schedule and line history now, past the provider's cooldown." title="Refresh the schedule now" />
+        <Tool action={<Switch busy={busy === "scores"} disabled={busy !== null || !health} onClick={() => void runEmergency("scores")}>{busy === "scores" ? "Checking…" : "Run score check"}</Switch>} info="Skips the automatic score schedule. Costs 2 odds credits." title="Check final scores" />
+        <Tool action={<Switch busy={busy === "schedule"} disabled={busy !== null || !health} onClick={() => void runEmergency("schedule")}>{busy === "schedule" ? "Refreshing…" : "Override cooldown"}</Switch>} info="Refreshes the NFL schedule and line history now, past the provider's cooldown." title="Refresh the schedule" />
         {tools}
       </ul>
     </Plate>

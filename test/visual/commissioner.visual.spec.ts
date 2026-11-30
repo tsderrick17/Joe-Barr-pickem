@@ -218,6 +218,23 @@ for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as con
   });
 }
 
+// Less copy up front (owner, 2026-11-29): each control a short name; its explanation behind a small "i" that opens under it and closes again.
+test("Health's controls are short names, each explanation behind an i that opens and closes in place", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await signIn(page, "day");
+  await serve(page, "healthy");
+  await settle(page, ".cw-page-head", "/admin/health");
+  const plate = page.getByRole("region", { name: "Emergency switches" });
+  await expect(plate.getByRole("button", { name: "Run score check" })).toBeVisible({ timeout: 30_000 });
+  await expect(plate.getByText("Costs 2 odds credits", { exact: false })).toHaveCount(0);
+  const about = plate.getByRole("button", { name: "About Check final scores" });
+  await about.click();
+  await expect(about).toHaveAttribute("aria-expanded", "true");
+  await expect(plate.getByText("Skips the automatic score schedule. Costs 2 odds credits.")).toBeVisible();
+  await about.click();
+  await expect(plate.getByText("Skips the automatic score schedule. Costs 2 odds credits.")).toHaveCount(0);
+});
+
 // The watchdog panel on the Health page: the warnings the automation worked around, or the plain "No warnings this week".
 for (const [state, theme] of [["quiet", "day"], ["attention", "day"], ["attention", "night"]] as const) {
   for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as const) {
@@ -226,7 +243,7 @@ for (const [state, theme] of [["quiet", "day"], ["attention", "day"], ["attentio
       await signIn(page, theme);
       await serve(page, state);
       await settle(page, ".cw-page-head", "/admin/health");
-      const section = page.locator("section.cd-plate").filter({ hasText: "What the automation worked around" });
+      const section = page.locator("section.cd-plate").filter({ has: page.getByRole("heading", { name: /warnings this week/i }) });
       await expect(section.getByRole("heading", { name: state === "quiet" ? "No warnings this week" : /^Warnings this week/ })).toBeVisible({ timeout: 30_000 });
       await page.waitForTimeout(600);
       await expect(section).toHaveScreenshot(`commissioner-watchdog-warnings-${state}-${theme}-${label}.png`);
