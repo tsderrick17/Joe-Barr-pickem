@@ -264,6 +264,8 @@ body:has(.pickem-scoreboard-ledger) .pool-chat-dock > div:not(.pool-chat) {
 .season-snapshot-rail { background: rgb(83 96 119 / .14); border-radius: 999px; cursor: pointer; height: 8px; position: relative; touch-action: none; }
 .season-snapshot-rail-thumb { background: rgb(83 96 119 / .55); border-radius: 999px; height: 100%; position: absolute; top: 0; }
 .season-snapshot-rail:hover .season-snapshot-rail-thumb { background: rgb(83 96 119 / .75); }
+/* A finger-sized grip on the thin bar and its thumb (owner, 2026-11-30): the bar looks the same, but a press a little above or below it counts. */
+.season-snapshot-rail::before, .season-snapshot-rail-thumb::before { content: ""; inset: -14px 0; position: absolute; }
 
 /* All / 6 Wk sits between the title and the flip button. */
 /* Two equal columns: both halves take the wider label's width. */
