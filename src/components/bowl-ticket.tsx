@@ -409,6 +409,8 @@ export function BowlGauge({ played, total, bare = false }: { played: number; tot
             <stop offset="1" stopColor="rgb(160 118 52)" />
           </radialGradient>
         </defs>
+        {/* the dial's face: solid navy under the whole arc, so the cloth never shows through it (owner, 2026-11-29) */}
+        <path className="lab-bowl-gauge-face" d="M17 58A43 43 0 0 1 103 58Z" />
         {/* the dial's bezel: a fine gold rim outside the track and a fainter one inside it */}
         <path className="lab-bowl-gauge-bezel" d="M17 58A43 43 0 0 1 103 58" />
         <path className="lab-bowl-gauge-bezel is-inner" d="M29 58A31 31 0 0 1 91 58" />

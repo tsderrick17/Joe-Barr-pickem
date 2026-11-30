@@ -859,6 +859,25 @@ function bowlRead(optedIn = true) {
   };
 }
 
+// The season dial is solid (owner, 2026-11-29: "the arc shouldn't be see through at all"): a navy face under the whole arc, and the track and
+// the moons in solid colours, so the cloth never shows through.
+test("the Bowl ticket's season dial is solid: nothing in its arc lets the cloth show through", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
+  const gauge = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-gauge").first();
+  await expect(gauge).toBeVisible({ timeout: 30_000 });
+  const paints = await gauge.evaluate((figure) => [".lab-bowl-gauge-face", ".lab-bowl-gauge-track", ".lab-bowl-moon-dark", ".lab-bowl-moon-lit"].map((selector) => {
+    const node = figure.querySelector(selector);
+    if (!node) return `${selector}: missing`;
+    const style = getComputedStyle(node);
+    const paint = selector.endsWith("track") ? style.stroke : style.fill;
+    const alpha = /rgba?\(([^)]+)\)/.exec(paint)?.[1].split(/[ ,/]+/).filter(Boolean)[3];
+    return `${selector}: ${alpha === undefined || Number(alpha) === 1 ? "solid" : paint}`;
+  }));
+  expect(paints).toEqual([".lab-bowl-gauge-face: solid", ".lab-bowl-gauge-track: solid", ".lab-bowl-moon-dark: solid", ".lab-bowl-moon-lit: solid"]);
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await expect(gauge).toHaveScreenshot("clubhouse-bowl-dial-solid-phone-390.png", { maxDiffPixels: 30 });
+});
+
 test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the season gauge, standings, and a save that sends the open picks", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
   const sheet = page.getByRole("dialog", { name: "Bowl Pool" });
