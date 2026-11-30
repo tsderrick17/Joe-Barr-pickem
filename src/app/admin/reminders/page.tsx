@@ -4,29 +4,30 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { dateFormat } from "@/lib/date-format.js";
+import { Gauge, Gauges, Line, Plate, State, Switch, Tool, type Tone } from "@/components/commissioner/desk-kit";
 
 const EmailArtworkStudio = dynamic(
   () => import("@/components/email-artwork-studio").then((module) => module.EmailArtworkStudio),
-  { ssr: false, loading: () => <section className="desk-rule-bottom py-8"><p className="text-sm text-(color:--themed-text-28)">Loading email image studio…</p></section> },
+  { ssr: false, loading: () => <Plate title="Email image studio"><p className="cd-line-right">Loading the studio…</p></Plate> },
 );
 
 type Reminder = { id: string; category: string; audience: string; title: string; body: string; scheduledFor: string; status: string; suppressionReason: string | null; emailDelivered: number; emailFailed: number; emailSuppressed: number };
 
 const easternTimeZone = "America/New_York";
-
+/** How many sent emails show before "Show all". */
+const SENT_SHOWN = 5;
 
 function easternDateTime(value: string) {
-  return dateFormat("en-US", {
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    month: "short",
-    timeZone: easternTimeZone,
-    timeZoneName: "short",
-    year: "numeric",
-  }).format(new Date(value));
+  return dateFormat("en-US", { day: "numeric", hour: "numeric", minute: "2-digit", month: "short", timeZone: easternTimeZone, weekday: "short" }).format(new Date(value));
 }
+const words = (value: string) => value.replaceAll("_", " ");
+const statusTone = (reminder: Reminder): Tone => (reminder.status === "failed" || reminder.emailFailed > 0 ? "bad" : reminder.status === "sent" ? "ok" : reminder.status === "sending" ? "warn" : "off");
 
+/**
+ * Messages on the control desk (owner, 2026-11-30): three gauges (scheduled, delivery problems this week, not needed), the two tests to send
+ * yourself, the email image studio behind one switch, then every scheduled and sent message as a line (the wording and the counts behind its
+ * "i"). The same reads, cancels and tests as before.
+ */
 export default function ReminderAdminPage() {
   const [previewReminderId, setPreviewReminderId] = useState<string>();
   const [studioOpen, setStudioOpen] = useState(false);
@@ -36,6 +37,7 @@ export default function ReminderAdminPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [recentIssueCutoff, setRecentIssueCutoff] = useState(0);
+  const [allSent, setAllSent] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -105,19 +107,51 @@ export default function ReminderAdminPage() {
     window.setTimeout(() => document.getElementById("email-artwork-studio")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   }
 
-  function reminderCard(reminder: Reminder, canCancel: boolean) {
-    return <article className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3 desk-panel p-3 sm:p-4" key={reminder.id}>
-      <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-wide text-(color:--themed-text-28)">{reminder.category.replaceAll("_", " ")} · {reminder.audience.replaceAll("_", " ")}</p><h3 className="mt-1 truncate font-bold">{reminder.title}</h3><p className="mt-1 line-clamp-2 text-sm text-(color:--themed-text-29)">{reminder.body}</p>{reminder.suppressionReason ? <p className="mt-2 text-sm font-semibold text-(color:--themed-text-10)">No email needed: {reminder.suppressionReason}</p> : null}<p className="mt-2 text-xs text-(color:--themed-text-28)">Scheduled {easternDateTime(reminder.scheduledFor)} · {reminder.emailDelivered} delivered · {reminder.emailFailed} failed · {reminder.emailSuppressed} suppressed</p></div>
-      <div className="col-span-2"><button className="min-h-11 font-bold underline" type="button" onClick={() => openEmailStudio(reminder.id)}>View email images</button></div>
-      <div className="flex w-24 shrink-0 justify-end pt-0.5">{canCancel ? <button className="h-fit border border-(color:--themed-border-25) px-3 py-2 text-sm font-bold text-red-800 disabled:opacity-50" disabled={saving} onClick={() => void cancel(reminder.id)} type="button">Cancel</button> : <span className="text-right text-[11px] font-black uppercase tracking-wide text-(color:--themed-text-27)">{reminder.status.replaceAll("_", " ")}</span>}</div>
-    </article>;
+  function reminderLine(reminder: Reminder, canCancel: boolean) {
+    return <Line
+      info={<>{words(reminder.category)} · {words(reminder.audience)}. {reminder.body}{reminder.suppressionReason ? ` No email needed: ${reminder.suppressionReason}.` : ""} {reminder.emailDelivered} delivered · {reminder.emailFailed} failed · {reminder.emailSuppressed} suppressed.</>}
+      key={reminder.id}
+      right={<>
+        {canCancel ? <Switch disabled={saving} label={`Cancel ${reminder.title}`} onClick={() => void cancel(reminder.id)}>Cancel</Switch> : <State tone={statusTone(reminder)}>{reminder.emailFailed > 0 && reminder.status === "sent" ? "Some failed" : words(reminder.status)}</State>}
+        <button aria-label={`View email images for ${reminder.title}`} className="cd-more" onClick={() => openEmailStudio(reminder.id)} type="button">Images</button>
+      </>}
+      sub={`${easternDateTime(reminder.scheduledFor)}${reminder.status === "sent" ? ` · ${reminder.emailDelivered} delivered` : ""}`}
+      title={reminder.title}
+      tone={reminder.emailFailed > 0 || reminder.status === "failed" ? "bad" : undefined}
+    />;
   }
 
-  return <div className="commissioner-subpage text-(color:--themed-text-31)"><div className="mx-auto max-w-4xl">
-    <section className="grid gap-3 desk-rule-bottom py-6 sm:grid-cols-3"><div className="desk-panel p-4"><p className="text-xs font-bold tracking-[.12em] text-(color:--themed-text-28)">SCHEDULED</p><p className="mt-1 text-3xl font-serif font-bold">{scheduledCount}</p><p className="mt-1 text-sm text-(color:--themed-text-29)">Upcoming player messages</p></div><div className="desk-panel p-4"><p className="text-xs font-bold tracking-[.12em] text-(color:--themed-text-28)">RECENT DELIVERY ISSUES</p><p className="mt-1 text-3xl font-serif font-bold">{attentionCount}</p><p className="mt-1 text-sm text-(color:--themed-text-29)">Failed sends in the past 7 days</p></div><div className="desk-panel p-4"><p className="text-xs font-bold tracking-[.12em] text-(color:--themed-text-28)">NOT NEEDED</p><p className="mt-1 text-3xl font-serif font-bold">{suppressedCount}</p><p className="mt-1 text-sm text-(color:--themed-text-29)">Empty reveal windows intentionally suppressed</p></div></section>
-    {studioOpen ? <EmailArtworkStudio key={previewReminderId ?? "templates"} reminderId={previewReminderId} onCloseReceipt={() => setPreviewReminderId(undefined)} onSaved={() => void load()} /> : <section id="email-artwork-studio" className="flex flex-wrap items-center justify-between gap-4 desk-rule-bottom py-5"><div><p className="text-xs font-black tracking-[.14em] text-[#007e72]">REVIEW BEFORE DELIVERY</p><h2 className="mt-1 font-serif text-2xl font-bold">Email image studio</h2><p className="mt-1 text-sm text-(color:--themed-text-29)">Open the editor only when you need to preview or change email wording and images.</p></div><button className="min-h-11 desk-button px-4 font-bold" onClick={() => openEmailStudio()} type="button">Open email image studio</button></section>}
-    <section className="desk-rule-bottom py-8"><div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="font-serif text-2xl font-bold">Send yourself a test</h2><p className="mt-1 text-sm text-(color:--themed-text-29)">Both previews send only to your enabled email address—never the pool.</p></div><div className="flex flex-wrap gap-3"><button className="desk-button px-5 py-3 font-bold text-(color:--themed-text-31) disabled:opacity-50" disabled={saving} onClick={() => void test()} type="button">Send delivery test</button><button className="desk-button-solid px-5 py-3 font-bold disabled:opacity-50" disabled={saving} onClick={() => void test("selections")} type="button">Preview selections email</button></div></div></section>
-    {error ? <p className="mt-5 font-semibold text-red-700">{error}</p> : null}{message ? <p className="mt-5 font-semibold text-green-800">{message}</p> : null}
-    <section className="grid gap-6 py-6 sm:grid-cols-2 sm:gap-5"><div><div className="flex items-baseline justify-between gap-3 desk-rule-bottom pb-2"><h2 className="font-serif text-2xl font-bold">Scheduled emails</h2><span className="text-sm font-bold text-(color:--themed-text-28)">{scheduledReminders.length}</span></div><p className="mt-2 text-sm text-(color:--themed-text-29)">Upcoming messages can be cancelled until delivery begins.</p><div className="commissioner-email-list mt-3 space-y-2">{loading ? <p>Loading…</p> : scheduledReminders.length ? scheduledReminders.map((reminder) => reminderCard(reminder, true)) : <p className="text-sm text-(color:--themed-text-29)">Nothing is scheduled.</p>}</div></div><div><div className="flex items-baseline justify-between gap-3 desk-rule-bottom pb-2"><h2 className="font-serif text-2xl font-bold">Sent emails</h2><span className="text-sm font-bold text-(color:--themed-text-28)">{sentReminders.length}</span></div><p className="mt-2 text-sm text-(color:--themed-text-29)">Delivery receipts stay here permanently, including failed and suppressed sends.</p><div className="commissioner-email-list mt-3 space-y-2">{loading ? <p>Loading…</p> : sentReminders.length ? sentReminders.map((reminder) => reminderCard(reminder, false)) : <p className="text-sm text-(color:--themed-text-29)">No sent emails yet.</p>}</div></div></section>
-  </div></div>;
+  const sentShown = allSent ? sentReminders : sentReminders.slice(0, SENT_SHOWN);
+  return <div className="cd-page">
+    <Plate info="Scheduled: player messages still to go out. Delivery problems: failed sends in the past seven days. Not needed: reveal emails skipped because nobody was in the window." label="Messages at a glance" title="Messages">
+      <Gauges label="Messages at a glance">
+        <Gauge label="Scheduled" sub="Still to go out" tone={scheduledCount ? "warn" : "ok"} value={String(scheduledCount)} />
+        <Gauge label="Delivery problems" sub="Past 7 days" tone={attentionCount ? "bad" : "ok"} value={String(attentionCount)} />
+        <Gauge label="Not needed" sub="Empty reveal windows" tone="off" value={String(suppressedCount)} />
+      </Gauges>
+    </Plate>
+    {error ? <p className="cd-error" role="alert">{error}</p> : null}
+    {message ? <p className="cd-note" role="status">{message}</p> : null}
+
+    <Plate info="Both go only to your own email address, never the pool." title="Send yourself a test">
+      <ul className="cd-list">
+        <Tool action={<Switch busy={saving} onClick={() => void test()}>Send delivery test</Switch>} info="A short email that proves delivery works end to end." title="Delivery test" />
+        <Tool action={<Switch busy={saving} lit onClick={() => void test("selections")}>Preview selections email</Switch>} info="This week's selections email, exactly as the pool would get it." title="Selections email" />
+      </ul>
+    </Plate>
+
+    {studioOpen ? <EmailArtworkStudio key={previewReminderId ?? "templates"} reminderId={previewReminderId} onCloseReceipt={() => setPreviewReminderId(undefined)} onSaved={() => void load()} />
+      : <Plate actions={<Switch label="Open email image studio" onClick={() => openEmailStudio()}>Open</Switch>} info="Preview, or change, an email's wording and its images before it goes out." title="Email image studio"><span id="email-artwork-studio" /></Plate>}
+
+    <Plate info="A scheduled message can be cancelled until it starts sending." title={`Scheduled · ${scheduledReminders.length}`}>
+      {loading ? <p className="cd-line-right">Loading…</p> : scheduledReminders.length ? <ul className="cd-list commissioner-email-list">{scheduledReminders.map((reminder) => reminderLine(reminder, true))}</ul> : <ul className="cd-list"><Line title="Nothing is scheduled" /></ul>}
+    </Plate>
+
+    <Plate info="Every receipt stays here for good, failed and suppressed sends included." title={`Sent · ${sentReminders.length}`}>
+      {loading ? <p className="cd-line-right">Loading…</p> : sentReminders.length ? <>
+        <ul className="cd-list commissioner-email-list">{sentShown.map((reminder) => reminderLine(reminder, false))}</ul>
+        {sentReminders.length > SENT_SHOWN ? <button aria-expanded={allSent} className="cd-more" onClick={() => setAllSent((was) => !was)} type="button">{allSent ? `Show the latest ${SENT_SHOWN}` : `Show all ${sentReminders.length}`}</button> : null}
+      </> : <ul className="cd-list"><Line title="No sent emails yet" /></ul>}
+    </Plate>
+  </div>;
 }
