@@ -47,6 +47,23 @@ begin
 end;
 $$;
 
+-- The older guard against reassigning a game's week, with the same one exception.
+create or replace function public.prevent_game_week_reassignment()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if new.scoring_period_id is distinct from old.scoring_period_id
+    and old.id::text is distinct from coalesce(current_setting('pickem.moving_game_id', true), '') then
+    raise exception
+      'A saved game cannot be moved to a different scoring period.';
+  end if;
+
+  return new;
+end;
+$$;
+
 create or replace function public.move_postponed_game_to_week(
   target_game_id uuid,
   new_kickoff_at timestamptz,
@@ -189,6 +206,7 @@ end;
 $$;
 
 revoke all on function public.enforce_gameweek_pin() from public, anon, authenticated;
+revoke all on function public.prevent_game_week_reassignment() from public, anon, authenticated;
 revoke all on function public.move_postponed_game_to_week(uuid, timestamptz, timestamptz, uuid) from public, anon, authenticated;
 revoke all on function public.undo_game_move(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.move_postponed_game_to_week(uuid, timestamptz, timestamptz, uuid) to service_role;

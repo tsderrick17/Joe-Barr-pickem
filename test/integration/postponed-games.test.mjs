@@ -167,7 +167,7 @@ test("a postponed game rescheduled into a later week moves there: its old week's
     assert.deepEqual(row, { scoring_period_id: later.id, status: "scheduled" });
     assert.deepEqual(await results(admin, playerId, period.id), { [game.id]: "void" });
     // Nobody else may move a game between weeks.
-    assert.match((await admin.from("games").update({ scoring_period_id: period.id }).eq("id", game.id)).error?.message ?? "", /permanently pinned/);
+    assert.match((await admin.from("games").update({ scoring_period_id: period.id }).eq("id", game.id)).error?.message ?? "", /cannot be moved|permanently pinned/);
 
     const undone = await admin.rpc("undo_game_move", { target_game_id: game.id });
     assert.equal(undone.error, null, undone.error?.message);
