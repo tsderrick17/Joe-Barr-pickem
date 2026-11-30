@@ -4,6 +4,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { lastSeenLabel, playerTotals, visitsLabel } from "@/lib/player-presence.js";
 import ExtraPicks from "@/components/commissioner/extra-picks";
+import { ChoiceChips } from "@/components/commissioner/choice-chips";
+import { Gauge, Gauges, Lamp, Plate, Readout, State, Switch, Tape, Titled } from "@/components/commissioner/desk-kit";
 
 function reportNetworkError(error: Error, endpoint: string, method: "GET" | "POST" | "PATCH") {
   void import("@sentry/nextjs").then((Sentry) => {
@@ -207,216 +209,69 @@ export default function PlayerManagementPage() {
     }
   }
 
-  return (
-    <div className="commissioner-subpage text-(color:--themed-text-31)">
-      <div className="mx-auto max-w-5xl">
-        <div className="players-layout">
-          <section className="players-add">
-            <div aria-label="Clubhouse for everyone" className="mb-6 desk-panel p-3" role="group">
-              <p className="text-sm font-bold tracking-wide">CLUBHOUSE FOR EVERYONE · {clubhouseOpen ? "ON" : "OFF"}</p>
-              <p className="mt-1 text-sm leading-5 text-(color:--themed-text-29)">{clubhouseOpen ? "Every player has the light switch in the header and can use the clubhouse." : "Only you and the players you let in (Clubhouse On on their card) have it. Turn this on to launch it for everyone."}</p>
-              <button className="desk-button mt-2" onClick={() => { if (launchArmed) void setClubhouseForAll(!clubhouseOpen); else setLaunchArmed(true); }} type="button">
-                {launchArmed ? (clubhouseOpen ? "Tap again to close it to everyone" : "Tap again to open it to everyone") : clubhouseOpen ? "Close to everyone" : "Open to everyone"}
-              </button>
-              {launchArmed ? <button className="desk-button mt-2 ml-2" onClick={() => setLaunchArmed(false)} type="button">Cancel</button> : null}
-            </div>
+  // Players on the control desk (owner, 2026-11-30): the pool's gauges and who has been away, the clubhouse launch switch, every player as a
+  // compact card (PIN on flip cards, lamps for emails, app and notifications, one line of when they were last here, then their switches),
+  // and adding a player at the foot. The same reads and switches as before.
+  const flag = (on: boolean | null, word: string) => <li className="cd-flag"><Lamp size="sm" tone={on ? "ok" : "off"} />{word}<span className="sr-only"> {on ? "on" : "off"}</span></li>;
+  return <div className="cd-page">
+    <Plate info="Active players, and how many have the app, phone notifications and emails turned on." label="The pool" title={`The pool · ${players.length} total`}>
+      {isLoading ? <p className="cd-line-right">Loading players…</p> : players.length === 0 ? <p className="cd-line-right">No players have been added.</p> : <>
+        <Gauges label="The pool">
+          <Gauge label="Active" tone="ok" value={String(totals.players)} />
+          <Gauge label="Have the app" tone={totals.withApp === totals.players ? "ok" : "warn"} value={`${totals.withApp}/${totals.players}`} />
+          <Gauge label="Notifications" tone={totals.withNotifications === totals.players ? "ok" : "warn"} value={`${totals.withNotifications}/${totals.players}`} />
+          <Gauge label="Emails" tone={totals.withEmails === totals.players ? "ok" : "warn"} value={`${totals.withEmails}/${totals.players}`} />
+        </Gauges>
+        {quiet.length > 0 ? <ul className="cd-list cd-tapes"><Tape>{`Not here in the last 7 days: ${quiet.map((player) => player.firstName).join(", ")}`}</Tape></ul> : null}
+      </>}
+    </Plate>
+    {errorMessage && !isLoading ? <p className="cd-error" role="alert">{errorMessage}{players.length === 0 ? <> <button className="cd-more" onClick={() => void loadPlayers()} type="button">Retry</button></> : null}</p> : null}
+    {successMessage ? <p className="cd-note" role="status">{successMessage}</p> : null}
 
-            <h2 className="font-serif text-3xl font-bold">
-              Add a Player
-            </h2>
-
-            <p className="mt-2 text-(color:--themed-text-29)">
-              Give each player their own four-digit PIN. Add a last initial only when two players share a first name.
-            </p>
-
-            <form
-              className="mt-4 desk-rule-y py-4"
-              onSubmit={addPlayer}
-            >
-              <label
-                className="block text-sm font-bold tracking-wide"
-                htmlFor="firstName"
-              >
-                NAME SHOWN IN STANDINGS
-              </label>
-
-              <input
-                id="firstName"
-                type="text"
-                autoComplete="off"
-                maxLength={40}
-                value={firstName}
-                onChange={(event) => setFirstName(event.target.value)}
-                className="mt-2 w-full desk-input px-4 py-2.5 text-lg outline-none"
-                placeholder="Mike"
-              />
-
-              <label
-                className="mt-4 block text-sm font-bold tracking-wide"
-                htmlFor="pin"
-              >
-                FOUR-DIGIT PIN
-              </label>
-
-              <input
-                id="pin"
-                type="text"
-                inputMode="numeric"
-                autoComplete="new-password"
-                maxLength={4}
-                minLength={4}
-                pattern="[0-9]*"
-                value={pin}
-                onChange={(event) =>
-                  setPin(
-                    event.target.value.replace(/\D/g, "").slice(0, 4),
-                  )
-                }
-                className="mt-2 w-full desk-input px-4 py-2.5 text-center text-2xl tracking-[0.45em] outline-none"
-                placeholder="0000"
-              />
-
-              {errorMessage ? (
-                <p className="mt-4 font-semibold text-red-700">
-                  {errorMessage}
-                </p>
-              ) : null}
-
-              {successMessage ? (
-                <p className="mt-4 desk-status is-ok px-4 py-3 font-semibold">
-                  {successMessage}
-                </p>
-              ) : null}
-
-              <button
-                type="submit"
-                disabled={
-                  !firstName.trim() ||
-                  pin.length !== 4 ||
-                  isSubmitting
-                }
-                className="mt-4 w-full desk-button-solid px-5 py-3 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {isSubmitting ? "Adding player..." : "Add Player"}
-              </button>
-            </form>
-
-            <p className="mt-4 text-sm text-(color:--themed-text-28)">
-              PINs are unique login identifiers and may be viewed here at any time.
-            </p>
-          </section>
-
-          <section className="players-roster">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="font-serif text-3xl font-bold">
-                The Pool
-              </h2>
-
-              <p className="text-sm font-bold text-slate-600">
-                {players.length} TOTAL
-              </p>
-            </div>
-
-            {errorMessage && !isLoading ? (
-              <div className="mt-6 flex items-center justify-between gap-4 desk-status is-alert px-4 py-3 text-sm">
-                <span>{errorMessage}</span>
-                <button
-                  type="button"
-                  className="shrink-0 font-bold underline"
-                  onClick={() => void loadPlayers()}
-                >
-                  Retry
-                </button>
-              </div>
-            ) : null}
-
-            {isLoading ? (
-              <p className="py-5 text-(color:--themed-text-28)">
-                Loading players...
-              </p>
-            ) : players.length === 0 ? (
-              <p className="py-5 text-(color:--themed-text-28)">
-                No players have been added.
-              </p>
-            ) : (
-              <>
-                <dl className="players-totals">
-                  <div><dt>Active players</dt><dd>{totals.players}</dd></div>
-                  <div><dt>Have the app</dt><dd>{totals.withApp}<span> of {totals.players}</span></dd></div>
-                  <div><dt>Get notifications</dt><dd>{totals.withNotifications}<span> of {totals.players}</span></dd></div>
-                  <div><dt>Get emails</dt><dd>{totals.withEmails}<span> of {totals.players}</span></dd></div>
-                </dl>
-
-                {quiet.length > 0 ? (
-                  <p className="players-quiet">
-                    Not here in the last 7 days: <strong>{quiet.map((player) => player.firstName).join(", ")}</strong>
-                  </p>
-                ) : null}
-
-                <div className="players-sort" role="group" aria-label="Order the players">
-                  <span>Order by</span>
-                  <button aria-pressed={sort === "name"} className="desk-button" onClick={() => setSort("name")} type="button">Name</button>
-                  <button aria-pressed={sort === "seen"} className="desk-button" onClick={() => setSort("seen")} type="button">Last seen</button>
-                </div>
-
-                <ul className="players-list">
-                  {shown.map((player) => (
-                    <li className="player-card" key={player.id}>
-                      <div className="player-card-head">
-                        <h3 className="player-name">
-                          {player.firstName}
-                          {player.isCommissioner || !player.active ? (
-                            <span className="player-role">{player.isCommissioner ? "Commissioner" : "Inactive"}</span>
-                          ) : null}
-                        </h3>
-                        <p className="player-pin">{player.loginPin ?? "----"}</p>
-                      </div>
-
-                      <ul className="player-flags" aria-label={`What ${player.firstName} has turned on`}>
-                        {/* A tick or a cross says on or off, so each tag is one word and the three sit on one line, even on a phone. */}
-                        <li className={`player-flag${player.emailNotificationsEnabled ? " is-on" : ""}`}>Emails<span className="sr-only"> {player.emailNotificationsEnabled ? "on" : "off"}</span></li>
-                        <li className={`player-flag${player.hasApp ? " is-on" : ""}`}>App<span className="sr-only"> {player.hasApp ? "installed" : "not yet"}</span></li>
-                        {player.notificationsOn === null ? null : (
-                          <li className={`player-flag${player.notificationsOn ? " is-on" : ""}`}>Notifications<span className="sr-only"> {player.notificationsOn ? "on" : "off"}</span></li>
-                        )}
-                      </ul>
-
-                      <dl className="player-facts">
-                        <div><dt>Last seen</dt><dd>{lastSeenLabel(player.lastActiveAt, loadedAt)}</dd></div>
-                        <div><dt>This week</dt><dd>{visitsLabel(player.visitDays) ?? "Unknown"}</dd></div>
-                        <div><dt>Last on</dt><dd>{player.lastSeenOn ?? "Not recorded yet"}</dd></div>
-                      </dl>
-
-                      {player.active && !player.isCommissioner ? (
-                        <p className="player-clubhouse">
-                          <span>Clubhouse <small>beta</small></span>
-                          <button aria-label={`Clubhouse for ${player.firstName}`} aria-pressed={Boolean(player.clubhouseAccess)} className="desk-button" onClick={() => void setClubhouse(player, !player.clubhouseAccess)} type="button">{player.clubhouseAccess ? "On" : "Off"}</button>
-                        </p>
-                      ) : null}
-
-                      {player.active ? <ExtraPicks firstName={player.firstName} onDone={(message) => { setErrorMessage(message.ok ? "" : message.text); setSuccessMessage(message.ok ? message.text : ""); }} playerId={player.id} /> : null}
-
-                      {player.forfeited ? (
-                        <p className="player-forfeit">
-                          <span className="player-forfeit-tag">Forfeited the Pick’em playoffs</span>
-                          {reinstating === player.id ? (
-                            <>
-                              <button className="player-forfeit-button" onClick={() => void reinstate(player)} type="button">Yes, reinstate {player.firstName}</button>
-                              <button className="player-forfeit-button" onClick={() => setReinstating(null)} type="button">Cancel</button>
-                            </>
-                          ) : (
-                            <button className="player-forfeit-button" onClick={() => setReinstating(player.id)} type="button">Reinstate</button>
-                          )}
-                        </p>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
+    <div aria-label="Clubhouse for everyone" className="cd-plate" role="group">
+      <div className="cd-plate-head"><div className="cd-plate-title"><Titled as="h2" info={clubhouseOpen ? "Every player has the light switch in the header and can use the clubhouse." : "Only you and the players you let in (Clubhouse On on their card) have it. Turn this on to launch it for everyone."} title={`Clubhouse for everyone · ${clubhouseOpen ? "On" : "Off"}`} /></div>
+        <div className="cd-actions">
+          {launchArmed ? <Switch onClick={() => setLaunchArmed(false)}>Cancel</Switch> : null}
+          <Switch lit={launchArmed} onClick={() => { if (launchArmed) void setClubhouseForAll(!clubhouseOpen); else setLaunchArmed(true); }}>{launchArmed ? (clubhouseOpen ? "Tap again to close it to everyone" : "Tap again to open it to everyone") : clubhouseOpen ? "Close to everyone" : "Open to everyone"}</Switch>
         </div>
       </div>
     </div>
-  );
+
+    {players.length ? <Plate actions={<ChoiceChips label="Order the players" onChange={setSort} options={[{ value: "name" as Sort, label: "Name" }, { value: "seen" as Sort, label: "Last seen" }]} value={sort} />} label="Players" title="Players">
+      <ul className="players-list cd-players">
+        {shown.map((player) => <li className="player-card cd-player" key={player.id}>
+          <div className="cd-player-head">
+            <h3>{player.firstName}{player.isCommissioner || !player.active ? <small>{player.isCommissioner ? "Commissioner" : "Inactive"}</small> : null}</h3>
+            <Readout label={`PIN ${player.loginPin ?? "not set"}`} value={player.loginPin ?? "----"} />
+          </div>
+          <ul aria-label={`What ${player.firstName} has turned on`} className="cd-flags">
+            {flag(player.emailNotificationsEnabled, "Emails")}
+            {flag(player.hasApp, "App")}
+            {player.notificationsOn === null ? null : flag(player.notificationsOn, "Notifications")}
+          </ul>
+          <p className="cd-player-seen">{lastSeenLabel(player.lastActiveAt, loadedAt)} · {visitsLabel(player.visitDays) ?? "Unknown"} this week{player.lastSeenOn ? <> · {player.lastSeenOn}</> : null}</p>
+          {player.active && !player.isCommissioner ? <div className="cd-player-row">
+            <span>Clubhouse <small>beta</small></span>
+            <Switch label={`Clubhouse for ${player.firstName}`} lit={Boolean(player.clubhouseAccess)} pressed={Boolean(player.clubhouseAccess)} onClick={() => void setClubhouse(player, !player.clubhouseAccess)}><span aria-hidden="true">{player.clubhouseAccess ? "On" : "Off"}</span></Switch>
+          </div> : null}
+          {player.active ? <ExtraPicks firstName={player.firstName} onDone={(message) => { setErrorMessage(message.ok ? "" : message.text); setSuccessMessage(message.ok ? message.text : ""); }} playerId={player.id} /> : null}
+          {player.forfeited ? <div className="cd-player-row">
+            <State tone="bad">Forfeited the Pick’em playoffs</State>
+            <div className="cd-actions">{reinstating === player.id ? <>
+              <Switch onClick={() => setReinstating(null)}>Cancel</Switch>
+              <Switch lit onClick={() => void reinstate(player)}>Yes, reinstate {player.firstName}</Switch>
+            </> : <Switch onClick={() => setReinstating(player.id)}>Reinstate</Switch>}</div>
+          </div> : null}
+        </li>)}
+      </ul>
+    </Plate> : null}
+
+    <Plate info="Give each player their own four-digit PIN; it is how they sign in, and it can be seen here at any time. Add a last initial only when two players share a first name." title="Add a player">
+      <form className="cd-form" onSubmit={addPlayer}>
+        <label className="is-wide"><span>Name shown in standings</span><input autoComplete="off" className="cd-input" id="firstName" maxLength={40} onChange={(event) => setFirstName(event.target.value)} placeholder="Mike" type="text" value={firstName} /></label>
+        <label><span>Four-digit PIN</span><input autoComplete="new-password" className="cd-input is-pin" id="pin" inputMode="numeric" maxLength={4} minLength={4} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4))} pattern="[0-9]*" placeholder="0000" type="text" value={pin} /></label>
+        <button className="cd-switch is-lit" disabled={!firstName.trim() || pin.length !== 4 || isSubmitting} type="submit">{isSubmitting ? "Adding player…" : "Add Player"}</button>
+      </form>
+    </Plate>
+  </div>;
 }
