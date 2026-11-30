@@ -760,6 +760,10 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 - Less copy up front (owner, 2026-11-29): each control shows a short name; what it does, what it costs and its safety notes sit behind a small "i" that opens under it and closes again. Confirmation prompts keep their full wording.
 - Health is first: one verdict joining the watchdog and the automation check ("All quiet", or "N things need you" with a lamp for each), gauges for what runs by itself, this week's warnings on ticker tape, the activity log, and the rare emergency switches together at the foot.
 
+### 2026-11-29 — The chalkboard's legend is one running list, and tapping it chooses who is drawn
+
+- The owner: the legend in the chart's top left "can be one running list of names. And clicking it should bring up the list of people to select". The legend is now one column, the leader first, with "8 of 8 ▾" at its foot; tapping anywhere on it opens the list of every name to tick and the quick choices (Top 5, All, None), dropping under it as wide as the chart. The separate Players button under the chart is gone. On a phone the list goes three names across so none is cut short. Behavior test and screenshots `clubhouse-snapshot-phone-390`, `clubhouse-snapshot-picker-phone-390`.
+
 ### 2026-11-29 — Clubhouse clean-up 1: the Lab stylesheet split by piece
 
 - The owner asked for a clean-up of the clubhouse now that it has settled, like the classic view's. First step, with no change on screen: `81-lab.css` (1,111 lines, the live clubhouse and the Lab's try-outs together) is split into files by piece, in the same order and imported in the same place, so the cascade is unchanged (the files joined back together are byte for byte the old file): `81-lab.css` (the Lab's shelf), `81a` room, `81b` boards, `81c` Trophy Room, `81d` the Lab's Pad skins, `81e` Big Board and ticket, `81f` rule book, `81g` lamps, `81h` the page, `81i` Bowl ticket, `81j` sheets, `81k` chat and Notifications, `81l` chalkboard, `81m` finishing touches.
