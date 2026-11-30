@@ -2477,6 +2477,10 @@ export type Database = {
         Args: { evaluated_at?: string }
         Returns: Json
       }
+      pick_kept_on_postponed_game: {
+        Args: { target_game_id: string }
+        Returns: boolean
+      }
       pin_login_cooldown_seconds: {
         Args: { attempt_source_fingerprint: string }
         Returns: number
@@ -2543,17 +2547,6 @@ export type Database = {
         Returns: {
           incident_id: string
           opened: boolean
-        }[]
-      }
-      pick_kept_on_postponed_game: {
-        Args: { target_game_id: string }
-        Returns: boolean
-      }
-      undo_game_disruption: {
-        Args: { actor_player_id?: string; target_game_id: string }
-        Returns: {
-          ats_restored: number
-          survivor_restored: number
         }[]
       }
       record_game_disruption: {
@@ -2788,6 +2781,13 @@ export type Database = {
           relation_name: string
           table_bytes: number
           total_bytes: number
+        }[]
+      }
+      undo_game_disruption: {
+        Args: { actor_player_id?: string; target_game_id: string }
+        Returns: {
+          ats_restored: number
+          survivor_restored: number
         }[]
       }
       void_disrupted_picks: {

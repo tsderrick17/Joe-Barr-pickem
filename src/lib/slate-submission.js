@@ -11,6 +11,7 @@
 export function prepareAtsReplacements({ selections, existingPicks, games, now = new Date() }) {
   const gameById = new Map(games.map((game) => [game.id, game]));
   // A postponed game has not been played: a pick on it is open again (owner, 2026-11-29), whatever its first kickoff time was.
+  /** @param {SubmissionGame} game */
   const started = (game) => game.status !== "postponed" && now >= new Date(game.kickoff_at);
   const lockedExisting = existingPicks.filter((pick) => {
     const game = gameById.get(pick.game_id);
