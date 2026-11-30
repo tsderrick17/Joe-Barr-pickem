@@ -227,7 +227,7 @@ export default function GameExceptions() {
           <label><span>{finalGame.awayTeam}</span><input className="cd-input is-score" inputMode="numeric" max={150} min={0} onChange={(event) => setFinalAway(event.target.value)} type="number" value={finalAway} /></label>
           <label><span>{finalGame.homeTeam}</span><input className="cd-input is-score" inputMode="numeric" max={150} min={0} onChange={(event) => setFinalHome(event.target.value)} type="number" value={finalHome} /></label>
           <label className="is-wide"><span>Where you checked it</span><input className="cd-input" maxLength={200} onChange={(event) => setFinalSource(event.target.value)} placeholder="For example: NFL.com box score" type="text" value={finalSource} /></label>
-          <Switch busy={isSavingFinal} disabled={!finalReady} lit onClick={() => void saveVerifiedFinal()}>{isSavingFinal ? "Saving…" : "Save final"}</Switch>
+          <Switch busy={isSavingFinal} disabled={!finalReady} lit onClick={() => void saveVerifiedFinal()}>{isSavingFinal ? "Saving…" : "Save verified final"}</Switch>
         </div> : null}
       </div> : null}
     </div>
