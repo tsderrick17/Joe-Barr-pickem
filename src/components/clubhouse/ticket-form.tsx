@@ -4,7 +4,7 @@ import { haptic } from "@/lib/haptics-client";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import type { BoardView } from "@/lib/board-view.js";
 import { useStableCallback } from "@/lib/use-stable-callback";
-import { gameOf, inOrder, lineOf, WeekChoice, type Ticket } from "@/components/clubhouse/big-board";
+import { gameOf, inOrder, lineOf, WeekChoice, weekWords, YearChoice, type Ticket, type YearPick } from "@/components/clubhouse/big-board";
 import { Lamp, LAMP_SAYS, lampFor, Logo, type LampState } from "@/components/clubhouse/lamps";
 import { SaveBar } from "@/components/clubhouse/save-bar";
 import SurvivorPokerChip from "@/components/survivor-poker-chip";
@@ -25,7 +25,7 @@ function coverNote(result: BoardView["games"][number]["results"][string]) {
  * `onDirty` hears, every time it changes, whether the ticket holds picks not sent yet: a way to send them (it answers whether they were
  * saved), or null once nothing is waiting. The clubhouse uses it to ask before the ticket is put away with picks still on it.
  */
-export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, startOn = "pickem", footer = null, onDirty }: { view: BoardView; onSubmit: (ticket: Ticket) => void | string | Promise<void | string>; poolAction?: boolean; onPoolAction?: (on: boolean) => void; onWeek?: (weekId: string) => void; startOn?: "pickem" | "survivor"; footer?: ReactNode; onDirty?: (send: (() => Promise<boolean>) | null) => void }) {
+export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, year, startOn = "pickem", footer = null, onDirty }: { view: BoardView; onSubmit: (ticket: Ticket) => void | string | Promise<void | string>; poolAction?: boolean; onPoolAction?: (on: boolean) => void; onWeek?: (weekId: string) => void; year?: YearPick; startOn?: "pickem" | "survivor"; footer?: ReactNode; onDirty?: (send: (() => Promise<boolean>) | null) => void }) {
   // The Slate's All games / Pool action: Pool action leaves out a game that has kicked off with nobody's pick in it. Saved the Slate's way when `onPoolAction` is given.
   const [localAction, setLocalAction] = useState(view.poolAction);
   const actionOnly = poolAction ?? localAction;
@@ -46,7 +46,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, s
   // The ticket opens on Pick'em, or on Survivor when the Survivor table's Pick button brought the player here.
   const [mode, setMode] = useState<"pickem" | "survivor">(startOn === "survivor" && pickingSurvivor ? "survivor" : "pickem");
   const name = (team: string) => view.names[team] ?? team;
-  const weekText = `${view.week}${view.status ? ` · ${view.status}` : ""}`;   // as the Big Board words it
+  const weekText = weekWords(view);   // as the Big Board words it
   const cap = view.maxPicks;
 
   const choose = (team: string, gameId: string) => {
@@ -114,7 +114,10 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, s
         <ul aria-label="Your picks" className="lab-lamps">
           {lamps.map((lamp) => <li key={lamp.label}><Lamp label={`${lamp.label}: ${LAMP_SAYS[lamp.state]}`} state={lamp.state} survivor={lamp.survivor} /><small aria-hidden="true">{lamp.survivor ? "SURV" : lamp.label.replace("Pick ", "P")}</small></li>)}
         </ul>
-        {onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span className="lab-ticket-week">{weekText}</span>}
+        <span className="lab-tote-when">
+          {year ? <YearChoice pick={year} /> : null}
+          <span className="lab-tote-slot">{onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span className="lab-ticket-week">{weekText}</span>}</span>
+        </span>
       </header>
       {view.playoff?.you.forfeited || view.playoff?.you.out ? <p className="lab-ticket-raceover">{view.playoff.you.forfeited ? "You forfeited · your score stands" : "Out of the race · your score stands"}</p> : null}
 

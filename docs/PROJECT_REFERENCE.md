@@ -670,7 +670,12 @@ may enrich spreads but cannot override canonical schedule assignments.
   and dispute resolution. Once there is more than one season the Standings
   offer a Season list: a past season is the same page with that season's data
   (`/api/home?season=YEAR`, `/api/bowl-pool?season=YEAR`), never remembered, so
-  a reload is the current season.
+  a reload is the current season. In the clubhouse the same choice is a year
+  list on the Big Board, the ticket, Survivor and the Bowl Sheet: an earlier
+  year turns all four to that season (`/api/board?bootstrap=1&season=YEAR`
+  opens on its last regular week, every week of it selectable, read only; it
+  never enrols anyone in that season's Survivor), and opening the sheet from
+  the room starts on this season again.
 - Annual cleanup runs only after the prior season, every scoring period, game,
   pick grade, schedule review, and required championship is certified complete.
   A blocker is recorded and alerted; it never causes automation to guess.
