@@ -394,6 +394,10 @@ measure database requests or end-to-end route time.
   Bowl Pool tabs is on its page in plain view. The Handbook is retired (2026-11-29): the pool constitution
   (`src/lib/pool-constitution.ts`), written to the player in parts and articles of short lettered clauses, each stating something the site
   enforces, is the clubhouse's rule book. When a pool rule changes, its clause changes in the same pull request.
+- The Commissioner's Tuesday note (`src/lib/weekly-commissioner-note.js` rules, `weekly-commissioner-note-send.ts` reads): sent by the watchdog
+  every Tuesday from 7:30 AM Eastern while the season or the Bowl Pool is on, once a week (its send recorded on the watchdog run's
+  `details.weeklyNote` before it goes out), by email and phone; unreadable parts say "?" and are never called fine. Health → Weekly note
+  sends a preview (`POST /api/admin/weekly-note`) without recording it.
 - The numbers pages (Pool stats, Odds credits, Free limits) share one chart engine (`src/components/commissioner/dash-chart.tsx`, its arithmetic in
   `src/lib/dash-chart.js`): one y-axis, a hairline grid, 2px lines, columns at most 24px wide with a rounded top, a legend for two or more series,
   labels only at line ends and column tops, a crosshair and read-out under the pointer or finger, and a hidden table with the same numbers. Two series
