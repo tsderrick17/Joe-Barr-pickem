@@ -772,3 +772,10 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 ### 2026-11-29 — Clubhouse clean-up 3: the clubhouse tests split by area
 
 - No test changes. The 2,063-line `clubhouse.visual.spec.ts` becomes four specs by area, each with its own screenshots: `clubhouse-room` (the room, its boards, lights, chalkboard, Notifications, who is let in), `clubhouse-board` (Big Board, Survivor, year and week lists, playoffs, chat, pop-ups), `clubhouse-ticket` (picking and sending) and `clubhouse-bowl` (the Bowl Pool). Shared helpers and fixtures live in `test/visual/clubhouse-helpers.ts`. The same 131 tests, now spread across the four parallel CI shards more evenly.
+
+### 2026-11-29 — Autopilot 1: the Commissioner's Tuesday note
+
+- The owner asked for a Commissioner autopilot with "every little thing accounted for". First piece, so everything after it has one place to report: every Tuesday at 7:30 AM Eastern (an hour after the weekly recap may go out), while the season or the Bowl Pool is on, the watchdog sends the Commissioner one note by email and phone. Its verdict is "All good", "N things to look at", or "Mostly good: N parts could not be checked"; then one line each for the week's line locks, finals, grading, the recap, watchdog incidents, worked-around warnings, odds credits left and the week ahead.
+- A part that cannot be read is marked "?" and never counted as fine. The note never waits for a real problem: incidents still page at once.
+- It rides the watchdog's five-minute run (no new schedule, no database change): its send is written to that run's record before it goes out, so it can never go twice; it is due for one day after the slot, so a late watchdog still sends Wednesday morning but never last week's note on Thursday; a note that cannot be sent is a warning on Health and the next comes the following Tuesday. Off-season Tuesdays stay quiet.
+- Health → Emergency switches → Weekly note sends this week's note now as a preview (not recorded, so Tuesday's still comes). Unit tests: `test/weekly-commissioner-note.test.mjs` (the slot across daylight saving, when it is due, the wording).

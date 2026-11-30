@@ -1,0 +1,104 @@
+import { easternDateTimeToUtc, easternParts } from "./eastern-time.js";
+
+/**
+ * The Commissioner's Tuesday note (autopilot, owner 2026-11-29): one plain message a week that says the pool ran itself, or names what needs a
+ * look. The rules here are pure (when it is due, what it says); the watchdog gathers the week's facts and sends it.
+ */
+
+/** Tuesday 7:30 AM Eastern: an hour after the weekly recap becomes eligible, so the note can say whether it went out. */
+export const NOTE_WEEKDAY = "Tuesday";
+export const NOTE_HOUR = 7;
+export const NOTE_MINUTE = 30;
+
+/** This week's send time (the most recent Tuesday 7:30 AM Eastern at or before `now`). @param {Date} now */
+export function noteSlot(now) {
+  const today = easternParts(now);
+  const order = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const back = (order.indexOf(today.weekday) - order.indexOf(NOTE_WEEKDAY) + 7) % 7;
+  // Walk back by whole Eastern days from noon today, so a daylight-saving change can never land on the wrong date.
+  const noon = easternDateTimeToUtc(today.year, today.month, today.day, 12);
+  const tuesday = easternParts(new Date(noon.getTime() - back * 24 * 60 * 60 * 1000));
+  let slot = easternDateTimeToUtc(tuesday.year, tuesday.month, tuesday.day, NOTE_HOUR, NOTE_MINUTE);
+  if (slot.getTime() > now.getTime()) {
+    const before = easternParts(new Date(slot.getTime() - 7 * 24 * 60 * 60 * 1000 + 6 * 60 * 60 * 1000));
+    slot = easternDateTimeToUtc(before.year, before.month, before.day, NOTE_HOUR, NOTE_MINUTE);
+  }
+  return slot;
+}
+
+/**
+ * Whether the note is due now: this week's slot has come, it has not been sent since, and it is not more than a day late (a watchdog that was down
+ * all Tuesday does not send last week's note on Thursday; the next one comes the following Tuesday).
+ * @param {{ now: Date, lastSentAt: string | null | undefined, active: boolean }} facts
+ */
+export function weeklyNoteDue({ now, lastSentAt, active }) {
+  if (!active) return false;
+  const slot = noteSlot(now);
+  if (now.getTime() - slot.getTime() > 24 * 60 * 60 * 1000) return false;
+  const last = lastSentAt ? Date.parse(lastSentAt) : NaN;
+  return !Number.isFinite(last) || last < slot.getTime();
+}
+
+/**
+ * @typedef {{
+ *   lines: { locked: number, due: number } | null,
+ *   games: { final: number, kickedOff: number } | null,
+ *   picks: { graded: number, pending: number } | null,
+ *   recap: { sent: boolean, scheduled: boolean } | null,
+ *   incidents: { open: number, openedThisWeek: number, resolvedThisWeek: number } | null,
+ *   warnings: number | null,
+ *   credits: number | null,
+ *   next: { name: string, games: number, firstKickoff: string | null } | null,
+ * }} WeekFacts
+ */
+
+const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+
+/**
+ * The note itself: a verdict, then one short line per part of the week, each a mark (✓ fine, ! needs a look, ? could not be read) and its words.
+ * A part that could not be read is never called fine. @param {WeekFacts} facts
+ */
+export function composeWeeklyNote(facts) {
+  /** @type {Array<{ mark: "ok" | "look" | "unknown", text: string }>} */
+  const rows = [];
+  const add = (mark, text) => rows.push({ mark, text });
+
+  if (!facts.lines) add("unknown", "Line locks could not be read.");
+  else if (facts.lines.due === 0) add("ok", "No lines were due this week.");
+  else add(facts.lines.locked === facts.lines.due ? "ok" : "look", `${facts.lines.locked} of ${plural(facts.lines.due, "line")} locked on time.`);
+
+  if (!facts.games) add("unknown", "Finals could not be read.");
+  else if (facts.games.kickedOff === 0) add("ok", "No games were played this week.");
+  else add(facts.games.final === facts.games.kickedOff ? "ok" : "look", `${facts.games.final} of ${plural(facts.games.kickedOff, "game")} final.`);
+
+  if (!facts.picks) add("unknown", "Grading could not be read.");
+  else if (facts.picks.graded + facts.picks.pending > 0) add(facts.picks.pending === 0 ? "ok" : "look", facts.picks.pending === 0 ? `All ${plural(facts.picks.graded, "pick")} graded.` : `${plural(facts.picks.pending, "pick")} still waiting for a grade.`);
+
+  if (!facts.recap) add("unknown", "The weekly recap could not be checked.");
+  else if (facts.recap.sent) add("ok", "The weekly recap went out.");
+  else if (facts.recap.scheduled) add("look", "The weekly recap is waiting on results.");
+  else if (facts.games && facts.games.kickedOff > 0) add("look", "No weekly recap was planned.");
+
+  if (!facts.incidents) add("unknown", "Watchdog incidents could not be read.");
+  else if (facts.incidents.open > 0) add("look", `${plural(facts.incidents.open, "incident")} still open.`);
+  else if (facts.incidents.openedThisWeek > 0) add("ok", `${plural(facts.incidents.openedThisWeek, "incident")} this week, all resolved.`);
+  else add("ok", "No incidents this week.");
+
+  if (facts.warnings === null) add("unknown", "Warnings could not be read.");
+  else if (facts.warnings > 0) add("ok", `${plural(facts.warnings, "small problem")} worked around without stopping.`);
+
+  if (facts.credits === null) add("unknown", "Odds credits left could not be read.");
+  else add(facts.credits < 50 ? "look" : "ok", `${facts.credits} odds credits left this month.`);
+
+  if (facts.next) add(facts.next.games > 0 ? "ok" : "look", facts.next.games > 0 ? `${facts.next.name}: ${plural(facts.next.games, "game")} loaded${facts.next.firstKickoff ? `, first kickoff ${facts.next.firstKickoff}` : ""}.` : `${facts.next.name} has no games loaded yet.`);
+
+  const looks = rows.filter((row) => row.mark === "look").length;
+  const unknowns = rows.filter((row) => row.mark === "unknown").length;
+  const verdict = looks ? `${plural(looks, "thing")} to look at` : unknowns ? `Mostly good: ${plural(unknowns, "part")} could not be checked` : "All good";
+  const marks = { ok: "✓", look: "!", unknown: "?" };
+  const text = rows.map((row) => `${marks[row.mark]} ${row.text}`);
+  const pushBody = looks || unknowns
+    ? rows.filter((row) => row.mark !== "ok").map((row) => row.text).join(" ")
+    : rows.slice(0, 3).map((row) => row.text).join(" ");
+  return { verdict, looks, unknowns, rows, text, pushBody };
+}

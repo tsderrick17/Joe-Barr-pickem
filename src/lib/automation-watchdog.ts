@@ -10,6 +10,8 @@ import { recordAutomationWorkerHeartbeat } from "@/lib/critical-worker-heartbeat
 import { evaluateWatchdogSignals, isConfigurationDriftCheckDue, isWatchdogRepeatNotificationDue, isWeeklyStoragePruneDue } from "@/lib/watchdog-rules";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
 import { notifyCommissioners, type WatchdogSignal } from "@/lib/watchdog-notify";
+import { weeklyNoteDue } from "@/lib/weekly-commissioner-note.js";
+import { sendWeeklyCommissionerNote, weeklyNoteActive } from "@/lib/weekly-commissioner-note-send";
 
 type Signal = WatchdogSignal;
 type AlertRow = { id: string; signal_key: string; notified_at: string | null; notification_attempted_at: string | null };
@@ -162,7 +164,9 @@ export async function runAutomationWatchdog(now = new Date()) {
         }
       }
     }
+    const weeklyNote = await maybeSendWeeklyNote(run.id, now, health.providerAllowance ?? null);
     const details = {
+      ...(weeklyNote ? { weeklyNote } : {}),
       signals: signals.length,
       opened,
       resolved: resolvedIds.length,
@@ -178,5 +182,31 @@ export async function runAutomationWatchdog(now = new Date()) {
     const message = error instanceof Error ? error.message : "The watchdog failed.";
     await finishSyncRun(run.id, { status: "failed", completed_at: new Date().toISOString(), error_message: message });
     throw error;
+  }
+}
+
+/**
+ * The Commissioner's Tuesday note (autopilot, owner 2026-11-29), sent from the watchdog's own run: due once each Tuesday from 7:30 AM Eastern
+ * while the season or the Bowl Pool is on. The send is written to this run's record before it goes out, so a run that stops halfway can never
+ * send it twice; a note that cannot be sent is a warning, and the next one comes the following Tuesday. It never stops the watchdog.
+ */
+async function maybeSendWeeklyNote(runId: string, now: Date, creditsLeft: number | null) {
+  try {
+    const last = await supabaseAdmin.from("sync_runs").select("details").eq("job_type", "watchdog").not("details->weeklyNote", "is", null)
+      .order("started_at", { ascending: false }).limit(1).maybeSingle();
+    if (last.error) return null;
+    const lastSentAt = (last.data?.details as { weeklyNote?: { sentAt?: string } } | null)?.weeklyNote?.sentAt;
+    if (!weeklyNoteDue({ now, lastSentAt, active: true }) || !(await weeklyNoteActive(now))) return null;
+    const attempt = { sentAt: now.toISOString() };
+    const { error: markError } = await supabaseAdmin.from("sync_runs").update({ details: { weeklyNote: attempt } }).eq("id", runId);
+    if (markError) return null;   // not recorded, so not sent: the next run tries again
+    try {
+      return { ...attempt, ...(await sendWeeklyCommissionerNote(now, creditsLeft)) };
+    } catch (error) {
+      await noteOperationalWarning("watchdog", "The Commissioner's weekly note could not be sent.", { reason: error instanceof Error ? error.message : String(error) });
+      return { ...attempt, failed: true };
+    }
+  } catch {
+    return null;
   }
 }

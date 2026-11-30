@@ -67,3 +67,49 @@ export async function notifyCommissioners(signal: WatchdogSignal) {
   if (email.status === "rejected" && !phoneSent) throw email.reason instanceof Error ? email.reason : new Error(reasonOf(email.reason));
   return emailSent ? email.value : phone.status === "fulfilled" ? phone.value : 0;
 }
+
+/**
+ * The Commissioner's Tuesday note (autopilot): the week's verdict and one line per part, by email, and the short version on their phone. Sent like
+ * an alert (either way getting through counts as sent), but it is a report, not an alarm: "Pick'em weekly note" rather than "action needed".
+ */
+export async function noteCommissioners(note: { verdict: string; lines: string[]; pushBody: string }) {
+  const { data: commissioners, error } = await supabaseAdmin.from("players").select("id, notification_email").eq("active", true).eq("is_commissioner", true);
+  if (error) throw new Error("Commissioner note recipients could not be loaded.");
+  const emails = [...new Set((commissioners ?? []).map((player) => player.notification_email).filter(Boolean))] as string[];
+  const playerIds = (commissioners ?? []).map((player) => player.id);
+
+  const email = (async () => {
+    const key = process.env.BREVO_API_KEY;
+    const sender = process.env.BREVO_SENDER_EMAIL;
+    if (!key || !sender) throw new Error("Commissioner note email is not configured.");
+    if (!emails.length) throw new Error("No commissioner notification email is configured.");
+    const items = note.lines.map((line) => `<li style="margin:4px 0">${escapeHtml(line)}</li>`).join("");
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sender: { name: "Joe Barr Pick'em", email: sender },
+        to: emails.map((address) => ({ email: address })),
+        subject: `[Pick'em weekly note] ${note.verdict}`,
+        htmlContent: `<main style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h1 style="font-size:20px">${escapeHtml(note.verdict)}</h1><ul style="list-style:none;padding:0">${items}</ul><p><a href="https://pickemjb.vercel.app/admin">Open the Commissioner Desk</a></p><p style="color:#57534e;font-size:12px">Sent every Tuesday morning in season. A real problem never waits for it: the watchdog tells you at once.</p></main>`,
+        textContent: `${note.verdict}\n\n${note.lines.join("\n")}\n\nCommissioner Desk: https://pickemjb.vercel.app/admin`,
+        tags: ["pickem-weekly-note"],
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) throw new Error(`The Commissioner note email was rejected (${response.status}).`);
+    return emails.length;
+  })();
+  const phone = sendPushToPlayers(playerIds, {
+    title: `Pick'em: ${note.verdict}`,
+    body: note.pushBody.length > PHONE_BODY_LIMIT ? `${note.pushBody.slice(0, PHONE_BODY_LIMIT - 1)}…` : note.pushBody,
+    url: "/admin",
+    tag: "weekly-note",
+  });
+  const [mail, push] = await Promise.allSettled([email, phone]);
+  const phoneSent = push.status === "fulfilled" && push.value.sent > 0;
+  if (mail.status === "rejected") await noteOperationalWarning("watchdog", "The Commissioner's weekly note email could not be sent.", { reason: reasonOf(mail.reason) });
+  if (push.status === "rejected") await noteOperationalWarning("watchdog", "The Commissioner's weekly note phone notification could not be sent.", { reason: reasonOf(push.reason) });
+  if (mail.status === "rejected" && !phoneSent) throw mail.reason instanceof Error ? mail.reason : new Error(reasonOf(mail.reason));
+  return mail.status === "fulfilled" ? mail.value : push.status === "fulfilled" ? push.value.sent : 0;
+}
