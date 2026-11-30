@@ -537,6 +537,95 @@ test("the Big Board's week is a button: choosing another week shows that week's 
   await expect(board.locator(".lab-tote-ticket")).toBeVisible();
 });
 
+// History (owner, 2026-11-29): a year list just left of the week on the Big Board and the ticket, in place of the week on Survivor, and over
+// Wins and Player on the Bowl sheet. Choosing an earlier year turns all four tabs to that season, every week of it a look back.
+async function openPastSeason(page: Page, size: { width: number; height: number } = SIZES["phone-390"]) {
+  const asked: string[] = [];
+  await openClubhouse(page, { size, at: "/clubhouse#standings", homeExtra: { seasonYear: 2026, seasons: [2026, 2025] }, bowl: bowlRead() });
+  await page.route("**/api/home?season=2025", (route) => { asked.push("home"); return route.fulfill({ json: { ...homeResponse("regular-in"), seasonYear: 2025, seasons: [2026, 2025], seasonSnapshotReleased: true } }); });
+  await page.route("**/api/board?bootstrap=1&season=2025**", (route) => {
+    asked.push(new URL(route.request().url()).searchParams.get("week") ?? "opening week");
+    const board = boardResponse("complete-survivor");
+    return route.fulfill({ json: { ...board, bootstrap: { ...board.bootstrap!, weeks: board.bootstrap!.weeks.map((week) => ({ ...week, status: "complete" })) } } });
+  });
+  await page.route("**/api/bowl-pool?season=2025", (route) => { asked.push("bowl"); return route.fulfill({ json: { ...bowlRead(), entryOpen: false } }); });
+  const board = page.getByRole("dialog", { name: "The Big Board" });
+  await expect(board.getByLabel("Change season")).toBeVisible({ timeout: 30_000 });
+  return { board, asked };
+}
+
+test("the year list turns the whole sheet to an earlier season: its Big Board week by week, its Survivor table and its Bowl sheet, nothing to pick", async ({ page }) => {
+  const { board, asked } = await openPastSeason(page);
+  // This season first, the year just left of the week.
+  const year = board.getByLabel("Change season");
+  const week = board.getByLabel("Change week");
+  await expect(year).toHaveValue("2026");
+  expect((await year.locator("..").boundingBox())!.x).toBeLessThan((await week.locator("..").boundingBox())!.x);
+  await year.selectOption("2025");
+  await expect(board.locator(".lab-tote-year span")).toHaveText(/^2025/);
+  expect(asked).toEqual(expect.arrayContaining(["home", "opening week"]));
+  await expect(board.locator(".lab-tote-ticket")).toHaveCount(0);   // an earlier season is only looked back on
+  await expect(board.locator("header")).toContainText("FINAL");
+  // Any week of it, from the same week list.
+  await board.getByLabel("Change week").selectOption({ label: "Week 3 — Final" });
+  await expect(board.locator("header")).toContainText("WEEK 3 · FINAL");
+  expect(asked.filter((entry) => entry !== "home" && entry !== "opening week" && entry !== "bowl")).toHaveLength(1);
+  await expect(board.getByLabel("Change season")).toHaveValue("2025");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-history-big-board-phone-390.png", { maxDiffPixels: 60 });
+  // Survivor names the season, not a week, and has no pick to make.
+  const deck = page.getByRole("navigation", { name: "Board" });
+  await deck.getByRole("button", { name: "Survivor" }).click();
+  const survivor = page.getByRole("dialog", { name: "Survivor" });
+  await expect(survivor.getByLabel("Change season")).toHaveValue("2025");
+  await expect(survivor.getByRole("button", { name: /Make pick/ })).toHaveCount(0);
+  // The Bowl Pool: that season's, opened on its Sheet, the year centred over Wins and Player.
+  await deck.getByRole("button", { name: "Bowl Pool" }).click();
+  const sheet = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".lab-bowl-sheet");
+  await expect(sheet).toBeVisible({ timeout: 30_000 });
+  expect(asked).toContain("bowl");
+  const corner = (await sheet.locator(".lab-bowl-sheet-year").boundingBox())!;
+  const pill = (await sheet.getByLabel("Change season").locator("..").boundingBox())!;
+  const columns = [(await sheet.locator("thead th.lab-bowl-sheet-rec").boundingBox())!, (await sheet.locator("thead th.lab-bowl-sheet-name").boundingBox())!];
+  expect(corner.x).toBeCloseTo(columns[0].x, 0);
+  expect(corner.y + corner.height).toBeLessThanOrEqual(columns[0].y + 1);   // above Wins and Player
+  expect(Math.abs(pill.x + pill.width / 2 - (corner.x + corner.width / 2))).toBeLessThanOrEqual(1);   // centred across both
+  await expect(sheet).toHaveScreenshot("clubhouse-history-bowl-sheet-phone-390.png", { maxDiffPixels: 60 });
+  // Back to this season: the whole sheet follows.
+  await sheet.getByLabel("Change season").selectOption("2026");
+  await deck.getByRole("button", { name: "Big Board" }).click();
+  await expect(board.getByLabel("Change season")).toHaveValue("2026");
+});
+
+test("on a small phone the year and the longest week still fit beside PICK'EM, on the Big Board and the ticket, nothing touching or spilling", async ({ page }) => {
+  await openClubhouse(page, { size: { width: 360, height: 780 }, at: "/clubhouse#standings", homeExtra: { seasonYear: 2026, seasons: [2026, 2025], week: "Week 18", weekStatus: "upcoming" } });
+  const fits = async (dialog: string) => {
+    const sheet = page.getByRole("dialog", { name: dialog });
+    await expect(sheet.getByLabel("Change season")).toBeVisible({ timeout: 30_000 });
+    return sheet.locator("header").first().evaluate((header) => {
+      const frame = header.parentElement!.getBoundingClientRect();
+      const parts = [...header.children].flatMap((child) => (child.classList.contains("lab-tote-when") ? [...child.children] : [child])).map((child) => child.getBoundingClientRect());
+      const inside = parts.every((box) => box.left >= frame.left - 0.5 && box.right <= frame.right + 0.5);
+      const apart = parts.every((box, index) => index === 0 || box.left >= parts[index - 1].right - 0.5);
+      const oneLine = [...header.querySelectorAll(".lab-tote-week")].every((pill) => pill.getBoundingClientRect().height <= 34);
+      return { inside, apart, oneLine };
+    });
+  };
+  expect(await fits("The Big Board")).toMatchObject({ inside: true, apart: true, oneLine: true });
+  await page.getByRole("navigation", { name: "Board" }).getByRole("button", { name: "Ticket" }).click();
+  expect(await fits("Your ticket")).toMatchObject({ inside: true, apart: true, oneLine: true });
+});
+
+test("on a computer the year sits just left of the week on the Big Board, an earlier season included", async ({ page }) => {
+  const { board } = await openPastSeason(page, SIZES["desktop-1280"]);
+  await board.getByLabel("Change season").selectOption("2025");
+  await expect(board.locator(".lab-tote-year span")).toHaveText(/^2025/);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-history-big-board-desktop-1280.png", { maxDiffPixels: 60 });
+});
+
 test("Survivor on the ticket is the green felt with every team as its poker chip: a used team greyed, and a tap tosses the chip and picks it", async ({ page }) => {
   await openClubhouse(page, { scenarios: ["upcoming-unpicked"], at: "/clubhouse#slate" });
   const ticket = page.getByRole("dialog", { name: "Your ticket" });
@@ -1039,7 +1128,7 @@ test("the Bowl ticket's Sheet is everyone's picks on every bowl: a school once a
   await expect(sheet.getByLabel(/^Tyler, Rose Bowl Game[^:]*: [\w ]+, won$/)).toBeAttached();
   await expect(sheet.getByLabel("Tyler, CFP First Round: no pick, a loss")).toBeAttached();
   // Wins only, on the Bowl Card's flip tiles; every bowl column the same width.
-  await expect(sheet.locator("thead th").first()).toHaveText("Wins");
+  await expect(sheet.locator("thead th.lab-bowl-sheet-rec")).toHaveText("Wins");
   const widths = await sheet.locator("col.lab-bowl-sheet-col-game").evaluateAll((cols) => cols.map((col) => Math.round(col.getBoundingClientRect().width)));
   expect(new Set(widths).size).toBe(1);   // a bowl that kicked off without a pick
 });
@@ -1187,7 +1276,7 @@ test("the board's switch: your ticket is always there to look at, even for a wee
   await page.goto("/clubhouse#standings"); await page.reload();
   await sheet.getByLabel("Change week").selectOption({ label: "Week 3 — Final" }, { timeout: 30_000 });
   await tabs.getByRole("button", { name: "Ticket" }).click();
-  await expect(ticket.locator(".lab-window header .lab-tote-week span")).toHaveText(/^WEEK 3/);   // the week, which opens the week list (arrows either side flip a week)
+  await expect(ticket.locator(".lab-window header .lab-tote-week:not(.lab-tote-year) span")).toHaveText(/^WEEK 3/);   // the week, which opens the week list (arrows either side flip a week)
   await expect(ticket.locator(".lab-board-cell:not([disabled])")).toHaveCount(0);
 });
 
@@ -1889,7 +1978,7 @@ test("the Survivor table: your row tinted with a gold edge, a loss a thin slash 
 test("the ticket's week bubble sits exactly where the Big Board's does, the same size, with your lamps on the left", async ({ page }) => {
   await openClubhouse(page, { scenarios: ["upcoming-picked"], at: "/clubhouse#slate" });
   const deck = page.getByRole("navigation", { name: "Board" });
-  const ticketWeek = page.getByRole("dialog", { name: "Your ticket" }).locator(".lab-tote-week");
+  const ticketWeek = page.getByRole("dialog", { name: "Your ticket" }).locator(".lab-tote-week:not(.lab-tote-year)");
   await expect(ticketWeek).toBeVisible({ timeout: 30_000 });
   const look = (node: Element) => { const box = node.getBoundingClientRect(), text = getComputedStyle(node.querySelector("span")!); return { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.width), h: Math.round(box.height), font: `${text.fontFamily} ${text.fontSize} ${text.fontWeight} ${text.letterSpacing}` }; };
   const onTicket = await ticketWeek.evaluate(look);
@@ -1900,6 +1989,6 @@ test("the ticket's week bubble sits exactly where the Big Board's does, the same
   const sizes = await cells.evaluateAll((nodes) => nodes.map((node) => ({ cell: Math.round(node.getBoundingClientRect().height), logo: (node.querySelector(".lab-room-logo") as HTMLElement).offsetHeight })));
   for (const size of sizes) expect(size).toEqual({ cell: 50, logo: 32 });
   await deck.getByRole("button", { name: "Big Board" }).click();
-  const onBoard = await page.getByRole("dialog", { name: "The Big Board" }).locator(".lab-tote-week").evaluate(look);
+  const onBoard = await page.getByRole("dialog", { name: "The Big Board" }).locator(".lab-tote-week:not(.lab-tote-year)").evaluate(look);
   expect(onTicket).toEqual(onBoard);
 });

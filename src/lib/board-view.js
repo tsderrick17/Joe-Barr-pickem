@@ -44,12 +44,13 @@ export function boardViewSupported(home, board) {
 
 /**
  * @param {{ home: import("./api-contracts").StandingsResponse, board: import("./api-contracts").SlateResponse }} reads
- * @param {{ weekId?: string | null, totals?: Record<string, number> | null }} [options]  a week other than the default one: its picks come from the
+ * @param {{ weekId?: string | null, totals?: Record<string, number> | null, past?: boolean }} [options]  a week other than the default one: its picks come from the
  *   Slate's read of that week (every player's pick in a game that has kicked off, as the Slate shows them), and it is a look back only; `totals` is
- *   each player's wins added up through the end of that week, so the board is the pool as it stood then (without it, a player's wins are that week's)
+ *   each player's wins added up through the end of that week, so the board is the pool as it stood then (without it, a player's wins are that week's);
+ *   `past`: the reads are an earlier season's (chosen from the year list), so every week of it is a look back, never a ticket to fill in
  * @returns {BoardView}
  */
-export function realBoardView({ home, board }, { weekId = null, totals = null } = {}) {
+export function realBoardView({ home, board }, { weekId = null, totals = null, past = false } = {}) {
   const now = Date.parse(board.serverTime ?? home.serverTime ?? new Date().toISOString());
   const games = [...(board.games ?? [])].sort((a, b) => Date.parse(a.kickoffAt) - Date.parse(b.kickoffAt));
   const names = {};
@@ -57,7 +58,7 @@ export function realBoardView({ home, board }, { weekId = null, totals = null } 
   const allWeeks = board.bootstrap?.weeks ?? [];
   const defaultWeek = selectDefaultScoringPeriod(allWeeks);
   const shownWeek = (weekId && allWeeks.find((period) => period.id === weekId)) || defaultWeek;
-  const lookBack = Boolean(shownWeek && defaultWeek && shownWeek.id !== defaultWeek.id);
+  const lookBack = Boolean(shownWeek && (past || (defaultWeek && shownWeek.id !== defaultWeek.id)));
   const finalWinner = (game, side) => {
     if (game.status !== "final" || game.awayScore === null || game.homeScore === null) return null;
     const mine = side === "away" ? game.awayScore : game.homeScore;

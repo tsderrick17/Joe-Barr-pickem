@@ -734,3 +734,11 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 
 - The red LIVE dot on a lines-board card sits centred on the day and time beside it (it sat high). Still high on the owner's iPhone, whose Courier measures differently, so the dot no longer leans on the font's baseline: the kickoff text's box is trimmed to its capitals (`text-box: trim-both cap alphabetic`) and the dot is centred on that box, the same on any phone.
 - On the standings board a tie's T is set a touch larger, so it stands as tall as the place number beside it (a Courier capital is shorter than its figures, so "T7" looked uneven; owner, iPhone).
+
+### 2026-11-29 — Clubhouse history: a year list beside the week
+
+- The owner's "grand idea" for the month: players can go back through every season and every week from the clubhouse. A year list sits just left of the week on the Big Board and the ticket, replaces the week on the Survivor table (it is the whole season), and is centred over Wins and Player on the Bowl Pool's Sheet. It shows even while 2026 is the only season (owner's choice), so players learn where it is; 2027 joins it by itself.
+- An earlier year turns all four tabs at once and is only ever looked back on: no ticket, no Survivor pick, no Bowl Pool save. Its Big Board opens on the season's last regular week, and the week list then offers every week of it. Opening the sheet from the room starts on this season again (never remembered, like the Standings' season list).
+- `GET /api/board?bootstrap=1&season=YEAR` reads an earlier season (all its weeks, everyone who played it). It skips the Survivor read for that season, since that read can enrol a player, and an old season must never gain an entry.
+- On a phone the week bubble beside the year shows the week alone ("WEEK 3"); its status ("FINAL", "UPCOMING") is still in the week list and is read aloud. A wider screen shows it all. This keeps the year, the longest week and PICK'EM on one line at 360.
+- Not yet: playoff rounds of an earlier season on the Big Board (the board's week list has always been the regular season's). There are no past playoffs to show until January.
