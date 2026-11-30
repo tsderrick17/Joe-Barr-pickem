@@ -11,7 +11,7 @@
    color, a touch soft and pale as colored chalk is but solid enough to read. */
 .is-chalkboard { --chalk: rgb(246 243 234); --chalk-dim: rgb(246 243 234 / .72); --chalk-faint: rgb(246 243 234 / .22); }
 .is-chalkboard .season-snapshot { color: var(--chalk); }
-.is-chalkboard .pickem-ledger-masthead { border-bottom: 1px solid var(--chalk-faint); border-top: 0; }
+.is-chalkboard .pickem-ledger-masthead { border-bottom: 1px solid var(--chalk-faint); border-top: 0; margin-bottom: 0; padding-bottom: .4rem; }   /* the graph takes the room under the line (owner, 2026-11-30) */
 .is-chalkboard .season-snapshot-row svg text { fill: var(--chalk-dim); }
 .is-chalkboard .season-snapshot-axis-label, .is-chalkboard .season-snapshot-week-label { color: var(--chalk-dim); fill: var(--chalk-dim); }
 .is-chalkboard .season-snapshot-rail { background: var(--chalk-faint); }

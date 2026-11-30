@@ -106,10 +106,18 @@ test("in the 6 Wk view dragging the graph moves the weeks and lets go on exact w
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + step * 1.4, y, { steps: 8 });
   await expect(plot, "held while dragging").toHaveClass(/is-dragging/);
+  await page.waitForTimeout(150);   // held still before letting go: no throw
   await page.mouse.up();
   // Let go at 1.4 weeks: it settles on exactly one week back.
   await expect.poll(async () => Math.abs((await scrollLeft()) - (latest - step)) < 2).toBe(true);
   await expect(plot, "a finished drag leaves nothing held").not.toHaveClass(/is-dragging/);
+  // A quick flick carries the weeks on past where the finger stopped, then rests on an exact week (owner, 2026-11-30).
+  const before = await scrollLeft();
+  await page.mouse.move(box.x + box.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + step * 0.6, y, { steps: 3 });
+  await page.mouse.up();
+  await expect.poll(async () => { const left = await scrollLeft(); return before - left >= step * 2 - 2 && Math.abs(left / step - Math.round(left / step)) < 0.05; }, { message: "a flick runs on and settles on a week" }).toBe(true);
   // A long drag to the right stops at the first week, never past it.
   await page.mouse.move(box.x + 10, y);
   await page.mouse.down();

@@ -21,6 +21,18 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-11-30 - Season Snapshot 6 Wk scrolls smoothly
+
+Owner (2026-11-30): the 6 Wk scroll bar, and scrolling the chart in general, did not feel smooth.
+
+- The lines are drawn once for the axis they are heading to and only stretched while the axis glides; they are no longer redrawn on every frame. At rest they sit exactly as before.
+- The axis range is worked out at most once a frame while the chart moves; the clip and the bar still follow every scroll at once.
+- Letting go glides to the nearest week with one even ease-out (about a third of a second), run by the page so every phone moves the same; a new press stops it at once.
+- A quick flick carries on the way it was thrown, then rests on a week. A drag held still before letting go just settles where it is. The bar's thumb settles without a throw.
+- The bar and its thumb take a press a little above or below them (a finger-sized grip); they look the same.
+- Reduced motion still jumps straight to the week.
+- On the chalkboard the graph grows upward into the gap under the All / 6 Wk line (about 11px more chart; owner, 2026-11-30).
+
 ## 2026-11-26 - Pool stats: Most faded teams
 
 Beside Most picked teams is the same table for the teams faded: the team on the other side of each graded pick, its share column named
