@@ -2545,6 +2545,17 @@ export type Database = {
           opened: boolean
         }[]
       }
+      pick_kept_on_postponed_game: {
+        Args: { target_game_id: string }
+        Returns: boolean
+      }
+      undo_game_disruption: {
+        Args: { actor_player_id?: string; target_game_id: string }
+        Returns: {
+          ats_restored: number
+          survivor_restored: number
+        }[]
+      }
       record_game_disruption: {
         Args: {
           actor_player_id?: string

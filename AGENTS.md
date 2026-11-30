@@ -39,8 +39,10 @@ rule, preserve user data, and update stale documentation in the same change.
 - A missing or partial provider response is never deletion input. Locked,
   settled, re-paired, or cross-period schedule changes require review.
 - A player may change an ATS or Survivor selection only until that game's
-  kickoff. Other players' picks remain private until kickoff; a player can
-  always see their own pick.
+  kickoff, or while its game is postponed (owner, 2026-11-29: a postponed
+  game's picks open again; they may stay or move to an unstarted game).
+  Other players' picks remain private until kickoff; a player can always see
+  their own pick.
 - Scores and grades are saved atomically from verified finals. ATS pushes are
   losses. Survivor uses straight-up results, and a tie is a loss.
 - During the playoffs, players may submit the entire round. Eligibility is

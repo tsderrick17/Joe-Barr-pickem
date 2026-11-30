@@ -171,7 +171,8 @@ function SlateGameRow({ game, alternate, hasStarted, selectedTeamId, selectionFe
     // names anchored to the same team lane instead of the row's open edge.
     const content = <span className={`slate-final-team-stack is-${align}`} key={feedbackType ? `${team.id}-${selectionFeedback?.token}` : team.id}>{teamResult}</span>;
     const pickemControl = allowSelection && !isFinal
-      ? <button className={className} disabled={hasStarted} onClick={() => onChoose?.(game.id, team.id)} type="button">{content}<HapticTap /></button>
+      // A postponed game: your pick on it stays open (tap it off to pick another game); its other side cannot be newly picked.
+      ? <button className={className} disabled={game.status === "postponed" ? !selected : hasStarted} onClick={() => onChoose?.(game.id, team.id)} type="button">{content}<HapticTap /></button>
       : <div className={className}>{content}</div>;
 
     return pickemControl;
@@ -189,7 +190,8 @@ function SlateGameRow({ game, alternate, hasStarted, selectedTeamId, selectionFe
     // A started game is closed to input, not unavailable. Its colored chip is
     // intentionally retained as the public audit record until grading.
     const survivorUnavailable = survivorUsed;
-    const survivorLocked = hasStarted || !survivor.interactive;
+    // A postponed game (owner, 2026-11-29): only your saved Survivor team on it stays open (keep it, or move off it); nobody newly picks it.
+    const survivorLocked = (game.status === "postponed" ? survivor.savedTeamId !== team.id : hasStarted) || !survivor.interactive;
 
     const replayChip = () => {
       setChipReplay((current) => ({

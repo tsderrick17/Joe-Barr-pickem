@@ -127,11 +127,12 @@ export async function POST(request: NextRequest) {
   if (survivorError) return NextResponse.json({ error: "Your existing Survivor pick could not be loaded." }, { status: 500 });
   const existingSurvivorGame = existingSurvivor ? gameById.get(existingSurvivor.game_id) : undefined;
   const { data: survivorGameOutsideSelections, error: survivorGameError } = existingSurvivor && !existingSurvivorGame
-    ? await supabaseAdmin.from("games").select("id, scoring_period_id, away_team_id, home_team_id, kickoff_at").eq("id", existingSurvivor.game_id).maybeSingle()
+    ? await supabaseAdmin.from("games").select("id, scoring_period_id, away_team_id, home_team_id, kickoff_at, status").eq("id", existingSurvivor.game_id).maybeSingle()
     : { data: null, error: null };
   if (survivorGameError) return NextResponse.json({ error: "Your existing Survivor game could not be loaded." }, { status: 500 });
   const survivorGame = existingSurvivorGame ?? survivorGameOutsideSelections;
-  const survivorLocked = Boolean(survivorGame && new Date() >= new Date(survivorGame.kickoff_at));
+  // A postponed game's Survivor pick is open again (owner, 2026-11-29): it may stay, or be swapped for a game that has not kicked off.
+  const survivorLocked = Boolean(survivorGame && survivorGame.status !== "postponed" && new Date() >= new Date(survivorGame.kickoff_at));
   const survivorMatchesLocked = survivorSelection?.gameId === existingSurvivor?.game_id && survivorSelection?.teamId === existingSurvivor?.selected_team_id;
   const survivorChanged = survivorSelection?.gameId !== existingSurvivor?.game_id || survivorSelection?.teamId !== existingSurvivor?.selected_team_id;
   if (survivorLocked && !survivorMatchesLocked) return NextResponse.json({ error: "Your Survivor pick has already started and cannot be changed or removed." }, { status: 400 });
@@ -141,7 +142,9 @@ export async function POST(request: NextRequest) {
     const game = gameById.get(survivorSelection.gameId);
     if (!game || game.scoring_period_id !== scoringPeriodId) return NextResponse.json({ error: "Your Survivor team must play in this week." }, { status: 400 });
     if (survivorSelection.teamId !== game.away_team_id && survivorSelection.teamId !== game.home_team_id) return NextResponse.json({ error: "Your Survivor team does not belong to that game." }, { status: 400 });
-    if (new Date() >= new Date(game.kickoff_at)) return NextResponse.json({ error: "That Survivor game has already started." }, { status: 400 });
+    const keptOnPostponed = game.status === "postponed" && survivorMatchesLocked;
+    if (game.status === "postponed" && !keptOnPostponed) return NextResponse.json({ error: "That Survivor game is postponed." }, { status: 400 });
+    if (!keptOnPostponed && new Date() >= new Date(game.kickoff_at)) return NextResponse.json({ error: "That Survivor game has already started." }, { status: 400 });
     survivorPickToInsert = { game_id: survivorSelection.gameId, selected_team_id: survivorSelection.teamId };
   }
 

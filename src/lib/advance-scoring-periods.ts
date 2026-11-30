@@ -124,8 +124,9 @@ export async function advanceScoringPeriods(
   // scheduled and naturally returns it to this unfinished check.
   // They settle their affected picks through the disruption workflow instead
   // of waiting forever for a box score that will never exist. A postponed game
-  // voids its picks the same way but stays open until it is played or recorded
-  // as cancelled, so it is held separately below.
+  // no longer holds the week (owner, 2026-11-29): its picks stay open while the
+  // week runs, and whatever is still on it when the week hands off is voided by
+  // the handoff itself (complete_scoring_period_atomically), never graded a loss.
   const unfinishedGames = activeGames.filter(
     (game) => !isSettledGameStatus(game.status),
   );
@@ -140,24 +141,15 @@ export async function advanceScoringPeriods(
     };
   }
 
-  // The database will not close a week while a game is still postponed (only final, cancelled and no-contest games settle it), so the handoff
-  // is held here with a reason the Commissioner can act on, rather than failing the whole score sync every run when the handoff time arrives.
-  if (activeGames.some((game) => game.status === "postponed")) {
-    return {
-      action: "blocked",
-      currentWeek: activePeriod.display_name,
-      nextWeek: nextPeriod?.display_name ?? null,
-      rolloverAt: null,
-      reason: "A postponed game is still open: wait for it to be played, or record it as cancelled or no contest.",
-    };
-  }
-
+  // Picks on a still-postponed game are voided by the handoff, so they do not hold it.
+  const postponedIds = activeGames.filter((game) => game.status === "postponed").map((game) => game.id);
   const { count: pendingPickCount, error: pendingPicksError } =
     await supabaseAdmin
       .from("picks")
       .select("id", { count: "exact", head: true })
       .eq("scoring_period_id", activePeriod.id)
-      .eq("result", "pending");
+      .eq("result", "pending")
+      .not("game_id", "in", `(${postponedIds.join(",") || "00000000-0000-0000-0000-000000000000"})`);
 
   if (pendingPicksError) {
     throw new Error("Final pick grades could not be checked for rollover.");
@@ -178,7 +170,8 @@ export async function advanceScoringPeriods(
       .from("survivor_picks")
       .select("id", { count: "exact", head: true })
       .eq("scoring_period_id", activePeriod.id)
-      .eq("result", "pending");
+      .eq("result", "pending")
+      .not("game_id", "in", `(${postponedIds.join(",") || "00000000-0000-0000-0000-000000000000"})`);
 
   if (pendingSurvivorError) {
     throw new Error("Survivor grades could not be checked for rollover.");
@@ -200,7 +193,7 @@ export async function advanceScoringPeriods(
   const settlementTimes = activeGames
     .map((game) =>
       game.finalized_at ??
-      (["cancelled", "no_contest"].includes(game.status)
+      (["cancelled", "no_contest", "postponed"].includes(game.status)
         ? game.kickoff_at
         : null),
     )

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { fetchWithSession } from "@/lib/auth-session";
 import { ChoiceChips } from "@/components/commissioner/choice-chips";
 
 type GameException = {
@@ -108,7 +109,7 @@ export default function GameExceptions() {
   async function recordDisruption(status: "postponed" | "cancelled" | "no_contest") {
     if (!selectedGameId) return;
     const selectedGame = recordableGames.find((game) => game.id === selectedGameId);
-    if (!selectedGame || !window.confirm(`Record ${selectedGame.awayTeam} at ${selectedGame.homeTeam} as ${status}? Pending picks will be voided immediately and remain in the audit history.`)) return;
+    if (!selectedGame || !window.confirm(`Record ${selectedGame.awayTeam} at ${selectedGame.homeTeam} as ${status}? ${status === "postponed" ? "Every pick on it opens again (players keep their pick unless they change it); if it is not rescheduled this week, its picks are void at the handoff." : "Pending picks will be voided immediately and remain in the audit history."}`)) return;
 
     setErrorMessage("");
     setSuccessMessage("");
@@ -135,6 +136,22 @@ export default function GameExceptions() {
 
   const finalGame = manualFinalGames.find((game) => game.id === finalGameId);
   const finalReady = Boolean(finalGame) && finalAway !== "" && finalHome !== "" && finalSource.trim() !== "";
+
+  // Undo a postponement, cancellation or no contest (the autopilot's or one recorded here) while its week is open.
+  const [undoing, setUndoing] = useState<string | null>(null);
+  async function undo(game: GameException) {
+    if (!window.confirm(`Undo the ${game.status === "no_contest" ? "no contest" : game.status} for ${game.awayTeam} at ${game.homeTeam}? The game goes back on the schedule and every pick it voided is pending again.`)) return;
+    setUndoing(game.id); setErrorMessage(""); setSuccessMessage("");
+    try {
+      const response = await fetchWithSession("/api/admin/game-disruptions/undo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gameId: game.id }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error ?? "The disruption could not be undone.");
+      setSuccessMessage(data.message);
+      await loadExceptions();
+    } catch (reason) {
+      setErrorMessage(reason instanceof Error ? reason.message : "The disruption could not be undone.");
+    } finally { setUndoing(null); }
+  }
 
   async function saveVerifiedFinal() {
     if (!finalGame || !finalReady) return;
@@ -265,6 +282,7 @@ export default function GameExceptions() {
               <p className="mt-1 text-sm text-(color:--themed-text-29)">
                 {game.week} · {new Date(game.kickoffAt).toLocaleString()}
               </p>
+              {game.status === "pending_grade" ? null : <button className="desk-button mt-2 px-3 py-1.5 text-sm font-bold disabled:opacity-40" disabled={undoing !== null} onClick={() => void undo(game)} type="button">{undoing === game.id ? "Undoing…" : "Undo"}</button>}
             </li>
           ))}
         </ul>

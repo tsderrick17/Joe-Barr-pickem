@@ -289,7 +289,7 @@ measure database requests or end-to-end route time.
 - A straight-up win advances the player. A loss or tie eliminates the entry.
 - Missing the required selection by the final eligible kickoff eliminates the
   active entry.
-- A postponed, cancelled, or no-contest selection is void, not a loss, and
+- A cancelled or no-contest selection (or one still on a postponed game when its week hands off) is void, not a loss, and
   never advances Survivor. Voided selections do not consume the team and can
   be replaced while a legal future game remains. If no legal replacement
   remains, the disruption does not eliminate the entry or hold week rollover.
@@ -531,10 +531,10 @@ across daylight-saving changes.
 
 Period completion is fail-closed for missing lines, pending grades, or other
 unresolved competitive records. Verified cancelled and no-contest games settle
-as void disruptions and do not hold the handoff. A postponed game voids its
-affected picks but stays open: it holds the handoff (the app answers `blocked`,
-the database refuses to complete the week) until it is played or recorded as
-cancelled or no contest.
+as void disruptions and do not hold the handoff. A postponed game no longer
+holds it either (owner, 2026-11-29): its picks stay open while the week runs,
+and whatever is still on it when the week hands off is voided by
+`complete_scoring_period_atomically` (audit reason `postponed_at_handoff`).
 
 ## Playoff eligibility
 
@@ -634,11 +634,18 @@ may enrich spreads but cannot override canonical schedule assignments.
 
 ## Disruptions and corrections
 
-- A commissioner records a verified `postponed`, `cancelled`, or `no_contest`
-  state through Game Exceptions. Provider refreshes never silently overwrite a
-  final or disruption status.
-- Pending affected ATS and Survivor picks become `void` atomically and receive
-  append-only audit events. A legal unstarted replacement can be selected.
+- The autopilot (`src/lib/nfl-disruption-autopilot.ts`, rules in `nfl-espn-status.js`, read from the watchdog every 30 minutes) records a
+  `postponed` or `cancelled` game once ESPN's NFL scoreboard has said so on two reads at least ten minutes apart (the first read is kept as an
+  audit `provider_status_seen`), and puts a postponed game rescheduled inside its own pool week back on the schedule with
+  `reschedule_game_atomically`. The Commissioner is told at once by email and phone. A commissioner may also record any of the three by hand
+  through Game Exceptions. Provider refreshes never silently overwrite a final or disruption status.
+- A postponed game's picks are not voided: they open again (`replace_unlocked_picks` / `replace_unlocked_survivor_pick` lift them off the
+  ticket and the save may put them back; the pick triggers accept a pick already on a postponed game, never a new one). A cancelled or
+  no-contest game's pending ATS and Survivor picks become `void` atomically with append-only audit events; a legal unstarted replacement can
+  be selected.
+- `undo_game_disruption` (Game exceptions → Undo, `/api/admin/game-disruptions/undo`) puts a disrupted game back on the schedule and every
+  pick the disruption voided back to pending, while its week is open; picks players moved meanwhile stay moved. A postponed game rescheduled
+  into a later week is not yet moved automatically (a warning says so); that is the next step.
 - A verified score correction uses the audited atomic correction function. It
   preserves void rows, regrades affected picks, and records league impact. It
   has no Commissioner screen (owner decision 2026-11-01: rare enough to run by

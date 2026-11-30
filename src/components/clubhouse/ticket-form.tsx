@@ -144,7 +144,8 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
         {mode === "pickem" && anyMoving ? <p className={`lab-line-key${anyLocked ? " is-keyed" : ""}`}>{anyLocked ? <><span><b className="is-gold">Gold line:</b>{" "}locked.</span><span><b>White line:</b>{" "}moves until 8 AM on game day.</span></> : <>Lines can move until 8 AM on game day, then lock in gold.</>}</p> : null}
         <ol>
           {shownGames.map((game) => {
-            const locked = game.kickedOff;
+            // A postponed game: your pick on it stays open (keep it, or tap it off to swap); its other team cannot be newly picked.
+            const locked = game.kickedOff || (game.postponed && !view.mine.picks.some((pick) => pick === game.away || pick === game.home));
             const cell = (team: string) => {
               if (mode === "survivor") {
                 const entry = survivor.teams[team];
@@ -178,7 +179,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
             };
             return (
               <li key={game.id}>
-                <span className="lab-board-time">{game.kickoff.toUpperCase()}{game.kickedOff ? (game.results[game.away].ats !== null ? <span className="lab-board-status is-final">Final</span> : <span className="lab-board-status is-live">Live</span>) : null}{game.venue ? <span className="lab-board-venue"><span aria-hidden="true">📍</span> {game.venue}</span> : null}</span>
+                <span className="lab-board-time">{game.kickoff.toUpperCase()}{game.postponed ? <span className="lab-board-status is-postponed">Postponed · your pick is open</span> : game.kickedOff ? (game.results[game.away].ats !== null ? <span className="lab-board-status is-final">Final</span> : <span className="lab-board-status is-live">Live</span>) : null}{game.venue ? <span className="lab-board-venue"><span aria-hidden="true">📍</span> {game.venue}</span> : null}</span>
                 {cell(game.away)}
                 <span aria-hidden="true" className="lab-board-at">@</span>
                 {cell(game.home)}
