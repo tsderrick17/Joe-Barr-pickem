@@ -241,6 +241,8 @@ export default function HomePage() {
     lineLocked: Boolean(pick.isLineLocked),
     resultMark: pick.resultMark === "W" || pick.resultMark === "L" ? pick.resultMark : "",
   }));
+  // Pick columns on the Pad: the week's limit, or more in a week when the Commissioner gave a player extra picks (never a playoff round).
+  const pickColumns = !data || data.isPlayoff ? data?.maxPicks ?? 0 : Math.max(data.maxPicks, ...Object.values(data.extraPicks ?? {}).map((extra) => data.maxPicks + extra), ...data.rows.map((row) => row.picks.length));
   const survivorResultMark: "W" | "L" | "" = viewerSurvivor?.pick?.resultMark === "W"
     ? "W"
     : viewerSurvivor?.pick?.resultMark === "L"
@@ -379,7 +381,7 @@ export default function HomePage() {
           isCommissioner={data.isCommissioner}
           seasonSnapshotReleased={data.seasonSnapshotReleased ?? false}
           isPlayoff={data.isPlayoff}
-          maxPicks={data.maxPicks}
+          maxPicks={pickColumns}
           skin={data.padSkin ?? null}
           onToggleEliminatedRows={offSeason ? undefined : () => void setEliminatedRowsHidden("pickem", !data.hidePickemEliminatedRows)}
           rows={data.rows}

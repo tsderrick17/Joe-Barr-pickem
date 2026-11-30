@@ -62,3 +62,13 @@ test("keeps voided disrupted-game receipts out of active limits and Survivor reu
   assert.equal(result.checks.find((check) => check.id === "ats-limit")?.failed, 0);
   assert.equal(result.checks.find((check) => check.id === "survivor-reuse")?.failed, 0);
 });
+
+test("a third pick is a limit violation unless the Commissioner gave that player an extra pick for that week", () => {
+  const picks = ["away", "home", "away"].map((team, index) => ({ player_id: "p1", scoring_period_id: "week-1", game_id: `game-${index}`, selected_team_id: team, result: "pending" }));
+  const games = picks.map((pick, index) => ({ id: `game-${index}`, scoring_period_id: "week-1", away_team_id: "away", home_team_id: "home", status: "scheduled" }));
+  const input = { periods: [{ ...period, status: "active" }], games, lineGameIds: new Set(), picks, survivorPicks: [] };
+  const limit = (result) => result.checks.find((check) => check.id === "ats-limit").failed;
+  assert.equal(limit(assessSeasonIntegrity(input)), 1);
+  assert.equal(limit(assessSeasonIntegrity({ ...input, allowances: [{ player_id: "p1", scoring_period_id: "week-1", extra_picks: 1 }] })), 0);
+  assert.equal(limit(assessSeasonIntegrity({ ...input, allowances: [{ player_id: "p2", scoring_period_id: "week-1", extra_picks: 1 }] })), 1, "another player's extra does not count");
+});

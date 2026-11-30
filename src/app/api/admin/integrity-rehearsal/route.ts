@@ -8,15 +8,16 @@ export async function GET(request: NextRequest) {
   const commissionerResult = await commissionerAccess(request);
   if (!commissionerResult.ok) return accessDenied(commissionerResult);
 
-  const [periodsResult, gamesResult, picksResult, survivorPicksResult, linesResult] = await Promise.all([
+  const [periodsResult, gamesResult, picksResult, survivorPicksResult, linesResult, allowancesResult] = await Promise.all([
     supabaseAdmin.from("scoring_periods").select("id, max_picks, status"),
     supabaseAdmin.from("games").select("id, scoring_period_id, away_team_id, home_team_id, status"),
     supabaseAdmin.from("picks").select("player_id, scoring_period_id, game_id, selected_team_id, result"),
     supabaseAdmin.from("survivor_picks").select("survivor_entry_id, scoring_period_id, game_id, selected_team_id, result"),
     supabaseAdmin.from("game_lines").select("game_id"),
+    supabaseAdmin.from("pick_allowances").select("player_id, scoring_period_id, extra_picks"),
   ]);
 
-  if (periodsResult.error || gamesResult.error || picksResult.error || survivorPicksResult.error || linesResult.error) {
+  if (periodsResult.error || gamesResult.error || picksResult.error || survivorPicksResult.error || linesResult.error || allowancesResult.error) {
     return NextResponse.json({ error: "The integrity rehearsal could not read the current records." }, { status: 500 });
   }
 
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest) {
       picks: picksResult.data ?? [],
       survivorPicks: survivorPicksResult.data ?? [],
       lineGameIds: new Set((linesResult.data ?? []).map((line) => line.game_id)),
+      allowances: allowancesResult.data ?? [],
     }),
   });
 }

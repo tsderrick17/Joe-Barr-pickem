@@ -17,12 +17,14 @@ type Props = {
   howItWorks?: "open" | "folded" | null;
   /** The week's Pick'em picks (2 in a regular week). */
   pickLimit?: number;
+  /** Extra picks the Commissioner gave this player for the week: optional, on top of `pickLimit`. */
+  extraPicks?: number;
   /** The off-season: the how-to-pick instructions are not shown. */
   readOnly?: boolean;
 };
 
 /** The Slate's masthead: title, week picker, the All Games / Pool Action switch, and the how-to panel. */
-function SlateHeader({ week, availableWeeks, onChooseWeek, actionOnlyActive, onToggleDisplay, survivorHelp, hasEarlyGame, howItWorks = null, pickLimit = 2, readOnly = false }: Props) {
+function SlateHeader({ week, availableWeeks, onChooseWeek, actionOnlyActive, onToggleDisplay, survivorHelp, hasEarlyGame, howItWorks = null, pickLimit = 2, extraPicks = 0, readOnly = false }: Props) {
   const foldId = useId();
   // A tap opens or folds the instructions for this week, this visit; a new week starts the way the server says.
   const [toggled, setToggled] = useState<{ weekId: string; open: boolean } | null>(null);
@@ -90,7 +92,7 @@ function SlateHeader({ week, availableWeeks, onChooseWeek, actionOnlyActive, onT
       <aside className="slate-instructions border-t border-(color:--themed-border-12) pt-4 text-left text-xs leading-5 md:col-span-2 md:self-stretch md:border-l md:border-t-0 md:pt-0">
         {readOnly ? null : <div className={`slate-action-instructions ${survivorHelp ? "has-survivor" : ""} mt-0 grid gap-2 border-y-2 px-3 py-2.5 text-[11px] leading-4 md:text-xs ${survivorHelp ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {/* The short rules for each game, always in view. */}
-          <p><strong className={heading}>PICK&apos;EM</strong>{playoff ? "Click a team name to make your against-the-spread pick for every playoff game. You stay in while you can still tie the leader." : `Click a team name to make your ${pickLimit} against-the-spread picks each week.`}</p>
+          <p><strong className={heading}>PICK&apos;EM</strong>{playoff ? "Click a team name to make your against-the-spread pick for every playoff game. You stay in while you can still tie the leader." : `Click a team name to make your ${pickLimit} against-the-spread picks each week.${extraPicks > 0 ? ` The Commissioner gave you ${extraPicks === 1 ? "1 extra pick" : `${extraPicks} extra picks`} this week; use ${extraPicks === 1 ? "it" : "them"} if you like.` : ""}`}</p>
           {survivorHelp ? <p className="slate-action-survivor"><strong className={heading}>SURVIVOR</strong>Click a poker chip to choose one team to win each week. Each team can be used once. A loss, a tie or a missed week ends your run.</p> : null}
         </div>
         }

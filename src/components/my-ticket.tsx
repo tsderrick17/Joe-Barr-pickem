@@ -43,7 +43,7 @@ export default function MyTicket({
   const { isFilled, requiredSelections: totalRequiredSelections, selectionsMade: totalSelections } = ticketCompletion({
     isPlayoff,
     maxPicks,
-    pickemSelections: picks.length,
+    pickemSelections: Math.min(picks.length, maxPicks),   // an extra pick is optional: it never stands in for one that is owed
     survivorAvailable,
     survivorPickMade: Boolean(survivorPick),
     survivorRequired,
@@ -87,7 +87,7 @@ export default function MyTicket({
             <strong>GAME LINES</strong>
           </div>
           <ol className={`my-ticket-picks ${isPlayoff ? `is-playoff-picks--${maxPicks}` : ""}`}>
-            {Array.from({ length: maxPicks }, (_, index) => {
+            {Array.from({ length: Math.max(maxPicks, picks.length) }, (_, index) => {   // an extra pick shows once it is made, never as an open place
               const pick = picks[index];
               return (
                 <li key={pick?.gameId ?? `open-${index}`}>

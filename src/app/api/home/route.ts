@@ -12,6 +12,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { loadForfeitedPlayerIds, loadPlayoffEligibility } from "@/lib/playoff-eligibility";
 import { championNames } from "@/lib/champion-names.js";
 import { readAllPages } from "@/lib/read-all-pages";
+import { loadExtraPicks } from "@/lib/pick-allowances";
 import { shapePadRows } from "@/lib/home-shape";
 import { survivorChampionDisplayId } from "@/lib/inaugural-survivor-holder";
 import { championshipTitle } from "@/lib/championship-title";
@@ -191,8 +192,10 @@ export async function GET(request: NextRequest) {
   const releasePicksRead = releaseWeek && releaseWeek.id !== currentWeek.id
     ? readAllPages((from, to) => supabaseAdmin.from("picks").select("player_id, game_id, result").eq("scoring_period_id", releaseWeek.id).neq("result", "void").order("id").range(from, to))
     : null;
+  // The extra picks the Commissioner gave anyone this week (usually none): read alongside, and never worth failing the Standings for.
+  const extraPicksRead = currentWeek.period_type === "playoff" ? Promise.resolve(null) : loadExtraPicks(currentWeek.id);   // never in a playoff round
   // A page that returns early never waits on these; an unexpected failure must not go unhandled.
-  for (const read of [survivorRead, releaseGamesRead, releasePicksRead]) read?.catch(() => undefined);
+  for (const read of [survivorRead, releaseGamesRead, releasePicksRead, extraPicksRead]) read?.catch(() => undefined);
 
   // Two narrow reads instead of one wide one: this week's picks in full (the pad shows them), and only the winning
   // picks' player ids for the season totals. The totals never needed the other columns, or the losses.
@@ -515,6 +518,7 @@ export async function GET(request: NextRequest) {
     week: currentWeek.display_name,
     weekStatus: currentWeek.status as PeriodStatus,
     maxPicks: currentWeek.max_picks,
+    extraPicks: Object.fromEntries((await extraPicksRead.catch(() => null)) ?? []),
     padSkin: padSkinForWeek(currentWeek),
     nextRevealAt: nextPickRevealAt(
       [...((games ?? [])).map((game) => game.kickoff_at), ...survivorGames.map((game) => game.kickoff_at)],
