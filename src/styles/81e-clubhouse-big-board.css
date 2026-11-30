@@ -1,0 +1,192 @@
+/* Forfeit inside the clubhouse ticket: quiet links in the ticket's light type, the last step a red-bordered button. */
+.lab-window .forfeit-panel { border-top: 1px dashed rgba(201, 164, 95, .35); margin: 14px 0 0; max-width: none; padding: 12px 0 0; }
+.lab-window .forfeit-button, .lab-window .forfeit-cancel { color: rgba(240, 236, 226, .7); }
+.lab-window .forfeit-panel[data-step="2"] .forfeit-button { border-color: rgb(217 88 74); border-radius: 999px; color: rgb(236 150 132); }
+.lab-window .forfeit-message { color: rgb(236 150 132); }
+.lab-ticket-raceover { color: rgba(240, 236, 226, .75); font-size: .8rem; letter-spacing: .06em; margin: 0 0 8px; text-align: center; }
+.lab-tote header { align-items: center; display: flex; gap: 10px; justify-content: space-between; margin-bottom: 8px; padding: 0 4px; }
+.lab-tote h3 { font-family: var(--font-serif); font-size: 1.2rem; letter-spacing: .2em; margin: 0; }
+/* The week, and beside it the way to your Survivor pick: a gold button that opens your ticket on Survivor. */
+.lab-survivor-when { align-items: center; display: inline-flex; gap: 10px; }
+.lab-tote header .lab-survivor-pick { align-items: center; background: var(--cw-gold); border: 0; border-radius: 999px; color: rgb(14 14 12); cursor: pointer; display: inline-flex; font: inherit; font-size: .74rem; font-weight: 800; gap: 4px; letter-spacing: .04em; min-height: 32px; padding: 0 12px; }
+.lab-tote header .lab-survivor-pick span { color: inherit; font-size: 1rem; letter-spacing: 0; }
+.lab-survivor-pick:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
+.lab-tote header span { color: rgba(240, 236, 226, .75); font-size: .66rem; font-weight: 800; letter-spacing: .14em; }
+/* The week is a button: the phone's own week list is a select laid, unseen, over the words. */
+.lab-tote-week { align-items: center; border: 1px solid rgba(201, 164, 95, .55); border-radius: 999px; cursor: pointer; display: inline-flex; min-height: 32px; padding: 0 11px; position: relative; }
+.lab-tote header .lab-tote-week span { color: rgb(240 236 226); }
+.lab-tote-week i { color: var(--cw-gold-lt); font-style: normal; }
+/* the pill is short to save room; the menu under it reaches past it, so the finger target is still 44px tall */
+.lab-tote-week select { appearance: none; background: transparent; border: 0; color: transparent; cursor: pointer; font-size: 16px; inset: -6px 0; opacity: 0; position: absolute; }
+/* The Window's week: arrows either side flip a week at a time; the week itself opens the list. */
+/* The list the select opens is drawn by the browser: dark rows, light words, so it reads on a desktop too. */
+.lab-tote-week option { background: rgb(22 22 19); color: rgb(240 236 226); }
+.lab-tote-week:focus-within { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
+.lab-tote-when { align-items: center; display: inline-flex; flex: none; gap: 6px; }   /* the year, then the week: two bubbles side by side */
+.lab-tote-when .lab-tote-week > span { white-space: nowrap; }   /* each bubble on one line, its ▾ beside the words */
+.lab-tote-slot { display: flex; min-width: 112px; }   /* a fixed place for the week (or Survivor's Make pick), so the year beside it sits in exactly the same spot on every tab */
+.lab-tote-slot > :is(.lab-tote-week, .lab-survivor-pick, .lab-ticket-week) { flex: 1; justify-content: center; text-align: center; }   /* the week bubble (or Make pick) fills that place, right against the year, never a gap between them */
+/* The year on the Bowl Pool's Sheet: centred in the corner over Wins and Player, and kept there as the bowls slide by (owner, 2026-11-29). */
+.lab-bowl-sheet thead .lab-bowl-sheet-year { background: rgb(18 28 50); box-shadow: 4px 0 6px -4px rgba(0, 0, 0, .6); left: 0; padding: 4px; position: sticky; text-align: center; vertical-align: middle; z-index: 3; }
+.club-bowl-year { display: flex; justify-content: center; padding: 10px 0 2px; }   /* alone over a note, when there is no Sheet to carry it */
+:is(.lab-bowl-sheet-year, .club-bowl-year) .lab-tote-week span { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .66rem; font-weight: 800; letter-spacing: .14em; }
+.lab-tote table { border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; width: 100%; }
+.lab-tote th, .lab-tote td { font-size: .8rem; padding: 0 4px; text-align: left; vertical-align: middle; }
+.lab-tote thead th { color: rgba(240, 236, 226, .75); font-size: .56rem; font-weight: 800; letter-spacing: .14em; padding-bottom: 2px; }
+.lab-tote thead th:first-child { text-align: center; }
+.lab-tote tbody th, .lab-tote tbody td { background: rgb(8 10 9); border-radius: 5px; border-right: 2px solid rgb(18 40 30); height: 2.4rem; }   /* soft tiles, the felt between them */
+.lab-tote-col-wins { width: 2rem; }
+.lab-tote-col-pick { width: 25.5%; }   /* leaves the name column room for a six-letter name like CONNOR on a phone (it was clipped at 27%) */
+.lab-tote-col-surv { width: 3.4rem; }
+.lab-tote .lab-tote-wins { color: rgb(240 178 74); font-family: "Courier New", monospace; font-weight: 900; text-align: center; text-shadow: 0 0 2px rgba(255, 160, 40, .3); }
+.lab-tote-name { font-weight: 800; letter-spacing: .06em; overflow: hidden; white-space: nowrap; }
+/* A narrow phone: names tighten rather than cut off. */
+@media (max-width: 380px) { .lab-tote-col-pick { width: 24%; } .lab-tote-name { font-size: .9em; letter-spacing: .02em; } .lab-tote-slip { font-size: .96rem; padding-left: 4px; } }
+/* While a sheet is open the room's name plates step back, so none peeks out behind the board's tabs. */
+.clubhouse-page:has(.cw-sheet[open]) .lab-room-tag { visibility: hidden; }
+/* Team, line, lamp: the lamp slot has one width in every row, so the W and L line up down the column. */
+/* Every pick in a column starts on one left edge: a shown pick's team, and the lamp that stands in for a hidden one. Its
+   result is in the type itself, in the colours of the lamps on your ticket: yellow while its game is undecided, a win glows green, a
+   loss turns red and is struck through. */
+.lab-tote-slip { align-items: baseline; color: rgb(238 194 104); display: flex; font-family: "Courier New", monospace; font-size: 1.06rem; gap: 3px; padding-left: 6px; white-space: nowrap; }
+.lab-tote-slip.is-w { color: rgb(95 211 154); text-shadow: 0 0 3px rgba(128, 200, 152, .15); }
+.lab-tote-slip.is-l { color: rgb(217 88 74); }
+.lab-tote-slip small { font-size: .82rem; font-weight: 700; opacity: .78; }   /* the line in the pick's own colour, a touch softer */
+/* A pick made but not shown yet, three ways (no padlock). Lamps dark: the panel's lamps are off and one green IN lamp is lit. */
+.lab-tote-cover { align-items: center; display: flex; gap: 4px; justify-content: flex-start; padding-left: 6px; }
+.lab-tote-in { color: rgb(95 211 154); font-family: "Courier New", monospace; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-shadow: 0 0 6px rgba(128, 200, 152, .3); }
+/* Survivor: the team's logo, always centred. A win is a lit green ring; a loss is a red ring with a bar through a greyed logo. */
+.lab-tote-logo { border-radius: 50%; display: inline-grid; height: 30px; place-items: center; position: relative; vertical-align: middle; width: 30px; }
+.lab-tote-logo.is-w { box-shadow: 0 0 0 2px rgb(95 211 154), 0 0 8px rgba(128, 200, 152, .35); }
+.lab-tote-logo.is-l { box-shadow: 0 0 0 2px rgb(217 88 74); }
+.lab-tote-logo.is-l::after { background: rgb(217 88 74); content: ""; height: 1.5px; left: 0; position: absolute; right: 0; top: calc(50% - .75px); transform: rotate(-45deg); z-index: 1; }   /* thin and crisp, ring edge to ring edge */
+/* Survivor: the real chip, centred in its column, its W or L lamp beside it. */
+.lab-tote .lab-tote-surv { text-align: center; }
+/* The chip's W or L sits on a small black lamp at its lower right, inside the column. */
+.lab-tote-out { color: rgba(240, 236, 226, .35); font-size: .6rem; font-weight: 800; letter-spacing: .12em; }
+/* Sealed: a small gold seal stamped over the panel. */
+/* Face down: the panel turned over, its back in the Survivor chip's pattern. */
+/* The Survivor table in the same housing: it scrolls sideways, the status and the name stay put, and each week's team has the lit ring a win or a loss gets on the board. */
+.lab-survivor-scroll { overflow-x: auto; overscroll-behavior-x: contain; padding: 0 0 6px; }   /* no side padding: the held columns sit flush with the edge, so nothing scrolls past to their left */
+.lab-survivor-col-status { width: 2.6rem; }
+.lab-survivor-col-name { width: 5.6rem; }   /* narrow enough that five weeks fit on a phone without scrolling */
+.lab-survivor-col-week { width: 2.6rem; }
+.lab-survivor-scroll thead th { background: rgb(18 40 30); text-align: center; }
+.lab-survivor-scroll td { text-align: center; }
+.lab-survivor-scroll th.lab-survivor-name { text-align: left; }
+.lab-survivor-scroll .lab-survivor-status { box-shadow: -8px 0 0 rgb(18 40 30); left: 0; position: sticky; z-index: 1; }   /* the shadow paints over the table's edge spacing to its left */
+.lab-survivor-scroll .lab-survivor-name { box-shadow: 2px 0 0 rgb(18 40 30); left: 2.6rem; overflow: hidden; position: sticky; text-overflow: ellipsis; z-index: 1; }
+/* Your row, said quietly: the warm tint and gold name, a hairline YOU, no bar down its edge. */
+.lab-survivor-scroll tr.is-you .lab-survivor-name { box-shadow: 2px 0 0 rgb(18 40 30); color: rgb(255 214 120); }
+.lab-survivor-scroll tr.is-you > * { background: rgb(27 25 19); }
+.lab-survivor-scroll tr.is-out .lab-survivor-name { color: rgba(240, 236, 226, .4); }   /* out: dimmed, not crossed off */
+.lab-survivor-scroll tr.is-out .lab-tote-logo:not(.is-l) { opacity: .5; }
+.lab-survivor-scroll .lab-tote-cover { justify-content: center; padding-left: 0; }
+.lab-survivor-note { color: var(--cw-cream); margin: 8px 4px; }
+/* The Slate in the same housing: the tote board's green and gold around the black board. */
+.lab-bigboard.is-tote { background: rgb(8 10 9); border-color: rgb(18 40 30); box-shadow: inset 0 0 0 1px rgba(201, 164, 95, .5), 0 8px 18px rgba(0, 0, 0, .35); }
+
+/* The Window: every pick in one place. The games against the spread, then Survivor's chips on a rack, then one ticket and one Submit. */
+.lab-window { gap: 10px; }   /* tighter (owner, 2026-11-25: trim excess space) */
+.lab-window-part { display: grid; gap: 6px; }
+.lab-window-part h4 { color: var(--cw-gold-lt); font-size: .8rem; letter-spacing: .16em; margin: 0; }
+.lab-window-part h4 small { color: rgba(240, 180, 41, .7); font-size: .66rem; letter-spacing: .06em; margin-left: 6px; }
+.lab-window-out { color: var(--cw-cream); font-size: .8rem; margin: 0; }
+.lab-window-problem { color: rgb(255 130 110); font-size: .8rem; font-weight: 700; margin: 6px 0 0; }
+.lab-window-ticket { border-top: 1px dashed rgba(240, 180, 41, .4); display: grid; gap: 10px; padding-top: 10px; }
+.lab-window-ticket dl { display: grid; gap: 4px; margin: 0; }
+.lab-window-ticket dl div { align-items: baseline; display: flex; gap: 12px; }   /* each label right beside its pick (owner, 2026-11-28), the picks lined up */
+.lab-window-ticket dt { color: rgba(240, 180, 41, .7); flex: none; font-size: .7rem; letter-spacing: .12em; min-width: 7.5em; text-transform: uppercase; }
+.lab-window-ticket dd { color: var(--cw-cream); font-weight: 700; margin: 0; }
+.lab-window-submit { background: var(--cw-gold); border: 0; border-radius: 999px; color: rgb(14 14 12); cursor: pointer; font: inherit; font-weight: 800; letter-spacing: .08em; min-height: 3rem; }
+.lab-window-submit:disabled { background: transparent; box-shadow: inset 0 0 0 1px var(--cw-gold); color: var(--cw-gold-lt); cursor: default; }
+.lab-window-submit:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
+
+/* ---- Horse race: the season as a thoroughbred race ----
+   Ten lanes down a straight turf track, white rails at the top and bottom, a furlong pole at every fifth of the way and a red and
+   white pole at the finish. A horse's left edge is its place (--x, 0 to 1 of the way to the finish pole); the glide between places
+   takes --step. Still until the race is run. */
+.lab-race-room { display: grid; gap: 14px; }
+.lab-race-headline { color: var(--club-ink); font-family: var(--font-serif); font-size: 1.15rem; font-weight: 800; margin: 0; }
+.lab-race-controls { align-items: center; display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.lab-race-run { background: var(--cw-green); border: 0; border-radius: 999px; color: var(--cw-cream); cursor: pointer; font-size: 15px; font-weight: 800; min-height: 48px; padding: 0 24px; }
+.lab-race-run:disabled { opacity: .7; }
+.lab-race-track { border-bottom: 5px solid rgb(243 238 224); border-top: 5px solid rgb(243 238 224); box-shadow: 0 0 0 1px var(--club-line); display: grid; list-style: none; margin: 0; padding: 0; }
+.lab-lane { align-items: stretch; background: rgb(78 128 70); display: grid; grid-template-columns: 86px 1fr; min-height: 40px; }
+.lab-lane:nth-child(even) { background: rgb(88 140 78); }
+.lab-lane-name { align-content: center; background: var(--club-paper); border-right: 1px solid var(--club-line); color: var(--club-ink); display: grid; padding: 2px 8px; }
+.lab-lane-name b { font-size: 14px; line-height: 1.1; }
+.lab-lane-name i { color: var(--club-ink); opacity: .8; font-size: 11px; font-style: normal; font-weight: 800; line-height: 1.1; }
+.lab-lane.is-you .lab-lane-name { box-shadow: inset 4px 0 0 rgb(201 164 95); }
+.lab-lane-run { background: linear-gradient(rgb(243 238 224), rgb(243 238 224)) 20% 0 / 2px 100% no-repeat, linear-gradient(rgb(243 238 224), rgb(243 238 224)) 40% 0 / 2px 100% no-repeat, linear-gradient(rgb(243 238 224), rgb(243 238 224)) 60% 0 / 2px 100% no-repeat, linear-gradient(rgb(243 238 224), rgb(243 238 224)) 80% 0 / 2px 100% no-repeat, repeating-linear-gradient(rgb(200 40 40) 0 6px, rgb(243 238 224) 6px 12px) 94% 0 / 4px 100% no-repeat; position: relative; }
+.lab-horse { bottom: 1px; left: max(calc(var(--x) * 94%), 62px); position: absolute; transform: translateX(-100%); transition: left var(--step) cubic-bezier(.4, 0, .3, 1); width: 62px; }
+.lab-horse-art { display: block; height: auto; width: 100%; }
+.lab-lane.is-pulled .lab-horse { filter: grayscale(.7); opacity: .6; }
+.lab-lane.is-won .lab-horse { filter: drop-shadow(0 0 5px rgb(240 180 41)); }
+.lab-lane.is-won .lab-lane-name { background: rgb(240 180 41); }
+.lab-pose { display: none; }
+.lab-horse:not(.is-running) .lab-pose.is-stand { display: inline; }
+.lab-horse.is-running .lab-pose.is-a { animation: lab-gallop-a .32s steps(1) infinite; }
+.lab-horse.is-running .lab-pose.is-b { animation: lab-gallop-b .32s steps(1) infinite; }
+.lab-horse.is-running .lab-horse-art { animation: lab-bob .32s ease-in-out infinite; }
+@keyframes lab-gallop-a { 0% { display: inline; } 50% { display: none; } }
+@keyframes lab-gallop-b { 0% { display: none; } 50% { display: inline; } }
+@keyframes lab-bob { 50% { transform: translateY(-2px); } }
+/* Your row on the Big Board is your ticket: its cells are buttons, an owed pick reads PICK in amber, and a bar under the board says so. */
+.lab-tote-mine { background: transparent; border: 0; color: inherit; cursor: pointer; display: block; font: inherit; margin: -4px; min-height: 44px; padding: 4px; text-align: inherit; width: calc(100% + 8px); }
+.lab-tote-mine:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: -2px; }
+.lab-tote-owed { animation: owed-breathe 7.6s ease-in-out infinite; border: 1px dashed rgb(255 176 46); border-radius: 3px; color: rgb(255 176 46); display: inline-block; font-family: "Courier New", monospace; font-size: .74rem; font-weight: 800; letter-spacing: .1em; padding: 3px 7px; }
+.lab-tote-won { color: rgb(255 176 46); font-size: .66rem; font-weight: 800; letter-spacing: .12em; }
+/* The way to your ticket under the Big Board: a small ticket of the same card as the one at the foot of the clubhouse, its words on the
+   cream and the verb on a dark stub across a notched perforation, so the way to your ticket looks the same on the board and in the room. */
+.lab-tote-ticket {
+  align-items: stretch; background: linear-gradient(180deg, var(--ticket-card), var(--ticket-card-2)); border: 0; border-radius: 10px; color: rgb(108 99 84); cursor: pointer;
+  display: grid; font: inherit; grid-template-columns: minmax(0, 1fr) 76px; margin-top: 12px; min-height: 58px; padding: 0; text-align: left; width: 100%;
+  -webkit-mask: radial-gradient(circle 6px at calc(100% - 76px) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 6px at calc(100% - 76px) 100%, transparent 96%, black) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 6px at calc(100% - 76px) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 6px at calc(100% - 76px) 100%, transparent 96%, black) bottom / 100% 51% no-repeat;
+}
+.lab-tote-ticket-body { align-items: center; display: flex; gap: 12px; justify-content: space-between; min-width: 0; padding: 9px 14px 9px 16px; }
+.lab-tote-ticket-title { display: grid; gap: 2px; min-width: 0; }
+.lab-tote-ticket-title i, .lab-tote-ticket-note i { color: rgb(128 117 98); font-size: .6rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.lab-tote-ticket-title b { align-items: center; color: rgb(33 29 23); display: flex; font-family: var(--font-serif); font-size: 1rem; font-weight: 700; gap: 8px; letter-spacing: .16em; line-height: 1.1; white-space: nowrap; }
+/* Picks still owed: the count in a red seal, the words in ink. */
+.lab-tote-ticket-title em { background: rgb(172 42 34); border-radius: 999px; box-shadow: inset 0 -1px rgb(0 0 0 / .25); color: rgb(252 246 234); display: grid; font: 800 .8rem/1 Arial, sans-serif; height: 22px; letter-spacing: 0; min-width: 22px; padding: 0 6px; place-items: center; }
+.lab-tote-ticket-note { color: rgb(108 99 84); display: grid; flex: none; font-size: .76rem; font-weight: 800; gap: 1px; line-height: 1.2; text-align: right; white-space: nowrap; }
+.lab-tote-ticket-stub { align-items: center; background: linear-gradient(180deg, rgb(48 41 32), rgb(27 23 18)); color: rgb(248 243 231); display: flex; font-family: var(--font-serif); font-size: .84rem; font-weight: 700; gap: 7px; padding-left: .12em; justify-content: center; letter-spacing: .12em; position: relative; }
+.lab-tote-ticket-stub::before { border-left: 2px dotted rgba(248, 243, 231, .7); bottom: 8px; content: ""; left: -1px; position: absolute; top: 8px; }
+.lab-tote-ticket-stub i { border-right: 2px solid rgb(224 192 128); border-top: 2px solid rgb(224 192 128); height: 6px; transform: rotate(45deg); width: 6px; }
+.lab-tote-ticket:focus-visible { outline: 3px solid var(--cw-gold-lt); outline-offset: 2px; }
+.lab-board-used { color: rgba(240, 180, 41, .8); font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-align: right; }
+.lab-board-cell.is-survivor.is-picked .lab-board-used { color: rgb(190 240 200); }
+
+/* The Survivor table, kept simple: one row a player. Top line: the name and this week's team. Bottom line: the teams used before, and how many are left. */
+
+/* The room's boards are the only things that move: the standings turn a page and the games shift up a row. Held still for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .lab-ticker { transition: none; }
+}
+/* Records, in the Trophy Room under the plaques. */
+
+/* One ticket, one list: a two-way switch at the top says what is being picked; Survivor on the board is plain text like a pick. */
+.lab-ticket-switch { display: grid; gap: 8px; grid-auto-columns: 1fr; grid-auto-flow: column; }   /* two or three halves, side by side */
+.lab-ticket-switch button { border-radius: 8px; display: grid; gap: 1px; justify-items: center; min-height: 52px; padding: 4px 8px; }
+.lab-ticket-switch button small { font-size: .64rem; font-weight: 600; opacity: .85; }
+/* All games | Pool action: one touching switch, like the chart's All | 6 Wk, in the left half of the row (owner, 2026-11-25). */
+.lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action { border: 1px solid rgba(201, 164, 95, .6); border-radius: 999px; gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; }   /* two even halves even when the words would push one wider */
+.lab-ticket-switches { column-gap: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* each switch as wide as the column of game boxes under it */
+.clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { column-gap: calc(1.1rem + 16px); padding-right: 14px; }   /* the games there sit inside a 14px scrollbar gutter; the gap spans the "@" between the teams */
+.lab-ticket-switch.lab-ticket-action button { min-height: 32px; }
+.lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action button { border: 0; border-radius: 0; font-size: .66rem; letter-spacing: 0; padding: 2px 2px; white-space: nowrap; }
+.lab-window:not(.lab-bowl-ticket) .lab-ticket-switch.lab-ticket-action button + button { box-shadow: inset 1px 0 0 rgba(201, 164, 95, .6); }   /* the divider drawn inside, so the two halves stay the same width whatever the switch's width */
+.lab-room-leader { align-items: center; background: linear-gradient(90deg, rgba(201, 164, 95, .32), rgba(201, 164, 95, .08)); border-bottom: 1px solid rgba(240, 180, 41, .45); color: rgb(255 214 120); display: grid; font-size: 21px; gap: 10px; grid-template-columns: 44px 1fr auto; height: 26px; line-height: 1; margin: 3px 8px 0; padding: 0 10px; }
+.lab-room-leader i { align-self: center; background: var(--cw-gold); border-radius: 2px; box-sizing: border-box; color: rgb(20 16 10); display: grid; font: 900 10px/1 Arial, sans-serif; font-style: normal; height: 18px; justify-self: stretch; letter-spacing: .1em; padding: 0 3px; place-items: center; }   /* a fixed height, centred in the slab whatever the phone's fonts */
+.lab-room-leader span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-room-leader b { color: rgb(255 176 46); text-shadow: 0 0 2px rgba(255, 150, 30, .55), 0 0 6px rgba(255, 140, 30, .18); }
+.lab-roll ol { align-content: start; gap: 4px; height: 100%; }
+/* A button standing by itself in the picture (Your picks, in the gap between the chairs). */
+.lab-room-bubble { background: transparent; border: 0; cursor: pointer; min-height: 44px; padding: 0; position: absolute; transform: translate(-50%, -50%); z-index: 2; }
+.lab-room-bubble .lab-room-tag { display: block; left: auto; position: relative; transform: none; }
+.lab-room-bubble:focus-visible { outline: 3px solid var(--cw-gold-lt); outline-offset: 2px; }
+/* The room's lamps are switches: an unseen thumb-sized spot over each light turns day to night and back. */
+.lab-room-lamp { background: transparent; border: 0; border-radius: 50%; cursor: pointer; height: 48px; padding: 0; position: absolute; transform: translate(-50%, -50%); width: 48px; z-index: 2; }
+.lab-room-lamp:focus-visible { outline: 3px solid var(--cw-gold-lt); outline-offset: 2px; }
+@media (hover: hover) { .lab-room-lamp:hover { box-shadow: 0 0 18px 6px rgba(255, 220, 150, .35); } }
