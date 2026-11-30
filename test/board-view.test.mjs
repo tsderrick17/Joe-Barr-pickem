@@ -290,18 +290,8 @@ test("an extra pick keeps the ticket open after the two owed picks are in, and e
   assert.equal(back.columns, 2);
 });
 
-test("another week's board shows a third pick a player made with an extra, and the other players get an empty third cell", () => {
-  const full = boardResponse("complete-survivor");
-  let seen = 0;
-  const raw = { ...full, games: full.games.map((game) => {
-    if (!game.awayPickers.includes("Dana") && !game.homePickers.includes("Dana")) return game;
-    seen += 1;
-    return seen <= 3 ? game : { ...game, awayPickers: game.awayPickers.filter((name) => name !== "Dana"), homePickers: game.homePickers.filter((name) => name !== "Dana") };
-  }) };
-  const view = realBoardView({ home: homeResponse("regular-in"), board: raw }, { weekId: "week-3" });
-  assert.equal(view.columns, 3);
-  const dana = view.rows.find((row) => row.name === "Dana");
-  assert.deepEqual([dana.slots, dana.slats.filter(Boolean).length], [3, 3]);
-  const rick = view.rows.find((row) => row.name === "Rick");
-  assert.deepEqual([rick.slots, rick.slats.length], [2, 3], "a player with two places has nothing in the third");
+test("another week's board keeps the week's own Pick columns, however many games the Slate names a player under", () => {
+  const view = realBoardView({ home: homeResponse("regular-in"), board: boardResponse("complete-survivor") }, { weekId: "week-3" });
+  assert.equal(view.columns, 2);
+  for (const row of view.rows) assert.equal(row.slats.length, 2);
 });
