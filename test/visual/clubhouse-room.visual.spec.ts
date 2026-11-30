@@ -336,13 +336,16 @@ test("the room's games board stands two games wide and shifts up a row every 7 s
   await expect.poll(step).toBe("1");
 });
 
-test("the chalkboard's Players drop-down opens over the chart with every name to tick and the quick choices, and a name ticked off leaves the legend", async ({ page }) => {
+test("tapping the chalkboard's legend opens the list of every name to tick and the quick choices, and a name ticked off leaves the legend", async ({ page }) => {
   await openClubhouse(page, { homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
   await page.getByRole("button", { name: "Season Snapshot", exact: true }).click({ timeout: 30_000 });
   const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
   const legend = sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem");
   await expect(legend).toHaveCount(8);
-  await sheet.getByRole("button", { name: /^Players/ }).click();
+  // One running list: every name in one column, the leader first.
+  const lefts = await legend.evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().left)));
+  expect(new Set(lefts).size).toBe(1);
+  await sheet.locator(".season-snapshot-legend").click();   // the legend itself is the way in, anywhere on it
   await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(8);
   await expect(sheet.getByRole("group", { name: "Players to show" })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

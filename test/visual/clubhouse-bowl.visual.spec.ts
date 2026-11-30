@@ -325,7 +325,7 @@ test("the chalkboard is a still chalk drawing that opens the Season Snapshot (no
   await expect(chalk).toHaveText("");   // no names, numbers or title on the board
   await page.getByRole("button", { name: "Season Snapshot", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
-  // Who is drawn is named in the legend in the chart's top left; the names to tick are in the Players drop-down, closed until pressed.
+  // Who is drawn is one running list in the chart's top left; tapping it opens the names to tick, closed until pressed (owner, 2026-11-29).
   await expect(sheet.getByRole("list", { name: "Players drawn" }).getByRole("listitem")).toHaveCount(8);
   await expect(sheet.locator(".season-snapshot-key-row")).toHaveCount(0);
   // The legend sits in the chart's top left, clear of the leaders' lines that end at the top right.

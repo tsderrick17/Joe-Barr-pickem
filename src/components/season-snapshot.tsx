@@ -109,6 +109,7 @@ const START_DOT = 5;
 const WINDOW_WEEKS = 6;
 /** The narrowest a name's box in the player key may be, in rem: the same width the stylesheet gives it. */
 const KEY_MIN_REM = 6.6;
+const CHALK_KEY_MIN_REM = 5.8;
 
 /**
  * The 6-week view's scroll bar, under the week numbers (owner, 2026-11-28): its thumb is the six weeks in view along the whole season.
@@ -495,14 +496,15 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
     if (!element) return;
     const measure = () => {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const columns = snapshotKeyColumns(names, element.clientWidth, KEY_MIN_REM * rem, parseFloat(getComputedStyle(element).columnGap) || 0);
+      // On the chalkboard the list opens over the chart, a little narrower than the Pad's: a wider name tile, so no name is cut short.
+      const columns = snapshotKeyColumns(names, element.clientWidth, (chalk ? CHALK_KEY_MIN_REM : KEY_MIN_REM) * rem, parseFloat(getComputedStyle(element).columnGap) || 0);
       setKeyColumns((current) => current === columns ? current : columns);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [names]);
+  }, [names, chalk, picking]);   // measured once the list is open (it is not there while closed)
 
   return <div className="season-snapshot-layout">
     <div className="season-snapshot-charts">
@@ -513,16 +515,19 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
         : <SnapshotChart baseline={{}} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} />}
     </div>
     {chalk ? <>
-      <ol aria-label="Players drawn" className="season-snapshot-legend">
-        {keyRows.filter(({ player }) => !hidden.has(player.id)).map(({ player, total }) => <li className={hoverId && hoverId !== player.id ? "is-dim" : undefined} key={player.id} onMouseEnter={() => setHoverId(player.id)} onMouseLeave={() => setHoverId(null)}>
-          <span aria-hidden="true" className="season-snapshot-swatch" style={{ backgroundColor: colors.get(player.id) }} />
-          <span className="season-snapshot-key-name">{player.firstName}</span><strong>{total}</strong>
-        </li>)}
-      </ol>
+      {/* One running list of who is drawn, in the chart's top left; tapping it opens the list of everyone to choose from (owner, 2026-11-29). */}
       <div className="season-snapshot-picker" ref={pickerRef}>
-        <button aria-expanded={picking} className="season-snapshot-picker-button" onClick={() => setPicking((open) => !open)} type="button">
-          Players <span>{visible.length} of {standings.length}</span><span aria-hidden="true" className="season-snapshot-picker-caret">▾</span>
-        </button>
+        <div className="season-snapshot-legend">
+          <ol aria-label="Players drawn">
+            {keyRows.filter(({ player }) => !hidden.has(player.id)).map(({ player, total }) => <li className={hoverId && hoverId !== player.id ? "is-dim" : undefined} key={player.id}>
+              <span aria-hidden="true" className="season-snapshot-swatch" style={{ backgroundColor: colors.get(player.id) }} />
+              <span className="season-snapshot-key-name">{player.firstName}</span><strong>{total}</strong>
+            </li>)}
+          </ol>
+          <button aria-expanded={picking} aria-label={`Players: ${visible.length} of ${standings.length} drawn. Choose who is drawn`} className="season-snapshot-legend-open" onClick={() => setPicking((open) => !open)} type="button">
+            <span>{visible.length} of {standings.length}</span><span aria-hidden="true" className="season-snapshot-picker-caret">▾</span>
+          </button>
+        </div>
         {picking ? <div className="season-snapshot-picker-list">
           <div aria-label="Players shown on the chart" className="season-snapshot-key" ref={keyRef} style={keyColumns ? { "--key-columns": keyColumns } as CSSProperties : undefined}>
             {keyRows.map(({ player, total }) => {
