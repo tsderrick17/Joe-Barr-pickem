@@ -768,3 +768,7 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 ### 2026-11-29 — Clubhouse clean-up 2: the clubhouse page split into focused parts
 
 - No change in behaviour. `src/app/clubhouse/page.tsx` (about 420 lines) keeps the pop-ups and the room; its four jobs move out to their own files in `src/components/clubhouse/`: `use-room-read.ts` (the room's one read and when it is read again), `use-unsent-guard.ts` (picks not sent yet are never lost), `use-season-look-back.ts` (another week or season from the year and week lists) and `ticket-tuck.ts` (the room ticket tucked or whole). Every clubhouse behaviour test passes unchanged.
+
+### 2026-11-29 — Clubhouse clean-up 3: the clubhouse tests split by area
+
+- No test changes. The 2,063-line `clubhouse.visual.spec.ts` becomes four specs by area, each with its own screenshots: `clubhouse-room` (the room, its boards, lights, chalkboard, Notifications, who is let in), `clubhouse-board` (Big Board, Survivor, year and week lists, playoffs, chat, pop-ups), `clubhouse-ticket` (picking and sending) and `clubhouse-bowl` (the Bowl Pool). Shared helpers and fixtures live in `test/visual/clubhouse-helpers.ts`. The same 131 tests, now spread across the four parallel CI shards more evenly.
