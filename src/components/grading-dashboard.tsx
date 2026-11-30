@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CreditUsage, EfficiencyPoint } from "@/components/commissioner/odds-types";
 import { SCORE_RETRY_MINUTES } from "@/lib/score-retry-ladder.js";
-import { Line, Plate, State } from "@/components/commissioner/desk-kit";
+import { Gauge, Gauges, Line, Plate, State, Switch, Tape, type Tone } from "@/components/commissioner/desk-kit";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
-import { Stepper } from "@/components/commissioner/choice-chips";
+import { ChoiceChips, Stepper } from "@/components/commissioner/choice-chips";
 
 type Dashboard = {
   checkedAt: string;
@@ -48,30 +48,18 @@ function refreshInterval(data: Dashboard | null) {
 
 function local(value: string | null) { return value ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "-"; }
 function shortTime(value: string) { return new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }); }
-function percent(part: number, whole: number) { return whole ? Math.round(part / whole * 100) : 0; }
 
-function Progress({ label, done, total, tone }: { label: string; done: number; total: number; tone: string }) {
-  return <div className="grading-kpi">
-    <p>{label}</p>
-    <strong>{done}/{total}</strong>
-    <div className="grading-kpi-bar"><div className={tone} style={{ width: `${percent(done, total)}%` }} /></div>
-  </div>;
-}
-
+/** A game's details, opened under its row: each fact a line, its value at the right. */
 function GameInspector({ game }: { game: Dashboard["games"][number] }) {
-  return <div className="desk-card">
-    <p className="commissioner-tool-eyebrow">GAME INSPECTOR</p>
-    <h3 className="mt-1 font-serif text-xl font-bold text-(color:--themed-text-32)">{game.awayName} at {game.homeName}</h3>
-    <dl className="grading-facts mt-3">
-      <div><dt>State</dt><dd>{stateLabels[game.state] ?? game.state}</dd></div>
-      <div><dt>Score</dt><dd>{game.score ?? "Not final"}</dd></div>
-      <div><dt>Kickoff</dt><dd>{local(game.kickoffAt)}</dd></div>
-      <div><dt>Finalized</dt><dd>{local(game.finalizedAt)}</dd></div>
-      {game.finalizedAt ? <div><dt>Graded</dt><dd>{gradedLine(game)}</dd></div> : null}
-      <div><dt>Pick&apos;em</dt><dd>{game.picks.graded}/{game.picks.total} graded · {game.picks.pending} pending</dd></div>
-      <div><dt>Survivor</dt><dd>{game.survivor.total - game.survivor.pending}/{game.survivor.total} graded · {game.survivor.pending} pending</dd></div>
-    </dl>
-  </div>;
+  const facts: Array<[string, string]> = [
+    ["Score", game.score ?? "Not final"],
+    ["Kickoff", local(game.kickoffAt)],
+    ["Finalized", local(game.finalizedAt)],
+    ...(game.finalizedAt ? [["Graded", gradedLine(game)] as [string, string]] : []),
+    ["Pick'em", `${game.picks.graded}/${game.picks.total} graded · ${game.picks.pending} pending`],
+    ["Survivor", `${game.survivor.total - game.survivor.pending}/${game.survivor.total} graded · ${game.survivor.pending} pending`],
+  ];
+  return <dl aria-label={`${game.awayName} at ${game.homeName}`} className="cd-facts">{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
 /** When and in which window a finished game was graded: "3h 41m after kickoff · check 4 of 12 (10-min window)". */
@@ -107,7 +95,7 @@ export default function GradingDashboard({ view = "today" }: { view?: "today" | 
       const resolvedPeriodId = payload.period?.id ?? "";
       periodIdRef.current = resolvedPeriodId;
       setPeriodId(resolvedPeriodId);
-      setSelectedGameId((current) => current && payload.games.some((game: Dashboard["games"][number]) => game.id === current) ? current : payload.games.find((game: Dashboard["games"][number]) => game.needsAttention)?.id ?? payload.games[0]?.id ?? "");
+      setSelectedGameId((current) => current && payload.games.some((game: Dashboard["games"][number]) => game.id === current) ? current : payload.games.find((game: Dashboard["games"][number]) => game.needsAttention)?.id ?? "");   // a game to review opens by itself; the rest on a tap
     } catch (reason) {
       if (requestSequence !== requestSequenceRef.current) return;
       if (reason instanceof SessionUnavailableError) window.location.replace("/login");
@@ -140,7 +128,6 @@ export default function GradingDashboard({ view = "today" }: { view?: "today" | 
 
   const filteredGames = useMemo(() => [...(data?.games.filter((game) => filter === "all" || (filter === "attention" ? game.needsAttention : filter === game.state)) ?? [])].sort((left, right) => { const rank = (game: Dashboard["games"][number]) => game.needsAttention ? 0 : game.state === "live" ? 1 : game.picks.pending + game.survivor.pending > 0 ? 2 : game.state === "scheduled" ? 3 : 4; return rank(left) - rank(right) || new Date(left.kickoffAt).getTime() - new Date(right.kickoffAt).getTime(); }), [data, filter]);
   const metric = data?.metrics;
-  const selectedGame = data?.games.find((game) => game.id === selectedGameId) ?? null;
   const openIncidents = data?.incidents.filter((incident) => !incident.resolvedAt) ?? [];
   const resolvedIncidents = data?.incidents.filter((incident) => incident.resolvedAt) ?? [];
   const nextMessage = data?.reminders.find((reminder) => reminder.status === "scheduled");
@@ -172,52 +159,66 @@ export default function GradingDashboard({ view = "today" }: { view?: "today" | 
     </Plate>;
   }
 
-  return <section className="grading-desk" aria-labelledby="grading-dashboard-title">
-    {/* Compact sticky rail on a wider screen: the period picker stays in reach while scrolling. On a phone it scrolls with the page,
-        since sticking under the site's own sticky tabs left a strip where the page showed through. */}
-    <div className="grading-rail z-20 md:sticky md:top-2 px-5 py-6 sm:px-7"><div className="flex flex-wrap items-end justify-between gap-5"><div><h2 className="font-serif text-3xl sm:text-4xl" id="grading-dashboard-title">Game day</h2></div><div className="flex flex-wrap items-center gap-2">{view === "today" ? <><Stepper disabled={loading} items={(data?.periods ?? []).map((item) => ({ value: item.id, label: `${item.displayName} · ${item.status}` }))} label="Period" onChange={(id) => { setPeriodId(id); void refresh(id); }} value={periodId} /><span className="grading-rail-note text-xs">Updated {local(data?.checkedAt ?? null)}</span><button className="grading-rail-control px-3 py-2 text-sm font-bold disabled:opacity-40" disabled={!data} onClick={() => void copySnapshot()} type="button">{copied ? "Copied" : "Copy snapshot"}</button></> : null}<button className="grading-rail-primary px-4 py-2 text-sm font-bold disabled:opacity-40" disabled={loading} onClick={() => void refresh()} type="button">{loading ? "Checking." : "Refresh now"}</button></div></div></div>
-    {error ? <p className="mt-5 border-l-4 border-(color:--themed-border-24) bg-(color:--themed-bg-24) p-4 font-semibold text-red-900">{error}</p> : null}
+  // Game day on the control desk (owner, 2026-11-30): the week's gauges, anything to review on ticker tape, every game as a line with its state
+  // (tap one for its details), and what comes next. The same reads and the same polling as before.
+  const stateTone = (game: Dashboard["games"][number]): Tone => (game.needsAttention ? "bad" : game.state === "live" ? "warn" : game.state === "settled" ? "ok" : "off");
+  return <>
+    <Plate
+      actions={<>
+        <Switch disabled={!data} onClick={() => void copySnapshot()}>{copied ? "Copied" : "Copy"}</Switch>
+        <Switch busy={loading} lit onClick={() => void refresh()}>{loading ? "Checking…" : "Refresh"}</Switch>
+      </>}
+      info={data ? `Updated ${local(data.checkedAt)}. It checks again every minute while games are live or about to kick off, every fifteen minutes when it is quiet. Copy puts a short summary on your clipboard.` : undefined}
+      label="Game day"
+      title="This week"
+    >
+      <Stepper disabled={loading} items={(data?.periods ?? []).map((item) => ({ value: item.id, label: `${item.displayName} · ${item.status}` }))} label="Period" onChange={(id) => { setPeriodId(id); void refresh(id); }} value={periodId} />
+      {error ? <p className="cd-error" role="alert">{error}</p> : null}
+      {data?.period && metric ? <>
+        <Gauges label="The week so far">
+          <Gauge label="Settled" sub={metric.live ? `${metric.live} live now` : "Final and graded"} tone={metric.live ? "warn" : "ok"} value={`${metric.settled}/${metric.games}`} />
+          <Gauge label="Graded" sub={`${metric.awaitingGrade} pick${metric.awaitingGrade === 1 ? "" : "s"} pending`} tone={metric.pendingGradeGames ? "warn" : "ok"} value={`${metric.gradeCompleteGames}/${metric.gradeEligibleGames}`} />
+          <Gauge label="Lines locked" sub={metric.readiness.nextLineLockAt ? `Next ${shortTime(metric.readiness.nextLineLockAt)}` : "None to come"} tone="ok" value={`${metric.readiness.linesLocked}/${metric.readiness.lineTotal}`} />
+          <Gauge label="Review" sub={`Score sync ${metric.lastScoreSyncAgeMinutes === null ? "has not run" : `${metric.lastScoreSyncAgeMinutes}m ago`}`} tone={metric.attention ? "bad" : "ok"} value={String(metric.attention)} />
+        </Gauges>
+        {data.attention.length ? <ul aria-label="Open issues" className="cd-list cd-tapes">{data.attention.slice(0, 6).map((item) => <Tape info={item.detail} key={item.id}>{item.title}</Tape>)}</ul> : null}
+      </> : loading ? <p className="cd-line-right">Loading the week…</p> : null}
+    </Plate>
+
     {data?.period && metric ? <>
-{view === "today" ? <>
-      {/* One status row replaces the old banner, six tiles, and progress bars. */}
-      <div className={`grading-status ${data.status === "attention" ? "is-attention" : "is-clear"}`} role="status">
-        <div className="grading-status-headline">
-          <span>{data.status === "attention" ? "Review queue" : "All clear"}</span>
-          <strong>{data.period.displayName} · {metric.live ? `${metric.live} live` : `${metric.settled} of ${metric.games} settled`}</strong>
-          <small>{data.attention.length ? `${data.attention.length} item${data.attention.length === 1 ? " needs" : "s need"} review` : "No grading exceptions are open"} · score sync {metric.lastScoreSyncAgeMinutes === null ? "has not run" : `${metric.lastScoreSyncAgeMinutes}m ago`}</small>
-        </div>
-        <div className="grading-kpis">
-          <Progress done={metric.settled} label="Settled" tone="kpi-forest" total={metric.games} />
-          <Progress done={metric.gradeCompleteGames} label="Grades complete" tone="kpi-gold" total={metric.gradeEligibleGames} />
-          <Progress done={metric.readiness.linesLocked} label="Lines locked" tone="kpi-cognac" total={metric.readiness.lineTotal} />
-          <div className={`grading-kpi ${metric.attention ? "is-alert" : ""}`}><p>Attention</p><strong>{metric.attention}</strong><small>{metric.awaitingGrade} picks pending</small></div>
-        </div>
-      </div>
+      <Plate actions={<ChoiceChips label="Show games" onChange={setFilter} options={filters.map(([value, label]) => ({ value, label }))} value={filter} />} label="Game pipeline" title="Games">
+        {filteredGames.length ? <ul className="cd-list">{filteredGames.map((game) => {
+          const open = selectedGameId === game.id;
+          return <li className="cd-game" key={game.id}>
+            <button aria-current={open ? "true" : undefined} aria-expanded={open} className="cd-game-row" onClick={() => setSelectedGameId((current) => (current === game.id ? "" : game.id))} type="button">
+              <span><b>{game.away} <i>at</i> {game.home}{game.score ? <em>{game.score}</em> : null}</b><small>{shortTime(game.kickoffAt)} · {game.picks.visible ? `${game.picks.graded}/${game.picks.total} Pick'em` : "Picks private"}{game.survivor.total ? ` · ${game.survivor.total - game.survivor.pending}/${game.survivor.total} Survivor` : ""}</small></span>
+              <State tone={stateTone(game)}>{game.needsAttention ? "Review" : stateLabels[game.state] ?? game.state}</State>
+            </button>
+            {open ? <GameInspector game={game} /> : null}
+          </li>;
+        })}</ul> : <p className="cd-line-right">No games match this view.</p>}
+      </Plate>
 
-      {data.attention.length ? <div className="grading-issues" aria-label="Open issues">{data.attention.slice(0, 6).map((item) => <div key={item.id}><p className="font-bold">{item.title}</p><p className="mt-1 text-sm">{item.detail}</p></div>)}</div> : null}
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.25fr_.75fr]">
-        <div className="desk-card overflow-hidden !p-0">
-          <div className="desk-card-head flex flex-wrap items-center justify-between gap-3 px-4 py-3"><h3 className="font-serif text-xl">Game pipeline</h3><div className="desk-segment flex p-1 text-xs font-bold">{filters.map(([value, label]) => <button aria-pressed={filter === value} className={`px-2 py-1.5 ${filter === value ? "is-on" : ""}`} key={value} onClick={() => setFilter(value)} type="button">{label}</button>)}</div></div>
-          <div className="desk-list">{filteredGames.length ? filteredGames.map((game) => <div key={game.id}><button className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 text-left transition ${selectedGameId === game.id ? "is-selected" : ""}`} aria-current={selectedGameId === game.id ? "true" : undefined} aria-expanded={selectedGameId === game.id} onClick={() => setSelectedGameId((current) => current === game.id && window.matchMedia("(max-width: 1023px)").matches ? "" : game.id)} type="button"><div className="min-w-0"><p className="font-bold text-(color:--themed-text-32)">{game.away} <span className="desk-faint">at</span> {game.home}{game.score ? <span className="ml-2 font-semibold text-(color:--themed-text-28)">{game.score}</span> : null}</p><p className="mt-0.5 text-xs text-(color:--themed-text-28)">{shortTime(game.kickoffAt)} · {game.picks.visible ? `${game.picks.graded}/${game.picks.total} Pick'em` : "Picks private"}{game.survivor.total ? ` · ${game.survivor.total - game.survivor.pending}/${game.survivor.total} Survivor` : ""}</p></div><span className={`rounded-full border px-2.5 py-1 text-xs font-black uppercase tracking-wide ${game.needsAttention ? "border-(color:--themed-border-22) bg-red-100 text-red-800" : game.state === "live" ? "border-(color:--themed-border-15) bg-amber-100 text-amber-900" : "border-zinc-200 bg-zinc-50 text-(color:--themed-text-28)"}`}>{game.needsAttention ? "Review" : stateLabels[game.state] ?? game.state}</span></button>{selectedGameId === game.id ? <div className="px-3 pb-3 lg:hidden"><GameInspector game={game} /></div> : null}</div>) : <p className="p-5 text-sm text-(color:--themed-text-28)">No games match this view.</p>}</div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="hidden lg:block">{selectedGame ? <GameInspector game={selectedGame} /> : <div className="desk-card text-sm text-(color:--themed-text-28)">Select a game to inspect it.</div>}</div>
-
-        <div className="desk-card at-glance">
-          <div className="at-glance-col"><h3>Up next</h3>
-              <dl className="grading-facts mt-3">
-                <div><dt>Next kickoff</dt><dd>{local(metric.readiness.nextKickoffAt)}</dd></div>
-                <div><dt>Next line lock</dt><dd>{local(metric.readiness.nextLineLockAt)}</dd></div>
-                <div><dt>Last score sync</dt><dd>{metric.latestScoreSyncStatus} · {local(metric.lastScoreSyncAt)}</dd></div>
-              </dl></div>
-          <div className="at-glance-col"><h3>Participant impact</h3><dl className="grading-facts mt-3"><div><dt>Pick&apos;em</dt><dd>{metric.pickOutcomes.win} wins · {metric.pickOutcomes.loss} losses · {metric.pickOutcomes.pending} pending · {metric.pickOutcomes.void} void</dd></div><div><dt>Survivor</dt><dd>{metric.survivorEntries.active === 0 && metric.survivorEntries.complete > 0 ? `Over · ${metric.survivorEntries.complete} ${metric.survivorEntries.complete === 1 ? "winner" : "winners"} · ${metric.survivorEntries.eliminated} eliminated` : `${metric.survivorEntries.active} active · ${metric.survivorEntries.eliminated} eliminated · ${metric.survivorEntries.complete} complete`}</dd></div><div><dt>Active players</dt><dd>{metric.activePlayers}</dd></div></dl></div>
-          <div className="at-glance-col"><h3>Notification readiness</h3><dl className="grading-facts mt-3"><div><dt>Next message</dt><dd>{nextMessage ? `${nextMessage.title} · ${local(nextMessage.scheduledFor)}` : "None scheduled"}</dd></div><div><dt>Queued</dt><dd className={metric.reminders.scheduled || metric.reminders.sending ? "text-(color:--themed-text-21)" : ""}>{metric.reminders.scheduled} scheduled · {metric.reminders.sending} sending</dd></div><div><dt>Delivered</dt><dd>{metric.reminders.sent} sent · {metric.reminders.cancelled} cancelled · {metric.reminders.test} test</dd></div></dl></div>
-        </div>
-        </div>
-      </div>
-      </> : null}
-    </> : loading ? <div className="mt-6 h-48 animate-pulse bg-(color:--fill-track-strong)" aria-label="Loading grading dashboard" /> : null}
-  </section>;
+      <Plate label="At a glance" title="At a glance">
+        <h4 className="cd-sub">Up next</h4>
+        <ul className="cd-list">
+          <Line right={local(metric.readiness.nextKickoffAt)} title="Next kickoff" />
+          <Line right={local(metric.readiness.nextLineLockAt)} title="Next line lock" />
+          <Line right={local(metric.lastScoreSyncAt)} sub={metric.latestScoreSyncStatus} title="Last score sync" />
+        </ul>
+        <h4 className="cd-sub">Players</h4>
+        <ul className="cd-list">
+          <Line right={`${metric.pickOutcomes.win}–${metric.pickOutcomes.loss}`} sub={`${metric.pickOutcomes.pending} pending · ${metric.pickOutcomes.void} void`} title="Pick'em" />
+          <Line right={metric.survivorEntries.active === 0 && metric.survivorEntries.complete > 0 ? `Over · ${metric.survivorEntries.complete} ${metric.survivorEntries.complete === 1 ? "winner" : "winners"}` : `${metric.survivorEntries.active} alive`} sub={`${metric.survivorEntries.eliminated} out · ${metric.survivorEntries.complete} complete`} title="Survivor" />
+          <Line right={String(metric.activePlayers)} title="Active players" />
+        </ul>
+        <h4 className="cd-sub">Messages</h4>
+        <ul className="cd-list">
+          <Line right={nextMessage ? local(nextMessage.scheduledFor) : "None"} sub={nextMessage?.title} title="Next message" />
+          <Line right={`${metric.reminders.scheduled} · ${metric.reminders.sending}`} sub="Scheduled · sending" title="Queued" tone={metric.reminders.scheduled || metric.reminders.sending ? "warn" : undefined} />
+          <Line right={String(metric.reminders.sent)} sub={`${metric.reminders.cancelled} cancelled · ${metric.reminders.test} test`} title="Delivered" />
+        </ul>
+      </Plate>
+    </> : null}
+  </>;
 }
