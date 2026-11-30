@@ -63,6 +63,13 @@ and use the [SOP index](SOP_INDEX.md); for guarded recovery steps, use the
     it in the new week.
   - **Cancelled / no contest:** affected selections are void, not losses;
     Survivor does not advance; the week does not wait for it.
+- **Make it right with extra picks** (a game was abandoned, or something else
+  cost a player a pick): Commissioner → Players → the player's card → **Extra
+  picks** → Open. Choose the week, how many (+1 to +3) and a few words of why,
+  then Give. The player sees a third place on their ticket (and the Big Board
+  grows a Pick 3 column that week) and may use it or not; it is graded like any
+  pick. **Take back** is there until the player has used them. Everything is
+  recorded with your reason. Regular-season weeks only.
 - **Moved kickoff:** allow canonical schedule reconciliation to apply an
   unlocked timing-only move. The new lock time governs availability;
   previously selected eligible picks remain attached and may be changed while

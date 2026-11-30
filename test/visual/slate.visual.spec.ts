@@ -65,6 +65,28 @@ for (const scenario of ["upcoming-picked", "live-survivor", "live-mixed-locks"])
   }
 }
 
+// An extra pick from the Commissioner (owner, 2026-11-29): the Slate says so, the receipt has room for a third pick that is never owed, and a
+// third pick saves without the warning that two are the most.
+for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as const) {
+  test(`Slate with an extra pick at ${label}`, async ({ page }) => {
+    await captureSlate(page, "upcoming-picked", width, "day", `extra-pick-upcoming-picked-${label}.png`, { extraPicks: 1 }, async (slate) => {
+      await expect(slate.locator("main")).toContainText("The Commissioner gave you 1 extra pick this week");
+      await expect(slate.locator(".slate-receipt-strip")).toContainText("2/2");   // the two owed are in; nothing more is owed
+    });
+  });
+}
+
+test("a third pick on the Slate saves when the Commissioner gave an extra, and warns when not", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await signIn(page, "day", "visual-player");
+  await serve(page, "upcoming-picked", { extraPicks: 1 });
+  await page.goto("/board");
+  await expect(page.locator(".slate-game-row").first()).toBeVisible({ timeout: 30_000 });
+  await page.locator(".slate-game-row button.slate-team-side:not([disabled])").nth(8).click();
+  await expect(page.locator(".slate-receipt-warning")).toHaveCount(0);
+  await expect(page.locator(".slate-receipt-strip")).toContainText("3/3");
+});
+
 // Choosing a third pick when two are saved raises the receipt's warning tab, which has the same die-cut corners.
 for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as const) {
   test(`Slate receipt warning at ${label}`, async ({ page }) => {

@@ -4,6 +4,7 @@ import { loadPlayoffEligibility } from "@/lib/playoff-eligibility";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { recordPlayerActivity } from "@/lib/player-activity";
 import { retrySafeRead } from "@/lib/retry-safe-read";
+import { loadExtraPicks } from "@/lib/pick-allowances";
 import { parsePickSubmission } from "@/lib/selection-submission";
 import { refuseWhenSeasonClosed } from "@/lib/off-season-gate";
 import { authenticateActivePlayer } from "@/lib/authenticate-active-player";
@@ -52,7 +53,14 @@ export async function POST(request: NextRequest) {
   if (periodError) return NextResponse.json({ error: "Pick'em is having trouble reaching its records right now. Please try again in a minute." }, { status: 503 });
   if (!period) return NextResponse.json({ error: "That week could not be found." }, { status: 404 });
   if (period.status === "complete") return NextResponse.json({ error: "This completed week is read-only." }, { status: 400 });
-  if (selections.length > period.max_picks) return NextResponse.json({ error: `You cannot submit more than ${period.max_picks} picks for this scoring period.` }, { status: 400 });
+  // The week's limit, plus any extra picks the Commissioner gave this player (only asked when the ticket is over the plain limit).
+  let pickLimit = period.max_picks;
+  if (selections.length > pickLimit) {
+    const extra = await loadExtraPicks(scoringPeriodId);
+    if (!extra) return NextResponse.json({ error: "Pick'em is having trouble reaching its records right now. Please try again in a minute." }, { status: 503 });
+    pickLimit += extra.get(player.id) ?? 0;
+  }
+  if (selections.length > pickLimit) return NextResponse.json({ error: `You cannot submit more than ${pickLimit} picks for this scoring period.` }, { status: 400 });
   const { error: pickWindowError } = await retrySafeRead(() => supabaseAdmin.rpc(
     "assert_scoring_period_accepts_picks",
     { target_scoring_period_id: scoringPeriodId },

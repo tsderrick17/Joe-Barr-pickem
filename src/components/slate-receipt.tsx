@@ -21,6 +21,8 @@ type Props = {
   isSubmitting: boolean;
   periodType: "regular" | "playoff" | undefined;
   selectionLimit: number;
+  /** What the ticket owes (the week's limit); `selectionLimit` also counts extra picks, which are optional. */
+  requiredPicks?: number;
   selectedTeams: ReceiptTeam[];
   selectedPickCount: number;
   pickemHasUnsavedChanges: boolean;
@@ -47,7 +49,7 @@ type Props = {
  * and (during the regular season) the Survivor pick. It owns the receipt's
  * wording and status rules; the page hands it plain facts.
  */
-function SlateReceipt({ isLoading, isSubmitting, periodType, selectionLimit, selectedTeams, selectedPickCount, pickemHasUnsavedChanges, survivor, selectionWarning, swapPrompt = null, onSwap, onCancelSwap, onSubmit, onRemove }: Props) {
+function SlateReceipt({ isLoading, isSubmitting, periodType, selectionLimit, requiredPicks = selectionLimit, selectedTeams, selectedPickCount, pickemHasUnsavedChanges, survivor, selectionWarning, swapPrompt = null, onSwap, onCancelSwap, onSubmit, onRemove }: Props) {
   const hasUnsavedChanges = pickemHasUnsavedChanges || survivor.hasUnsavedChanges;
   // Each save that goes through prints the status lines once more (a save ends with nothing left unsaved).
   const [wasSubmitting, setWasSubmitting] = useState(isSubmitting);
@@ -68,7 +70,7 @@ function SlateReceipt({ isLoading, isSubmitting, periodType, selectionLimit, sel
     ? "CHECKING"
     : pickemHasUnsavedChanges
       ? "CHANGED"
-      : selectedPickCount === selectionLimit
+      : selectedPickCount >= requiredPicks
         ? "FILLED"
         : "OPEN";
   const survivorReceiptStatus = receiptIsLoading
@@ -87,7 +89,7 @@ function SlateReceipt({ isLoading, isSubmitting, periodType, selectionLimit, sel
   };
   const sealedPickCount = selectedTeams.filter((team) => !team.canRemove).length;
   const openPickCount = selectedTeams.length - sealedPickCount;
-  const duePickCount = Math.max(selectionLimit - selectedTeams.length, 0);
+  const duePickCount = Math.max(requiredPicks - selectedTeams.length, 0);
   // Kept short so the line fits a phone's ticket: the open picks need no count (each still carries its ×, a sealed one its lock), a
   // ticket with picks still due says "1 DUE" rather than "OPEN · 1 DUE", and while there is a change to save the sealed count gives way
   // to it ("1/2 · CHANGED · 1 DUE"; the locks still show which are sealed).
@@ -152,7 +154,7 @@ function SlateReceipt({ isLoading, isSubmitting, periodType, selectionLimit, sel
             </span>
           )) : <strong className="is-due">PICK DUE</strong>}
         </div>
-        <em className={`${pickemReceiptStatus === "CHANGED" ? "is-unsaved" : pickemReceiptStatus === "FILLED" ? "is-complete" : ""} ${printed}`} key={`pickem-${prints}`}>{receiptIsLoading ? "CHECKING" : <>{selectedPickCount}/{selectionLimit}{pickemReceiptStatus === "OPEN" && duePickCount > 0 ? null : <> · {receiptStatusLabel(pickemReceiptStatus)}</>}{pickemReceiptStateDetail ? <small> · {pickemReceiptStateDetail}</small> : null}</>}</em>
+        <em className={`${pickemReceiptStatus === "CHANGED" ? "is-unsaved" : pickemReceiptStatus === "FILLED" ? "is-complete" : ""} ${printed}`} key={`pickem-${prints}`}>{receiptIsLoading ? "CHECKING" : <>{selectedPickCount}/{Math.max(requiredPicks, selectedPickCount)}{pickemReceiptStatus === "OPEN" && duePickCount > 0 ? null : <> · {receiptStatusLabel(pickemReceiptStatus)}</>}{pickemReceiptStateDetail ? <small> · {pickemReceiptStateDetail}</small> : null}</>}</em>
       </div>
       {survivor.show ? (
         <div className="slate-receipt-pool slate-receipt-survivor">

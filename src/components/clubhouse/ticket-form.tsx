@@ -47,7 +47,9 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
   const [mode, setMode] = useState<"pickem" | "survivor">(startOn === "survivor" && pickingSurvivor ? "survivor" : "pickem");
   const name = (team: string) => view.names[team] ?? team;
   const weekText = weekWords(view);   // as the Big Board words it
-  const cap = view.maxPicks;
+  // Most picks you may make: the week's, plus any extra the Commissioner gave you (optional, so only the week's own count moves you on).
+  const cap = view.pickLimit;
+  const upTo = cap > view.maxPicks ? "up to " : "";
 
   const choose = (team: string, gameId: string) => {
     const game = view.games.find((item) => item.id === gameId)!;
@@ -64,7 +66,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
     haptic("tick");
     setPicks(next);
     // The last pick moves you on to Survivor, if it is still to do.
-    if (next.length === cap && pickingSurvivor && !chip && !picks.includes(other)) setMode("survivor");
+    if (next.length === view.maxPicks && pickingSurvivor && !chip && !picks.includes(other)) setMode("survivor");
   };
 
   const ordered = inOrder(view, picks);
@@ -130,7 +132,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
         </div>
         {pickingSurvivor ? (
           <div aria-label="What to pick" className="lab-chips lab-ticket-switch lab-ticket-action" role="group">
-            <button aria-label={`Pick’em: pick ${cap} vs. the spread`} aria-pressed={mode === "pickem"} onClick={() => { haptic("tick"); setMode("pickem"); }} title={`Pick ${cap} vs. the spread`} type="button">Pick’em</button>
+            <button aria-label={`Pick’em: pick ${upTo}${cap} vs. the spread`} aria-pressed={mode === "pickem"} onClick={() => { haptic("tick"); setMode("pickem"); }} title={`Pick ${upTo}${cap} vs. the spread`} type="button">Pick’em</button>
             <button aria-label={`Survivor: pick 1, ${survivor.left} teams left`} aria-pressed={mode === "survivor"} onClick={() => { haptic("tick"); setMode("survivor"); }} title={`Pick 1 · ${survivor.left} teams left`} type="button">Survivor</button>
           </div>
         ) : null}
