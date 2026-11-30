@@ -152,7 +152,7 @@ textarea.cd-input { line-height: 1.45; resize: vertical; }
 
 /* Players (owner, 2026-11-30): each player a compact card on the desk; the old Players-page layout stays only for its class names. */
 .cw-desk .players-list { border-top: 0; margin: 0; }
-.cw-desk .player-card { border-bottom: 0; border-top: 1px solid color-mix(in srgb, var(--cw-gold) 16%, transparent); display: grid; gap: 8px; padding: 14px 0; }
+.cw-desk .player-card { border-bottom: 0; border-top: 1px solid color-mix(in srgb, var(--cw-gold) 16%, transparent); align-items: start; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); padding: 14px 0; }
 .cw-desk .player-card:first-child { border-top: 0; padding-top: 4px; }
 .cd-player-head { align-items: center; display: flex; gap: 12px; justify-content: space-between; }
 .cd-player-head h3 { color: var(--desk-ink); font-family: var(--font-serif); font-size: 21px; font-weight: 600; margin: 0; min-width: 0; }
