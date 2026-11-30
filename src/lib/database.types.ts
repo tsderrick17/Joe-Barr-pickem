@@ -2468,6 +2468,20 @@ export type Database = {
         Args: { decisions: Json; locked_at?: string }
         Returns: number
       }
+      move_postponed_game_to_week: {
+        Args: {
+          actor_player_id?: string
+          new_kickoff_at: string
+          new_line_lock_at: string
+          target_game_id: string
+        }
+        Returns: {
+          ats_voided: number
+          from_period_id: string
+          survivor_voided: number
+          to_period_id: string
+        }[]
+      }
       nfl_gameweek_key: { Args: { value: string }; Returns: string }
       normalize_bowl_pool_spread: {
         Args: { raw_spread: number }
@@ -2476,6 +2490,10 @@ export type Database = {
       perform_annual_season_turnover: {
         Args: { evaluated_at?: string }
         Returns: Json
+      }
+      pick_kept_on_postponed_game: {
+        Args: { target_game_id: string }
+        Returns: boolean
       }
       pin_login_cooldown_seconds: {
         Args: { attempt_source_fingerprint: string }
@@ -2777,6 +2795,20 @@ export type Database = {
           relation_name: string
           table_bytes: number
           total_bytes: number
+        }[]
+      }
+      undo_game_disruption: {
+        Args: { actor_player_id?: string; target_game_id: string }
+        Returns: {
+          ats_restored: number
+          survivor_restored: number
+        }[]
+      }
+      undo_game_move: {
+        Args: { actor_player_id?: string; target_game_id: string }
+        Returns: {
+          ats_restored: number
+          survivor_restored: number
         }[]
       }
       void_disrupted_picks: {

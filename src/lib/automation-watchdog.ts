@@ -12,6 +12,7 @@ import { noteOperationalWarning } from "@/lib/operational-warnings";
 import { notifyCommissioners, type WatchdogSignal } from "@/lib/watchdog-notify";
 import { weeklyNoteDue } from "@/lib/weekly-commissioner-note.js";
 import { sendWeeklyCommissionerNote, weeklyNoteActive } from "@/lib/weekly-commissioner-note-send";
+import { checkNflDisruptions } from "@/lib/nfl-disruption-autopilot";
 
 type Signal = WatchdogSignal;
 type AlertRow = { id: string; signal_key: string; notified_at: string | null; notification_attempted_at: string | null };
@@ -165,8 +166,10 @@ export async function runAutomationWatchdog(now = new Date()) {
       }
     }
     const weeklyNote = await maybeSendWeeklyNote(run.id, now, health.providerAllowance ?? null);
+    const nflDisruptions = await maybeCheckNflDisruptions(now);
     const details = {
       ...(weeklyNote ? { weeklyNote } : {}),
+      ...(nflDisruptions ? { nflDisruptions } : {}),
       signals: signals.length,
       opened,
       resolved: resolvedIds.length,
@@ -208,5 +211,24 @@ async function maybeSendWeeklyNote(runId: string, now: Date, creditsLeft: number
     }
   } catch {
     return null;
+  }
+}
+
+/**
+ * Autopilot 2: ESPN's word on postponed, cancelled and rescheduled NFL games, read every 30 minutes (the watchdog runs every five; reading ESPN
+ * on every run would cost the server for nothing). The time of the last read is kept on the watchdog run (details.nflDisruptions.checkedAt).
+ * A failed read is a warning and never stops the watchdog.
+ */
+async function maybeCheckNflDisruptions(now: Date) {
+  try {
+    const last = await supabaseAdmin.from("sync_runs").select("details").eq("job_type", "watchdog").not("details->nflDisruptions", "is", null)
+      .order("started_at", { ascending: false }).limit(1).maybeSingle();
+    const checkedAt = (last.data?.details as { nflDisruptions?: { checkedAt?: string } } | null)?.nflDisruptions?.checkedAt;
+    if (last.error || (checkedAt && now.getTime() - Date.parse(checkedAt) < 30 * 60 * 1000)) return null;
+    const result = await checkNflDisruptions(now);
+    return { checkedAt: now.toISOString(), ...result };
+  } catch (error) {
+    await noteOperationalWarning("watchdog", "ESPN could not be read for postponed or cancelled NFL games.", { reason: error instanceof Error ? error.message : String(error) });
+    return { checkedAt: now.toISOString(), failed: true };
   }
 }

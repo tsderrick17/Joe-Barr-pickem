@@ -10,7 +10,7 @@
  * @typedef {{ id: string, name: string, wins: number, trophies?: string[], holdsTrophy?: boolean, you: boolean, slats: Array<Slat | null>, survivor: SurvivorCell, out?: boolean, forfeited?: boolean, back?: number | null }} BoardRow   // out / forfeited / back: the playoff race (back: wins behind the leader)
  * @typedef {{ leaders: string[], leaderWins: number, toPlay: number, you: { back: number | null, out: boolean, forfeited: boolean, forfeitAvailable: boolean } }} PlayoffRace   // toPlay: this round's games not yet kicked off
  * @typedef {{ ats: "W" | "L" | null, su: "W" | "L" | null, score: number | null, margin: number | null, pickers: string[] }} TeamResult   // score and margin (how far past the spread, negative when it missed) only once the game is final; pickers: who took the team, as the Slate names them once the game has kicked off
- * @typedef {{ id: string, kickoff: string, kickedOff: boolean, venue?: string | null, action: boolean, away: string, home: string, awayLine: string, homeLine: string, lineFinal: boolean, results: Record<string, TeamResult> }} BoardGame   // action: a game to come, or one the pool has picks in (the Slate's Pool action); lineFinal: the official line is in (locked), not the preliminary one that can still move
+ * @typedef {{ id: string, kickoff: string, kickedOff: boolean, postponed?: boolean, venue?: string | null, action: boolean, away: string, home: string, awayLine: string, homeLine: string, lineFinal: boolean, results: Record<string, TeamResult> }} BoardGame   // action: a game to come, or one the pool has picks in (the Slate's Pool action); lineFinal: the official line is in (locked), not the preliminary one that can still move
  * @typedef {{ id: string, name: string, status: string }} BoardWeek
  * @typedef {{
  *   week: string, status: string, maxPicks: number, canPick: boolean, weekId: string | null,
@@ -78,7 +78,9 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
     return {
       id: game.id,
       kickoff: kickoffLabel(game.kickoffAt),
-      kickedOff: game.status !== "scheduled" || Date.parse(game.kickoffAt) <= now,
+      // A postponed game has not been played: picks on it are open again (owner, 2026-11-29), so it never counts as kicked off.
+      postponed: game.status === "postponed",
+      kickedOff: game.status !== "postponed" && (game.status !== "scheduled" || Date.parse(game.kickoffAt) <= now),
       venue: venueLabel(game.venueCity, game.venueCountry),
       action: (game.status === "scheduled" && Date.parse(game.kickoffAt) > now) || (game.awayPickers?.length ?? 0) + (game.homePickers?.length ?? 0) > 0,
       away: game.awayTeamAbbreviation,
@@ -154,7 +156,9 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
   const used = new Set((survivor?.usedTeamIds ?? []).filter((teamId) => teamId !== survivor?.pick?.selected_team_id));
   const teams = {};
   for (const [abbr, { gameId, teamId }] of Object.entries(ids)) {
-    const locked = gameById.get(gameId).view.kickedOff;
+    const view = gameById.get(gameId).view;
+    // On a postponed game only the team already picked stays open (to keep it, or swap off it); nobody newly picks a postponed game.
+    const locked = view.kickedOff || (view.postponed && abbr !== mySurvivorTeam);
     teams[abbr] = { free: playing && !out && !locked && !used.has(teamId), usedWeek: null, used: used.has(teamId), locked };
   }
 

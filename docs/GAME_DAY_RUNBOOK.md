@@ -47,12 +47,22 @@ and use the [SOP index](SOP_INDEX.md); for guarded recovery steps, use the
 - **Official correction:** use the existing score reconciliation/control. The
   app recalculates affected grades atomically and posts a week-specific
   league-impact notice.
-- **Postponed or cancelled / declared no contest:** record the verified game
-  exception. Affected selections are void, not losses. Eligible future
-  selections stay changeable and Survivor does not advance. A cancelled or
-  no-contest game does not hold the weekly handoff. A postponed game does: the
-  week stays open ("A postponed game is still open") until the game is played,
-  or you record it as cancelled or no contest.
+- **Postponed or cancelled / declared no contest:** the autopilot records it
+  for you once ESPN has said so twice (ten minutes apart) and tells you by
+  email and phone; Game day → Game exceptions has **Undo** while the week is
+  open (and the buttons to record one by hand).
+  - **Postponed:** every pick on the game opens again: the player's pick stays
+    chosen, and they may move it to any game that has not kicked off. If ESPN
+    reschedules it inside the same pool week it is put back on the schedule
+    (picks stand, a fresh line locks on the new game day, anyone may pick it
+    until its new kickoff). If it is still postponed when the week hands off,
+    its picks are void (not losses) and the week does not wait for it. If
+    ESPN reschedules it into a later week, it moves there: the picks left on
+    it in its old week are void, and it can be picked in its new week. You
+    are told at once; Game exceptions has **Undo move** until someone picks
+    it in the new week.
+  - **Cancelled / no contest:** affected selections are void, not losses;
+    Survivor does not advance; the week does not wait for it.
 - **Moved kickoff:** allow canonical schedule reconciliation to apply an
   unlocked timing-only move. The new lock time governs availability;
   previously selected eligible picks remain attached and may be changed while

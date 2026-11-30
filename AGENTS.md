@@ -35,12 +35,17 @@ rule, preserve user data, and update stale documentation in the same change.
   season records; only the scoring-period template is copied.
 - Every game is permanently pinned to its original scoring period and NFL
   gameweek. Provider schedule changes may adjust an unlocked future kickoff and
-  line-lock time, but must never silently move a game between pool weeks.
+  line-lock time, but must never silently move a game between pool weeks. The
+  one exception (owner, 2026-11-29): a postponed game ESPN reschedules into a
+  later week is moved there by the audited `move_postponed_game_to_week`, the
+  Commissioner is told at once, and `undo_game_move` can put it back.
 - A missing or partial provider response is never deletion input. Locked,
   settled, re-paired, or cross-period schedule changes require review.
 - A player may change an ATS or Survivor selection only until that game's
-  kickoff. Other players' picks remain private until kickoff; a player can
-  always see their own pick.
+  kickoff, or while its game is postponed (owner, 2026-11-29: a postponed
+  game's picks open again; they may stay or move to an unstarted game).
+  Other players' picks remain private until kickoff; a player can always see
+  their own pick.
 - Scores and grades are saved atomically from verified finals. ATS pushes are
   losses. Survivor uses straight-up results, and a tie is a loss.
 - During the playoffs, players may submit the entire round. Eligibility is

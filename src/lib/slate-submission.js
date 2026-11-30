@@ -1,6 +1,6 @@
 /** @typedef {{ gameId: string, teamId: string }} SubmissionSelection */
 /** @typedef {{ game_id: string, selected_team_id: string }} ExistingPick */
-/** @typedef {{ id: string, away_team_id: string, home_team_id: string, kickoff_at: string }} SubmissionGame */
+/** @typedef {{ id: string, away_team_id: string, home_team_id: string, kickoff_at: string, status?: string }} SubmissionGame */
 
 /**
  * Validate editable ATS replacements against the games and already locked picks.
@@ -10,9 +10,12 @@
  */
 export function prepareAtsReplacements({ selections, existingPicks, games, now = new Date() }) {
   const gameById = new Map(games.map((game) => [game.id, game]));
+  // A postponed game has not been played: a pick on it is open again (owner, 2026-11-29), whatever its first kickoff time was.
+  /** @param {SubmissionGame} game */
+  const started = (game) => game.status !== "postponed" && now >= new Date(game.kickoff_at);
   const lockedExisting = existingPicks.filter((pick) => {
     const game = gameById.get(pick.game_id);
-    return game && now >= new Date(game.kickoff_at);
+    return game && started(game);
   });
 
   for (const selection of selections) {
@@ -25,7 +28,10 @@ export function prepareAtsReplacements({ selections, existingPicks, games, now =
     const matchingLockedPick = lockedExisting.some(
       (pick) => pick.game_id === selection.gameId && pick.selected_team_id === selection.teamId,
     );
-    if (now >= new Date(game.kickoff_at) && !matchingLockedPick) {
+    if (game.status === "postponed" && !existingPicks.some((pick) => pick.game_id === selection.gameId && pick.selected_team_id === selection.teamId)) {
+      return { error: "That game is postponed: only a pick already on it can stay." };
+    }
+    if (started(game) && !matchingLockedPick) {
       return { error: "One of your selected games has already started." };
     }
   }
