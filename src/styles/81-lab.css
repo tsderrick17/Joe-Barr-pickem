@@ -382,6 +382,14 @@
 /* The list the select opens is drawn by the browser: dark rows, light words, so it reads on a desktop too. */
 .lab-tote-week option { background: rgb(22 22 19); color: rgb(240 236 226); }
 .lab-tote-week:focus-within { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
+.lab-tote-when { align-items: center; display: inline-flex; flex: none; gap: 6px; }   /* the year, then the week: two bubbles side by side */
+.lab-tote-when .lab-tote-week > span { white-space: nowrap; }   /* each bubble on one line, its ▾ beside the words */
+.lab-tote-slot { display: flex; min-width: 112px; }   /* a fixed place for the week (or Survivor's Make pick), so the year beside it sits in exactly the same spot on every tab */
+.lab-tote-slot > :is(.lab-tote-week, .lab-survivor-pick, .lab-ticket-week) { flex: 1; justify-content: center; text-align: center; }   /* the week bubble (or Make pick) fills that place, right against the year, never a gap between them */
+/* The year on the Bowl Pool's Sheet: centred in the corner over Wins and Player, and kept there as the bowls slide by (owner, 2026-11-29). */
+.lab-bowl-sheet thead .lab-bowl-sheet-year { background: rgb(18 28 50); box-shadow: 4px 0 6px -4px rgba(0, 0, 0, .6); left: 0; padding: 4px; position: sticky; text-align: center; vertical-align: middle; z-index: 3; }
+.club-bowl-year { display: flex; justify-content: center; padding: 10px 0 2px; }   /* alone over a note, when there is no Sheet to carry it */
+:is(.lab-bowl-sheet-year, .club-bowl-year) .lab-tote-week span { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .66rem; font-weight: 800; letter-spacing: .14em; }
 .lab-tote table { border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; width: 100%; }
 .lab-tote th, .lab-tote td { font-size: .8rem; padding: 0 4px; text-align: left; vertical-align: middle; }
 .lab-tote thead th { color: rgba(240, 236, 226, .75); font-size: .56rem; font-weight: 800; letter-spacing: .14em; padding-bottom: 2px; }
@@ -560,9 +568,6 @@
 .lab-rules-article ol { counter-reset: clause; display: grid; gap: 6px; list-style: none; margin: 0; padding-left: 0; }
 .lab-rules-article li { counter-increment: clause; display: grid; font-size: .95rem; gap: .45rem; grid-template-columns: 1.7rem minmax(0, 1fr); line-height: 1.45; }
 .lab-rules-article li::before { color: var(--club-gold-dk); content: "(" counter(clause, lower-alpha) ")"; font-weight: 700; white-space: nowrap; }
-.clauses-lettered { counter-reset: clause; list-style: none; padding-left: 0; }
-.clauses-lettered li { counter-increment: clause; display: grid; gap: .45rem; grid-template-columns: 1.7rem minmax(0, 1fr); }
-.clauses-lettered li::before { content: "(" counter(clause, lower-alpha) ")"; font-weight: 700; white-space: nowrap; }
 /* Under the Big Board's title: where you are, and one tap to the Survivor table. */
 .lab-tote-links { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin: 0 auto 8px; max-width: 20rem; }
 .lab-tote-links > * { align-items: center; justify-content: center; text-align: center; border: 1px solid rgba(201, 164, 95, .55); border-radius: 999px; display: inline-flex; font: inherit; font-size: .85rem; font-weight: 800; gap: 6px; min-height: 44px; padding: 0 16px; }
@@ -651,7 +656,8 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 /* The sheet's win counts: navy flaps with cream figures, like the games-left counter (the ticket's cream ink once fell on cream flaps). */
 .lab-bowl-sheet-rec .bowl-score-tile { --flap-bg: rgb(15 24 48); --flap-edge: rgba(179, 139, 77, .75); --flap-ink: rgb(240 232 214); --flap-seam: rgba(255, 255, 255, .14); }
 .lab-bowl-ticket .lab-ticket-switch.lab-ticket-action button { background: rgb(18 28 50); min-height: 30px; padding-block: 2px; }   /* a solid navy face: the ticket's linen never shows through a button (owner, 2026-11-28) */
-.lab-bowl-gauge-track { fill: none; stroke-linecap: round; stroke-width: 5; stroke: rgba(240, 232, 214, .12); }
+.lab-bowl-gauge-face { fill: rgb(18 28 50); }   /* solid: the cloth never shows through the dial */
+.lab-bowl-gauge-track { fill: none; stroke-linecap: round; stroke-width: 5; stroke: rgb(45 53 72); }   /* solid, the old faint cream laid on the navy face */
 .lab-bowl-gauge-bezel { fill: none; stroke: rgba(226, 182, 70, .55); stroke-width: .8; }
 .lab-bowl-gauge-bezel.is-inner { stroke: rgba(226, 182, 70, .22); stroke-width: .6; }
 .lab-bowl-gauge-tick { stroke: rgba(240, 232, 214, .3); stroke-linecap: round; stroke-width: .6; }
@@ -668,7 +674,7 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 .lab-bowl-counts .is-owed dd { color: var(--bowl-gold-lt); }
 .lab-bowl-gauge-fill { fill: none; filter: drop-shadow(0 0 2px rgba(226, 182, 70, .35)); stroke-linecap: round; stroke-width: 5; stroke: var(--bowl-slip-gold); }
 .lab-bowl-moon-dark { fill: rgb(30 42 70); stroke: rgba(240, 232, 214, .28); stroke-width: .8; }
-.lab-bowl-moon-lit { fill: rgba(240, 232, 214, .28); }
+.lab-bowl-moon-lit { fill: rgb(89 96 112); }   /* solid, as the dial is */
 .lab-bowl-moon.is-reached .lab-bowl-moon-dark { stroke: rgba(246, 226, 170, .6); }
 .lab-bowl-moon.is-reached .lab-bowl-moon-lit { fill: rgb(246 228 176); filter: drop-shadow(0 0 1.5px rgba(246, 228, 176, .55)); }
 .lab-bowl-gauge-needle { fill: var(--bowl-ink); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); stroke: rgba(18, 28, 50, .5); stroke-linejoin: round; stroke-width: .4; }
@@ -817,7 +823,8 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
   /* The ticket's games stand two across. The Bowl ticket keeps one bowl a row (its days are short), in a narrower sheet. */
   .clubhouse-page .cw-sheet:has(.lab-bowl-ticket) { max-width: 720px; }
   .clubhouse-page .cw-sheet:has(.lab-wall-table) { max-width: 760px; }   /* the Trophy Room as wide as its trophies, so its scroll bar runs down its own edge */
-  .clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { column-gap: 18px; }   /* two games a row here: each switch as wide as one game */
+  .clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { column-gap: 18px; }
+  .clubhouse-page .cw-sheet-body > .lab-bigboard.lab-window > header { padding-inline: 80px; }   /* the ticket's heading as wide as the Big Board's (920 against 760), so the year and week sit exactly where the board has them */   /* two games a row here: each switch as wide as one game */
   .clubhouse-page .lab-window-part > ol:not(.lab-bowl-standings) { column-gap: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* the Bowl Pool standings stay one list */
   .clubhouse-page .lab-window-part > ol:not(.lab-bowl-standings) > li { align-content: start; grid-template-columns: 1fr 1fr; }   /* a game beside a taller one (a final) starts level with it, at the top */
   .clubhouse-page .lab-window-part .lab-board-time { grid-column: 1 / -1; }
@@ -1101,4 +1108,4 @@ a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: f
 .lab-bigboard.lab-window header { align-items: center; }
 .lab-bigboard.lab-window header .lab-lamps { justify-content: flex-start; }
 .lab-bigboard.lab-window header .lab-tote-week span, .lab-bigboard.lab-window header .lab-ticket-week { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .66rem; font-weight: 800; letter-spacing: .14em; line-height: normal; }
-.lab-bigboard.lab-window header > .lab-tote-week { align-self: flex-start; margin: -4px -2px 0 0; }   /* lands on the Big Board's bubble to the pixel (a test holds it there) */
+.lab-bigboard.lab-window header > .lab-tote-when { align-self: flex-start; margin: -4px -2px 0 0; }   /* lands on the Big Board's bubble to the pixel (a test holds it there) */

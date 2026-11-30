@@ -31,6 +31,9 @@ export async function GET(request: NextRequest) {
   const query = new URL(request.url).searchParams;
   let scoringPeriodId = query.get("scoringPeriodId");
   const bootstrapRequested = query.get("bootstrap") === "1";
+  // A past season, chosen from the clubhouse's year list: that season's weeks, all of them finished, read only. Anything else is this season.
+  const askedSeason = Number(query.get("season"));
+  const pastYear = bootstrapRequested && Number.isInteger(askedSeason) && askedSeason >= 2000 && askedSeason < currentSeasonYear() ? askedSeason : null;
 
   const access = await authenticateActivePlayer(request);
   if (!access.ok) return NextResponse.json(
@@ -64,10 +67,13 @@ export async function GET(request: NextRequest) {
       .select("season_id, period_type, status, display_order")
       .eq("id", weekId)
       .maybeSingle(),
-    supabaseAdmin
-      .from("players")
-      .select("id, first_name, show_pool_action")
-      .eq("active", true),
+    // A past season names everyone who played it, whether or not they still play.
+    pastYear
+      ? supabaseAdmin.from("players").select("id, first_name, show_pool_action")
+      : supabaseAdmin
+        .from("players")
+        .select("id, first_name, show_pool_action")
+        .eq("active", true),
   ]);
   let earlySlateReads: ReturnType<typeof slateReads> | null = null;
   let bootstrapEarly = false;
@@ -85,13 +91,13 @@ export async function GET(request: NextRequest) {
     const { data: season, error: seasonError } = await supabaseAdmin
       .from("seasons")
       .select("id, state")
-      .eq("year", currentSeasonYear())
+      .eq("year", pastYear ?? currentSeasonYear())
       .maybeSingle();
 
     if (seasonError || !season) {
       return NextResponse.json(
-        { error: "The current season could not be loaded." },
-        { status: 503 },
+        { error: pastYear ? `There is no ${pastYear} season.` : "The current season could not be loaded." },
+        { status: pastYear && !seasonError ? 404 : 503 },
       );
     }
 
@@ -153,7 +159,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const availableWeeks = selectAvailableScoringPeriods(weeks, {
+    const availableWeeks = pastYear ? weeks : selectAvailableScoringPeriods(weeks, {
       now: Date.now(),
       nextWeekAvailableAt: nextWeekAvailableAt
         ? Date.parse(nextWeekAvailableAt)
@@ -162,7 +168,8 @@ export async function GET(request: NextRequest) {
     const requestedWeek = requestedWeekId
       ? availableWeeks.find((period) => period.id === requestedWeekId)
       : null;
-    const selectedWeek = requestedWeek ?? selectDefaultScoringPeriod(weeks);
+    // A past season opens on its last regular week: the pool as it stood when the regular season ended.
+    const selectedWeek = requestedWeek ?? (pastYear ? weeks.filter((period) => period.period_type === "regular").at(-1) ?? null : selectDefaultScoringPeriod(weeks));
 
     if (!selectedWeek) {
       return NextResponse.json(
@@ -243,7 +250,8 @@ export async function GET(request: NextRequest) {
       (error: unknown) => ({ ok: false as const, error }),
     )
     : null;
-  const survivorRead = period.period_type !== "playoff" ? readSurvivorSelection(player.id, period.season_id, weekId) : null;
+  // A past season's Survivor is long decided and is only ever read (the Survivor table shows it): this read may enrol a player, so it is never made for one.
+  const survivorRead = period.period_type !== "playoff" && !pastYear ? readSurvivorSelection(player.id, period.season_id, weekId) : null;
   const teamIds = [
     ...new Set(
       games.flatMap((game) => [
@@ -386,7 +394,7 @@ export async function GET(request: NextRequest) {
 
   // Survivor is a regular-season competition. The playoff ticket uses this
   // reclaimed space for every Pick'em game in the active round instead.
-  if (period.period_type === "playoff") survivor = concludedSurvivor();
+  if (period.period_type === "playoff" || pastYear) survivor = concludedSurvivor();
 
   // Only how the instructions start depends on this read, so a failure shows them open rather than failing the Slate.
   const familiar = await familiarRead.then((result) => result, () => ({ data: null, error: { code: "unknown" } }));

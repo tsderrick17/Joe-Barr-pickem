@@ -52,8 +52,8 @@ address. Every week: **Game day**, **Health**, **Messages** (the Email center), 
 **Season**. The numbers: **Pool stats**, **Odds credits**, **Free limits**. And the **Workshop**, a showroom of every
 custom piece on shelves. Each ring's colour says how that page stands (green all good, amber look soon, red needs
 you now, grey nothing to report) and amber or red always carries a count or "!". The red hub in the middle counts what
-needs you; tap it for the list, each line with a **Go** to the page that fixes it. **Handbook** (top right, every page)
-holds the game-day guide and the Commissioner handbook.
+needs you; tap it for the list, each line with a **Go** to the page that fixes it. (The Handbook is retired; the pool's
+constitution is the clubhouse's rule book.)
 
 On a page, the dial along the bottom moves between pages: drag it and let go to open the page in the middle, slide up
 off it before letting go to cancel, or tap a neighbour. On a computer the arrow buttons and the keyboard's arrow keys
@@ -249,7 +249,7 @@ one day; investigate only missing, failed, or duplicate receipts.
 
 After the credential-hardening release, the production bulk operation completed
 successfully for all 11 player accounts. The control remains under
-**Commissioner → Handbook → Commissioner handbook** for an intentional pepper
+**Commissioner → Health → Player sign-ins** for an intentional pepper
 rotation: create a stable, random `PLAYER_AUTH_PEPPER` of at least 32
 characters in every Vercel environment, then run the audited operation while a
 Commissioner session is still valid. It preserves every four-digit player PIN,

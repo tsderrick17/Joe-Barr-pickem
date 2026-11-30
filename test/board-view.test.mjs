@@ -228,3 +228,19 @@ test("a game abroad carries its place for the ticket's pin; a game at home has n
   assert.equal(view.games[1].venue, "London, England");
   assert.equal(view.games[0].venue, null);
 });
+
+test("an earlier season is only ever looked back on: even its last week (the one it opens on) has no ticket, no Survivor to play, and every week of it to choose", () => {
+  const board = boardResponse("upcoming-picked");
+  const past = { ...board, bootstrap: { ...board.bootstrap, weeks: board.bootstrap.weeks.map((week) => ({ ...week, status: "complete" })) } };
+  const last = past.bootstrap.weeks.filter((week) => week.period_type === "regular").at(-1);
+  const view = realBoardView({ home: homeResponse("regular-in"), board: past }, { weekId: last.id, totals: {}, past: true });
+  assert.equal(view.canPick, false);
+  assert.equal(view.survivor.playing, false);
+  assert.equal(view.showSurvivor, false);
+  assert.equal(view.weekId, last.id);
+  assert.equal(view.status, "FINAL");
+  assert.equal(view.weeks.length, past.bootstrap.weeks.filter((week) => week.period_type === "regular" && week.max_picks <= 2).length);
+  // The same reads as this season's default week, without `past`, would still offer the ticket: `past` is what closes it.
+  const current = realBoardView({ home: homeResponse("regular-in"), board }, {});
+  assert.equal(current.canPick, true);
+});

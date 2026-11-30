@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import BowlScoreTile from "@/components/bowl-score-tile";
 import { SaveBar } from "@/components/clubhouse/save-bar";
+import { YearChoice, type YearPick } from "@/components/clubhouse/big-board";
 import { Lamp } from "@/components/clubhouse/lamps";
 import PlayerTrophyName from "@/components/player-trophy-name";
 import type { BowlRowState, BowlSide, BowlTicketGame } from "@/lib/bowl-ticket-view.js";
@@ -45,7 +46,7 @@ export type BowlSheetData = {
  * title game) is entered in the ticket's own box beside Save, where it is always in sight, and Save reminds a player who left it blank.
  * `onDirty` hears whether there are picks or a tiebreaker not saved yet, with a way to save them (see TicketForm's).
  */
-export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onDirty, savedAt = "", outsider = false }: {
+export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onDirty, savedAt = "", outsider = false, year, startOnSheet = false, past = false }: {
   view: BowlTicketData;
   onSave: (picks: Record<string, BowlSide>, guess: string) => Promise<string | void> | string | void;
   onOptOut?: () => void;
@@ -55,8 +56,14 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
   savedAt?: string;
   /** A player who sat this year out, once entry has closed: they see the Sheet alone (no picks, no counts), to follow the pool. */
   outsider?: boolean;
+  /** The clubhouse's year list, shown on the Sheet over Wins and Player (owner, 2026-11-29). */
+  year?: YearPick;
+  /** Open on the Sheet (a past season, looked back on). */
+  startOnSheet?: boolean;
+  /** An earlier season: nothing left to pick, so a player who sat it out is simply told so. */
+  past?: boolean;
 }) {
-  const [tab, setTab] = useState<"picks" | "standings" | "sheet">(outsider ? "sheet" : "picks");
+  const [tab, setTab] = useState<"picks" | "standings" | "sheet">(outsider || (startOnSheet && view.sheet) ? "sheet" : "picks");
   const [picks, setPicks] = useState<Record<string, BowlSide>>(view.saved);
   const [guess, setGuess] = useState(view.guess);
   const [sending, setSending] = useState(false);
@@ -103,7 +110,7 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
       {/* One compact block: the title over a single row of figures (to pick, picked, games left, all alike), the season dial beside both. */}
       <header className="lab-bowl-head">
         <h3>Bowl Pool</h3>
-        {outsider ? <p className="lab-bowl-outsider">You sat this one out. Follow along on the Sheet; the Bowl Pool opens again next December.</p> : <dl className="lab-bowl-counts">
+        {outsider ? <p className="lab-bowl-outsider">{past ? "You sat this one out." : "You sat this one out. Follow along on the Sheet; the Bowl Pool opens again next December."}</p> : <dl className="lab-bowl-counts">
           {/* Your picks at a glance: how many are still to make (gold while any are) and how many are in. */}
           {view.owed ? <>
             <div className="is-owed"><dt>To pick</dt><dd>{view.owed}</dd></div>
@@ -183,7 +190,7 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
         <SaveBar changes={changes} pinned={changed}>
           <button className="lab-window-submit" disabled={!changed || sending} onClick={() => void save()} type="button">{sending ? "Saving…" : changed ? "Save picks" : savedAt ? `Saved at ${savedAt} ✓` : "Saved ✓"}</button>
         </SaveBar>
-      </> : tab === "sheet" && view.sheet ? <BowlSheet sheet={view.sheet} /> : (
+      </> : tab === "sheet" && view.sheet ? <BowlSheet sheet={view.sheet} year={year} /> : (
         <section aria-label="Bowl standings" className="lab-window-part">
           <h4>STANDINGS<small>{view.decided ? `after ${view.decided} of ${view.total} bowls` : "no bowls played yet"}</small></h4>
           {view.standings.length === 0 ? <p className="lab-board-note">No one has claimed a seat yet.</p> : null}
@@ -209,7 +216,7 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
  * A kicked-off bowl shows each player's school in the result's colour; before kickoff a lit lamp means a pick is in, unlit means none
  * yet (nobody else's pick is shown before kickoff). Your own row always shows your picks.
  */
-function BowlSheet({ sheet }: { sheet: BowlSheetData }) {
+function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPick }) {
   const scroller = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const node = scroller.current;
@@ -266,8 +273,11 @@ function BowlSheet({ sheet }: { sheet: BowlSheetData }) {
             {/* Three heading rows: each day over its bowls (as the classic Bowl Card clumps them), the bowl names (centred on one line with
                 each other however many lines each takes), then each bowl's schools and spreads. */}
             <tr>
-              <th className="lab-bowl-sheet-rec" rowSpan={3} scope="col">Wins</th>
-              <th className="lab-bowl-sheet-name" rowSpan={3} scope="col">Player</th>
+              {/* With the year list, the corner over Wins and Player holds the year, centred (owner, 2026-11-29); Wins and Player drop to the last row. */}
+              {year ? <td className="lab-bowl-sheet-year" colSpan={2} rowSpan={2}><YearChoice pick={year} /></td> : <>
+                <th className="lab-bowl-sheet-rec" rowSpan={3} scope="col">Wins</th>
+                <th className="lab-bowl-sheet-name" rowSpan={3} scope="col">Player</th>
+              </>}
               {days.map((day) => <th className="lab-bowl-sheet-day is-day-start" colSpan={day.count} key={day.start} scope="colgroup"><span>{day.label}</span></th>)}
               {/* Last, as on the classic Bowl Card: each player's guess of the total points in the title game. */}
               <th className="lab-bowl-sheet-tb" rowSpan={3} scope="col">Tiebreaker</th>
@@ -276,6 +286,7 @@ function BowlSheet({ sheet }: { sheet: BowlSheetData }) {
               {sheet.games.map((game, index) => <th className={`lab-bowl-sheet-game${dayStart.has(index) ? " is-day-start" : ""}`} key={game.id} scope="col">{game.name}</th>)}
             </tr>
             <tr>
+              {year ? <><th className="lab-bowl-sheet-rec" scope="col">Wins</th><th className="lab-bowl-sheet-name" scope="col">Player</th></> : null}
               {sheet.games.map((game, index) => <th className={`lab-bowl-sheet-lines${dayStart.has(index) ? " is-day-start" : ""}`} key={game.id}><span className="lab-bowl-sheet-matchup">{game.matchup.every((side) => side.team === "TBD") ? <span className="is-tbd">Teams TBD</span> : game.matchup.map((side, index) => <span key={index}><b>{side.team}</b> <i>{side.line}</i></span>)}</span></th>)}
             </tr>
           </thead>
@@ -409,6 +420,8 @@ export function BowlGauge({ played, total, bare = false }: { played: number; tot
             <stop offset="1" stopColor="rgb(160 118 52)" />
           </radialGradient>
         </defs>
+        {/* the dial's face: solid navy under the whole arc, so the cloth never shows through it (owner, 2026-11-29) */}
+        <path className="lab-bowl-gauge-face" d="M17 58A43 43 0 0 1 103 58Z" />
         {/* the dial's bezel: a fine gold rim outside the track and a fainter one inside it */}
         <path className="lab-bowl-gauge-bezel" d="M17 58A43 43 0 0 1 103 58" />
         <path className="lab-bowl-gauge-bezel is-inner" d="M29 58A31 31 0 0 1 91 58" />
