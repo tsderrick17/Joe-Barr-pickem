@@ -150,7 +150,7 @@ measure database requests or end-to-end route time.
   dedicated `PLAYER_AUTH_PEPPER`. Launch preflight fails when that protected
   value is missing or too short. All active accounts use the protected
   credential; the Commissioner can re-run the audited bulk rotation from
-  Handbook (top right of every Commissioner page) → Commissioner handbook after an intentional pepper rotation.
+  Health → Player sign-ins after an intentional pepper rotation.
 - A player can always see their own selections.
 - Another player's selection remains hidden until that selected game's kickoff.
   Reveal is per game, not all-at-once for the week.
@@ -389,13 +389,11 @@ measure database requests or end-to-end route time.
   `/admin/gameday`, `/admin/health`, `/admin/reminders` (Messages), `/admin/players`, `/admin/bowl-pool`, `/admin/season`, `/admin/stats`,
   `/admin/odds`, `/admin/limits` and `/admin/workshop` (the Workshop showroom) and `/admin/workshop/lab` (the Workshop's Lab, the same spoke: Showroom and Lab tabs at the top of both; Commissioner-only try-outs on a shelf of chips (`?try=`, remembered on the device): the Clubhouse, the Survivor table (with a Lamp-lit night switch), the Horse race and the haptics Feel test, which moved there from Notifications; sample data in `src/lib/lab-samples.js`; nothing in the Lab reads or changes pool data). One read of `/api/admin/operations-map` for the whole area colours the rings and fills
   the hub's Needs you list (`spokeStatus`, `needsYou`): a stage needing attention marks Game day (Season for the schedule stage), open watchdog
-  incidents mark Health red, and Odds credits shows credits used (amber from 88% of the limit). Every page shares the bar with the
-  Handbook and the bottom dial (`src/app/admin/layout.tsx`; the dial is sticky at the foot of the page, not fixed to the screen, because an iPhone home-screen app let a fixed bar drift up mid-screen while scrolling); the dial's rules (where a drag lands, the cancel, the flick, the settle) are
+  incidents mark Health red, and Odds credits shows credits used (amber from 88% of the limit). Every page shares the bar and the bottom dial (`src/app/admin/layout.tsx`; the dial is sticky at the foot of the page, not fixed to the screen, because an iPhone home-screen app let a fixed bar drift up mid-screen while scrolling); the dial's rules (where a drag lands, the cancel, the flick, the settle) are
   `releaseTarget`, `dialPlace` and `swingAt`. There are no fold-down drawers on the pages: every tool of the old Today, Performance, Season and
-  Bowl Pool tabs is on its page in plain view. The Handbook sheet holds the gameday runbook and the pool constitution
-  (`src/components/commissioner-handbook.tsx`): written to the player: three parts (The basics, The contests, Good to know)
-  and ten articles of short numbered clauses, each stating something the site enforces. It is Commissioner-only for now. When a pool rule changes, its clause
-  changes in the same pull request.
+  Bowl Pool tabs is on its page in plain view. The Handbook is retired (2026-11-29): the pool constitution
+  (`src/lib/pool-constitution.ts`), written to the player in parts and articles of short lettered clauses, each stating something the site
+  enforces, is the clubhouse's rule book. When a pool rule changes, its clause changes in the same pull request.
 - The numbers pages (Pool stats, Odds credits, Free limits) share one chart engine (`src/components/commissioner/dash-chart.tsx`, its arithmetic in
   `src/lib/dash-chart.js`): one y-axis, a hairline grid, 2px lines, columns at most 24px wide with a rounded top, a legend for two or more series,
   labels only at line ends and column tops, a crosshair and read-out under the pointer or finger, and a hidden table with the same numbers. Two series

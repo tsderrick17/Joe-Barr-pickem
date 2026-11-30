@@ -1,12 +1,7 @@
-const runbook = [
-  ["1. Before the first lock", "Open Season Readiness, then Automation Preflight. A red item means pause and resolve it before the pool reaches a deadline."],
-  ["2. At the scheduled line lock", "Automation is primary. If its health check is late or failed, use Check official spread locks once. It is safe to re-run and records what it did."],
-  ["3. At kickoff", "Do not publish or edit selections. The site reveals each game automatically at its own kickoff, leaving the full receipt in place for audit."],
-  ["4. When a game is final", "Wait for the score window, then use score sync. It imports a completed score, grades ATS and Survivor separately, and only advances a settled period."],
-  ["5. If a provider is late", "Keep the game pending. Do not estimate a score or replace an official line from memory. Refresh health and retry the relevant check. A final-score correction is intentionally an audited database workflow, never a casual page edit."],
-  ["6. If a game is moved, postponed, cancelled, or no contest", "Open Game Exceptions, select the verified game, and confirm the status. A rescheduled game keeps its existing pick but receives its new lock time; cancelled and no-contest selections follow the published settlement policy and remain in the audit trail."],
-];
-
+/**
+ * The pool's constitution, as the clubhouse's rule book shows it. It moved here from the Commissioner's Handbook when the Handbook was
+ * retired (owner, 2026-11-29: the constitution is published in the clubhouse now).
+ */
 // The pool's constitution, written to the player: what they pick, how it is scored and how each contest is won.
 // Every clause states something the site does today; change the rule in the code and its clause here together.
 export const POOL_CONSTITUTION: Array<{ part: string; articles: Array<{ title: string; clauses: string[] }> }> = [
@@ -82,49 +77,3 @@ export const POOL_CONSTITUTION: Array<{ part: string; articles: Array<{ title: s
     ],
   },
 ];
-
-export default function CommissionerHandbook() {
-  return (
-    <section className="commissioner-tool">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-black tracking-[0.16em] text-(color:--themed-text-28)">COMMISSIONER REFERENCE</p>
-          <h2 className="mt-1 font-serif text-3xl font-bold">Game day and season handbook</h2>
-          <p className="mt-2 max-w-3xl text-(color:--themed-text-29)">The safe operating order, the rules the system enforces, and the few moments that require a commissioner decision.</p>
-        </div>
-      </div>
-
-      <div className="mt-6">
-        <h3 className="font-serif text-2xl font-bold">Gameday runbook</h3>
-        <ol className="mt-3 space-y-2">
-          {runbook.map(([title, detail]) => <li className="desk-panel p-3" key={title}><p className="font-bold">{title}</p><p className="mt-1 text-sm leading-5 text-(color:--themed-text-29)">{detail}</p></li>)}
-        </ol>
-      </div>
-
-      <div className="pool-constitution mt-6">
-        <h3 className="font-serif text-2xl font-bold">Pool constitution</h3>
-        {POOL_CONSTITUTION.map(({ part, articles }) => (
-          <section className="mt-5" key={part}>
-            <h4 className="text-xs font-black tracking-[0.16em] text-(color:--themed-text-28)">{part}</h4>
-            <div className="mt-2 space-y-2">
-              {articles.map(({ title, clauses }) => (
-                <article className="desk-panel p-3" key={title}>
-                  <h5 className="font-bold">{title}</h5>
-                  <ol className="clauses-lettered mt-1 space-y-1 text-sm leading-5 text-(color:--themed-text-29)">
-                    {clauses.map((clause) => <li key={clause}>{clause}</li>)}
-                  </ol>
-                </article>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <article className="border border-zinc-400 bg-(color:--themed-bg-19) p-4"><h3 className="font-bold">Data-source contingency</h3><p className="mt-1 text-sm leading-5 text-(color:--themed-text-29)">Before lock, retry the official-line check. At or after lock, preserve the saved official line; never retroactively replace it. A late score remains pending until verified.</p></article>
-        <article className="border border-zinc-400 bg-(color:--themed-bg-19) p-4"><h3 className="font-bold">Rare controls</h3><p className="mt-1 text-sm leading-5 text-(color:--themed-text-29)">Import is preview-first. Line locking is repeat-safe. Final-score reconciliation is read-only. A score correction requires the audited database workflow; disruption changes demand confirmation and write an audit record.</p></article>
-        <article className="border border-zinc-400 bg-(color:--themed-bg-19) p-4"><h3 className="font-bold">Season closeout</h3><p className="mt-1 text-sm leading-5 text-(color:--themed-text-29)">Confirm every period is complete, review the final archive, verify every champion and co-champion history record, then create—not overwrite—the next season.</p></article>
-      </div>
-    </section>
-  );
-}

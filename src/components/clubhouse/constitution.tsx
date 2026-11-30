@@ -1,6 +1,6 @@
 "use client";
 
-import { POOL_CONSTITUTION } from "@/components/commissioner-handbook";
+import { POOL_CONSTITUTION } from "@/lib/pool-constitution";
 
 /**
  * The pool's constitution, posted in full: the very text the Commissioner Handbook holds, so the two can never differ. Quick to use:

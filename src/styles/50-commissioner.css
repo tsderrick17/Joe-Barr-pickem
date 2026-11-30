@@ -332,7 +332,7 @@ select.grading-rail-control { background-color: var(--select-bg, rgba(255, 255, 
 .desk-list button:hover, .desk-list button.is-selected { background: var(--club-paper-2); }
 .desk-faint { color: var(--club-muted); }
 .club-eyebrow-dark { color: var(--club-muted); font-size: .65rem; font-weight: 700; letter-spacing: .28em; margin: 0; text-transform: uppercase; }
-.commissioner-map h2, .game-day-playbook h2 { font-weight: 400; }
+.commissioner-map h2 { font-weight: 400; }
 /* Up next, participant impact and notification readiness: three short fact lists in one card instead of three cards. Below the game pipeline they run
    three across; on a wide screen the card sits under the game inspector, in the right-hand column, and the lists stack. */
 .at-glance { display: grid; gap: 1.5rem 2.25rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }

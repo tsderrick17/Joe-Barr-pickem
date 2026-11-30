@@ -746,3 +746,8 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 ### 2026-11-29 — The Bowl ticket's season dial is solid
 
 - The owner did not like the cloth showing through the dial: "the arc shouldn't be see through at all". The dial now has a solid navy face under the whole arc, and its track and unlit moons are solid colours (the same shades they showed before, now opaque). Behavior test and `clubhouse-bowl-dial-solid-phone-390.png`.
+
+### 2026-11-29 — The Commissioner's Handbook is retired
+
+- The owner: the constitution is published in the clubhouse now, so the Handbook goes. The Handbook button and its sheet leave every Commissioner page, along with the game-day playbook and the old runbook notes inside it. The constitution's text moves to `src/lib/pool-constitution.ts`, which the clubhouse's rule book reads, unchanged.
+- The player sign-in rotation that the docs pointed to under the Handbook has lived on Health (Player sign-ins) all along; the docs now say so.
