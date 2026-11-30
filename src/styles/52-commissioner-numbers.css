@@ -135,35 +135,3 @@
 .dash-foot a { text-decoration: underline; text-underline-offset: 2px; }
 .pool-table-wrap { overflow-x: auto; }
 
-/* The working pages (Health, Game day, Messages, Season, Bowl Pool) on the same cards: a verdict card, tiles whose edge turns amber or red when
-   they need a look, plain rows with a state pill, and tools as rows with their pill button at the right (owner, 2026-11-29). */
-.dash-tile.is-warn::after { background: var(--club-warn); }
-.dash-tile.is-bad::after { background: var(--club-alert); }
-.ops-pill { align-items: center; border: 1px solid var(--club-line); border-radius: 999px; display: inline-flex; font-size: 11.5px; font-weight: 700; gap: 6px; letter-spacing: .04em; padding: 3px 10px; white-space: nowrap; }
-.ops-pill i { background: var(--ops-c, var(--club-muted)); border-radius: 50%; height: 7px; width: 7px; }
-:is(.ops-pill, .ops-verdict, .ops-row).is-ok { --ops-c: var(--club-ok); }
-:is(.ops-pill, .ops-verdict, .ops-row).is-warn { --ops-c: var(--club-warn); }
-:is(.ops-pill, .ops-verdict, .ops-row).is-bad { --ops-c: var(--club-alert); }
-.ops-button.is-strong { background: var(--cw-green); border-color: var(--cw-green); color: var(--cw-cream); }
-.ops-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-.ops-verdict { border-left: 4px solid var(--ops-c, var(--club-gold)); }
-.ops-verdict-head { align-items: center; display: grid; gap: 10px 14px; grid-template-columns: auto minmax(0, 1fr) auto; }
-.ops-verdict-dot { background: var(--ops-c, var(--club-muted)); border-radius: 50%; box-shadow: 0 0 0 5px color-mix(in srgb, var(--ops-c, var(--club-muted)) 18%, transparent); height: 14px; width: 14px; }
-.ops-verdict-words h2 { font-family: var(--font-serif); font-size: 22px; font-weight: 600; line-height: 1.2; margin: 0; }
-.ops-verdict-words p { color: var(--club-muted); font-size: 13px; margin: 3px 0 0; }
-@media (max-width: 640px) { .ops-verdict-head > .ops-actions { grid-column: 1 / -1; justify-content: flex-start; } }
-.ops-list { list-style: none; margin: 0; padding: 0; }
-.ops-row { align-items: center; border-top: 1px solid var(--club-line); display: flex; gap: 12px; justify-content: space-between; padding: 10px 2px; }
-.ops-list > .ops-row:first-child, .ops-list > .ops-tool:first-child { border-top: 0; }
-.ops-row b, .ops-tool b { display: block; font-size: 14px; }
-.ops-row small, .ops-tool small { color: var(--club-muted); display: block; font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
-.ops-row-right { color: var(--club-muted); flex: none; font-size: 12.5px; text-align: right; }
-.ops-row.is-bad b { color: var(--club-alert); }
-.ops-tool { align-items: center; border-top: 1px solid var(--club-line); display: grid; gap: 6px 14px; grid-template-columns: minmax(0, 1fr) auto; padding: 12px 2px; }
-.ops-tool-note { color: var(--club-muted); font-size: 12.5px; grid-column: 1 / -1; margin: 0; }
-@media (max-width: 640px) { .ops-tool { grid-template-columns: 1fr; } .ops-tool-action { justify-self: start; } }
-.ops-sub { align-items: baseline; color: var(--club-muted); display: flex; font-size: 11px; font-weight: 700; justify-content: space-between; letter-spacing: .12em; margin: 16px 0 2px; text-transform: uppercase; }
-.ops-sub:first-of-type { margin-top: 4px; }
-.ops-more { color: var(--club-ink); cursor: pointer; font-size: 12px; letter-spacing: 0; min-height: 32px; text-decoration: underline; text-transform: none; }
-.ops-note { color: var(--club-ok); font-weight: 600; }
-@media (max-width: 640px) { .ops-tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; } }   /* two to a row on a phone, an odd last tile across the row, never alone at half width */

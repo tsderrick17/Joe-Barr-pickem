@@ -1,15 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Tile } from "@/components/commissioner/dash-chart";
-import { OpsButton, OpsCard, OpsRow, StatePill, ToolRow, Verdict } from "@/components/commissioner/ops-kit";
+import { Gauge, Gauges, Line, Plate, State, Switch, Tape, Tool, Verdict } from "@/components/commissioner/desk-kit";
 import { fetchWithSession } from "@/lib/auth-session";
 import { formatAdminNumber } from "@/lib/format-admin-number.js";
 
 /**
- * Health, on the numbers pages' cards (owner, 2026-11-29): one verdict that joins the quiet watchdog and the automation's own check (all quiet,
- * or what needs you), five tiles for the parts that run by themselves, the warnings the automation worked around, and the rare tools at the
- * foot. The same reads and the same buttons as before: nothing here runs on its own.
+ * Health on the control desk (owner, 2026-11-29): one verdict that joins the quiet watchdog and the automation's own check (all quiet, or what
+ * needs you, each with its lamp), the gauges for what runs by itself, this week's warnings on ticker tape, the activity log, and the emergency
+ * switches at the foot. The same reads and the same buttons as before: nothing here runs on its own.
  */
 
 type Alert = { id: string; severity: string; title: string; detail: string; detected_at: string; notified_at: string | null; notification_error: string | null };
@@ -41,7 +40,7 @@ const JOB_NAMES: Record<string, string> = {
 const detailText = (details: Record<string, unknown>) => Object.entries(details).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(", ") : String(value)}`).join(" · ");
 const eastern = (value: string | null | undefined, parts: Intl.DateTimeFormatOptions) => (value ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", ...parts }) : null);
 const when = (value: string | null | undefined) => eastern(value, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) ?? "not recorded";
-const clock = (value: string | null | undefined) => eastern(value, { hour: "numeric", minute: "2-digit" }) ?? "—";
+const clock = (value: string | null | undefined) => eastern(value, { hour: "numeric", minute: "2-digit" })?.replace(" ", "") ?? "—";
 const day = (value: string | null | undefined) => eastern(value, { weekday: "short", month: "short", day: "numeric" }) ?? "not recorded";
 
 async function readJson(response: Response) {
@@ -61,7 +60,7 @@ async function readHealth() {
   return data as Health;
 }
 
-/** `log`: the activity log, set between the warnings and the tools; `tools`: more tool rows (error alerts, player sign-ins). */
+/** `log`: the activity log, set between the warnings and the switches; `tools`: more switches (error alerts, player sign-ins). */
 export default function HealthBoard({ log, tools }: { log?: ReactNode; tools?: ReactNode }) {
   const [watchdog, setWatchdog] = useState<Watchdog | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
@@ -126,56 +125,58 @@ export default function HealthBoard({ log, tools }: { log?: ReactNode; tools?: R
   const scheduleCooling = health?.scheduleProviderCooldownActive === true;
   const warnings = watchdog?.warnings;
 
-  return <div className="dash-page">
+  return <div className="cd-page">
     <Verdict
       actions={<>
-        <OpsButton busy={busy === "read"} disabled={busy !== null} onClick={() => void refresh()}>{busy === "read" ? "Checking…" : "Refresh"}</OpsButton>
-        <OpsButton busy={busy === "watchdog"} disabled={busy !== null} onClick={() => void runWatchdog()} strong>{busy === "watchdog" ? "Checking…" : "Run watchdog now"}</OpsButton>
+        <Switch busy={busy === "read"} disabled={busy !== null} onClick={() => void refresh()}>{busy === "read" ? "Checking…" : "Refresh"}</Switch>
+        <Switch busy={busy === "watchdog"} disabled={busy !== null} lit onClick={() => void runWatchdog()}>{busy === "watchdog" ? "Checking…" : "Run watchdog now"}</Switch>
       </>}
       line={`The watchdog checks every five minutes and emails and texts you only when something needs you. Last check ${watchdog?.lastRun?.completed_at ? when(watchdog.lastRun.completed_at) : "not run yet"}.`}
       title={!loaded ? "Checking the pool…" : needs ? `${needs} ${needs === 1 ? "thing needs" : "things need"} you` : "All quiet"}
-      tone={!loaded ? "quiet" : needs ? "bad" : "ok"}
+      tone={!loaded ? "off" : needs ? "bad" : "ok"}
     >
-      {needs ? <ul aria-label="What needs you" className="ops-list ops-verdict-list">
-        {alerts.map((alert) => <OpsRow key={alert.id} right={<StatePill tone="bad">{alert.severity}</StatePill>} sub={<>{alert.detail}<br />Opened {when(alert.detected_at)} · {alert.notified_at ? "you were notified" : alert.notification_error ? `email retry pending: ${alert.notification_error}` : "notification pending"}</>} title={alert.title} tone="bad" />)}
-        {problems.map((problem) => <OpsRow key={problem} right={<StatePill tone="warn">Automation</StatePill>} title={problem} />)}
+      {needs ? <ul aria-label="What needs you" className="cd-list">
+        {alerts.map((alert) => <Line key={alert.id} right={<State tone="bad">{alert.severity}</State>} sub={<>{alert.detail}<br />Opened {when(alert.detected_at)} · {alert.notified_at ? "you were notified" : alert.notification_error ? `email retry pending: ${alert.notification_error}` : "notification pending"}</>} title={alert.title} tone="bad" />)}
+        {problems.map((problem) => <Line key={problem} right={<State tone="warn">Automation</State>} title={problem} tone="warn" />)}
       </ul> : null}
     </Verdict>
-    {error ? <p className="dash-error" role="alert">{error}</p> : null}
-    {message ? <p className="ops-note" role="status">{message}</p> : null}
+    {error ? <p className="cd-error" role="alert">{error}</p> : null}
+    {message ? <p className="cd-note" role="status">{message}</p> : null}
 
-    {health ? <div aria-label="What runs by itself" className="dash-tiles ops-tiles" role="group">
-      <Tile label="Lines" sub={`Last lock · ${day(health.latestSuccessfulLocks?.completed_at ?? health.latestSuccessfulLocks?.started_at)}`} value={clock(health.latestSuccessfulLocks?.completed_at ?? health.latestSuccessfulLocks?.started_at)} />
-      <Tile label="Workers" sub={health.criticalWorkers.healthy ? "Line locks, scores and reminders on time" : health.criticalWorkers.messages.join(" ")} tone={health.criticalWorkers.healthy ? undefined : "bad"} value={health.criticalWorkers.healthy ? "On time" : "Behind"} />
-      <Tile
-        label="Final scores"
-        sub={health.scoreCheckStatus === "retrying" ? `Next try ${when(health.scoreProviderRetryAt)}` : health.scoreCheckStatus === "due" ? `${health.scoreCandidates} game${health.scoreCandidates === 1 ? "" : "s"} waiting for a final` : `Last success ${when(health.latestSuccessfulScores?.completed_at ?? health.latestSuccessfulScores?.started_at)}`}
-        tone={health.scoreProviderFailureStreak > 0 ? "warn" : undefined}
-        value={health.scoreCheckStatus === "retrying" ? `${health.scoreProviderFailureStreak} missed` : health.scoreCheckStatus === "due" ? "Due now" : health.scoreCheckStatus === "scheduled" ? "Scheduled" : "Nothing due"}
-      />
-      <Tile label="NFL schedule" sub={scheduleCooling ? `${health.scheduleProviderCircuit!.consecutive_failures} failed refreshes · next try ${when(health.scheduleProviderCircuit!.next_retry_at)}` : "No provider cooldown"} tone={scheduleCooling ? "warn" : undefined} value={scheduleCooling ? "Cooling off" : "Ready"} />
-      <Tile
-        label="Odds credits left"
-        sub={`${health.scoreTier.tier === "normal" ? "" : `${health.scoreTier.message} · `}${health.reminderHealth.overdueScheduled} held reminders · ${formatAdminNumber(health.retention.candidates)} old records`}
-        tone={health.scoreTier.tier === "paused" ? "bad" : health.scoreTier.tier === "normal" ? undefined : "warn"}
-        value={health.providerAllowance === null ? "—" : formatAdminNumber(health.providerAllowance)}
-      />
-    </div> : null}
+    {health ? <Plate title="Runs by itself">
+      <Gauges label="What runs by itself">
+        <Gauge label="Lines" sub={`Last lock · ${day(health.latestSuccessfulLocks?.completed_at ?? health.latestSuccessfulLocks?.started_at)}`} value={clock(health.latestSuccessfulLocks?.completed_at ?? health.latestSuccessfulLocks?.started_at)} />
+        <Gauge label="Workers" sub={health.criticalWorkers.healthy ? "Line locks, scores and reminders on time" : health.criticalWorkers.messages.join(" ")} tone={health.criticalWorkers.healthy ? "ok" : "bad"} value={health.criticalWorkers.healthy ? "ON TIME" : "BEHIND"} />
+        <Gauge
+          label="Final scores"
+          sub={health.scoreCheckStatus === "retrying" ? `Missed · next try ${when(health.scoreProviderRetryAt)}` : health.scoreCheckStatus === "due" ? `${health.scoreCandidates} game${health.scoreCandidates === 1 ? "" : "s"} waiting for a final` : `Last success ${when(health.latestSuccessfulScores?.completed_at ?? health.latestSuccessfulScores?.started_at)}`}
+          tone={health.scoreProviderFailureStreak > 0 ? "warn" : "ok"}
+          value={health.scoreCheckStatus === "retrying" ? String(health.scoreProviderFailureStreak) : health.scoreCheckStatus === "due" ? "DUE" : health.scoreCheckStatus === "scheduled" ? "SET" : "NONE"}
+        />
+        <Gauge label="NFL schedule" sub={scheduleCooling ? `${health.scheduleProviderCircuit!.consecutive_failures} failed refreshes · next try ${when(health.scheduleProviderCircuit!.next_retry_at)}` : "No provider cooldown"} tone={scheduleCooling ? "warn" : "ok"} value={scheduleCooling ? "WAIT" : "READY"} />
+        <Gauge
+          label="Odds credits left"
+          sub={`${health.scoreTier.tier === "normal" ? "" : `${health.scoreTier.message} · `}${health.reminderHealth.overdueScheduled} held reminders · ${formatAdminNumber(health.retention.candidates)} old records`}
+          tone={health.scoreTier.tier === "paused" ? "bad" : health.scoreTier.tier === "normal" ? "ok" : "warn"}
+          value={health.providerAllowance === null ? "—" : formatAdminNumber(health.providerAllowance)}
+        />
+      </Gauges>
+    </Plate> : null}
 
-    {warnings ? <OpsCard line="What the automation worked around without stopping. These are not incidents and send no email." title={warnings.length ? `Warnings this week · ${warnings.length}` : "No warnings this week"}>
-      {warnings.length ? <ul className="ops-list">
-        {warnings.map((warning) => <OpsRow key={warning.id} right={<>{JOB_NAMES[warning.job] ?? warning.job}<br />{warning.occurrences} {warning.occurrences === 1 ? "time" : "times"} · {when(warning.last_seen_at)}</>} sub={Object.keys(warning.details).length ? detailText(warning.details) : undefined} title={warning.message} />)}
+    {warnings ? <Plate line="What the automation worked around without stopping. Not incidents, and no email." title={warnings.length ? `Warnings this week · ${warnings.length}` : "No warnings this week"}>
+      {warnings.length ? <ul className="cd-list">
+        {warnings.map((warning) => <Tape key={warning.id} right={`×${warning.occurrences} · ${clock(warning.last_seen_at)}`}>{warning.message}{Object.keys(warning.details).length ? ` (${detailText(warning.details)})` : ""} · {JOB_NAMES[warning.job] ?? warning.job}</Tape>)}
       </ul> : null}
-    </OpsCard> : null}
+    </Plate> : null}
 
     {log}
 
-    <OpsCard line="For a verified emergency only. Each one keeps the sign-in checks, the overlap guard, the line locks, the week pins and the database's own checks." title="Tools">
-      <ul className="ops-list">
-        <ToolRow action={<OpsButton busy={busy === "scores"} disabled={busy !== null || !health} onClick={() => void runEmergency("scores")}>{busy === "scores" ? "Checking scores…" : "Run score check now"}</OpsButton>} line="Skips the automatic score schedule. Costs 2 odds credits." title="Check final scores now" />
-        <ToolRow action={<OpsButton busy={busy === "schedule"} disabled={busy !== null || !health} onClick={() => void runEmergency("schedule")}>{busy === "schedule" ? "Refreshing schedule…" : "Override schedule cooldown"}</OpsButton>} line="Refreshes the NFL schedule and line history now, past the provider's cooldown." title="Refresh the schedule now" />
+    <Plate line="For a verified emergency only. Each keeps the sign-in checks, the overlap guard, the line locks, the week pins and the database's own checks." title="Emergency switches">
+      <ul className="cd-list">
+        <Tool action={<Switch busy={busy === "scores"} disabled={busy !== null || !health} onClick={() => void runEmergency("scores")}>{busy === "scores" ? "Checking…" : "Run score check"}</Switch>} line="Skips the automatic score schedule. Costs 2 odds credits." title="Check final scores now" />
+        <Tool action={<Switch busy={busy === "schedule"} disabled={busy !== null || !health} onClick={() => void runEmergency("schedule")}>{busy === "schedule" ? "Refreshing…" : "Override cooldown"}</Switch>} line="Refreshes the NFL schedule and line history now, past the provider's cooldown." title="Refresh the schedule now" />
         {tools}
       </ul>
-    </OpsCard>
+    </Plate>
   </div>;
 }

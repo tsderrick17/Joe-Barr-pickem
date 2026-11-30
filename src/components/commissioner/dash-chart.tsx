@@ -203,9 +203,8 @@ export function Sparkline({ values }: { values: Array<number | null> }) {
 }
 
 /** A headline figure: what it is, the number, one line under it, and an optional trend or meter. */
-export function Tile({ label, value, sub, children, trend, tone }: { label: string; value: string; sub?: ReactNode; children?: ReactNode; trend?: ReactNode; tone?: "warn" | "bad" }) {
-  // `tone`: the gold edge turns amber or red when the figure needs a look (the working pages' tiles).
-  return <div className={`dash-tile${tone ? ` is-${tone}` : ""}`}>
+export function Tile({ label, value, sub, children, trend }: { label: string; value: string; sub?: ReactNode; children?: ReactNode; trend?: ReactNode }) {
+  return <div className="dash-tile">
     <span>{label}</span>
     {trend ? <div className="dash-tile-row"><b className={value.length > 8 ? "is-long" : ""}>{value}</b>{trend}</div> : <b className={value.length > 8 ? "is-long" : ""}>{value}</b>}
     {sub ? <small>{sub}</small> : null}

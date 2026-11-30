@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CreditUsage, EfficiencyPoint } from "@/components/commissioner/odds-types";
 import { SCORE_RETRY_MINUTES } from "@/lib/score-retry-ladder.js";
-import { OpsCard, OpsRow, StatePill } from "@/components/commissioner/ops-kit";
+import { Line, Plate, State } from "@/components/commissioner/desk-kit";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { Stepper } from "@/components/commissioner/choice-chips";
 
@@ -154,21 +154,21 @@ export default function GradingDashboard({ view = "today" }: { view?: "today" | 
   // The Health page's activity log, on the numbers pages' cards: the workers' last runs, what happened lately, and the incidents.
   if (view === "log") {
     const audit = data?.audit ?? [];
-    return <OpsCard label="Activity log" line={data ? `${data.workerRuns.length} worker runs · ${audit.length} events · ${openIncidents.length} open incident${openIncidents.length === 1 ? "" : "s"}` : loading ? "Loading…" : undefined} title="Activity log">
-      {error ? <p className="dash-error" role="alert">{error}</p> : null}
+    return <Plate label="Activity log" line={data ? `${data.workerRuns.length} worker runs · ${audit.length} events · ${openIncidents.length} open incident${openIncidents.length === 1 ? "" : "s"}` : loading ? "Loading…" : undefined} title="Activity log">
+      {error ? <p className="cd-error" role="alert">{error}</p> : null}
       {data ? <>
-        <h4 className="ops-sub">Workers</h4>
-        {data.workerRuns.length ? <ul className="ops-list">{data.workerRuns.map((run, index) => <OpsRow key={`${run.jobType}-${run.startedAt}-${index}`} right={<StatePill tone={run.status === "success" ? "ok" : run.status === "failed" ? "bad" : "warn"}>{run.status}</StatePill>} sub={`Started ${local(run.startedAt)} · ${run.completedAt ? `finished ${local(run.completedAt)}` : run.error ?? "still running"}`} title={run.jobType.replaceAll("_", " ")} tone={run.status === "failed" ? "bad" : undefined} />)}</ul> : <p className="dash-empty">No score or line-lock worker runs recorded.</p>}
-        <h4 className="ops-sub">Lately{audit.length > 3 ? <button aria-expanded={showAllAudit} className="ops-more" onClick={() => setShowAllAudit((current) => !current)} type="button">{showAllAudit ? "Show latest 3" : `Show all ${audit.length}`}</button> : null}</h4>
-        {audit.length ? <ol className="ops-list">{audit.slice(0, showAllAudit ? audit.length : 3).map((entry) => <OpsRow key={entry.id} right={<time dateTime={entry.createdAt}>{local(entry.createdAt)}</time>} sub={entry.entityType} title={entry.action.replaceAll("_", " ")} />)}</ol> : <p className="dash-empty">No recent grading events.</p>}
-        <h4 className="ops-sub">Incidents</h4>
-        <ul aria-label="Incident posture" className="ops-list">
-          {openIncidents.length ? openIncidents.map((incident) => <OpsRow key={incident.id} right={<StatePill tone="bad">{incident.severity}</StatePill>} sub={`Detected ${local(incident.detectedAt)} · last seen ${local(incident.lastSeenAt)}`} title={incident.title} tone="bad" />) : <OpsRow right={<StatePill tone="ok">Clear</StatePill>} title="No open watchdog incidents." />}
-          {resolvedIncidents.slice(0, 5).map((incident) => <OpsRow key={incident.id} right={<StatePill tone="quiet">Resolved</StatePill>} sub={`Detected ${local(incident.detectedAt)} · cleared ${local(incident.resolvedAt)}`} title={incident.title} />)}
+        <h4 className="cd-sub">Workers</h4>
+        {data.workerRuns.length ? <ul className="cd-list">{data.workerRuns.map((run, index) => <Line key={`${run.jobType}-${run.startedAt}-${index}`} right={<State tone={run.status === "success" ? "ok" : run.status === "failed" ? "bad" : "warn"}>{run.status}</State>} sub={`Started ${local(run.startedAt)} · ${run.completedAt ? `finished ${local(run.completedAt)}` : run.error ?? "still running"}`} title={run.jobType.replaceAll("_", " ")} tone={run.status === "failed" ? "bad" : undefined} />)}</ul> : <p className="cd-line-right">No score or line-lock worker runs recorded.</p>}
+        <h4 className="cd-sub">Lately{audit.length > 3 ? <button aria-expanded={showAllAudit} className="cd-more" onClick={() => setShowAllAudit((current) => !current)} type="button">{showAllAudit ? "Show latest 3" : `Show all ${audit.length}`}</button> : null}</h4>
+        {audit.length ? <ol className="cd-list">{audit.slice(0, showAllAudit ? audit.length : 3).map((entry) => <Line key={entry.id} right={<time dateTime={entry.createdAt}>{local(entry.createdAt)}</time>} sub={entry.entityType} title={entry.action.replaceAll("_", " ")} />)}</ol> : <p className="cd-line-right">No recent grading events.</p>}
+        <h4 className="cd-sub">Incidents</h4>
+        <ul aria-label="Incident posture" className="cd-list">
+          {openIncidents.length ? openIncidents.map((incident) => <Line key={incident.id} right={<State tone="bad">{incident.severity}</State>} sub={`Detected ${local(incident.detectedAt)} · last seen ${local(incident.lastSeenAt)}`} title={incident.title} tone="bad" />) : <Line right={<State tone="ok">Clear</State>} title="No open watchdog incidents." />}
+          {resolvedIncidents.slice(0, 5).map((incident) => <Line key={incident.id} right={<State tone="off">Resolved</State>} sub={`Detected ${local(incident.detectedAt)} · cleared ${local(incident.resolvedAt)}`} title={incident.title} />)}
         </ul>
-        {resolvedIncidents.length > 5 ? <p className="dash-foot">{resolvedIncidents.length} resolved incidents · the latest 5 shown</p> : null}
+        {resolvedIncidents.length > 5 ? <p className="cd-line-right">{resolvedIncidents.length} resolved incidents · the latest 5 shown</p> : null}
       </> : null}
-    </OpsCard>;
+    </Plate>;
   }
 
   return <section className="grading-desk" aria-labelledby="grading-dashboard-title">

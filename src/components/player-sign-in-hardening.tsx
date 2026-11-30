@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { OpsButton, ToolRow } from "@/components/commissioner/ops-kit";
+import { Switch, Tool } from "@/components/commissioner/desk-kit";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 
 export default function PlayerSignInHardening() {
@@ -36,10 +36,10 @@ export default function PlayerSignInHardening() {
   }
 
   return (
-    <ToolRow
-      action={<OpsButton busy={busy} disabled={Boolean(message)} onClick={() => void hardenAccounts()}>{busy ? "Hardening sign-ins…" : message ? "Sign-ins hardened" : "Harden player sign-ins"}</OpsButton>}
+    <Tool
+      action={<Switch busy={busy} disabled={Boolean(message)} onClick={() => void hardenAccounts()}>{busy ? "Hardening…" : message ? "Hardened" : "Harden sign-ins"}</Switch>}
       line="Replaces old, guessable account passwords with protected ones. Player PINs stay the same. Audited, and safe to run again."
-      note={message || error ? <span className={error ? "dash-error" : undefined}>{error || message}</span> : undefined}
+      note={message || error ? <span className={error ? "cd-error" : undefined}>{error || message}</span> : undefined}
       title="Player sign-ins"
     />
   );

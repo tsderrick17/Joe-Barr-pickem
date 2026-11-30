@@ -2,7 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useState } from "react";
-import { OpsButton, ToolRow } from "@/components/commissioner/ops-kit";
+import { Switch, Tool } from "@/components/commissioner/desk-kit";
 
 export default function SentryVerification() {
   const [message, setMessage] = useState("");
@@ -35,8 +35,8 @@ export default function SentryVerification() {
   }
 
   return (
-    <ToolRow
-      action={<OpsButton busy={sending} onClick={() => void sendTest()}>{sending ? "Sending Sentry test..." : "Send Sentry browser test"}</OpsButton>}
+    <Tool
+      action={<Switch busy={sending} onClick={() => void sendTest()}>{sending ? "Sending…" : "Send test"}</Switch>}
       line="Sends one harmless test error, to check that error alerts reach Sentry."
       note={message || undefined}
       title="Error alerts"
