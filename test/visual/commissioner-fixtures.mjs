@@ -127,6 +127,13 @@ const BOWL_EXCEPTIONS = (state) => ({
 const BOWL_LINES = (state) => ({ games: state === "attention" ? [{ id: "b1", bowlName: "Frisco Bowl", kickoffAt: "2026-12-19T18:00:00Z", lineLockAt: "2026-12-19T13:00:00Z", status: "scheduled", away: { id: "mem", name: "Memphis" }, home: { id: "tol", name: "Toledo" } }, { id: "b5", bowlName: "Quick Lane Bowl", kickoffAt: "2026-12-14T18:00:00Z", lineLockAt: "2026-12-14T13:00:00Z", status: "final", away: { id: "mia", name: "Miami (OH)" }, home: { id: "ohio", name: "Ohio" } }] : [] });
 const BOOTSTRAP = { seasonYear: 2026, seasonState: "active", regularPeriods: 18, loadedGames: 272, complete: true, lastRun: { status: "success", completed_at: T(500), error_message: null, details: { outcome: "loaded" } }, turnover: { status: "completed", completed_at: T(900), blockers: [], preserved_counts: { players: 8, seasons: 3 }, deleted_counts: { picks: 0 } } };
 
+// Game day's fix-a-game plate and its last line lock and score check (owner, 2026-11-30: Game day on the control desk).
+const GAME_EXCEPTIONS = (state) => (state === "attention"
+  ? { exceptions: [{ id: "gx1", awayTeam: "Buffalo Bills", homeTeam: "Cincinnati Bengals", week: "Week 5", kickoffAt: "2026-10-05T00:15:00Z", status: "postponed" }], recordableGames: [{ id: "gx2", awayTeam: "Green Bay Packers", homeTeam: "Tampa Bay Buccaneers", week: "Week 5", kickoffAt: "2026-10-04T19:25:00Z" }], manualFinalGames: [] }
+  : { exceptions: [], recordableGames: [], manualFinalGames: [] });
+const LAST_LOCK = { latestRun: { status: "success", started_at: T(6), completed_at: T(6), details: { checkedAt: T(6), dueGames: 5, lockedGames: 5, fallbackLocks: 0, pickEmLocks: 0, missingGames: [], providerAvailable: true, requestsRemaining: null, warnings: [] }, error_message: null } };
+const LAST_SCORES = { latestRun: { status: "success", started_at: T(0.4), completed_at: T(0.4), details: { eligibleGames: 2, providerChecked: true, finalScoresImported: 1, picksGraded: 8, picksAwaitingLine: 0, warnings: [] }, error_message: null } };
+
 /** Everything the desk calls, keyed by the endpoint's path after /api/. */
 export function commissionerApi(state) {
   return {
@@ -141,6 +148,9 @@ export function commissionerApi(state) {
     "admin/bowl-pool/exceptions": BOWL_EXCEPTIONS(state),
     "admin/bowl-pool/lines": BOWL_LINES(state),
     "admin/season-bootstrap-status": BOOTSTRAP,
+    "admin/game-exceptions": GAME_EXCEPTIONS(state),
+    "admin/lock-lines": LAST_LOCK,
+    "admin/sync-scores": LAST_SCORES,
   };
 }
 
