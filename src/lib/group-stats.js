@@ -18,7 +18,10 @@
  * best hit rate come with them (ties go to the team picked more often), and so do the five least picked (ties alphabetical) and the five with the
  * lowest hit rate (ties to the team picked more often), so the Performance panel can sort either way, highest or lowest.
  *
- * Splits: of the picks that were graded, how often the group took the favorite, the underdog or a pick'em game (a locked spread of 0: the line names the home team as its "favorite" only by the pool's PK convention, so a pick'em game is never counted as a favorite or an underdog), and the home or the road team (the Super Bowl has a designated home team, and international games are not treated as neutral), and how each did.
+ * Splits: of the picks that were graded, how often the group took the favorite or the underdog (a pick'em game, a locked spread of 0, has no
+ * favorite: the line names the home team only by the pool's PK convention, so it is left out of both), and the home team, the road team or a
+ * team in an international game (its own line, never home or away; the Super Bowl keeps its designated home team), and how each did
+ * (owner, 2026-11-30).
  */
 
 const WEEK_PICKS = 2;
@@ -67,7 +70,7 @@ function recordsFor(subset, { periodById, yearBySeason, gameById, lineByGame, te
   const pushedGames = new Set(), pickedGames = new Set();
   const bucket = () => ({ wins: 0, losses: 0 });
   const netBySeason = new Map();
-  const side = { favorite: bucket(), underdog: bucket(), pickem: bucket() }, venue = { home: bucket(), away: bucket() };
+  const side = { favorite: bucket(), underdog: bucket() }, venue = { home: bucket(), away: bucket(), international: bucket() };
   const bySeason = new Map(), byTeam = new Map(), byFaded = new Map();
   for (const pick of subset) {
     if (!isDecided(pick)) continue;
@@ -88,9 +91,11 @@ function recordsFor(subset, { periodById, yearBySeason, gameById, lineByGame, te
       if (year !== undefined) netBySeason.set(year, (netBySeason.get(year) ?? 0) + adjusted);
       if (!won && adjusted === 0) { pushPicks += 1; pushedGames.add(pick.game_id); }   // landing exactly on the number (or a tied pick'em game) is a push, graded as a loss
     }
-    const kind = line && line.locked_spread != null && Number(line.locked_spread) === 0 ? "pickem" : line?.favorite_team_id ? (pick.selected_team_id === line.favorite_team_id ? "favorite" : "underdog") : null;
+    // A pick'em game (a locked spread of 0) has no favorite: it is left out of favorites and underdogs (owner, 2026-11-30).
+    const kind = line && line.locked_spread != null && Number(line.locked_spread) === 0 ? null : line?.favorite_team_id ? (pick.selected_team_id === line.favorite_team_id ? "favorite" : "underdog") : null;
     if (kind) side[kind][won ? "wins" : "losses"] += 1;
-    if (game) venue[pick.selected_team_id === game.home_team_id ? "home" : "away"][won ? "wins" : "losses"] += 1;
+    // An international game is its own line, never home or away (owner, 2026-11-30).
+    if (game) venue[game.is_international ? "international" : pick.selected_team_id === game.home_team_id ? "home" : "away"][won ? "wins" : "losses"] += 1;
   }
   const total = wins + losses;
   const share = (bucketRecord, whole) => ({ ...withRate(bucketRecord), share: rate(bucketRecord.wins + bucketRecord.losses, whole) });
@@ -111,8 +116,8 @@ function recordsFor(subset, { periodById, yearBySeason, gameById, lineByGame, te
     mostPickedTied: tiedForMost,   // 1 when one team leads; more when teams tie for the most picks
     bySeason: [...bySeason].sort((a, b) => b[0] - a[0]).map(([year, record]) => ({ seasonYear: year, ...withRate(record), net: netBySeason.get(year) ?? 0 })),
     splits: {
-      side: { favorite: share(side.favorite, sideTotal), underdog: share(side.underdog, sideTotal), pickem: share(side.pickem, sideTotal) },
-      venue: { home: share(venue.home, venueTotal), away: share(venue.away, venueTotal) },
+      side: { favorite: share(side.favorite, sideTotal), underdog: share(side.underdog, sideTotal) },
+      venue: { home: share(venue.home, venueTotal), away: share(venue.away, venueTotal), international: share(venue.international, venueTotal) },
     },
     graded: total,
   };
