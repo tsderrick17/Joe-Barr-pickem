@@ -80,7 +80,7 @@ function WeekFace({ view, open }: { view: BoardView; open: (() => void) | null }
   const name = (team: string) => view.names[team] ?? team;
   if (view.playoff) return <PlayoffFace open={open} view={view} />;
   return (
-    <table>
+    <table className={view.columns > view.maxPicks ? "has-extra" : undefined}>
       <colgroup><col className="lab-tote-col-wins" /><col />{Array.from({ length: view.columns }, (_, index) => <col className="lab-tote-col-pick" key={index} />)}{view.showSurvivor ? <col className="lab-tote-col-surv" /> : null}</colgroup>
       <thead><tr><th scope="col">W</th><th scope="col">PLAYER</th>{Array.from({ length: view.columns }, (_, index) => <th key={index} scope="col">PICK {index + 1}</th>)}{view.showSurvivor ? <th scope="col"><span aria-hidden="true">SURV</span><span className="sr-only">Survivor</span></th> : null}</tr></thead>
       <tbody>

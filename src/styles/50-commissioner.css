@@ -574,6 +574,7 @@ select.desk-button { background-color: var(--select-bg, transparent); border-col
 .player-extra-form label > span { color: var(--gray-46); font: 700 .68rem Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
 .player-extra-count { display: flex; gap: .4rem; }
 .player-extra-count button { flex: 1; justify-content: center; min-height: 2.25rem; }
+.player-extra-count button[aria-pressed="true"] { background: var(--club-forest); border-color: var(--club-gold); color: var(--sand-93); }   /* the count chosen */
 .player-extra-given { display: grid; gap: .3rem; list-style: none; margin: 0; padding: 0; }
 .player-extra-given li { align-items: center; display: flex; gap: .7rem; justify-content: space-between; }
 .player-extra-given small { color: var(--gray-46); font: 700 .68rem Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
