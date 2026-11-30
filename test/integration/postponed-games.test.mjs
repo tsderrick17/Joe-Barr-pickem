@@ -12,7 +12,7 @@ const at = (ms) => new Date(Date.now() + ms).toISOString();
 
 async function regularWeek(admin, token, kickoffs) {
   const year = 8000 + Math.floor(Math.random() * 900);
-  const { data: season, error: seasonError } = await admin.from("seasons").insert({ year, state: "active" }).select("id").single();
+  const { data: season, error: seasonError } = await admin.from("seasons").insert({ year, state: "regular_season" }).select("id").single();
   assert.equal(seasonError, null, seasonError?.message);
   const { data: period, error: periodError } = await admin.from("scoring_periods")
     .insert({ season_id: season.id, display_name: "Week 9", period_type: "regular", max_picks: 2, status: "active", display_order: 9 }).select("id").single();
@@ -32,7 +32,8 @@ async function regularWeek(admin, token, kickoffs) {
   return { seasonId: season.id, period, teamIds, games };
 }
 
-const newPlayer = async (admin, name) => { const { data, error } = await admin.from("players").insert({ first_name: name }).select("id").single(); assert.equal(error, null, error?.message); return data.id; };
+// Inactive, so a season test running alongside that reads every active player never finds one of these mid-delete.
+const newPlayer = async (admin, name) => { const { data, error } = await admin.from("players").insert({ first_name: name, active: false }).select("id").single(); assert.equal(error, null, error?.message); return data.id; };
 const save = (admin, playerId, periodId, picks) => admin.rpc("replace_unlocked_picks", { target_player_id: playerId, target_scoring_period_id: periodId, replacement_picks: picks });
 const results = async (admin, playerId, periodId) => {
   const { data, error } = await admin.from("picks").select("game_id, result").eq("player_id", playerId).eq("scoring_period_id", periodId);
