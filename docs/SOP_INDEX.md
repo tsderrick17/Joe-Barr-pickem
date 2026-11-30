@@ -18,6 +18,7 @@ guarded recovery tools for a specific observed condition.
 | Three hours after kickoff onward | Poll eligible unfinished games and grade verified finals | Avoid repeated manual polling |
 | Daily | Recheck cron authorization, Odds access, Brevo sender, and Commissioner alert delivery configuration | Act only if the watchdog opens one drift incident |
 | Tuesday, 6:30 AM Eastern | Send the weekly recap once all results are trustworthy | Check reminder health if the recap is late |
+| Tuesday, 7:30 AM Eastern (season and Bowl Pool) | The watchdog sends the Commissioner one weekly note by email and phone: "All good", or each thing to look at (lines locked, finals, grading, recap, incidents, warnings, credits, next week) | Read it; act only on a "!" line. A "?" line could not be checked: look on Health |
 | Wednesday, 3:00 AM Eastern | Default to the next usable week after the 24-hour display minimum | Confirm the prior week remains available |
 | Wednesday | Rehearse one complete save, revision, scoring, and week-handoff cycle in isolated-test | Review only a failed workflow |
 | Daily, 09:17 UTC | Export, encrypt, restore-check, and retain a database backup | Review only a failed workflow or backup-health alert |

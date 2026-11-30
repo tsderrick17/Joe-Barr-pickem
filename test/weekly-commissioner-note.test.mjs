@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { composeWeeklyNote, noteSlot, weeklyNoteDue } from "../src/lib/weekly-commissioner-note.js";
+
+// Tuesday 2026-12-01 7:30 AM Eastern is 12:30 UTC (standard time); Tuesday 2026-10-06 7:30 AM Eastern is 11:30 UTC (daylight time).
+const at = (iso) => new Date(iso);
+
+test("the note's slot is the latest Tuesday 7:30 AM Eastern, in standard and daylight time", () => {
+  assert.equal(noteSlot(at("2026-12-01T12:30:00Z")).toISOString(), "2026-12-01T12:30:00.000Z");
+  assert.equal(noteSlot(at("2026-12-03T18:00:00Z")).toISOString(), "2026-12-01T12:30:00.000Z");   // Thursday: still this week's Tuesday
+  assert.equal(noteSlot(at("2026-12-01T12:29:00Z")).toISOString(), "2026-11-24T12:30:00.000Z");   // Tuesday 7:29: last week's
+  assert.equal(noteSlot(at("2026-10-06T11:30:00Z")).toISOString(), "2026-10-06T11:30:00.000Z");
+  assert.equal(noteSlot(at("2026-11-03T13:00:00Z")).toISOString(), "2026-11-03T12:30:00.000Z");   // the Tuesday after the clocks go back
+});
+
+test("the note is due once a week, from Tuesday 7:30 AM Eastern, for a day at most, and never in the off-season", () => {
+  const sentLastWeek = "2026-11-24T12:31:00Z";
+  assert.equal(weeklyNoteDue({ now: at("2026-12-01T12:29:00Z"), lastSentAt: sentLastWeek, active: true }), false);   // 7:29: not yet
+  assert.equal(weeklyNoteDue({ now: at("2026-12-01T12:30:00Z"), lastSentAt: sentLastWeek, active: true }), true);
+  assert.equal(weeklyNoteDue({ now: at("2026-12-01T12:35:00Z"), lastSentAt: "2026-12-01T12:30:00Z", active: true }), false);   // sent this week
+  assert.equal(weeklyNoteDue({ now: at("2026-12-02T11:00:00Z"), lastSentAt: sentLastWeek, active: true }), true);   // a late watchdog still sends Wednesday morning
+  assert.equal(weeklyNoteDue({ now: at("2026-12-03T12:00:00Z"), lastSentAt: sentLastWeek, active: true }), false);  // never last week's note on Thursday
+  assert.equal(weeklyNoteDue({ now: at("2026-12-01T12:30:00Z"), lastSentAt: null, active: true }), true);           // the very first one
+  assert.equal(weeklyNoteDue({ now: at("2026-12-01T12:30:00Z"), lastSentAt: sentLastWeek, active: false }), false); // off-season: quiet
+});
+
+const good = {
+  lines: { locked: 16, due: 16 }, games: { final: 16, kickedOff: 16 }, picks: { graded: 22, pending: 0 }, recap: { sent: true, scheduled: false },
+  incidents: { open: 0, openedThisWeek: 0, resolvedThisWeek: 0 }, warnings: 0, credits: 412, next: { name: "Week 14", games: 15, firstKickoff: "Thu, Dec 3, 8:15 PM" },
+};
+
+test("a week that ran itself says All good, with a tick on every line", () => {
+  const note = composeWeeklyNote(good);
+  assert.equal(note.verdict, "All good");
+  assert.ok(note.text.every((line) => line.startsWith("✓ ")));
+  assert.ok(note.text.includes("✓ 16 of 16 lines locked on time."));
+  assert.ok(note.text.includes("✓ The weekly recap went out."));
+  assert.ok(note.text.includes("✓ Week 14: 15 games loaded, first kickoff Thu, Dec 3, 8:15 PM."));
+});
+
+test("anything short is a thing to look at, named in the verdict and on the phone", () => {
+  const note = composeWeeklyNote({ ...good, lines: { locked: 15, due: 16 }, incidents: { open: 1, openedThisWeek: 2, resolvedThisWeek: 1 } });
+  assert.equal(note.verdict, "2 things to look at");
+  assert.ok(note.text.includes("! 15 of 16 lines locked on time."));
+  assert.ok(note.text.includes("! 1 incident still open."));
+  assert.match(note.pushBody, /15 of 16 lines/);
+  assert.match(note.pushBody, /1 incident still open/);
+});
+
+test("a part that could not be read is never called fine", () => {
+  const note = composeWeeklyNote({ ...good, recap: null, credits: null });
+  assert.equal(note.verdict, "Mostly good: 2 parts could not be checked");
+  assert.ok(note.text.includes("? The weekly recap could not be checked."));
+  assert.ok(note.text.includes("? Odds credits left could not be read."));
+  assert.ok(!note.text.some((line) => line.startsWith("✓") && /recap|credits/.test(line)));
+});
+
+test("a quiet week with no games says so rather than counting zeros as problems", () => {
+  const note = composeWeeklyNote({ ...good, lines: { locked: 0, due: 0 }, games: { final: 0, kickedOff: 0 }, picks: { graded: 0, pending: 0 }, recap: { sent: false, scheduled: false } });
+  assert.equal(note.verdict, "All good");
+  assert.ok(note.text.includes("✓ No games were played this week."));
+});
