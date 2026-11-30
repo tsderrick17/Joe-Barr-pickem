@@ -67,8 +67,12 @@ export async function checkNflDisruptions(now = new Date()) {
         acted.push(`${matchup} rescheduled`);
         await tell({ key: `autopilot-rescheduled-${game.id}`, title: `${matchup} is rescheduled`, detail: `ESPN has it at ${new Date(decision.kickoffAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} Eastern, in the same pool week. Its picks stand, it can be picked until the new kickoff, and its line locks afresh on the new game day.` });
       } else if (decision.type === "moved") {
-        // Moving a game into a later week is the next step of the autopilot; until then the Commissioner is told, once.
-        await noteOperationalWarning("schedule_refresh", "A postponed game was rescheduled into a later week.", { game: matchup, kickoffAt: decision.kickoffAt });
+        // Rescheduled into a later pool week: the game moves there (owner, 2026-11-29), its old week's picks void, pickable in the new week.
+        const { data: moved, error: moveError } = await supabaseAdmin.rpc("move_postponed_game_to_week", { target_game_id: game.id, new_kickoff_at: decision.kickoffAt, new_line_lock_at: lineLockFor(decision.kickoffAt) });
+        if (moveError) throw new Error(moveError.message);
+        acted.push(`${matchup} moved`);
+        const { data: week } = await supabaseAdmin.from("scoring_periods").select("display_name").eq("id", moved?.[0]?.to_period_id ?? "").maybeSingle();
+        await tell({ key: `autopilot-moved-${game.id}`, title: `${matchup} moved to ${week?.display_name ?? "a later week"}`, detail: `ESPN has it at ${new Date(decision.kickoffAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} Eastern. The picks left on it in its old week are void (not losses), and it can be picked in ${week?.display_name ?? "its new week"} under the usual locks. Undo the move on Game day while nobody has picked it there yet.` });
       }
     } catch (reason) {
       await noteOperationalWarning("schedule_refresh", "ESPN's word on a postponed or cancelled game could not be applied.", { game: matchup, reason: reason instanceof Error ? reason.message : String(reason) });

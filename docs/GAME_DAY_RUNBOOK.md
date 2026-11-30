@@ -56,7 +56,11 @@ and use the [SOP index](SOP_INDEX.md); for guarded recovery steps, use the
     reschedules it inside the same pool week it is put back on the schedule
     (picks stand, a fresh line locks on the new game day, anyone may pick it
     until its new kickoff). If it is still postponed when the week hands off,
-    its picks are void (not losses) and the week does not wait for it.
+    its picks are void (not losses) and the week does not wait for it. If
+    ESPN reschedules it into a later week, it moves there: the picks left on
+    it in its old week are void, and it can be picked in its new week. You
+    are told at once; Game exceptions has **Undo move** until someone picks
+    it in the new week.
   - **Cancelled / no contest:** affected selections are void, not losses;
     Survivor does not advance; the week does not wait for it.
 - **Moved kickoff:** allow canonical schedule reconciliation to apply an

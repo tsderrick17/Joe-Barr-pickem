@@ -128,8 +128,14 @@ export async function GET(request: NextRequest) {
     return described ? [described] : [];
   });
 
+  // A postponed game the autopilot moved into a later week, still to kick off there: listed so the move can be undone.
+  const { data: moves } = await supabaseAdmin.from("audit_logs").select("entity_id").eq("action", "game_moved_to_week")
+    .gte("created_at", new Date(Date.now() - 21 * 24 * 60 * 60 * 1000).toISOString());
+  const movedIds = new Set((moves ?? []).map((move) => move.entity_id));
+  const moved = recordableGames.filter((game) => movedIds.has(game.id) && new Date(game.kickoffAt).getTime() > Date.now()).map((game) => ({ ...game, status: "moved" }));
+
   const handFinalCutoff = Date.now() - PROVIDER_SCORE_WINDOW_MS;
   const manualFinalGames = recordableGames.filter((game) => new Date(game.kickoffAt).getTime() <= handFinalCutoff);
 
-  return NextResponse.json({ exceptions, recordableGames, manualFinalGames });
+  return NextResponse.json({ exceptions: [...exceptions, ...moved], recordableGames, manualFinalGames });
 }

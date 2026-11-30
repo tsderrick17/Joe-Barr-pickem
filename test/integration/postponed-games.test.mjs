@@ -136,3 +136,48 @@ test("a week hands off past a game still postponed: its picks are voided, never 
     if (setup) await admin.from("teams").delete().in("id", setup.teamIds);
   }
 });
+
+test("a postponed game rescheduled into a later week moves there: its old week's picks void, and undo moves it back with them pending", { skip }, async () => {
+  const { admin } = createIsolatedClients(config);
+  const token = testToken();
+  let setup, playerId;
+  try {
+    setup = await regularWeek(admin, token, [at(-30 * 60 * 1000)]);
+    const { period, games: [game], seasonId } = setup;
+    playerId = await newPlayer(admin, `Mover ${token}`);
+    // The pick went in before kickoff; the game kicked off and was postponed.
+    assert.equal((await admin.from("games").update({ kickoff_at: at(2 * HOUR), line_lock_at: at(2 * HOUR) }).eq("id", game.id)).error, null);
+    assert.equal((await save(admin, playerId, period.id, [{ game_id: game.id, selected_team_id: game.away }])).error, null);
+    assert.equal((await admin.from("games").update({ kickoff_at: at(-30 * 60 * 1000), line_lock_at: at(-30 * 60 * 1000) }).eq("id", game.id)).error, null);
+    assert.equal((await admin.rpc("record_game_disruption", { target_game_id: game.id, disruption_status: "postponed" })).error, null);
+
+    // The next pool week, with a game of its own.
+    const nextWeekKickoff = at(7 * 24 * HOUR);
+    const { data: later, error: laterError } = await admin.from("scoring_periods")
+      .insert({ season_id: seasonId, display_name: "Week 10", period_type: "regular", max_picks: 2, status: "upcoming", display_order: 10 }).select("id").single();
+    assert.equal(laterError, null, laterError?.message);
+    const { error: otherError } = await admin.from("games").insert({ external_game_id: `${token}-next`, scoring_period_id: later.id, away_team_id: game.home, home_team_id: game.away, kickoff_at: nextWeekKickoff, line_lock_at: nextWeekKickoff });
+    assert.equal(otherError, null, otherError?.message);
+
+    const movedKickoff = new Date(Date.parse(nextWeekKickoff) + 60 * 1000).toISOString();
+    const moved = await admin.rpc("move_postponed_game_to_week", { target_game_id: game.id, new_kickoff_at: movedKickoff, new_line_lock_at: nextWeekKickoff });
+    assert.equal(moved.error, null, moved.error?.message);
+    assert.deepEqual({ from: moved.data[0].from_period_id, to: moved.data[0].to_period_id, voided: moved.data[0].ats_voided }, { from: period.id, to: later.id, voided: 1 });
+    const { data: row } = await admin.from("games").select("scoring_period_id, status").eq("id", game.id).single();
+    assert.deepEqual(row, { scoring_period_id: later.id, status: "scheduled" });
+    assert.deepEqual(await results(admin, playerId, period.id), { [game.id]: "void" });
+    // Nobody else may move a game between weeks.
+    assert.match((await admin.from("games").update({ scoring_period_id: period.id }).eq("id", game.id)).error?.message ?? "", /cannot be moved|permanently pinned/);
+
+    const undone = await admin.rpc("undo_game_move", { target_game_id: game.id });
+    assert.equal(undone.error, null, undone.error?.message);
+    assert.deepEqual(undone.data[0], { ats_restored: 1, survivor_restored: 0 });
+    const { data: back } = await admin.from("games").select("scoring_period_id, status").eq("id", game.id).single();
+    assert.deepEqual(back, { scoring_period_id: period.id, status: "postponed" });
+    assert.deepEqual(await results(admin, playerId, period.id), { [game.id]: "pending" });
+  } finally {
+    if (setup) await admin.from("seasons").delete().eq("id", setup.seasonId);
+    if (playerId) await admin.from("players").delete().eq("id", playerId);
+    if (setup) await admin.from("teams").delete().in("id", setup.teamIds);
+  }
+});
