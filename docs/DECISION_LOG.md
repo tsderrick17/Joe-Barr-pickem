@@ -31,6 +31,7 @@ Owner (2026-11-30): the 6 Wk scroll bar, and scrolling the chart in general, did
 - A quick flick carries on the way it was thrown, then rests on a week. A drag held still before letting go just settles where it is. The bar's thumb settles without a throw.
 - The bar and its thumb take a press a little above or below them (a finger-sized grip); they look the same.
 - Reduced motion still jumps straight to the week.
+- On the chalkboard the graph grows upward into the gap under the All / 6 Wk line (about 11px more chart; owner, 2026-11-30).
 
 ## 2026-11-26 - Pool stats: Most faded teams
 
