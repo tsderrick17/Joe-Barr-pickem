@@ -1,18 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { SPOKES, spokeIndexForPath } from "@/lib/commissioner-wheel.js";
-import { haptic } from "@/lib/haptics-client";
-import { HapticTap } from "@/components/haptic-tap";
 import { CommissionerStatusProvider, useCommissionerStatus } from "@/components/commissioner/commissioner-status";
-import { Medallion, Sheet, type SpokeState } from "@/components/commissioner/wheel-parts";
-import { WheelIcon } from "@/components/commissioner/wheel-icons";
+import { Medallion, type SpokeState } from "@/components/commissioner/wheel-parts";
 import CommissionerDial from "@/components/commissioner/commissioner-dial";
 
-const GameDayPlaybook = dynamic(() => import("@/components/game-day-playbook"));
-const CommissionerHandbook = dynamic(() => import("@/components/commissioner-handbook"));
 
 /** The page's title: its medallion, its name with the felt underline, and one line on what it holds. Focus lands here on arrival. */
 function PageHead({ index }: { index: number }) {
@@ -36,7 +30,6 @@ function PageHead({ index }: { index: number }) {
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const index = spokeIndexForPath(pathname);
-  const [handbookOpen, setHandbookOpen] = useState(false);
   const { map, failed } = useCommissionerStatus();
 
   useEffect(() => { if (index < 0) document.title = "Commissioner"; }, [index]);
@@ -45,10 +38,6 @@ function Shell({ children }: { children: ReactNode }) {
     <header className="cw-top">
       <div className="cw-top-in">
         <div><small>Commissioner</small><b>Operations</b></div>
-        <button className="cw-handbook" onClick={() => { haptic("tick"); setHandbookOpen(true); }} type="button">
-          <WheelIcon name="book" />Handbook
-          <HapticTap />
-        </button>
       </div>
     </header>
     <main className="cw-main">
@@ -56,17 +45,12 @@ function Shell({ children }: { children: ReactNode }) {
       {children}
     </main>
     {index >= 0 ? <CommissionerDial current={index} /> : null}
-    <Sheet onClose={() => setHandbookOpen(false)} open={handbookOpen} title="Handbook">
-      <div className="cw-handbook-body">
-        <GameDayPlaybook />
-        <CommissionerHandbook />
-      </div>
-    </Sheet>
   </div>;
 }
 
 /**
- * Every Commissioner page sits inside this: the bar with the Handbook, the page's title, and the dial along the bottom.
+ * Every Commissioner page sits inside this: the bar, the page's title, and the dial along the bottom. (The Handbook is retired: the pool's
+ * constitution is the clubhouse's rule book now, owner 2026-11-29.)
  */
 export default function CommissionerShell({ children }: { children: ReactNode }) {
   return <CommissionerStatusProvider><Shell>{children}</Shell></CommissionerStatusProvider>;

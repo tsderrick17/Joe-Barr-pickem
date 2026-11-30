@@ -560,9 +560,6 @@
 .lab-rules-article ol { counter-reset: clause; display: grid; gap: 6px; list-style: none; margin: 0; padding-left: 0; }
 .lab-rules-article li { counter-increment: clause; display: grid; font-size: .95rem; gap: .45rem; grid-template-columns: 1.7rem minmax(0, 1fr); line-height: 1.45; }
 .lab-rules-article li::before { color: var(--club-gold-dk); content: "(" counter(clause, lower-alpha) ")"; font-weight: 700; white-space: nowrap; }
-.clauses-lettered { counter-reset: clause; list-style: none; padding-left: 0; }
-.clauses-lettered li { counter-increment: clause; display: grid; gap: .45rem; grid-template-columns: 1.7rem minmax(0, 1fr); }
-.clauses-lettered li::before { content: "(" counter(clause, lower-alpha) ")"; font-weight: 700; white-space: nowrap; }
 /* Under the Big Board's title: where you are, and one tap to the Survivor table. */
 .lab-tote-links { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin: 0 auto 8px; max-width: 20rem; }
 .lab-tote-links > * { align-items: center; justify-content: center; text-align: center; border: 1px solid rgba(201, 164, 95, .55); border-radius: 999px; display: inline-flex; font: inherit; font-size: .85rem; font-weight: 800; gap: 6px; min-height: 44px; padding: 0 16px; }

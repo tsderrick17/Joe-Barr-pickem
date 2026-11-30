@@ -734,3 +734,8 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 
 - The red LIVE dot on a lines-board card sits centred on the day and time beside it (it sat high). Still high on the owner's iPhone, whose Courier measures differently, so the dot no longer leans on the font's baseline: the kickoff text's box is trimmed to its capitals (`text-box: trim-both cap alphabetic`) and the dot is centred on that box, the same on any phone.
 - On the standings board a tie's T is set a touch larger, so it stands as tall as the place number beside it (a Courier capital is shorter than its figures, so "T7" looked uneven; owner, iPhone).
+
+### 2026-11-29 — The Commissioner's Handbook is retired
+
+- The owner: the constitution is published in the clubhouse now, so the Handbook goes. The Handbook button and its sheet leave every Commissioner page, along with the game-day playbook and the old runbook notes inside it. The constitution's text moves to `src/lib/pool-constitution.ts`, which the clubhouse's rule book reads, unchanged.
+- The player sign-in rotation that the docs pointed to under the Handbook has lived on Health (Player sign-ins) all along; the docs now say so.

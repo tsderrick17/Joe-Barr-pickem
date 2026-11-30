@@ -15,9 +15,6 @@
 .cw-top-in { align-items: center; display: flex; gap: 12px; justify-content: space-between; margin: 0 auto; max-width: 980px; padding: 12px 16px; }
 .cw-top small { color: var(--cw-gold); display: block; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
 .cw-top b { font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
-.cw-handbook { align-items: center; border: 1px solid rgba(201, 164, 95, .6); border-radius: 999px; color: var(--cw-gold-lt); cursor: pointer; display: flex; font-size: 13px; font-weight: 600; gap: 6px; min-height: 44px; padding: 0 14px; position: relative; transition: scale .12s ease-out; }
-.cw-handbook svg { height: 16px; width: 16px; }
-.cw-handbook:active { scale: .95; }
 .cw-main { margin: 0 auto; max-width: 980px; padding: 16px 16px 40px; }
 .cw-shell.has-dial .cw-main { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
 
@@ -123,7 +120,6 @@
 .cw-needs-words small { color: var(--club-muted); display: block; font-size: 12px; }
 .cw-go { background: var(--cw-green); border-radius: 10px; color: var(--cw-cream); font-size: 14px; font-weight: 700; min-height: 44px; display: grid; padding: 0 16px; place-items: center; white-space: nowrap; }
 .cw-clear { color: var(--club-muted); margin: 0 0 6px; }
-.cw-handbook-body > * + * { margin-top: 16px; }
 
 /* Page title */
 .cw-page-head { align-items: center; display: flex; gap: 14px; margin: 6px 0 18px; }
@@ -198,7 +194,7 @@
 
 /* People who turn motion off get none */
 @media (prefers-reduced-motion: reduce) {
-  .cw-spoke, .cw-halo.is-warn, .cw-halo.is-bad, .cw-spoke.is-chosen .cw-med, .cw-sheet[open], .cw-med, .cw-handbook, .cw-hub, .cw-dial-track { animation: none; transition: none; }
+  .cw-spoke, .cw-halo.is-warn, .cw-halo.is-bad, .cw-spoke.is-chosen .cw-med, .cw-sheet[open], .cw-med, .cw-hub, .cw-dial-track { animation: none; transition: none; }
   .cw-ripple { display: none; }
 }
 
