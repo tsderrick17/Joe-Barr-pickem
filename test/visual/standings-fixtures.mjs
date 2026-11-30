@@ -96,6 +96,8 @@ const base = {
 export const SCENARIOS = {
   // The viewer is still in Survivor: the ticket has its Survivor section.
   "regular-in": { ...base, rows: rows({ maxPicks: 2 }), survivorRows: survivorRows({ viewerOutWeek: null }) },
+  // The Commissioner gave you (Tyler) and Gary an extra pick this week: you have made yours, Gary has not. The Pad grows a third column.
+  "regular-extra-pick": { ...base, extraPicks: { p2: 1, p0: 1 }, rows: rows({ maxPicks: 2 }).map((row) => (row.id === "p2" ? { ...row, picks: [...row.picks, pick(9, { reveal: true, result: "" })] } : row)), survivorRows: survivorRows({ viewerOutWeek: null }) },
   // The viewer was eliminated in week 2: the ticket is one column.
   "regular-out": { ...base, rows: rows({ maxPicks: 2 }), survivorRows: survivorRows({ viewerOutWeek: 2 }) },
   // Both tables hide their eliminated rows and the Bowl Card is open.

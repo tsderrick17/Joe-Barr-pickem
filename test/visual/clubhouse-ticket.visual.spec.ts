@@ -563,3 +563,39 @@ test("the ticket's week bubble sits exactly where the Big Board's does, the same
   const onBoard = await page.getByRole("dialog", { name: "The Big Board" }).locator(".lab-tote-week:not(.lab-tote-year)").evaluate(look);
   expect(onTicket).toEqual(onBoard);
 });
+
+test("an extra pick gives the ticket a third place: it is never owed, three picks send, and a fourth asks which to replace", async ({ page }) => {
+  await openClubhouse(page, { scenarios: ["upcoming-unpicked"], at: "/clubhouse#slate", homeExtra: { extraPicks: { p2: 1 } } });
+  const form = page.getByRole("dialog", { name: "Your ticket" });
+  await expect(form).toBeVisible({ timeout: 30_000 });
+  await expect(form.getByRole("list", { name: "Your picks" })).toContainText("P3");
+  await expect(form.getByRole("button", { name: /Pick’em: pick up to 3 vs. the spread/ })).toBeVisible();
+  const games = form.locator("ol > li");
+  const team = (game: number) => games.nth(game).locator(".lab-board-cell").first();
+  await team(0).click();
+  await team(1).click();
+  // The second pick (the week's own two) moves the ticket on to Survivor; the third pick is the extra, made back on Pick’em.
+  const back = form.getByRole("group", { name: "What to pick" }).getByRole("button", { name: /Pick’em/ });
+  if (await back.count()) await back.click();
+  await team(2).click();
+  await expect(form.locator(".lab-ticket-swap")).toHaveCount(0);   // room for the third
+  await expect(form.locator(".lab-savebar")).toContainText("3 changes");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page).toHaveScreenshot("clubhouse-ticket-extra-pick-phone-390.png", { maxDiffPixels: 60 });
+  await team(3).click();
+  await expect(form.locator(".lab-ticket-swap")).toContainText("Replace which one");   // full at three
+  await form.locator(".lab-ticket-swap-choices button").first().click();
+  await form.getByRole("button", { name: /Submit picks/ }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  const body = sent[0] as { selections: Array<{ gameId: string; teamId: string }> };
+  expect(body.selections).toHaveLength(3);
+});
+
+test("without an extra pick the ticket stops at two", async ({ page }) => {
+  await openClubhouse(page, { scenarios: ["upcoming-unpicked"], at: "/clubhouse#slate" });
+  const form = page.getByRole("dialog", { name: "Your ticket" });
+  await expect(form).toBeVisible({ timeout: 30_000 });
+  await expect(form.getByRole("list", { name: "Your picks" })).not.toContainText("P3");
+  await expect(form.getByRole("button", { name: /Pick’em: pick 2 vs. the spread/ })).toBeVisible();
+});

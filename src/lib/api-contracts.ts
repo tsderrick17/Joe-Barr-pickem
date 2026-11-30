@@ -46,6 +46,8 @@ export type SlateResponse = {
   serverTime: string;
   games: SlateGame[];
   myPicks: Array<{ gameId: string; teamId: string }>;
+  /** Extra picks the Commissioner gave the viewer for this week, on top of the week's limit (optional to use). */
+  extraPicks?: number;
   pickem: { playoffEliminated: boolean; forfeit?: { available: boolean; forfeited: boolean } };
   survivor: {
     available: boolean;
@@ -106,6 +108,8 @@ export type StandingsResponse = {
   week: string;
   weekStatus: "upcoming" | "active" | "complete";
   maxPicks: number;
+  /** Extra picks the Commissioner gave players for this week (player id -> how many; only players who have some). Optional on top of `maxPicks`. */
+  extraPicks?: Record<string, number>;
   /** The holiday skin the Pick'em Pad wears this week (see src/lib/pad-skin.js), or null for the usual pad. */
   padSkin?: "halloween" | "thanksgiving" | "christmas" | null;
   nextRevealAt: string | null;

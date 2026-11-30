@@ -46,6 +46,13 @@ rule, preserve user data, and update stale documentation in the same change.
   game's picks open again; they may stay or move to an unstarted game).
   Other players' picks remain private until kickoff; a player can always see
   their own pick.
+- A week's pick limit is `scoring_periods.max_picks` for everyone. The one way
+  to raise it (owner, 2026-11-29) is the Commissioner's audited extra picks:
+  1 to 3 more for one player in one regular-season week (`pick_allowances`,
+  `grant_extra_picks` / `remove_extra_picks`; `pick_limit_for` is what
+  `validate_pick` asks). Extras are optional: nothing is owed for them
+  (reminders, picks-to-make and the ticket's due count read `max_picks`), and
+  they are picks like any other (locked at kickoff, graded, counted in wins).
 - Scores and grades are saved atomically from verified finals. ATS pushes are
   losses. Survivor uses straight-up results, and a tie is a loss.
 - During the playoffs, players may submit the entire round. Eligibility is

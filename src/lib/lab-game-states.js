@@ -20,13 +20,13 @@ const slat = (team, line, result = null, hidden = false) => ({ hidden, team: hid
 /** A regular week's view, with what differs in each state. */
 function regular({ status = "", games, rows, mine, survivor = { playing: true, out: false, outWeek: null, left: 6, teams: {} }, canPick = true }) {
   return {
-    week: "WEEK 12", status, maxPicks: 2, canPick, weekId: "w12", weeks: [{ id: "w11", name: "Week 11", status: "complete" }, { id: "w12", name: "Week 12", status: "active" }], poolAction: false,
+    week: "WEEK 12", status, maxPicks: 2, pickLimit: 2, columns: 2, canPick, weekId: "w12", weeks: [{ id: "w11", name: "Week 11", status: "complete" }, { id: "w12", name: "Week 12", status: "active" }], poolAction: false,
     games, names: NAMES, rows, showSurvivor: survivor.playing, championId: null, champion: null, mine, survivor, ids: {}, playoff: null,
   };
 }
 
-const you = (wins, slats, survivor) => ({ id: "you", name: "Tyler", wins, you: true, slats, survivor });
-const other = (id, name, wins, slats, survivor, extra = {}) => ({ id, name, wins, you: false, slats, survivor, ...extra });
+const you = (wins, slats, survivor) => ({ id: "you", name: "Tyler", wins, you: true, slats, slots: slats.length, survivor });
+const other = (id, name, wins, slats, survivor, extra = {}) => ({ id, name, wins, you: false, slats, slots: slats.length, survivor, ...extra });
 const hiddenBoth = [slat(null, null, null, true), slat(null, null, null, true)];
 
 const SUN = game("g1", "SUN 1:00", false, "BUF", "KC", "+2.5", "-2.5");
@@ -44,7 +44,7 @@ function playoff({ kicked, race, rows, mine }) {
     game("p4", "SUN 4:30", false, "MIA", "NYJ", "-1.5", "+1.5"),
   ];
   return {
-    week: "WILD CARD", status: "", maxPicks: 4, canPick: !race.you.forfeited && !race.you.out, weekId: "p", weeks: [{ id: "p", name: "Wild Card", status: "active" }], poolAction: false,
+    week: "WILD CARD", status: "", maxPicks: 4, pickLimit: 4, columns: 4, canPick: !race.you.forfeited && !race.you.out, weekId: "p", weeks: [{ id: "p", name: "Wild Card", status: "active" }], poolAction: false,
     games, names: NAMES, rows, showSurvivor: false, championId: null, champion: null, mine,
     survivor: { playing: false, out: false, outWeek: null, left: 0, teams: {} }, ids: {}, playoff: race,
   };
