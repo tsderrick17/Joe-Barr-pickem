@@ -166,7 +166,10 @@ function playerWeeks({ periodById, yearBySeason, periods, picks, settledPeriodId
         continue;   // an unsettled pick, or a week in play without both of this player's picks graded, leaves the week out of the counted weeks
       }
       const weekWins = own.filter((pick) => pick.result === "win").length;   // a pick not made is a loss, so losses are whatever is left of the two
-      const week = { seasonYear: yearBySeason.get(seasonId), week: period.display_order, wins: Math.min(WEEK_PICKS, weekWins) };
+      // A third pick (an extra the Commissioner gave) is one more chance to win, not a way to pad a 2-0: with more than two picks the week is a
+      // sweep only when every pick won, and a donut only when none did.
+      const wins = own.length > WEEK_PICKS ? (weekWins === own.length ? WEEK_PICKS : weekWins === 0 ? 0 : 1) : Math.min(WEEK_PICKS, weekWins);
+      const week = { seasonYear: yearBySeason.get(seasonId), week: period.display_order, wins };
       weeksByPlayer.set(playerId, [...(weeksByPlayer.get(playerId) ?? []), week]);
       histogram[week.wins === 0 ? "donut" : week.wins === 1 ? "split" : "sweep"] += 1;
     }

@@ -408,3 +408,20 @@ test("the first win of a week still being played extends the shutout-free streak
   const fresh = weeklyStreaks({ seasons: one, periods: [wk(1, "active")], picks: [{ id: "x", player_id: "zac", game_id: "g", scoring_period_id: "w1", selected_team_id: "t", result: "win" }] }).get("zac");
   assert.deepEqual([fresh.noDonut.current, fresh.sweeps.total], [1, 0]);
 });
+
+test("a week with an extra pick (three picks) is a sweep only when every pick won, never a padded 2-0", () => {
+  const seasons3 = [{ id: "x26", year: 2026 }];
+  const periods3 = [week("x26", 1), week("x26", 2), week("x26", 3)];
+  const games3 = [], lines3 = [], picks3 = [];
+  const add = (periodId, playerId, results) => results.forEach((result) => {
+    const id = `x${games3.length}`;
+    games3.push({ id, home_team_id: "fav", away_team_id: "dog", home_score: 27, away_score: 20, is_neutral_site: false });
+    lines3.push({ game_id: id, favorite_team_id: "fav", locked_spread: 3 });
+    picks3.push({ id: `xp${picks3.length}`, player_id: playerId, game_id: id, scoring_period_id: periodId, selected_team_id: result === "win" ? "fav" : "dog", result });
+  });
+  add("x26-w1", "ann", ["win", "win", "win"]);    // 3-0: a sweep
+  add("x26-w2", "ann", ["win", "win", "loss"]);   // 2-1: a split, not a sweep
+  add("x26-w3", "ann", ["loss", "loss", "loss"]); // 0-3: a donut
+  const result = buildGroupStats({ players, seasons: seasons3, periods: periods3, games: games3, lines: lines3, picks: picks3 });
+  assert.deepEqual(result.weeks, { total: 3, donut: 1, split: 1, sweep: 1 });
+});

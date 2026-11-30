@@ -650,6 +650,20 @@ may enrich spreads but cannot override canonical schedule assignments.
   week of the same season that holds that date, its old line is released, and it can be picked there under the usual locks. Game day →
   Game exceptions lists it as "Moved here by the autopilot" with Undo move (`undo_game_move`), allowed while nobody has picked it in the
   new week, it has not kicked off and its old week is still open.
+- **Extra picks** (owner, 2026-11-29: the way to make something right, e.g. a player whose Monday-night game was abandoned is let pick three the
+  following week). A week's limit is `scoring_periods.max_picks` for everyone; a row in `pick_allowances` (unique per player and week, 1 to 3,
+  with a required reason of up to 200 characters) raises it for that one player in that one regular-season week. Only the service role touches the
+  table. `grant_extra_picks` (an active player, a regular week that is not complete, a count that does not go below picks already made) and
+  `remove_extra_picks` (refused once the player has gone past the week's own limit, so the extras stand once used) are atomic and audited
+  (`extra_picks_granted`, `extra_picks_removed`, with the reason). `pick_limit_for(player, week)` is the one thing that finally refuses a pick
+  over the limit (`validate_pick`); `/api/picks` asks for the extras only when a ticket is over the plain limit. The extras are optional: reminders,
+  picks-to-make, the ticket's due count and "FILLED" all read `max_picks`, and the room's ticket shows no empty place for them. The Commissioner
+  gives and takes them back on the Players page (a player's card → Extra picks; `/api/admin/extra-picks`). Players see them on the Big Board
+  (a Pick 3 column appears for the whole week only while someone has an extra, with a place only for those who have one; the bar reads "1 EXTRA
+  PICK"), on the clubhouse ticket (a third lamp and place, "Pick up to 3"), on the classic Slate (a line under the instructions, three chips), on the
+  Pick'em Pad (a third column) and on My Ticket (a third line once made). `/api/home` sends `extraPicks` (player id → count, this week, never a
+  playoff round); `/api/board` sends the viewer's own `extraPicks`. Weekly records: with more than two picks a week is a sweep only when every
+  pick won (and a donut only when none did). The integrity rehearsal counts a player's extras in their limit. Extras are for regular weeks only.
 - A verified score correction uses the audited atomic correction function. It
   preserves void rows, regrades affected picks, and records league impact. It
   has no Commissioner screen (owner decision 2026-11-01: rare enough to run by

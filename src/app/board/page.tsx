@@ -47,7 +47,7 @@ export default function BoardPage() {
   // last saved, which load is current, and the save in flight. The clock ticks on its own.
   const [state, dispatch] = useReducer(slateReducer, initialSlateState);
   const {
-    weeks, week, nextWeekAvailableAt, games, showActionOnly, howItWorks, seasonOver, playoffEliminated, forfeitAvailable, forfeited, survivorUsedTeamIds, survivorAvailable,
+    weeks, week, nextWeekAvailableAt, games, showActionOnly, howItWorks, seasonOver, playoffEliminated, forfeitAvailable, forfeited, extraPicks, survivorUsedTeamIds, survivorAvailable,
     survivorChipsVisible, survivorOnReceipt, survivorStatus, clockSynchronized, isLoading, errorMessage, isSubmitting,
   } = state;
   const { draftPicks: selectedPicks, draftSurvivor: survivorPick, savedPicks, savedSurvivor: savedSurvivorPick, warning: selectionWarning, feedback: selectionFeedback } = state;
@@ -306,7 +306,9 @@ export default function BoardPage() {
     return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
   }, [hasUnsavedChanges]);
 
-  const selectionLimit = week?.max_picks ?? 2;
+  // The week's limit is what a ticket owes; the most it may hold also counts any extra picks the Commissioner gave this player.
+  const requiredPicks = week?.max_picks ?? 2;
+  const selectionLimit = requiredPicks + extraPicks;
 
   const isReadOnly = week?.status === "complete" || playoffEliminated || forfeited || seasonOver;
   // The off-season, and a player out of the playoff race, get a quiet page with no receipt; only a player who is out also gets a banner.
@@ -610,6 +612,7 @@ export default function BoardPage() {
           pickemHasUnsavedChanges={pickemHasUnsavedChanges}
           selectedPickCount={selectedPicks.length}
           selectedTeams={selectedTeams}
+          requiredPicks={requiredPicks}
           selectionLimit={selectionLimit}
           selectionWarning={selectionWarning}
           swapPrompt={pendingSwap ? {
@@ -637,7 +640,8 @@ export default function BoardPage() {
             howItWorks={howItWorks}
             onChooseWeek={chooseWeek}
             onToggleDisplay={toggleDisplay}
-            pickLimit={selectionLimit}
+            extraPicks={extraPicks}
+            pickLimit={requiredPicks}
             readOnly={seasonClosedForViewer}
             survivorHelp={survivorHelp}
             week={week}

@@ -31,6 +31,8 @@ export type SlateState = {
   playoffEliminated: boolean;
   forfeitAvailable: boolean;
   forfeited: boolean;
+  /** Extra picks the Commissioner gave this player for this week, on top of the week's limit (optional to use). */
+  extraPicks: number;
   survivorUsedTeamIds: string[];
   survivorAvailable: boolean;
   survivorChipsVisible: boolean;
@@ -55,7 +57,7 @@ export type SlateState = {
 };
 
 export const initialSlateState: SlateState = {
-  weeks: [], week: null, nextWeekAvailableAt: null, games: [], showActionOnly: false, howItWorks: null, seasonOver: false, playoffEliminated: false, forfeitAvailable: false, forfeited: false,
+  weeks: [], week: null, nextWeekAvailableAt: null, games: [], showActionOnly: false, howItWorks: null, seasonOver: false, playoffEliminated: false, forfeitAvailable: false, forfeited: false, extraPicks: 0,
   survivorUsedTeamIds: [], survivorAvailable: true, survivorChipsVisible: true, survivorOnReceipt: true, survivorStatus: "active", clockSynchronized: false,
   draftPicks: [], draftSurvivor: null, savedPicks: [], savedSurvivor: null,
   latestLoadId: 0, isLoading: true, errorMessage: "",
@@ -94,6 +96,7 @@ function fromBoard(state: SlateState, data: BoardResponse): SlateState {
     playoffEliminated: data.pickem.playoffEliminated,
     forfeitAvailable: Boolean(data.pickem.forfeit?.available),
     forfeited: Boolean(data.pickem.forfeit?.forfeited),
+    extraPicks: data.extraPicks ?? 0,
     draftPicks: data.myPicks,
     savedPicks: data.myPicks,
     draftSurvivor: pick,
@@ -110,7 +113,7 @@ function fromBoard(state: SlateState, data: BoardResponse): SlateState {
 export function slateReducer(state: SlateState, action: SlateAction): SlateState {
   switch (action.type) {
     case "load-started":
-      return { ...state, latestLoadId: action.loadId, week: action.week, isLoading: true, errorMessage: "", warning: "", playoffEliminated: false, forfeitAvailable: false, forfeited: false, clockSynchronized: false };
+      return { ...state, latestLoadId: action.loadId, week: action.week, isLoading: true, errorMessage: "", warning: "", playoffEliminated: false, forfeitAvailable: false, forfeited: false, extraPicks: 0, clockSynchronized: false };
     case "bootstrap-loaded":
       return { ...fromBoard({ ...state, latestLoadId: action.loadId }, action.board), weeks: action.weeks, nextWeekAvailableAt: action.nextWeekAvailableAt, week: action.week };
     case "board-loaded":
