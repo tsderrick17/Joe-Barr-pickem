@@ -133,14 +133,22 @@ test("once every pick is in and its game has kicked off, there is nothing to cha
 });
 
 test("another week's board is read from the Slate: a player's picks are the ones named under each team, their wins are that week's, and it is a look back only", () => {
-  const raw = boardResponse("complete-survivor");   // week 5 is the default; every game in this read is over
+  const full = boardResponse("complete-survivor");   // week 5 is the default; every game in this read is over
+  // A player picks two games a week: the fixture names Dana under more, so keep her first two (a third would be an extra pick, below).
+  let named2 = 0;
+  const raw = { ...full, games: full.games.map((game) => {
+    if (!game.awayPickers.includes("Dana") && !game.homePickers.includes("Dana")) return game;
+    named2 += 1;
+    return named2 <= 2 ? game : { ...game, awayPickers: game.awayPickers.filter((name) => name !== "Dana"), homePickers: game.homePickers.filter((name) => name !== "Dana") };
+  }) };
   const view = realBoardView({ home: homeResponse("regular-in"), board: raw }, { weekId: "week-3" });
   assert.equal(view.week, "WEEK 3"); assert.equal(view.status, "FINAL"); assert.equal(view.weekId, "week-3");
   assert.equal(view.canPick, false, "another week is never picked in from the board");
   assert.equal(view.showSurvivor, false);
   const named = (name) => raw.games.flatMap((game) => [game.awayPickers.includes(name) ? game.awayTeamAbbreviation : null, game.homePickers.includes(name) ? game.homeTeamAbbreviation : null]).filter(Boolean);
   const dana = view.rows.find((row) => row.name === "Dana");
-  assert.deepEqual(dana.slats.map((slat) => slat.team), named("Dana").slice(0, 2));
+  assert.deepEqual(dana.slats.map((slat) => slat.team), named("Dana"));
+  assert.equal(view.columns, 2, "an ordinary week has the week's two Pick columns");
   assert.equal(view.rows.find((row) => row.name === "Rick").slats.every((slat) => slat === null), true, "a player named nowhere has no picks that week");
   const wins = view.rows.map((row) => row.wins);
   assert.deepEqual(wins, [...wins].sort((a, b) => b - a), "the board is in order of that week's wins");
@@ -243,4 +251,57 @@ test("an earlier season is only ever looked back on: even its last week (the one
   // The same reads as this season's default week, without `past`, would still offer the ticket: `past` is what closes it.
   const current = realBoardView({ home: homeResponse("regular-in"), board }, {});
   assert.equal(current.canPick, true);
+});
+
+test("an extra pick from the Commissioner adds a Pick column for the whole board, only that player may fill it, and it is never owed", () => {
+  const plain = realBoardView(reads("upcoming-picked"));
+  assert.deepEqual([plain.maxPicks, plain.pickLimit, plain.columns], [2, 2, 2]);
+  assert.ok(plain.rows.every((row) => row.slots === 2 && row.slats.length === 2), "an ordinary week has no extra column");
+
+  const viewer = plain.rows.find((row) => row.you);
+  const ron = plain.rows.find((row) => row.name === "Ron");
+  const home = { ...homeResponse("regular-in"), extraPicks: { [viewer.id]: 1 } };
+  const view = realBoardView({ home, board: boardResponse("upcoming-picked") });
+  assert.deepEqual([view.maxPicks, view.pickLimit, view.columns], [2, 3, 3], "the week still owes two; you may make three; the board draws three columns");
+  const mine = view.rows.find((row) => row.you);
+  assert.equal(mine.slots, 3);
+  assert.equal(mine.slats.length, 3);
+  assert.equal(mine.slats[2], null, "the extra place is empty until it is picked");
+  const other = view.rows.find((row) => row.id === ron.id);
+  assert.equal(other.slots, 2, "another player has no third place");
+  assert.equal(other.slats.length, 3, "padded so every row has the same cells");
+  assert.equal(other.slats[2], null);
+  assert.equal(view.canPick, true);
+  assert.equal(view.mine.picks.length, 2, "nothing is owed for an extra pick");
+});
+
+test("an extra pick keeps the ticket open after the two owed picks are in, and ends with the games", () => {
+  const home = { ...homeResponse("regular-in") };
+  const base = realBoardView({ home, board: boardResponse("upcoming-picked") });
+  assert.equal(base.mine.picks.length, 2);
+  const viewerId = base.rows.find((row) => row.you).id;
+  const board = boardResponse("upcoming-picked");
+  const withExtra = realBoardView({ home: { ...home, extraPicks: { [viewerId]: 2 } }, board });
+  assert.equal(withExtra.pickLimit, 4);
+  assert.equal(withExtra.canPick, true);
+  // Another week's board is a look back: extras are only ever for the week in play.
+  const back = realBoardView({ home: { ...home, extraPicks: { [viewerId]: 2 } }, board }, { weekId: "week-3" });
+  assert.equal(back.pickLimit, 2);
+  assert.equal(back.columns, 2);
+});
+
+test("another week's board shows a third pick a player made with an extra, and the other players get an empty third cell", () => {
+  const full = boardResponse("complete-survivor");
+  let seen = 0;
+  const raw = { ...full, games: full.games.map((game) => {
+    if (!game.awayPickers.includes("Dana") && !game.homePickers.includes("Dana")) return game;
+    seen += 1;
+    return seen <= 3 ? game : { ...game, awayPickers: game.awayPickers.filter((name) => name !== "Dana"), homePickers: game.homePickers.filter((name) => name !== "Dana") };
+  }) };
+  const view = realBoardView({ home: homeResponse("regular-in"), board: raw }, { weekId: "week-3" });
+  assert.equal(view.columns, 3);
+  const dana = view.rows.find((row) => row.name === "Dana");
+  assert.deepEqual([dana.slots, dana.slats.filter(Boolean).length], [3, 3]);
+  const rick = view.rows.find((row) => row.name === "Rick");
+  assert.deepEqual([rick.slots, rick.slats.length], [2, 3], "a player with two places has nothing in the third");
 });

@@ -74,6 +74,8 @@ export async function GET(request: NextRequest) {
         .from("players")
         .select("id, first_name, show_pool_action")
         .eq("active", true),
+    // The extra picks the Commissioner gave this player for the week (usually none): they may pick that many more than the week's limit.
+    supabaseAdmin.from("pick_allowances").select("extra_picks").eq("player_id", player.id).eq("scoring_period_id", weekId).maybeSingle(),
   ]);
   let earlySlateReads: ReturnType<typeof slateReads> | null = null;
   let bootstrapEarly = false;
@@ -190,7 +192,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const [gamesResult, picksResult, periodResult, playersResult] = await (
+  const [gamesResult, picksResult, periodResult, playersResult, extraResult] = await (
     earlySlateReads && bootstrapEarly ? earlySlateReads : slateReads(scoringPeriodId)
   );
 
@@ -413,6 +415,8 @@ export async function GET(request: NextRequest) {
       players,
       now: currentTime,
     }),
+    // A failed read leaves the plain limit on the page; the database still lets the extra picks through when they are saved.
+    extraPicks: extraResult.error ? 0 : extraResult.data?.extra_picks ?? 0,
     myPicks: (myPicks ?? []).map((pick) => ({
       gameId: pick.game_id,
       teamId: pick.selected_team_id,

@@ -981,6 +981,58 @@ export type Database = {
         }
         Relationships: []
       }
+      pick_allowances: {
+        Row: {
+          created_at: string
+          extra_picks: number
+          granted_by_player_id: string | null
+          id: string
+          player_id: string
+          reason: string
+          scoring_period_id: string
+        }
+        Insert: {
+          created_at?: string
+          extra_picks: number
+          granted_by_player_id?: string | null
+          id?: string
+          player_id: string
+          reason: string
+          scoring_period_id: string
+        }
+        Update: {
+          created_at?: string
+          extra_picks?: number
+          granted_by_player_id?: string | null
+          id?: string
+          player_id?: string
+          reason?: string
+          scoring_period_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pick_allowances_granted_by_player_id_fkey"
+            columns: ["granted_by_player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pick_allowances_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pick_allowances_scoring_period_id_fkey"
+            columns: ["scoring_period_id"]
+            isOneToOne: false
+            referencedRelation: "scoring_periods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pick_history: {
         Row: {
           action: string
@@ -2436,6 +2488,21 @@ export type Database = {
         Args: { evaluated_at?: string }
         Returns: number
       }
+      grant_extra_picks: {
+        Args: {
+          actor_player_id?: string
+          extra_pick_count: number
+          grant_reason: string
+          target_player_id: string
+          target_scoring_period_id: string
+        }
+        Returns: {
+          allowance_id: string
+          granted_extra: number
+          new_limit: number
+          previous_extra: number
+        }[]
+      }
       import_full_schedule_atomically: {
         Args: {
           imported_at?: string
@@ -2494,6 +2561,13 @@ export type Database = {
       pick_kept_on_postponed_game: {
         Args: { target_game_id: string }
         Returns: boolean
+      }
+      pick_limit_for: {
+        Args: {
+          target_player_id: string
+          target_scoring_period_id: string
+        }
+        Returns: number
       }
       pin_login_cooldown_seconds: {
         Args: { attempt_source_fingerprint: string }
@@ -2624,6 +2698,14 @@ export type Database = {
         Returns: boolean
       }
       reminder_delivery_is_due: { Args: never; Returns: boolean }
+      remove_extra_picks: {
+        Args: {
+          actor_player_id?: string
+          target_player_id: string
+          target_scoring_period_id: string
+        }
+        Returns: boolean
+      }
       replace_unlocked_picks: {
         Args: {
           replacement_picks: Json

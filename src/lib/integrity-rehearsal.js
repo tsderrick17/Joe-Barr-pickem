@@ -1,4 +1,9 @@
-export function assessSeasonIntegrity({ periods, games, picks, survivorPicks, lineGameIds }) {
+/**
+ * `allowances`: the extra picks the Commissioner gave a player for a week, which raise that player's limit for that week.
+ * @param {{ periods: any[], games: any[], picks: any[], survivorPicks: any[], lineGameIds: Set<string>, allowances?: Array<{ player_id: string, scoring_period_id: string, extra_picks: number }> }} input
+ */
+export function assessSeasonIntegrity({ periods, games, picks, survivorPicks, lineGameIds, allowances = [] }) {
+  const extraBy = new Map(allowances.map((row) => [`${row.player_id}:${row.scoring_period_id}`, row.extra_picks]));
   const periodById = new Map(periods.map((period) => [period.id, period]));
   const gameById = new Map(games.map((game) => [game.id, game]));
   const pickCounts = new Map();
@@ -23,7 +28,7 @@ export function assessSeasonIntegrity({ periods, games, picks, survivorPicks, li
   for (const [key, count] of pickCounts) {
     const [, periodId] = key.split(":");
     const period = periodById.get(periodId);
-    if (period && count > period.max_picks) pickLimitViolations += 1;
+    if (period && count > period.max_picks + (extraBy.get(key) ?? 0)) pickLimitViolations += 1;
   }
 
   for (const pick of survivorPicks) {

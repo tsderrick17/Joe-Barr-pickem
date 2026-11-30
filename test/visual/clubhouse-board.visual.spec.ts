@@ -361,3 +361,33 @@ test("the Survivor table: your row tinted with a gold edge, a loss a thin slash 
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("clubhouse-survivor-table-out-phone-390.png", { maxDiffPixels: 60 });
 });
+
+// Extra picks (owner, 2026-11-29): the Commissioner's way to make something right. The Big Board grows a Pick 3 column in a week when anyone
+// has one, and only those players have a place in it; the bar says an extra is there, never that one is owed.
+for (const [label, size] of Object.entries(SIZES)) {
+  test(`an extra pick gives the Big Board a Pick 3 column for those who have one (${label})`, async ({ page }) => {
+    await openClubhouse(page, { size, at: "/clubhouse#standings", homeExtra: { extraPicks: { p2: 1, p0: 1 } } });   // you (Tyler) and Gary
+    const sheet = page.getByRole("dialog", { name: "The Big Board" });
+    await expect(sheet).toBeVisible({ timeout: 30_000 });
+    await expect(sheet.locator("thead th")).toContainText(["W", "PLAYER", "PICK 1", "PICK 2", "PICK 3"]);
+    const row = (name: string) => sheet.locator("tbody tr").filter({ hasText: name.toUpperCase() });
+    await expect(row("Tyler").locator("td.lab-tote-pick")).toHaveCount(3);
+    await expect(row("Tyler").locator("td.lab-tote-pick").nth(2).getByRole("button", { name: /Pick 3: extra pick, if you want it/ })).toBeVisible();   // yours, open
+    await expect(row("Gary").locator("td.lab-tote-pick").nth(2).locator(".lab-lamp, [role=img], .lab-tote-cover")).toHaveCount(1);   // Gary's, empty
+    await expect(row("Rick").locator("td.lab-tote-pick").nth(2)).toBeEmpty();   // Rick has no third place
+    // Two picks are in, so nothing is owed: the bar names the extra instead.
+    await expect(sheet.locator(".lab-tote-ticket")).toContainText("1 EXTRA PICK");
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+    await page.evaluate(() => document.fonts.ready);
+    await expect(sheet).toHaveScreenshot(`clubhouse-bigboard-extra-pick-${label}.png`, { maxDiffPixels: 80 });
+  });
+}
+
+test("in an ordinary week the Big Board keeps its two Pick columns", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#standings" });
+  const sheet = page.getByRole("dialog", { name: "The Big Board" });
+  await expect(sheet).toBeVisible({ timeout: 30_000 });
+  await expect(sheet.locator("thead th")).toContainText(["W", "PLAYER", "PICK 1", "PICK 2"]);
+  await expect(sheet.getByRole("columnheader", { name: "PICK 3" })).toHaveCount(0);
+  await expect(sheet.locator(".lab-tote-ticket")).not.toContainText("EXTRA");
+});

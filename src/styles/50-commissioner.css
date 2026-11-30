@@ -564,5 +564,20 @@ select.desk-button { background-color: var(--select-bg, transparent); border-col
 .player-clubhouse { align-items: center; display: flex; gap: .7rem; grid-column: 1 / -1; justify-content: space-between; margin: 0; }
 .player-clubhouse button { justify-content: center; min-height: 2.25rem; min-width: 4rem; padding: .3rem .9rem; }
 .player-clubhouse small { color: var(--gray-46); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+/* Extra picks on a player's card (owner, 2026-11-29): the same row as the clubhouse switch, and a form that opens in place, never a pop-up. */
+.player-extra { grid-column: 1 / -1; }
+.player-extra-row { align-items: center; display: flex; gap: .7rem; justify-content: space-between; margin: 0; }
+.player-extra-row button { justify-content: center; min-height: 2.25rem; min-width: 4rem; padding: .3rem .9rem; }
+.player-extra-panel { display: grid; gap: .6rem; margin-top: .5rem; }
+.player-extra-form { display: grid; gap: .6rem; }
+.player-extra-form label { display: grid; gap: .2rem; }
+.player-extra-form label > span { color: var(--gray-46); font: 700 .68rem Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.player-extra-count { display: flex; gap: .4rem; }
+.player-extra-count button { flex: 1; justify-content: center; min-height: 2.25rem; }
+.player-extra-given { display: grid; gap: .3rem; list-style: none; margin: 0; padding: 0; }
+.player-extra-given li { align-items: center; display: flex; gap: .7rem; justify-content: space-between; }
+.player-extra-given small { color: var(--gray-46); font: 700 .68rem Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.player-extra-note { font: 600 .85rem Arial, sans-serif; margin: 0; }
+.player-extra-problem { color: var(--club-alert); font: 600 .85rem Arial, sans-serif; margin: 0; }
 .player-forfeit-tag { color: var(--club-alert); font: 700 .68rem Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
 .player-forfeit-button { background: none; border: 0; color: var(--club-ink); cursor: pointer; font: 700 .8rem Arial, sans-serif; padding: .3rem 0; text-decoration: underline; }

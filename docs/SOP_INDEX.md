@@ -55,6 +55,11 @@ If the change is quarantined or the NFL officially disrupts the game, use
 **Commissioner → Game Exceptions** and follow the disruption section in
 [commissioner-runbook.md](commissioner-runbook.md).
 
+### A player needs to be made whole (an abandoned game, a lost pick)
+
+Give extra picks: **Commissioner → Players →** the player's card **→ Extra picks**. See "Make it right with extra picks" in
+[GAME_DAY_RUNBOOK.md](GAME_DAY_RUNBOOK.md).
+
 ### An official line is missing
 
 Check Automation Health and the watchdog incident. Use **Check official spread

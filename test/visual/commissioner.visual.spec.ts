@@ -716,6 +716,43 @@ test("a player's card turns the clubhouse beta on and off for that one player, a
   await expect.poll(() => sent).toEqual([{ playerId: "p4", clubhouseAccess: true }]);
 });
 
+test("a player's card opens extra picks in place: the week, how many and why; it gives them, shows them, and takes them back", async ({ page }) => {
+  await signIn(page, "day");
+  await serve(page, "healthy");
+  const sent: unknown[] = [];
+  let given: { extra: number; reason: string } | null = null;
+  const week = (id: string, name: string, status: string, picksMade: number) => ({ id, name, status, open: status !== "complete", picksMade, limit: 2, extra: id === "w12" ? given?.extra ?? 0 : 0, reason: id === "w12" ? given?.reason ?? null : null, canTakeBack: id === "w12" && given !== null });
+  await page.route("**/api/admin/extra-picks**", async (route) => {
+    const method = route.request().method();
+    if (method === "GET") return route.fulfill({ json: { weeks: [week("w11", "Week 11", "complete", 2), week("w12", "Week 12", "active", 2), week("w13", "Week 13", "upcoming", 0)] } });
+    const body = route.request().postDataJSON();
+    sent.push({ method, ...body });
+    given = method === "POST" ? { extra: body.extra, reason: body.reason } : null;
+    return route.fulfill({ json: method === "POST" ? { given: true } : { removed: true } });
+  });
+  await page.goto("/admin/players");
+  const card = page.locator(".player-card", { hasText: "Zac" });
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  // Closed, it is one short row; nothing is loaded until it is opened.
+  await expect(card.getByRole("button", { name: "Extra picks for Zac" })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: /Extra picks for Al/ })).toHaveCount(0);   // an inactive player has no card actions
+  await card.getByRole("button", { name: "Extra picks for Zac" }).click();
+  await expect(card.getByLabel("Week")).toHaveValue("w12");   // the week in play, not a finished one
+  await expect(card.getByLabel("Week").locator("option")).toHaveText(["Week 12", "Week 13"]);
+  const give = card.getByRole("button", { name: "Give 1 extra pick" });
+  await expect(give).toBeDisabled();   // a reason is needed
+  await card.getByLabel("Why").fill("Bills–Bengals abandoned");
+  await expect(card).toHaveScreenshot("commissioner-players-extra-picks-open.png", { maxDiffPixels: 40 });
+  await give.click();
+  await expect.poll(() => sent).toEqual([{ method: "POST", playerId: "p4", weekId: "w12", extra: 1, reason: "Bills–Bengals abandoned" }]);
+  await expect(card.getByRole("list", { name: /Extra picks Zac has been given/ })).toContainText("Week 12 · +1 · Bills–Bengals abandoned");
+  await expect(page.getByText("Zac can make 3 picks in Week 12.")).toBeVisible();
+  await card.getByRole("button", { name: "Take back" }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]).toEqual({ method: "DELETE", playerId: "p4", weekId: "w12" });
+  await expect(card.getByRole("list", { name: /Extra picks Zac has been given/ })).toHaveCount(0);
+});
+
 test("the clubhouse launch switch starts OFF and takes two taps to open the clubhouse to every player", async ({ page }) => {
   await signIn(page, "day");
   await serve(page, "healthy");

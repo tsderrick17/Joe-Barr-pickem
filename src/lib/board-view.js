@@ -7,13 +7,13 @@
  *
  * @typedef {{ hidden: boolean, team: string | null, line: string | null, result: "W" | "L" | null }} Slat
  * @typedef {{ kind: "pick", team: string, result: "W" | "L" | null } | { kind: "out" } | { kind: "owed" } | { kind: "hidden" } | { kind: "none" }} SurvivorCell
- * @typedef {{ id: string, name: string, wins: number, trophies?: string[], holdsTrophy?: boolean, you: boolean, slats: Array<Slat | null>, survivor: SurvivorCell, out?: boolean, forfeited?: boolean, back?: number | null }} BoardRow   // out / forfeited / back: the playoff race (back: wins behind the leader)
+ * @typedef {{ id: string, name: string, wins: number, trophies?: string[], holdsTrophy?: boolean, you: boolean, slats: Array<Slat | null>, slots: number, survivor: SurvivorCell, out?: boolean, forfeited?: boolean, back?: number | null }} BoardRow   // out / forfeited / back: the playoff race (back: wins behind the leader)
  * @typedef {{ leaders: string[], leaderWins: number, toPlay: number, you: { back: number | null, out: boolean, forfeited: boolean, forfeitAvailable: boolean } }} PlayoffRace   // toPlay: this round's games not yet kicked off
  * @typedef {{ ats: "W" | "L" | null, su: "W" | "L" | null, score: number | null, margin: number | null, pickers: string[] }} TeamResult   // score and margin (how far past the spread, negative when it missed) only once the game is final; pickers: who took the team, as the Slate names them once the game has kicked off
  * @typedef {{ id: string, kickoff: string, kickedOff: boolean, postponed?: boolean, venue?: string | null, action: boolean, away: string, home: string, awayLine: string, homeLine: string, lineFinal: boolean, results: Record<string, TeamResult> }} BoardGame   // action: a game to come, or one the pool has picks in (the Slate's Pool action); lineFinal: the official line is in (locked), not the preliminary one that can still move
  * @typedef {{ id: string, name: string, status: string }} BoardWeek
  * @typedef {{
- *   week: string, status: string, maxPicks: number, canPick: boolean, weekId: string | null,
+ *   week: string, status: string, maxPicks: number, pickLimit: number, columns: number, canPick: boolean, weekId: string | null,   // maxPicks: owed; pickLimit: the viewer's most (extras optional); columns: Pick columns the board draws
  *   weeks: BoardWeek[], poolAction: boolean,   // the regular-season weeks the board can show, and the player's saved All games / Pool action choice
  *   games: BoardGame[], names: Record<string, string>, rows: BoardRow[], showSurvivor: boolean, championId: string | null, champion: string | null,
  *   mine: { picks: string[], survivor: string | null },
@@ -110,6 +110,9 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
   // A playoff round has a pick for every game, so each game is a column: a pick sits under its own game, not in the order it was made.
   const playoff = !lookBack && Boolean(home.isPlayoff);
   const maxPicks = playoff ? boardGames.length : lookBack ? Math.min(2, shownWeek.max_picks ?? home.maxPicks) : home.maxPicks;
+  // Extra picks the Commissioner gave players: optional on top of the week's limit, the current week only.
+  const extraFor = (playerId) => (playoff || lookBack ? 0 : home.extraPicks?.[playerId] ?? 0);
+  const pickLimit = maxPicks + extraFor(home.viewerPlayerId);
   const byGame = (picks) => {
     const columns = boardGames.map(() => null);
     for (const pick of picks) {
@@ -142,7 +145,7 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
   const rows = [...sourceRows].sort((a, b) => b.wins - a.wins || a.firstName.localeCompare(b.firstName)).map((row) => {
     const you = row.id === home.viewerPlayerId;
     const base = you ? mySlats : lookBack ? row.slate : (row.picks ?? []).map((pick) => (pick.isHidden ? { hidden: true, team: null, line: null, result: null, kickoffAt: pick.kickoffAt ?? null } : { hidden: false, team: pick.abbreviation ?? pick.label ?? null, line: pick.spread ?? null, result: mark(pick.resultMark) }));
-    const slats = (playoff ? byGame(base) : Array.from({ length: maxPicks }, (_, index) => base[index] ?? null))
+    const slats = (playoff ? byGame(base) : Array.from({ length: Math.max(maxPicks, base.length) }, (_, index) => base[index] ?? null))
       .map((slat) => (slat ? { hidden: slat.hidden, team: slat.team, line: slat.line, result: slat.result } : null));
     const seat = lookBack ? undefined : survivorRows.get(row.id);
     /** @type {SurvivorCell} */
@@ -150,8 +153,14 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
     if (you) cell = out ? { kind: "out" } : mySurvivorTeam ? { kind: "pick", team: mySurvivorTeam, result: mySurvivorGame ? mySurvivorGame.view.results[mySurvivorTeam]?.su ?? null : null } : playing ? { kind: "owed" } : { kind: "none" };
     else if (seat) cell = seat.status === "eliminated" ? { kind: "out" } : !seat.pick ? { kind: "none" } : seat.pick.isHidden ? { kind: "hidden" } : { kind: "pick", team: seat.pick.abbreviation ?? "", result: mark(seat.pick.resultMark) };
     const race = playoff ? { out: Boolean(row.playoffEliminated) && !row.forfeited, forfeited: Boolean(row.forfeited), back: row.playoffEliminated || row.forfeited ? null : leaderWins - row.wins } : {};
-    return { id: row.id, name: row.firstName, wins: row.wins, trophies: row.trophies ?? [], holdsTrophy: Boolean(row.holdsPickemTrophy), you, slats, survivor: cell, ...race };
+    // How many picks this player may make: the week's, plus any extras the Commissioner gave them (this week only, never a playoff round).
+    const slots = playoff ? slats.length : Math.max(maxPicks + (extraFor(row.id)), slats.length);
+    return { id: row.id, name: row.firstName, wins: row.wins, trophies: row.trophies ?? [], holdsTrophy: Boolean(row.holdsPickemTrophy), you, slats, slots, survivor: cell, ...race };
   });
+  // The Big Board has a Pick column for every pick anyone may make; a player with fewer is padded (and shows nothing there). Without extras this
+  // is just the week's limit, so an ordinary week looks as it always has.
+  const columns = playoff ? boardGames.length : Math.max(maxPicks, ...rows.map((row) => row.slots));
+  if (!playoff) for (const row of rows) while (row.slats.length < columns) row.slats.push(null);
 
   const used = new Set((survivor?.usedTeamIds ?? []).filter((teamId) => teamId !== survivor?.pick?.selected_team_id));
   const teams = {};
@@ -166,9 +175,10 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
   // kicked off yet. Once every pick is in and locked, there is nothing to change, so the bar and the ticket go.
   const notStarted = (team) => { const ref = ids[team]; return Boolean(ref) && !gameById.get(ref.gameId).view.kickedOff; };
   const raceOver = playoff && Boolean(board.pickem?.playoffEliminated || board.pickem?.forfeit?.forfeited);
-  const owesPick = mineTeams.length < maxPicks;
+  // An extra pick still unused keeps the ticket open (it is not owed, so it is not counted as owed).
+  const hasRoom = mineTeams.length < pickLimit;
   const owesSurvivor = playing && !out && !mySurvivorTeam && Object.values(teams).some((team) => team.free);
-  const changeable = owesPick || owesSurvivor || mineTeams.some(notStarted) || (playing && Boolean(mySurvivorTeam) && notStarted(mySurvivorTeam));
+  const changeable = hasRoom || owesSurvivor || mineTeams.some(notStarted) || (playing && Boolean(mySurvivorTeam) && notStarted(mySurvivorTeam));
   const open = !lookBack && !raceOver && home.weekStatus !== "complete" && home.seasonPhase !== "off_season" && boardGames.some((game) => !game.kickedOff) && changeable;
   const me = rows.find((row) => row.you);
   const contenders = rows.filter((row) => !row.out && !row.forfeited);
@@ -185,6 +195,8 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
     week: String(lookBack ? shownWeek.display_name : home.week ?? "").toUpperCase(),
     status: lookBack ? STATUS[shownWeek.status] ?? "" : STATUS[home.weekStatus] ?? "",
     maxPicks,
+    pickLimit,
+    columns,
     canPick: open,
     weekId: shownWeek?.id ?? null,
     weeks: pickable.map((period) => ({ id: period.id, name: period.display_name, status: period.status })),

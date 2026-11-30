@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { lastSeenLabel, playerTotals, visitsLabel } from "@/lib/player-presence.js";
+import ExtraPicks from "@/components/commissioner/extra-picks";
 
 function reportNetworkError(error: Error, endpoint: string, method: "GET" | "POST" | "PATCH") {
   void import("@sentry/nextjs").then((Sentry) => {
@@ -392,6 +393,8 @@ export default function PlayerManagementPage() {
                           <button aria-label={`Clubhouse for ${player.firstName}`} aria-pressed={Boolean(player.clubhouseAccess)} className="desk-button" onClick={() => void setClubhouse(player, !player.clubhouseAccess)} type="button">{player.clubhouseAccess ? "On" : "Off"}</button>
                         </p>
                       ) : null}
+
+                      {player.active ? <ExtraPicks firstName={player.firstName} onDone={(message) => { setErrorMessage(message.ok ? "" : message.text); setSuccessMessage(message.ok ? message.text : ""); }} playerId={player.id} /> : null}
 
                       {player.forfeited ? (
                         <p className="player-forfeit">
