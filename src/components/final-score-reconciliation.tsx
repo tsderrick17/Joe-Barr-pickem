@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
+import { Line, State, Switch, Tool } from "@/components/commissioner/desk-kit";
 
 type ReconciliationResult = {
   matchup: string;
@@ -19,6 +20,7 @@ type ReconciliationResponse = {
   results: ReconciliationResult[];
 };
 
+/** Saved finals against the score provider, on the desk's checks plate: one switch, the answer under it, any game that differs as its own line. */
 export default function FinalScoreReconciliation() {
   const [result, setResult] = useState<ReconciliationResponse | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -39,21 +41,13 @@ export default function FinalScoreReconciliation() {
     }
   }
 
-  return (
-    <section className="commissioner-tool" id="final-score-reconciliation">
-      <h2 className="font-serif text-2xl font-bold">Final Score Reconciliation</h2>
-      <p className="mt-2 text-(color:--themed-text-29)">Read-only comparison of recently saved finals against the score provider. It never alters scores, grades, or Survivor entries.</p>
-      <button className="mt-5 desk-button-solid px-5 py-3 font-bold disabled:opacity-40" disabled={isChecking} onClick={check} type="button">{isChecking ? "Reconciling finals..." : "Reconcile recent finals"}</button>
-      {errorMessage ? <p className="mt-4 font-semibold text-red-700">{errorMessage}</p> : null}
-      {result ? (
-        <div className={`mt-5 border p-4 ${result.mismatches ? "border-(color:--themed-border-24) bg-(color:--themed-bg-24) text-red-950" : "border-(color:--themed-border-21) bg-(color:--themed-bg-23) text-green-950"}`}>
-          <p className="font-bold">{result.mismatches ? `${result.mismatches} score mismatch${result.mismatches === 1 ? "" : "es"} needs review.` : "All recently saved finals match the provider."}</p>
-          <p className="mt-1 text-sm">Checked {result.checkedGames} final game{result.checkedGames === 1 ? "" : "s"} at {new Date(result.checkedAt).toLocaleString()}.</p>
-          {result.results.filter((game) => game.state !== "match").map((game) => (
-            <p className="mt-2 text-sm" key={game.matchup}>{game.matchup}: stored {game.awayScore}–{game.homeScore} · {game.state === "mismatch" ? `provider ${game.providerAwayScore}–${game.providerHomeScore}` : game.state === "not_reported" ? "not currently in provider feed" : "provider not final"}</p>
-          ))}
-        </div>
-      ) : null}
-    </section>
-  );
+  return <>
+    <Tool
+      action={<Switch busy={isChecking} onClick={() => void check()}>{isChecking ? "Checking…" : "Compare"}</Switch>}
+      info="Compares recently saved finals with the score provider. Read-only: it never changes scores, grades or Survivor."
+      note={errorMessage ? <span className="cd-error">{errorMessage}</span> : result ? <State tone={result.mismatches ? "bad" : "ok"}>{result.mismatches ? `${result.mismatches} mismatch${result.mismatches === 1 ? "" : "es"} to review` : `All ${result.checkedGames} match`}</State> : undefined}
+      title="Saved finals"
+    />
+    {result?.results.filter((game) => game.state !== "match").map((game) => <Line key={game.matchup} right={<State tone={game.state === "mismatch" ? "bad" : "warn"}>{game.state === "mismatch" ? "Differs" : game.state === "not_reported" ? "Not in feed" : "Not final"}</State>} sub={`Saved ${game.awayScore}–${game.homeScore}${game.state === "mismatch" ? ` · provider ${game.providerAwayScore}–${game.providerHomeScore}` : ""}`} title={game.matchup} tone={game.state === "mismatch" ? "bad" : "warn"} />)}
+  </>;
 }

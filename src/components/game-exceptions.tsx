@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { fetchWithSession } from "@/lib/auth-session";
 import { ChoiceChips } from "@/components/commissioner/choice-chips";
+import { Line, Plate, State, Switch, Titled } from "@/components/commissioner/desk-kit";
 
 type GameException = {
   id: string;
@@ -43,10 +44,10 @@ export default function GameExceptions() {
     const response = await fetch("/api/admin/game-exceptions", {
       headers: { Authorization: `Bearer ${session.access_token}` },
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
 
-    if (!response.ok) {
-      throw new Error(data.error ?? "Game exceptions could not be loaded.");
+    if (!response.ok || !data) {
+      throw new Error(data?.error ?? "Game exceptions could not be loaded.");
     }
 
     return data as { exceptions: GameException[]; recordableGames: RecordableGame[]; manualFinalGames: RecordableGame[] };
@@ -186,110 +187,49 @@ export default function GameExceptions() {
     }
   }
 
-  return (
-    <section className="commissioner-tool" id="game-exceptions">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="font-serif text-2xl font-bold">Game Exceptions</h2>
-          <p className="mt-2 text-(color:--themed-text-29)">
-            Record a verified postponement, cancellation, or no contest here.
-            Pending picks are retained in the audit trail and settled by the
-            published pool rules.
-          </p>
+  const statusWord = (game: GameException) => (game.status === "pending_grade" ? "Awaiting a line or grade" : game.status === "moved" ? "Moved here" : game.status === "no_contest" ? "No contest" : game.status === "postponed" ? "Postponed" : "Cancelled");
+  // Fix a game, on the control desk (owner, 2026-11-30): the games already marked, each with its Undo; then record a disruption (pick the game,
+  // throw one of three switches) and, as a last resort, a verified final. The explanations are behind the "i"; the confirmations keep their full words.
+  return <Plate
+    actions={<Switch busy={isLoading} onClick={() => void loadExceptions()}>{isLoading ? "Checking…" : "Refresh"}</Switch>}
+    info="Record a verified postponement, cancellation or no contest. Pending picks stay in the audit trail and are settled by the pool's rules."
+    label="Game exceptions"
+    title="Fix a game"
+  >
+    <div id="game-exceptions">
+      {errorMessage ? <p className="cd-error" role="alert">{errorMessage}</p> : null}
+      {successMessage ? <p className="cd-note" role="status">{successMessage}</p> : null}
+      <ul className="cd-list">
+        {exceptions?.length === 0 ? <Line right={<State tone="ok">Clear</State>} title="No game exceptions" /> : null}
+        {exceptions?.map((game) => <Line
+          key={game.id}
+          right={<><State tone={game.status === "pending_grade" ? "bad" : "warn"}>{statusWord(game)}</State>{game.status === "pending_grade" ? null : <Switch busy={undoing === game.id} disabled={undoing !== null} onClick={() => void undo(game)}>{undoing === game.id ? "Undoing…" : game.status === "moved" ? "Undo move" : "Undo"}</Switch>}</>}
+          sub={`${game.week} · ${new Date(game.kickoffAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`}
+          title={`${game.awayTeam} at ${game.homeTeam}`}
+          tone={game.status === "pending_grade" ? "bad" : "warn"}
+        />)}
+      </ul>
+
+      {recordableGames.length ? <div className="cd-block">
+        <div className="cd-sub-titled"><Titled info="Postponed opens every pick on the game again (players keep theirs unless they change it); if it is not played this week, its picks are void at the handoff. Cancelled and no contest void the pending picks at once." title="Record a disruption" /></div>
+        <ChoiceChips label="Game" onChange={setSelectedGameId} options={recordableGames.map((game) => ({ value: game.id, label: `${game.awayTeam} at ${game.homeTeam}`, note: game.week }))} value={selectedGameId} />
+        <div className="cd-actions cd-row-actions">
+          <Switch disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("postponed")}>Postponed</Switch>
+          <Switch disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("cancelled")}>Cancelled</Switch>
+          <Switch disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("no_contest")}>No contest</Switch>
         </div>
+      </div> : null}
 
-        <button
-          className="desk-button px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
-          disabled={isLoading}
-          onClick={loadExceptions}
-          type="button"
-        >
-          {isLoading ? "Refreshing..." : "Refresh"}
-        </button>
-      </div>
-
-      {errorMessage ? (
-        <p className="mt-4 font-semibold text-red-700">{errorMessage}</p>
-      ) : null}
-      {successMessage ? <p className="mt-4 font-semibold text-green-800">{successMessage}</p> : null}
-
-      {recordableGames.length ? (
-        <div className="mt-5 border border-zinc-400 bg-(color:--themed-bg-26) p-4">
-          <p className="text-sm font-bold uppercase tracking-wide text-(color:--themed-text-29)">Record verified disruption</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-          </div>
-          <ChoiceChips label="Game" onChange={setSelectedGameId} options={recordableGames.map((game) => ({ value: game.id, label: `${game.awayTeam} at ${game.homeTeam}`, note: game.week }))} value={selectedGameId} />
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button className="border border-(color:--themed-border-18) px-3 py-2 text-sm font-bold text-(color:--themed-text-23) disabled:opacity-40" disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("postponed")} type="button">Mark postponed</button>
-            <button className="bg-(color:--fill-danger-solid) px-3 py-2 text-sm font-bold text-white disabled:opacity-40" disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("cancelled")} type="button">Mark cancelled</button>
-            <button className="border border-(color:--themed-border-25) px-3 py-2 text-sm font-bold text-red-900 disabled:opacity-40" disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("no_contest")} type="button">Declare no contest</button>
-          </div>
-        </div>
-      ) : null}
-
-      {manualFinalGames.length ? (
-        <div className="mt-5 border border-(color:--themed-border-24) bg-(color:--themed-bg-24) p-4" id="verified-final">
-          <p className="text-sm font-bold uppercase tracking-wide text-red-950">Enter a verified final · last resort</p>
-          <p className="mt-2 text-sm text-red-950">
-            The score provider can no longer supply these games (more than three days old). Enter a final only after you have checked the score yourself on NFL.com or ESPN. Every pick on the game is graded right away.
-          </p>
-          <p className="mt-3 text-sm font-bold">Which game?</p>
-          <ul className="mt-2 space-y-2">
-            {manualFinalGames.map((game) => (
-              <li key={game.id}>
-                <button aria-pressed={game.id === finalGameId} className={`desk-button w-full px-3 py-2 text-left font-bold ${game.id === finalGameId ? "ring-2 ring-red-900" : ""}`} onClick={() => setFinalGameId(game.id)} type="button">
-                  {game.awayTeam} at {game.homeTeam}
-                  <span className="block text-sm font-normal">{game.week} · {new Date(game.kickoffAt).toLocaleDateString()}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {finalGame ? (
-            <div className="mt-3 flex flex-wrap items-end gap-3">
-              <label className="text-sm font-bold">
-                {finalGame.awayTeam}
-                <input className="desk-button mt-1 block w-24 px-3 py-2" inputMode="numeric" max={150} min={0} onChange={(event) => setFinalAway(event.target.value)} type="number" value={finalAway} />
-              </label>
-              <label className="text-sm font-bold">
-                {finalGame.homeTeam}
-                <input className="desk-button mt-1 block w-24 px-3 py-2" inputMode="numeric" max={150} min={0} onChange={(event) => setFinalHome(event.target.value)} type="number" value={finalHome} />
-              </label>
-              <label className="min-w-64 flex-1 text-sm font-bold">
-                Where you checked it
-                <input className="desk-button mt-1 block w-full px-3 py-2" maxLength={200} onChange={(event) => setFinalSource(event.target.value)} placeholder="For example: NFL.com box score" type="text" value={finalSource} />
-              </label>
-              <button className="bg-(color:--fill-danger-solid) px-3 py-2 text-sm font-bold text-white disabled:opacity-40" disabled={!finalReady || isSavingFinal} onClick={() => void saveVerifiedFinal()} type="button">
-                {isSavingFinal ? "Saving..." : "Save verified final"}
-              </button>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
-      {exceptions?.length === 0 ? (
-        <p className="mt-4 text-sm text-(color:--themed-text-28)">No game exceptions.</p>
-      ) : null}
-
-      {exceptions?.length ? (
-        <ul className="mt-5 space-y-3">
-          {exceptions.map((game) => (
-            <li className="desk-status is-warn p-4" key={game.id}>
-              <p className="font-bold uppercase tracking-wide text-(color:--themed-text-23)">
-                {game.status === "pending_grade"
-                  ? "FINAL PICK AWAITING LINE OR GRADE"
-                  : game.status === "moved" ? "MOVED HERE BY THE AUTOPILOT" : game.status}
-              </p>
-              <p className="mt-1 font-serif text-lg font-bold">
-                {game.awayTeam} at {game.homeTeam}
-              </p>
-              <p className="mt-1 text-sm text-(color:--themed-text-29)">
-                {game.week} · {new Date(game.kickoffAt).toLocaleString()}
-              </p>
-              {game.status === "pending_grade" ? null : <button className="desk-button mt-2 px-3 py-1.5 text-sm font-bold disabled:opacity-40" disabled={undoing !== null} onClick={() => void undo(game)} type="button">{undoing === game.id ? "Undoing…" : game.status === "moved" ? "Undo move" : "Undo"}</button>}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </section>
-  );
+      {manualFinalGames.length ? <div className="cd-block" id="verified-final">
+        <div className="cd-sub-titled"><Titled info="The score provider can no longer supply these games (more than three days old). Enter a final only after checking it yourself on NFL.com or ESPN. Every pick on the game is graded right away." title="Verified final · last resort" /></div>
+        <ChoiceChips label="Which game" onChange={setFinalGameId} options={manualFinalGames.map((game) => ({ value: game.id, label: `${game.awayTeam} at ${game.homeTeam}`, note: `${game.week} · ${new Date(game.kickoffAt).toLocaleDateString("en-US", { timeZone: "America/New_York" })}` }))} value={finalGameId} />
+        {finalGame ? <div className="cd-form">
+          <label><span>{finalGame.awayTeam}</span><input className="cd-input is-score" inputMode="numeric" max={150} min={0} onChange={(event) => setFinalAway(event.target.value)} type="number" value={finalAway} /></label>
+          <label><span>{finalGame.homeTeam}</span><input className="cd-input is-score" inputMode="numeric" max={150} min={0} onChange={(event) => setFinalHome(event.target.value)} type="number" value={finalHome} /></label>
+          <label className="is-wide"><span>Where you checked it</span><input className="cd-input" maxLength={200} onChange={(event) => setFinalSource(event.target.value)} placeholder="For example: NFL.com box score" type="text" value={finalSource} /></label>
+          <Switch busy={isSavingFinal} disabled={!finalReady} lit onClick={() => void saveVerifiedFinal()}>{isSavingFinal ? "Saving…" : "Save verified final"}</Switch>
+        </div> : null}
+      </div> : null}
+    </div>
+  </Plate>;
 }

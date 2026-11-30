@@ -60,7 +60,7 @@
 .cd-line-mark { background: color-mix(in srgb, var(--cw-gold) 55%, transparent); border-radius: 1px; height: 2px; margin-top: 9px; width: 10px; }
 .cd-line b, .cd-tool b { color: var(--desk-ink); display: block; font-size: 14px; font-weight: 700; }
 .cd-line small, .cd-tool small { color: var(--desk-faint); display: block; font-size: 12px; line-height: 1.45; margin-top: 2px; }
-.cd-line-right { color: var(--desk-muted); font-size: 12px; text-align: right; }
+.cd-line-right { align-items: flex-end; color: var(--desk-muted); display: flex; flex-direction: column; font-size: 12px; gap: 4px; text-align: right; }
 .cd-state { align-items: center; color: var(--desk-ink); display: inline-flex; font-size: 11px; font-weight: 700; gap: 6px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .cd-sub { color: var(--cw-gold); font-size: 10px; font-weight: 700; letter-spacing: .2em; margin: 16px 0 2px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; }
 .cd-sub:first-child { margin-top: 0; }
@@ -87,3 +87,52 @@
 .cd-tape .cd-info { box-shadow: inset 0 0 0 1px var(--desk-tape-ink); color: var(--desk-tape-ink); }
 .cd-tape b { font-weight: 400; }
 .cd-plate-title { min-width: 0; }
+
+/* Game day (owner, 2026-11-30). The week's stages: a row of lamps under the verdict, each a button; the chosen one is lit brass. */
+.cd-steps { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); list-style: none; margin: 14px 0 0; padding: 0; }
+.cd-step { align-items: center; background: var(--desk-well); border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 28%, transparent); color: var(--desk-ink); cursor: pointer; display: grid; gap: 2px 8px; grid-template-columns: auto minmax(0, 1fr); min-height: 48px; padding: 8px 10px; text-align: left; width: 100%; }
+.cd-step span { font-size: 13px; font-weight: 700; }
+.cd-step small { color: var(--desk-faint); font-size: 11px; grid-column: 2; }
+.cd-step[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--cw-gold); }
+.cd-step-detail { border-top: 1px solid color-mix(in srgb, var(--cw-gold) 16%, transparent); margin-top: 12px; padding-top: 10px; }
+.cd-step-detail b { color: var(--desk-ink); font-size: 14px; font-weight: 700; }
+.cd-link { color: var(--cw-gold-lt); cursor: pointer; display: inline-block; font-size: 12.5px; font-weight: 700; margin-top: 8px; min-height: 32px; text-decoration: underline; }
+.cd-tapes { margin-top: 12px; }
+.cd-tool-note .cd-more { margin-left: 12px; }
+.cd-plate > .cw-stepper { margin-bottom: 12px; }
+
+/* The desk's choosers: brass-ringed chips, the chosen one lit; the period stepper's arrows in brass. */
+.cw-desk .cw-choices { margin-top: 0; }
+.cw-desk .cw-choices button { background: var(--desk-well); border-color: color-mix(in srgb, var(--cw-gold) 45%, transparent); color: var(--desk-ink); }
+.cw-desk .cw-choices button small { color: var(--desk-faint); }
+.cw-desk .cw-choices button[aria-pressed="true"] { background: linear-gradient(var(--cw-gold-lt), var(--cw-gold)); border-color: var(--cw-gold); color: var(--cw-pip-ink); }
+.cw-desk .cw-choices button[aria-pressed="true"] small { color: var(--cw-pip-ink); }
+.cw-desk .cw-stepper { color: var(--cw-gold-lt); }
+.cw-desk .cw-stepper b { color: var(--desk-ink); }
+
+/* A game: a whole-row button with its state at the right; its details open under it. */
+.cd-game { border-top: 1px solid color-mix(in srgb, var(--cw-gold) 16%, transparent); }
+.cd-game-row { align-items: center; background: none; border: 0; color: inherit; cursor: pointer; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) auto; min-height: 48px; padding: 9px 0; text-align: left; width: 100%; }
+.cd-game-row b { color: var(--desk-ink); display: block; font-size: 14px; font-weight: 700; }
+.cd-game-row b i { color: var(--desk-faint); font-style: normal; font-weight: 400; }
+.cd-game-row b em { color: var(--desk-amber); font-family: "Courier New", monospace; font-style: normal; margin-left: 8px; }
+.cd-game-row small { color: var(--desk-faint); display: block; font-size: 12px; margin-top: 2px; }
+.cd-game-row[aria-expanded="true"] b { color: var(--cw-gold-lt); }
+.cd-facts { background: var(--desk-well); border-radius: 8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 22%, transparent); margin: 0 0 10px; padding: 4px 12px; }
+.cd-facts div { border-top: 1px solid color-mix(in srgb, var(--cw-gold) 12%, transparent); display: grid; gap: 10px; grid-template-columns: 6.5rem minmax(0, 1fr); padding: 7px 0; }
+.cd-facts div:first-child { border-top: 0; }
+.cd-facts dt { color: var(--desk-muted); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.cd-facts dd { color: var(--desk-ink); font-size: 12.5px; margin: 0; }
+
+/* A section inside a plate: its name in engraved capitals (with an "i"), then its chips, switches or form. */
+.cd-block { border-top: 1px solid color-mix(in srgb, var(--cw-gold) 16%, transparent); margin-top: 6px; padding-top: 14px; }
+.cd-sub-titled { margin-bottom: 8px; }
+.cd-sub-titled > b { color: var(--cw-gold); font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.cd-row-actions { justify-content: flex-start; margin-top: 10px; }
+.cd-form { align-items: end; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.cd-form label { display: grid; gap: 4px; }
+.cd-form label.is-wide { flex: 1 1 14rem; }
+.cd-form label > span { color: var(--desk-muted); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.cd-input { background: var(--desk-well); border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 45%, transparent), inset 0 2px 4px rgba(0, 0, 0, .5); color: var(--desk-ink); min-height: 40px; padding: 8px 10px; width: 100%; }
+.cd-input.is-score { width: 5.5rem; }
+.cd-input:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 1px; }

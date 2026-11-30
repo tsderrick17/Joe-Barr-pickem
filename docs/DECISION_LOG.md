@@ -21,6 +21,16 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-11-30 - Commissioner control desk 2: Game day
+
+Owner (2026-11-30, "Merge then go"): the next page on the control desk after Health.
+
+- Where the pool stands is the verdict: its lamp, the headline, Checked time; the summary, watchdog and credits are behind its "i". The week's stages are a row of lamps (done green, under way amber, not yet dark, a problem red); tapping one shows what it is doing, what happens next behind its "i".
+- This week: the period stepper, then four gauges (Settled, Graded, Lines locked, Review), anything to review on ticker tape. Copy and Refresh are switches. The polling is unchanged (every minute while live, fifteen when quiet).
+- Games: every game a line with its state lamp; tapping one opens its details under it (a game to review opens by itself). At a glance: Up next, Players, Messages.
+- Fix a game: the games already marked, each with its Undo; record a disruption (choose the game, then Postponed, Cancelled or No contest); a verified final as the last resort. Confirmations keep their full words.
+- Checks and manual runs: Launch preflight (passed checks behind Show all), Official line locks, Final scores and Saved finals, each a switch with its last run as one line, the details behind the "i".
+- Every read, button and confirmation is the one the page had before. The old ToolSection piece is gone (nothing else used it).
 ## 2026-11-30 - What the league picks: International replaces Pick'em
 
 Owner (2026-11-30): "Instead of pickem, international games would be much better."

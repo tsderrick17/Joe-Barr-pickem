@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
+import { Line, State, Switch, Tape, Tool } from "@/components/commissioner/desk-kit";
 
 type LockResult = {
   message: string;
@@ -27,7 +28,6 @@ type LatestLockRun = {
 
 async function readResponse(response: Response) {
   const text = await response.text();
-
   try {
     return text ? JSON.parse(text) : {};
   } catch {
@@ -35,6 +35,9 @@ async function readResponse(response: Response) {
   }
 }
 
+const when = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+/** Official line locks, on the desk's checks plate: the switch, the last lock as one line (its times behind the "i"), and a run's result under it. */
 export default function LineLockChecker() {
   const [result, setResult] = useState<LockResult | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -46,25 +49,16 @@ export default function LineLockChecker() {
     setResult(null);
     setErrorMessage("");
     setIsChecking(true);
-
     try {
-      const response = await fetchWithSession("/api/admin/lock-lines", {
-        method: "POST",
-      });
+      const response = await fetchWithSession("/api/admin/lock-lines", { method: "POST" });
       const data = await readResponse(response);
-
       if (!response.ok) {
         setErrorMessage(data.error ?? "The official spread check failed.");
         return;
       }
-
       setResult(data);
     } catch (error) {
-      setErrorMessage(
-        error instanceof SessionUnavailableError
-          ? error.message
-          : "The official spread check failed. Please try again.",
-      );
+      setErrorMessage(error instanceof SessionUnavailableError ? error.message : "The official spread check failed. Please try again.");
     } finally {
       setIsChecking(false);
     }
@@ -73,190 +67,55 @@ export default function LineLockChecker() {
   async function requestLatestLock() {
     const response = await fetchWithSession("/api/admin/lock-lines");
     const data = await readResponse(response);
-
-    if (!response.ok) {
-      throw new Error(
-        data.error ?? "The latest official line lock could not be loaded.",
-      );
-    }
-
+    if (!response.ok) throw new Error(data.error ?? "The latest official line lock could not be loaded.");
     return data.latestRun as LatestLockRun | null;
   }
 
   useEffect(() => {
     let cancelled = false;
-
     async function loadInitialLock() {
       try {
         const latestLock = await requestLatestLock();
-
-        if (!cancelled) {
-          setLatestRun(latestLock);
-        }
+        if (!cancelled) setLatestRun(latestLock);
       } catch (error) {
-        if (!cancelled) {
-          setErrorMessage(
-            error instanceof Error
-              ? error.message
-              : "The latest official line lock could not be loaded.",
-          );
-        }
+        if (!cancelled) setErrorMessage(error instanceof Error ? error.message : "The latest official line lock could not be loaded.");
       } finally {
-        if (!cancelled) {
-          setIsLoadingLatest(false);
-        }
+        if (!cancelled) setIsLoadingLatest(false);
       }
     }
-
     void loadInitialLock();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
   async function loadLatestLock() {
     setErrorMessage("");
     setIsLoadingLatest(true);
-
     try {
       setLatestRun(await requestLatestLock());
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "The latest official line lock could not be loaded.",
-      );
+      setErrorMessage(error instanceof Error ? error.message : "The latest official line lock could not be loaded.");
     } finally {
       setIsLoadingLatest(false);
     }
   }
 
-  return (
-    <section className="commissioner-tool" id="official-spread-locks">
-      <h2 className="font-serif text-2xl font-bold">
-        Official Spread Locks
-      </h2>
-
-      <p className="mt-2 text-(color:--themed-text-29)">
-        Locks only games whose scheduled official spread time has
-        arrived. It is safe to run this check more than once.
-      </p>
-
-      <button
-        type="button"
-        disabled={isChecking}
-        onClick={checkOfficialLines}
-        className="mt-6 desk-button-solid px-5 py-4 font-bold disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {isChecking
-          ? "Checking official spreads..."
-          : "Check official spread locks"}
-      </button>
-      <button
-        className="ml-3 mt-6 desk-button px-5 py-4 font-bold disabled:cursor-not-allowed disabled:opacity-50"
-        disabled={isLoadingLatest}
-        onClick={loadLatestLock}
-        type="button"
-      >
-        {isLoadingLatest ? "Loading lock history..." : "Refresh lock history"}
-      </button>
-
-      {errorMessage ? (
-        <p className="mt-5 font-semibold text-red-700">
-          {errorMessage}
-        </p>
-      ) : null}
-
-      {result ? (
-        <div className="mt-6 border border-(color:--themed-border-21) bg-(color:--themed-bg-23) p-5 text-green-950">
-          <p className="font-bold">{result.message}</p>
-
-          <dl className="mt-4 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
-            <div>
-              <dt className="font-bold">Games due</dt>
-              <dd>{result.dueGames}</dd>
-            </div>
-
-            <div>
-              <dt className="font-bold">Lines locked</dt>
-              <dd>{result.lockedGames}</dd>
-            </div>
-
-            <div>
-              <dt className="font-bold">Fallbacks used</dt>
-              <dd>{result.fallbackLocks}</dd>
-            </div>
-
-            <div>
-              <dt className="font-bold">Pick&apos;em lines</dt>
-              <dd>{result.pickEmLocks}</dd>
-            </div>
-          </dl>
-
-          {result.missingGames.length > 0 ? (
-            <div className="mt-4">
-              <p className="font-bold">Games needing attention:</p>
-
-              <ul className="mt-1 list-disc pl-5">
-                {result.missingGames.map((game) => (
-                  <li key={game}>{game}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {result.warnings.length > 0 ? (
-            <div className="mt-4">
-              {result.warnings.map((warning) => (
-                <p key={warning}>{warning}</p>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
-      {latestRun ? (
-        <div
-          className={`mt-6 border bg-(color:--themed-bg-26) p-5 ${
-            latestRun.status === "failed" && latestRun.needsAttention
-              ? "border-(color:--themed-border-24)"
-              : "border-zinc-400"
-          }`}
-        >
-          <p className="font-bold">Most recent official line lock</p>
-          <p className="mt-1 text-sm text-(color:--themed-text-29)">
-            Status: {latestRun.status === "failed"
-              ? latestRun.needsAttention
-                ? "Needs attention"
-                : "Prior check failed — no current line-lock impact"
-              : "Completed"}
-            {" · "}
-            Started {new Date(latestRun.started_at).toLocaleString()}
-            {latestRun.completed_at
-              ? ` · Finished ${new Date(latestRun.completed_at).toLocaleString()}`
-              : ""}
-          </p>
-          {latestRun.details ? (
-            <p className="mt-2 text-sm text-(color:--themed-text-29)">
-              Games due: {latestRun.details.dueGames} · Lines locked:{" "}
-              {latestRun.details.lockedGames} · Fallbacks used:{" "}
-              {latestRun.details.fallbackLocks}
-            </p>
-          ) : null}
-          {latestRun.error_message && latestRun.needsAttention ? (
-            <p className="mt-2 text-sm font-semibold text-red-700">
-              {latestRun.error_message}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {!isLoadingLatest && !latestRun && !errorMessage ? (
-        <p className="mt-6 text-sm text-(color:--themed-text-28)">
-          No official line locks have been recorded yet.
-        </p>
-      ) : null}
-    </section>
-  );
+  const failing = latestRun?.status === "failed" && latestRun.needsAttention;
+  return <>
+    <Tool
+      action={<Switch busy={isChecking} onClick={() => void checkOfficialLines()}>{isChecking ? "Checking…" : "Lock due lines"}</Switch>}
+      info="Locks only the games whose official line time has come. Safe to run more than once."
+      note={errorMessage ? <span className="cd-error">{errorMessage}</span> : result ? result.message : undefined}
+      title="Official line locks"
+    />
+    {result ? <Line right={`${result.lockedGames}/${result.dueGames}`} sub={`${result.fallbackLocks} fallback${result.fallbackLocks === 1 ? "" : "s"} · ${result.pickEmLocks} pick'em`} title="Locked this run" tone={result.missingGames.length ? "warn" : "ok"} /> : null}
+    {result?.missingGames.map((game) => <Tape key={game}>{`Needs attention: ${game}`}</Tape>)}
+    {result?.warnings.map((warning) => <Tape key={warning}>{warning}</Tape>)}
+    {latestRun ? <Line
+      info={`Started ${when(latestRun.started_at)}${latestRun.completed_at ? `, finished ${when(latestRun.completed_at)}` : ""}.${latestRun.details ? ` ${latestRun.details.dueGames} due, ${latestRun.details.lockedGames} locked, ${latestRun.details.fallbackLocks} fallbacks.` : ""}${latestRun.status === "failed" && !latestRun.needsAttention ? " It failed, but nothing is waiting on it now." : ""}`}
+      right={<><State tone={failing ? "bad" : latestRun.status === "failed" ? "off" : "ok"}>{failing ? "Needs you" : latestRun.status === "failed" ? "Failed, no impact" : "Done"}</State><button className="cd-more" disabled={isLoadingLatest} onClick={() => void loadLatestLock()} type="button">{isLoadingLatest ? "Loading…" : "Refresh"}</button></>}
+      sub={failing && latestRun.error_message ? latestRun.error_message : when(latestRun.completed_at ?? latestRun.started_at)}
+      title="Last lock"
+      tone={failing ? "bad" : undefined}
+    /> : !isLoadingLatest && !errorMessage ? <Line title="No line locks recorded yet" /> : null}
+  </>;
 }

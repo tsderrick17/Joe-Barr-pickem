@@ -1,7 +1,8 @@
 "use client";
 
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { Lamp, Switch, Titled, Verdict, type Tone } from "@/components/commissioner/desk-kit";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 
 type StageState = "complete" | "active" | "waiting" | "attention";
@@ -32,6 +33,8 @@ const stateLabel: Record<StageState, string> = {
   waiting: "Waiting",
   attention: "Needs attention",
 };
+/** Each stage's lamp: done is green, under way amber, not yet dark, a problem red. */
+const stageTone: Record<StageState, Tone> = { complete: "ok", active: "warn", waiting: "off", attention: "bad" };
 
 async function loadOperationsMap() {
   const response = await fetchWithSession("/api/admin/operations-map");
@@ -40,6 +43,10 @@ async function loadOperationsMap() {
   return payload as OperationsMap;
 }
 
+/**
+ * Where the pool stands, on the control desk (owner, 2026-11-30: Game day joins the desk): the verdict lamp and headline, the week's stages as a
+ * row of lamps (tap one for what it is doing; what happens next is behind its "i"), and the watchdog and credits behind the verdict's "i".
+ */
 export default function CommissionerOperationsMap({ onOpenWorkspace, onStatus }: { onOpenWorkspace?: (panel: OperationsWorkspace) => void; onStatus?: (overall: "healthy" | "attention") => void }) {
   const [map, setMap] = useState<OperationsMap | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -73,70 +80,35 @@ export default function CommissionerOperationsMap({ onOpenWorkspace, onStatus }:
     () => map?.stages.find((stage) => stage.id === selectedId) ?? map?.stages[0] ?? null,
     [map, selectedId],
   );
+  const workspace = selected ? workspaceForStage[selected.id] : undefined;
+  const checked = map ? new Date(map.checkedAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "";
+  const watch = map ? `${map.openIncidentCount ? `${map.openIncidentCount} open watchdog incident${map.openIncidentCount === 1 ? "" : "s"}` : "The watchdog is quiet"}${map.providerAllowance !== null && map.providerAllowance !== undefined ? ` · ${map.providerAllowance} odds credits left` : ""}.` : undefined;
 
-  return (
-    <section className="commissioner-map pb-6" aria-labelledby="operations-map-title">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="club-eyebrow-dark">Live operations</p>
-          <h2 className="mt-1 font-serif text-3xl" id="operations-map-title">Where the pool stands</h2>
-        </div>
-        <button className="desk-button px-4 py-2 text-sm font-bold disabled:opacity-40" disabled={loading} onClick={() => void refresh()} type="button">
-          {loading ? "Checking…" : "Refresh map"}
-        </button>
-      </div>
-
-      {error ? <p className="mt-5 border-l-4 border-(color:--themed-border-24) bg-(color:--themed-bg-24) p-4 font-semibold text-red-900">{error}</p> : null}
-      {!map && loading ? <div className="mt-6 h-40 animate-pulse bg-(color:--fill-track-strong)" aria-label="Loading live operations map" /> : null}
-
+  return <>
+    <Verdict
+      actions={<Switch busy={loading} onClick={() => void refresh()}>{loading ? "Checking…" : "Refresh"}</Switch>}
+      info={map ? <>{map.summary} {watch}</> : undefined}
+      line={map ? `Checked ${checked}` : undefined}
+      title={map ? map.headline : error ? "The pool could not be checked" : "Checking the pool…"}
+      tone={!map ? (error ? "bad" : "off") : map.overall === "attention" ? "bad" : "ok"}
+    >
       {map ? <>
-        <div className={`commissioner-map-banner mt-6 ${map.overall === "attention" ? "is-attention" : "is-healthy"}`}>
-          <div>
-            <p className="text-xs font-black tracking-[0.14em]">{map.overall === "attention" ? "ACTION NEEDED" : "RUNNING NORMALLY"}</p>
-            <p className="mt-1 font-serif text-2xl font-bold">{map.headline}</p>
-            <p className="mt-1 text-sm leading-5">{map.summary}</p>
-          </div>
-          <div className="commissioner-map-pulse" aria-hidden="true"><span /></div>
-        </div>
-
-
-        <ol className="commissioner-flow mt-8" aria-label="Current pool operations flow" style={{ "--commissioner-step-count": map.stages.length } as CSSProperties}>
-          {map.stages.map((stage, index) => {
-            const selectedStage = selected?.id === stage.id;
-            const current = map.currentStageId === stage.id;
-            return <li className={`commissioner-flow-step is-${stage.state}`} key={stage.id}>
-              <button aria-current={current ? "step" : undefined} aria-pressed={selectedStage} className="commissioner-flow-button" onClick={() => setSelectedId(stage.id)} type="button">
-                <span className="commissioner-flow-node" aria-hidden="true">{stage.state === "complete" ? "✓" : stage.state === "attention" ? "!" : index + 1}</span>
-                <span className="commissioner-flow-copy">
-                  <span className="commissioner-flow-label">{stage.label}</span>
-                  <span className="commissioner-flow-state">{stateLabel[stage.state]}</span>
-                </span>
-              </button>
-            </li>;
-          })}
+        <ol aria-label="Current pool operations flow" className="commissioner-flow cd-steps">
+          {map.stages.map((stage) => <li key={stage.id}>
+            <button aria-current={map.currentStageId === stage.id ? "step" : undefined} aria-pressed={selected?.id === stage.id} className="cd-step" onClick={() => setSelectedId(stage.id)} type="button">
+              <Lamp size="sm" tone={stageTone[stage.state]} />
+              <span>{stage.label}</span>
+              <small>{stateLabel[stage.state]}</small>
+            </button>
+          </li>)}
         </ol>
-
-        {selected ? <div className={`commissioner-map-detail mt-7 is-${selected.state}`} aria-live="polite">
-          <div>
-            <p className="text-xs font-black tracking-[0.14em]">{stateLabel[selected.state].toUpperCase()} · {selected.label.toUpperCase()}</p>
-            <p className="mt-2 font-serif text-xl font-bold">{selected.detail}</p>
-          </div>
-          <div className="commissioner-map-next">
-            <p className="text-xs font-black tracking-[0.14em]">WHAT HAPPENS NEXT</p>
-            <p className="mt-1 text-sm leading-5">{selected.next}</p>
-            {workspaceForStage[selected.id]?.href ? <Link className="commissioner-inline-action mt-3" href={workspaceForStage[selected.id].href!}>
-              {workspaceForStage[selected.id].label} <span aria-hidden="true">→</span>
-            </Link> : onOpenWorkspace && workspaceForStage[selected.id]?.panel ? <button className="commissioner-inline-action mt-3" onClick={() => onOpenWorkspace(workspaceForStage[selected.id].panel!)} type="button">
-              {workspaceForStage[selected.id].label} <span aria-hidden="true">→</span>
-            </button> : null}
-          </div>
+        {selected ? <div aria-live="polite" className="cd-step-detail">
+          <Titled info={<>Next: {selected.next}</>} title={selected.detail} />
+          {workspace?.href ? <Link className="cd-link" href={workspace.href}>{workspace.label} <span aria-hidden="true">→</span></Link>
+            : onOpenWorkspace && workspace?.panel ? <button className="cd-link" onClick={() => onOpenWorkspace(workspace.panel!)} type="button">{workspace.label} <span aria-hidden="true">→</span></button> : null}
         </div> : null}
-
-        <div className="mt-4 flex flex-wrap justify-between gap-3 text-xs text-(color:--themed-text-28)">
-          <p>Checked {new Date(map.checkedAt).toLocaleString("en-US", { timeZone: "America/New_York", timeZoneName: "short" })}</p>
-          <p>{map.openIncidentCount ? `${map.openIncidentCount} open watchdog incident${map.openIncidentCount === 1 ? "" : "s"}` : "Watchdog is quiet"}{map.providerAllowance !== null && map.providerAllowance !== undefined ? ` · ${map.providerAllowance} provider credits` : ""}</p>
-        </div>
       </> : null}
-    </section>
-  );
+    </Verdict>
+    {error ? <p className="cd-error" role="alert">{error}</p> : null}
+  </>;
 }
