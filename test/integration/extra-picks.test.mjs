@@ -106,9 +106,10 @@ test("extra picks are 1 to 3, with a reason, for an active player in an open reg
     // A playoff round, and a completed week, are not for extras.
     const { data: round } = await admin.from("scoring_periods").insert({ season_id: setup.seasonId, display_name: "Wild Card", period_type: "playoff", max_picks: 6, status: "upcoming", display_order: 19 }).select("id").single();
     assert.match((await give(admin, player, round.id, 1)).error?.message ?? "", /regular-season/);
-    await admin.from("scoring_periods").update({ status: "complete" }).eq("id", period.id);
-    assert.match((await give(admin, player, period.id, 1)).error?.message ?? "", /already complete/);
-    await admin.from("scoring_periods").update({ status: "active" }).eq("id", period.id);
+    // (A finished week cannot be reopened, so it is a week of its own.)
+    const { data: done, error: doneError } = await admin.from("scoring_periods").insert({ season_id: setup.seasonId, display_name: "Week 8", period_type: "regular", max_picks: 2, status: "complete", display_order: 8 }).select("id").single();
+    assert.equal(doneError, null, doneError?.message);
+    assert.match((await give(admin, player, done.id, 1)).error?.message ?? "", /already complete/);
 
     // Given, then taken back while unused: the limit is two again, and taking back nothing is a no-op.
     assert.equal((await give(admin, player, period.id, 3)).error, null);
