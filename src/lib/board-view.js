@@ -145,7 +145,7 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
   const rows = [...sourceRows].sort((a, b) => b.wins - a.wins || a.firstName.localeCompare(b.firstName)).map((row) => {
     const you = row.id === home.viewerPlayerId;
     const base = you ? mySlats : lookBack ? row.slate : (row.picks ?? []).map((pick) => (pick.isHidden ? { hidden: true, team: null, line: null, result: null, kickoffAt: pick.kickoffAt ?? null } : { hidden: false, team: pick.abbreviation ?? pick.label ?? null, line: pick.spread ?? null, result: mark(pick.resultMark) }));
-    const slats = (playoff ? byGame(base) : Array.from({ length: Math.max(maxPicks, base.length) }, (_, index) => base[index] ?? null))
+    const slats = (playoff ? byGame(base) : Array.from({ length: lookBack ? maxPicks : Math.max(maxPicks, base.length) }, (_, index) => base[index] ?? null))
       .map((slat) => (slat ? { hidden: slat.hidden, team: slat.team, line: slat.line, result: slat.result } : null));
     const seat = lookBack ? undefined : survivorRows.get(row.id);
     /** @type {SurvivorCell} */

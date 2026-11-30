@@ -373,7 +373,7 @@ for (const [label, size] of Object.entries(SIZES)) {
     const row = (name: string) => sheet.locator("tbody tr").filter({ hasText: name.toUpperCase() });
     await expect(row("Tyler").locator("td.lab-tote-pick")).toHaveCount(3);
     await expect(row("Tyler").locator("td.lab-tote-pick").nth(2).getByRole("button", { name: /Pick 3: extra pick, if you want it/ })).toBeVisible();   // yours, open
-    await expect(row("Gary").locator("td.lab-tote-pick").nth(2).locator(".lab-lamp, [role=img], .lab-tote-cover")).toHaveCount(1);   // Gary's, empty
+    await expect(row("Gary").locator("td.lab-tote-pick").nth(2).locator(".lab-tote-cover")).toHaveCount(1);   // Gary's, empty
     await expect(row("Rick").locator("td.lab-tote-pick").nth(2)).toBeEmpty();   // Rick has no third place
     // Two picks are in, so nothing is owed: the bar names the extra instead.
     await expect(sheet.locator(".lab-tote-ticket")).toContainText("1 EXTRA PICK");
