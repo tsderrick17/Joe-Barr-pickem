@@ -42,7 +42,7 @@
 .lab-tote-name { font-weight: 800; letter-spacing: .06em; overflow: hidden; white-space: nowrap; }
 /* A narrow phone: names tighten rather than cut off. */
 /* A week with an extra pick (a third Pick column): the picks narrow and each sets its line under the team, so the names keep their room. */
-.lab-tote table.has-extra .lab-tote-col-pick { width: 19%; }
+.lab-tote table.has-extra .lab-tote-col-pick { width: 17.5%; }
 .lab-tote table.has-extra .lab-tote-slip { align-items: flex-start; flex-direction: column; gap: 0; line-height: 1.05; }
 @media (max-width: 380px) { .lab-tote-col-pick { width: 24%; } .lab-tote-name { font-size: .9em; letter-spacing: .02em; } .lab-tote-slip { font-size: .96rem; padding-left: 4px; } }
 /* While a sheet is open the room's name plates step back, so none peeks out behind the board's tabs. */
