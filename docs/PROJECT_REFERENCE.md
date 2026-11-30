@@ -938,9 +938,10 @@ fresh-final counts with widths proportional to configured polling gaps.
 The provider cost chart's 15- and 30-day averages count only slates that started on or after midnight Eastern on Monday, November 2, 2026
 (`SCORE_POLLING_AVERAGES_SINCE` in `src/lib/provider-chart-data.js`, sent to the page as `efficiency.averagesSince`), the day score checks moved to the
 5-minute rhythm, so the averages measure the polling in force now.
-The Pool stats page's Pick'em performance splits are Favorites, Underdogs, Pick'em, Home and Away. A game whose locked spread is 0 is a pick'em game:
-the line names the home team as its "favorite" only by the pool's PK convention, so such a game is counted under Pick'em and never under
-Favorites or Underdogs (`recordsFor` in `src/lib/group-stats.js`). The streaks are the Trophy Room's; Pool stats no longer shows them.
+The Pool stats page's Pick'em performance splits are Favorites, Underdogs, Home, Away and International (owner, 2026-11-30). A game whose locked
+spread is 0 is a pick'em game: the line names the home team as its "favorite" only by the pool's PK convention, so such a game is left out of
+Favorites and Underdogs (their shares make the whole between them). An international game (`games.is_international`) is its own line and never
+counts as Home or Away; it still has a favorite and an underdog (`recordsFor` in `src/lib/group-stats.js`). The streaks are the Trophy Room's; Pool stats no longer shows them.
 The splits table and the five-team table each have an All-time / This season switch (top right); This season is the newest season's graded picks alone (`thisSeason`).
 
 ### NCAA Bowl Pool schedule staging

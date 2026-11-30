@@ -255,8 +255,8 @@ export const POOL_STATS = {
   bySeason: [{ seasonYear: 2026, ...bucket(1190, 1013), net: 402.5 }, { seasonYear: 2025, ...bucket(1228, 1064), net: 734 }],
   weeks: { total: 1120, donut: 262, split: 548, sweep: 310 },
   splits: {
-    side: { favorite: split(1270, 1048, 0.516), underdog: split(1070, 960, 0.452), pickem: split(78, 69, 0.033) },
-    venue: { home: split(1215, 1047, 0.503), away: split(1103, 1004, 0.469) },
+    side: { favorite: split(1270, 1048, 0.516), underdog: split(1070, 960, 0.452) },
+    venue: { home: split(1215, 1047, 0.503), away: split(1103, 1004, 0.469), international: split(78, 69, 0.033) },
   },
   graded: 4495,
   // This season alone (the two tables' All-time / This season switch): the Bills lead this year, and the Raiders come in.
@@ -264,7 +264,7 @@ export const POOL_STATS = {
     const teams = [teamPicked("buf", "Buffalo Bills", "BUF", 118, 84, 0.092), teamPicked("kc", "Kansas City Chiefs", "KC", 101, 96, 0.089), teamPicked("lv", "Las Vegas Raiders", "LV", 88, 92, 0.082), teamPicked("det", "Detroit Lions", "DET", 90, 70, 0.073), teamPicked("phi", "Philadelphia Eagles", "PHI", 77, 75, 0.069)];
     return {
       seasonYear: 2026, teams, teamsByHitRate: byHitRate(teams), teamsLeastPicked: byLeastPicked(teams), teamsByLowestHitRate: byLowestHitRate(teams), faded: listsOf(leagueFaded.slice(0, 4)),
-      splits: { side: { favorite: split(640, 505, 0.52), underdog: split(512, 470, 0.446), pickem: split(38, 38, 0.034) }, venue: { home: split(600, 500, 0.5), away: split(590, 513, 0.5) } },
+      splits: { side: { favorite: split(640, 505, 0.52), underdog: split(512, 470, 0.446) }, venue: { home: split(600, 500, 0.5), away: split(590, 513, 0.5), international: split(38, 38, 0.034) } },
     };
   })(),
   players: [
@@ -287,14 +287,14 @@ export const POOL_STATS = {
       bySeason: [{ seasonYear: 2026, ...bucket(Math.round(record.wins * 0.5), Math.round(record.losses * 0.5)), net: NET_PTS[playerId] * 0.4 }, { seasonYear: 2025, ...bucket(Math.round(record.wins * 0.5), Math.round(record.losses * 0.5)), net: NET_PTS[playerId] * 0.6 }],
       weeks: { total: weeks.donut + weeks.split + weeks.sweep, ...weeks },
       splits: {
-        side: { favorite: split(Math.round(record.wins * 0.53), Math.round(record.losses * 0.43), favoriteShare - 0.02), underdog: split(Math.round(record.wins * 0.44), Math.round(record.losses * 0.54), 0.97 - favoriteShare), pickem: split(Math.round(record.wins * 0.03), Math.round(record.losses * 0.03), 0.03) },
-        venue: { home: split(Math.round(record.wins * 0.5), Math.round(record.losses * 0.5), homeShare), away: split(Math.round(record.wins * 0.45), Math.round(record.losses * 0.45), 0.95 - homeShare) },
+        side: { favorite: split(Math.round(record.wins * 0.53), Math.round(record.losses * 0.43), favoriteShare - 0.02), underdog: split(Math.round(record.wins * 0.44), Math.round(record.losses * 0.54), 0.97 - favoriteShare) },
+        venue: { home: split(Math.round(record.wins * 0.5), Math.round(record.losses * 0.5), homeShare), away: split(Math.round(record.wins * 0.45), Math.round(record.losses * 0.45), 0.95 - homeShare), international: split(Math.round(record.wins * 0.03), Math.round(record.losses * 0.03), 0.03) },
       },
       graded: record.picks,
       // Rick has no graded pick this season yet: his teams table says so.
       thisSeason: playerId === "p4"
-        ? { seasonYear: 2026, teams: [], teamsByHitRate: [], teamsLeastPicked: [], teamsByLowestHitRate: [], faded: listsOf([]), splits: { side: { favorite: NONE, underdog: NONE, pickem: NONE }, venue: { home: NONE, away: NONE } } }
-        : { seasonYear: 2026, teams: teams.slice(0, 2), teamsByHitRate: byHitRate(teams.slice(0, 2)), teamsLeastPicked: byLeastPicked(teams.slice(0, 2)), teamsByLowestHitRate: byLowestHitRate(teams.slice(0, 2)), faded: listsOf(leagueFaded.slice(2, 4)), splits: { side: { favorite: split(60, 40, 0.5), underdog: split(48, 46, 0.47), pickem: split(3, 3, 0.03) }, venue: { home: split(55, 45, 0.5), away: split(56, 44, 0.5) } } },
+        ? { seasonYear: 2026, teams: [], teamsByHitRate: [], teamsLeastPicked: [], teamsByLowestHitRate: [], faded: listsOf([]), splits: { side: { favorite: NONE, underdog: NONE }, venue: { home: NONE, away: NONE, international: NONE } } }
+        : { seasonYear: 2026, teams: teams.slice(0, 2), teamsByHitRate: byHitRate(teams.slice(0, 2)), teamsLeastPicked: byLeastPicked(teams.slice(0, 2)), teamsByLowestHitRate: byLowestHitRate(teams.slice(0, 2)), faded: listsOf(leagueFaded.slice(2, 4)), splits: { side: { favorite: split(60, 40, 0.5), underdog: split(48, 46, 0.47) }, venue: { home: split(55, 45, 0.5), away: split(56, 44, 0.5), international: split(3, 3, 0.03) } } },
     };
   }),
 };

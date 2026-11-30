@@ -21,6 +21,15 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-11-30 - What the league picks: International replaces Pick'em
+
+Owner (2026-11-30): "Instead of pickem, international games would be much better."
+
+- The splits table is Favorites, Underdogs, then Home, Away and International. The Pick'em row is gone.
+- A pick'em game (locked spread 0) is still never a favorite or an underdog: it is now simply left out of that pair, whose shares add up to the whole between them.
+- An international game is its own line and never counts as Home or Away; it still counts as a favorite or an underdog by its line. Home, Away and International shares add up to the whole.
+- Supersedes the 2026-10-early detail "International games are not treated as neutral" (docs/decisions/2026-10-early.md). The Super Bowl still keeps its designated home team.
+
 ## 2026-11-26 - Pool stats: Most faded teams
 
 Beside Most picked teams is the same table for the teams faded: the team on the other side of each graded pick, its share column named

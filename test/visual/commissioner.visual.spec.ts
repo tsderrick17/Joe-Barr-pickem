@@ -577,7 +577,7 @@ test("Pool stats: the names show the league or one player's own stats", async ({
   await expect(section.getByRole("heading", { name: "Regular season streaks" })).toHaveCount(0);   // streaks live in the Trophy Room, not here
   await expect(section.getByRole("heading", { name: "Hit rate by season" })).toBeVisible();
   await expect(section.getByText("Side of the spread")).toHaveCount(0);   // the splits are one plain list: Favorites, Underdogs, Pick'em, Home, Away
-  await expect(section.locator(".pool-stats-block").filter({ hasText: "What Connor picks" }).locator("tbody th")).toHaveText(["Favorites", "Underdogs", "Pick’em", "Home", "Away"]);
+  await expect(section.locator(".pool-stats-block").filter({ hasText: "What Connor picks" }).locator("tbody th")).toHaveText(["Favorites", "Underdogs", "Home", "Away", "International"]);
   await names.getByRole("button", { name: "Rick" }).click();
   await expect(section.locator(".pool-stats-tiles").first()).toContainText("3 teams tied");
   await expect(section.locator(".pool-stats-tiles").first()).toContainText("−62");   // under the number overall
