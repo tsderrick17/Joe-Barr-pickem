@@ -611,10 +611,19 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
       return [box.x, box.y, box.width, box.height].map((value) => Math.round(value));
     };
     const onBoard = await spot("The Big Board");
+    // Right against the week (owner, 2026-11-29): the year and the bubble beside it a bubble's gap apart, no more.
+    const gap = await page.getByRole("dialog", { name: "The Big Board" }).locator(".lab-tote-when").evaluate((group) => { const [year, slot] = [...group.children].map((node) => node.getBoundingClientRect()); const pill = group.querySelector(".lab-tote-slot > *")!.getBoundingClientRect(); return { slot: Math.round(slot.left - year.right), pill: Math.round(pill.left - year.right) }; });
+    expect(gap.pill).toBeLessThanOrEqual(6);
+    expect(gap.pill).toBe(gap.slot);
     await deck.getByRole("button", { name: "Ticket" }).click();
     expect(await spot("Your ticket")).toEqual(onBoard);
     await deck.getByRole("button", { name: "Survivor" }).click();
     expect(await spot("Survivor")).toEqual(onBoard);
+    // Make pick takes the week's place beside the year, as wide as it.
+    const pick = (await page.getByRole("dialog", { name: "Survivor" }).getByRole("button", { name: /Make pick/ }).boundingBox())!;
+    const slot = (await page.getByRole("dialog", { name: "Survivor" }).locator(".lab-tote-slot").boundingBox())!;
+    expect(Math.round(pick.x)).toBe(Math.round(slot.x));
+    expect(Math.round(pick.width)).toBe(Math.round(slot.width));
     // Another year and week, then round the tabs: they stay.
     await deck.getByRole("button", { name: "Big Board" }).click();
     await board.getByLabel("Change season").selectOption("2025");
