@@ -44,10 +44,10 @@ export default function GameExceptions() {
     const response = await fetch("/api/admin/game-exceptions", {
       headers: { Authorization: `Bearer ${session.access_token}` },
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
 
-    if (!response.ok) {
-      throw new Error(data.error ?? "Game exceptions could not be loaded.");
+    if (!response.ok || !data) {
+      throw new Error(data?.error ?? "Game exceptions could not be loaded.");
     }
 
     return data as { exceptions: GameException[]; recordableGames: RecordableGame[]; manualFinalGames: RecordableGame[] };

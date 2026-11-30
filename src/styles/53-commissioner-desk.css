@@ -98,6 +98,7 @@
 .cd-step-detail b { color: var(--desk-ink); font-size: 14px; font-weight: 700; }
 .cd-link { color: var(--cw-gold-lt); cursor: pointer; display: inline-block; font-size: 12.5px; font-weight: 700; margin-top: 8px; min-height: 32px; text-decoration: underline; }
 .cd-tapes { margin-top: 12px; }
+.cd-tool-note .cd-more { margin-left: 12px; }
 .cd-plate > .cw-stepper { margin-bottom: 12px; }
 
 /* The desk's choosers: brass-ringed chips, the chosen one lit; the period stepper's arrows in brass. */
