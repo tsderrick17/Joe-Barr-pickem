@@ -139,7 +139,7 @@ const FLICK_MS = 100, FLICK_CARRY = 160;
 type Sample = { x: number; t: number };
 function flickDistance(samples: Sample[]) {
   const last = samples.at(-1);
-  if (!last || performance.now() - last.t > 80) return 0;   // paused before letting go: no throw
+  if (!last || performance.now() - last.t > 120) return 0;   // paused before letting go: no throw
   const first = samples.find((sample) => last.t - sample.t <= FLICK_MS) ?? last;
   return last.t > first.t ? ((last.x - first.x) / (last.t - first.t)) * FLICK_CARRY : 0;
 }
