@@ -59,7 +59,7 @@ test("the group record counts every graded pick, and the splits add up", () => {
   assert.equal(favorite.picks + underdog.picks, stats.graded);
   assert.equal(underdog.picks, 4); assert.equal(underdog.wins, 0, "a 7-point home win is a cover for the favorite only");
   assert.ok(Math.abs(favorite.share + underdog.share - 1) < 1e-9);
-  assert.equal(stats.splits.venue.home.picks + stats.splits.venue.away.picks, stats.graded);
+  assert.equal(stats.splits.venue.home.picks + stats.splits.venue.away.picks + stats.splits.venue.international.picks, stats.graded);
   assert.equal("neutral" in stats.splits.venue, false, "there is no neutral-site row");
   assert.deepEqual(stats.bySeason.map((season) => season.seasonYear), [2026, 2025]);
 });
@@ -101,7 +101,7 @@ test("a pick that lands exactly on the number is a push, graded as a loss, and t
   assert.equal(withPush.splits.venue.home.picks, 1);
 });
 
-test("a pick'em game (spread 0) is its own line and never counts as a favorite or an underdog", () => {
+test("a pick'em game (spread 0) is left out of favorites and underdogs, and an international game is its own line, never home or away", () => {
   // The pool's PK convention names the home team as the line's "favorite" at a spread of 0, so the home pick must not read as the favorite.
   const pickemGames = [
     { id: "pk1", home_team_id: "fav", away_team_id: "dog", home_score: 24, away_score: 20 },
@@ -115,19 +115,30 @@ test("a pick'em game (spread 0) is its own line and never counts as a favorite o
     { id: "q3", player_id: "ann", game_id: "pk3", scoring_period_id: "s26-w1", selected_team_id: "fav", result: "loss" },
   ];
   const only = buildGroupStats({ players, seasons, periods, games: pickemGames, lines: pickemLines, picks: pickemPicks });
-  const { favorite, underdog, pickem } = only.splits.side;
+  const { favorite, underdog } = only.splits.side;
   assert.deepEqual([favorite.picks, underdog.picks], [0, 0]);
-  assert.deepEqual([pickem.wins, pickem.losses, pickem.picks], [2, 1, 3]);
-  assert.equal(pickem.share, 1);
+  assert.equal("pickem" in only.splits.side, false, "there is no Pick'em row");
   assert.equal(only.splits.venue.home.picks + only.splits.venue.away.picks, 3, "home and away still count every pick");
 
   // Mixed with ordinary lines, the three shares add up to the whole.
   const mixed = buildGroupStats({ players, seasons, periods, games: [...games, ...pickemGames], lines: [...lines, ...pickemLines], picks: [...picks, ...pickemPicks] });
   const side = mixed.splits.side;
-  assert.equal(side.pickem.picks, 3);
-  assert.equal(side.favorite.picks + side.underdog.picks + side.pickem.picks, mixed.graded);
-  assert.ok(Math.abs(side.favorite.share + side.underdog.share + side.pickem.share - 1) < 1e-9);
   assert.equal(side.favorite.picks + side.underdog.picks, stats.graded, "the ordinary lines count exactly as before");
+  assert.ok(Math.abs(side.favorite.share + side.underdog.share - 1) < 1e-9, "favorites and underdogs make the whole");
+
+  // An international game: neither home nor away, whichever side was picked.
+  const abroad = { id: "lon", home_team_id: "fav", away_team_id: "dog", home_score: 27, away_score: 13, is_international: true };
+  const abroadPicks = [
+    { id: "l1", player_id: "ann", game_id: "lon", scoring_period_id: "s26-w1", selected_team_id: "fav", result: "win" },
+    { id: "l2", player_id: "bob", game_id: "lon", scoring_period_id: "s26-w1", selected_team_id: "dog", result: "loss" },
+  ];
+  const withAbroad = buildGroupStats({ players, seasons, periods, games: [...games, abroad], lines: [...lines, { game_id: "lon", favorite_team_id: "fav", locked_spread: 3 }], picks: [...picks, ...abroadPicks] });
+  const venue = withAbroad.splits.venue;
+  assert.deepEqual([venue.international.wins, venue.international.losses], [1, 1]);
+  assert.equal(venue.home.picks, stats.splits.venue.home.picks, "home is unchanged");
+  assert.equal(venue.away.picks, stats.splits.venue.away.picks, "away is unchanged");
+  assert.ok(Math.abs(venue.home.share + venue.away.share + venue.international.share - 1) < 1e-9);
+  assert.equal(withAbroad.splits.side.favorite.picks, stats.splits.side.favorite.picks + 1, "an international game still has a favorite and an underdog");
 });
 
 test("no data gives empty, safe numbers", () => {

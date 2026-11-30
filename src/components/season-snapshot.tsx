@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { SNAPSHOT_ALL_UP_TO, snapshotAxis, snapshotKeyColumns, snapshotPreset, snapshotRailStop, snapshotRibbons, snapshotRibbonPath, snapshotRoundGroups, snapshotRoundLines, snapshotStackOrder, snapshotStretch, snapshotWeekLines, snapshotWindowRange, snapshotX } from "@/lib/season-snapshot-chart.js";
 
@@ -112,21 +112,52 @@ const KEY_MIN_REM = 6.6;
 const CHALK_KEY_MIN_REM = 5.8;
 
 /**
+ * Moving the 6-week view to rest on a week: one even ease-out of about a third of a second (owner, 2026-11-30: the scrolling did not
+ * feel smooth). Run by the page, not the browser's own smooth scroll, so every phone glides the same and a new press stops it at once.
+ */
+const glides = new WeakMap<HTMLDivElement, number>();
+function stopGlide(element: HTMLDivElement) {
+  const frame = glides.get(element);
+  if (frame) cancelAnimationFrame(frame);
+  glides.delete(element);
+}
+function glideTo(element: HTMLDivElement, left: number) {
+  stopGlide(element);
+  const from = element.scrollLeft, distance = left - from;
+  if (Math.abs(distance) < 0.5 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { element.scrollTo({ behavior: "instant", left }); return; }
+  const duration = Math.min(480, 240 + Math.abs(distance) * 0.5), start = performance.now();
+  const advance = (now: number) => {
+    const done = Math.min(1, (now - start) / duration);
+    element.scrollTo({ behavior: "instant", left: from + distance * (1 - (1 - done) ** 3) });
+    if (done < 1) glides.set(element, requestAnimationFrame(advance));
+    else glides.delete(element);
+  };
+  glides.set(element, requestAnimationFrame(advance));
+}
+/** Where a flick carries on to: the finger's speed over its last tenth of a second, run on for a moment, as a phone's own lists do. */
+const FLICK_MS = 100, FLICK_CARRY = 160;
+type Sample = { x: number; t: number };
+function flickDistance(samples: Sample[]) {
+  const last = samples.at(-1);
+  if (!last || performance.now() - last.t > 80) return 0;   // paused before letting go: no throw
+  const first = samples.find((sample) => last.t - sample.t <= FLICK_MS) ?? last;
+  return last.t > first.t ? ((last.x - first.x) / (last.t - first.t)) * FLICK_CARRY : 0;
+}
+
+/**
  * The 6-week view's scroll bar, under the week numbers (owner, 2026-11-28): its thumb is the six weeks in view along the whole season.
  * Drag the thumb, or press the bar, and the graph follows; let go and it settles on the nearest week, as a drag of the graph does.
  */
 function SnapshotRail({ scroller, step, thumb }: { scroller: RefObject<HTMLDivElement | null>; step: number; thumb: RefObject<HTMLDivElement | null> }) {
   const grab = useRef<{ x: number; left: number; scale: number } | null>(null);
-  const settle = (element: HTMLDivElement) => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    element.scrollTo({ behavior: reduced ? "auto" : "smooth", left: snapshotRailStop(element.scrollLeft, step, element.scrollWidth - element.clientWidth) });
-  };
   const furthest = (element: HTMLDivElement) => element.scrollWidth - element.clientWidth;
+  const settle = (element: HTMLDivElement) => glideTo(element, snapshotRailStop(element.scrollLeft, step, furthest(element)));
   return <div aria-hidden="true" className="season-snapshot-rail"
     onLostPointerCapture={() => { const element = scroller.current; if (grab.current && element) { grab.current = null; settle(element); } }}
     onPointerDown={(event) => {
       const element = scroller.current, track = event.currentTarget.getBoundingClientRect();
       if (!element || (event.pointerType === "mouse" && event.button !== 0)) return;
+      stopGlide(element);
       const scale = element.scrollWidth / track.width;
       // A press off the thumb brings the thumb's middle to the finger first, then the drag carries on from there.
       if (event.target !== thumb.current) element.scrollTo({ behavior: "instant", left: Math.min(Math.max(0, (event.clientX - track.left) * scale - element.clientWidth / 2), furthest(element)) });
@@ -149,18 +180,17 @@ function SnapshotRail({ scroller, step, thumb }: { scroller: RefObject<HTMLDivEl
  * down never shifts the weeks. The arrow keys step a week when the graph has focus (Home and End go to the first and latest weeks).
  */
 function usePlotDrag(scroller: RefObject<HTMLDivElement | null>, step: number, on: boolean) {
-  const grab = useRef<{ x: number; left: number } | null>(null);
+  const grab = useRef<{ x: number; left: number; samples: Sample[] } | null>(null);
   const furthest = (element: HTMLDivElement) => element.scrollWidth - element.clientWidth;
-  const settle = (element: HTMLDivElement, left = element.scrollLeft) => {
-    const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    element.scrollTo({ behavior: reduced ? "auto" : "smooth", left: snapshotRailStop(left, step, furthest(element)) });
-  };
+  const settle = (element: HTMLDivElement, left = element.scrollLeft) => glideTo(element, snapshotRailStop(left, step, furthest(element)));
+  // Let go and the weeks carry on the way they were thrown, then rest on the nearest week; a slow drag just settles where it is.
   const release = () => {
     const element = scroller.current;
     if (!grab.current || !element) return;
+    const thrown = flickDistance(grab.current.samples);
     grab.current = null;
     element.classList.remove("is-dragging");
-    settle(element);
+    settle(element, element.scrollLeft - thrown);
   };
   const keys: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, PageUp: -WINDOW_WEEKS, PageDown: WINDOW_WEEKS, Home: -Infinity, End: Infinity };
   if (!on) return {};
@@ -178,13 +208,16 @@ function usePlotDrag(scroller: RefObject<HTMLDivElement | null>, step: number, o
       if (event.pointerType === "mouse" && event.button !== 0) return;
       const element = scroller.current;
       if (!element) return;
-      grab.current = { x: event.clientX, left: element.scrollLeft };
+      stopGlide(element);
+      grab.current = { x: event.clientX, left: element.scrollLeft, samples: [{ x: event.clientX, t: performance.now() }] };
       element.classList.add("is-dragging");
       event.currentTarget.setPointerCapture(event.pointerId);
     },
     onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => {
       const element = scroller.current;
       if (!grab.current || !element) return;
+      const now = performance.now();
+      grab.current.samples = [...grab.current.samples.filter((sample) => now - sample.t <= FLICK_MS), { x: event.clientX, t: now }];
       element.scrollTo({ behavior: "instant", left: Math.min(Math.max(0, grab.current.left - (event.clientX - grab.current.x)), furthest(element)) });
     },
     onPointerUp: release,
@@ -332,12 +365,19 @@ function SnapshotChart({
     setScrolled(null);
   }
   const edges = scrolls ? (scrolled ?? edgesAt(plotWidth - viewport)) : { from: 0, to: weekCount };
+  // The clip and the bar follow every scroll at once; the axis's range is worked out at most once a frame.
+  const scrollFrame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(scrollFrame.current), []);
   const onScroll = () => {
-    const element = scrollRef.current;
-    if (!element) return;
     fitWindow();
-    const next = edgesAt(element.scrollLeft);
-    setScrolled((current) => current && current.from === next.from && current.to === next.to ? current : next);
+    if (scrollFrame.current) return;
+    scrollFrame.current = requestAnimationFrame(() => {
+      scrollFrame.current = 0;
+      const element = scrollRef.current;
+      if (!element) return;
+      const next = edgesAt(element.scrollLeft);
+      setScrolled((current) => current && current.from === next.from && current.to === next.to ? current : next);
+    });
   };
 
   // Only the players still on the chart shape the axis, so hiding the leader rescales the chart to the people who
@@ -353,12 +393,27 @@ function SnapshotChart({
   const clip = useId().replaceAll(":", "");
   // Lines that share a path stack by who held the greater total most recently.
   // Painting runs bottom lane first so the line that was ahead most recently is on top.
-  const stacked = snapshotStackOrder(weeks, players, baseline);
-  const rank = new Map(stacked.map((player, index) => [player.id, index]));
+  const stacked = useMemo(() => snapshotStackOrder(weeks, players, baseline), [weeks, players, baseline]);
   // The 6-week view starts its lines at the whole week at or before its left edge: the starting points show only when
   // the window rests on a week, and while it moves between weeks they slide out of view instead of jumping in.
-  const ribbons = snapshotRibbons(weeks, stacked, baseline, x, y, 3, scrolls ? Math.floor(edges.from) : 0)
-    .sort((a, b) => (rank.get(b.playerId) ?? 0) - (rank.get(a.playerId) ?? 0));
+  const firstWeek = scrolls ? Math.floor(edges.from) : 0;
+  // The lines are drawn once for the axis they are heading to, and only stretched while the axis glides there (owner, 2026-11-30:
+  // redrawing every line on every frame made the 6 Wk scrolling stutter). At rest the stretch is none, so they sit exactly as drawn.
+  const lines = useMemo(() => {
+    const xAt = (weekIndex: number) => snapshotX(weekIndex, weekCount, plotWidth, PLOT_LEFT, right);
+    const yAt = (wins: number) => PLOT_TOP + plotHeight * (1 - (wins - target.low) / (target.ceiling - target.low));
+    const rank = new Map(stacked.map((player, index) => [player.id, index]));
+    return snapshotRibbons(weeks, stacked, baseline, xAt, yAt, 3, firstWeek)
+      .sort((a, b) => (rank.get(b.playerId) ?? 0) - (rank.get(a.playerId) ?? 0))
+      .map((ribbon) => <g className={`season-snapshot-ribbon ${hoverId && hoverId !== ribbon.playerId ? "is-dim" : ""}`} key={`${ribbon.weekIndex}:${ribbon.playerId}`} onMouseEnter={() => onHover(ribbon.playerId)} onMouseLeave={() => onHover(null)}>
+        <path d={snapshotRibbonPath(ribbon.points, 0, 1, chalk)} fill={colors.get(ribbon.playerId)} />
+        <path d={snapshotRibbonPath(ribbon.points, 0, 0.22, chalk)} fill="white" fillOpacity="0.32" />
+        <path d={snapshotRibbonPath(ribbon.points, 0.78, 1, chalk)} fill="#102030" fillOpacity="0.3" />
+      </g>);
+  }, [weeks, stacked, baseline, weekCount, plotWidth, right, plotHeight, target.low, target.ceiling, firstWeek, hoverId, onHover, colors, chalk]);
+  const stretch = (target.ceiling - target.low) / (ceiling - low);
+  const shift = (PLOT_TOP + plotHeight) * (1 - stretch) - ((target.low - low) * plotHeight) / (ceiling - low);
+  const lineTransform = Math.abs(stretch - 1) < 1e-6 && Math.abs(shift) < 1e-3 ? undefined : `matrix(1 0 0 ${stretch} 0 ${shift})`;
   // Before anything is charted (the playoffs before the first game day is final, when that day only waits on the axis) there are no
   // lines yet: each player is one dot at their starting total, and players on the same total sit side by side from the starting line, top lane first.
   const sameTotal = new Map<number, number>();
@@ -402,11 +457,7 @@ function SnapshotChart({
             </g>)}
             {/* The window clip sits on a wrapper: the reveal animation's own clip-path replaces one on the lines' group. */}
             <g clipPath={scrolls ? `url(#${clip}-window)` : undefined}><g className="season-snapshot-lines" clipPath={`url(#${clip}-plot)`}>
-              {ribbons.map((ribbon) => <g className={`season-snapshot-ribbon ${hoverId && hoverId !== ribbon.playerId ? "is-dim" : ""}`} key={`${ribbon.weekIndex}:${ribbon.playerId}`} onMouseEnter={() => onHover(ribbon.playerId)} onMouseLeave={() => onHover(null)}>
-                <path d={snapshotRibbonPath(ribbon.points, 0, 1, chalk)} fill={colors.get(ribbon.playerId)} />
-                <path d={snapshotRibbonPath(ribbon.points, 0, 0.22, chalk)} fill="white" fillOpacity="0.32" />
-                <path d={snapshotRibbonPath(ribbon.points, 0.78, 1, chalk)} fill="#102030" fillOpacity="0.3" />
-              </g>)}
+              <g transform={lineTransform}>{lines}</g>
             </g></g>
             {startDots.map(({ player, cx, cy }) => <g className={`season-snapshot-ribbon season-snapshot-start ${hoverId && hoverId !== player.id ? "is-dim" : ""}`} key={player.id} onMouseEnter={() => onHover(player.id)} onMouseLeave={() => onHover(null)}>
               <circle cx={cx} cy={cy} fill={colors.get(player.id)} r={START_DOT} stroke="#fffdf7" strokeWidth="1.5" />

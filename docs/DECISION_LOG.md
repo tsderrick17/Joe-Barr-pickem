@@ -31,6 +31,25 @@ Owner (2026-11-30, "Merge then go"): the next page on the control desk after Hea
 - Fix a game: the games already marked, each with its Undo; record a disruption (choose the game, then Postponed, Cancelled or No contest); a verified final as the last resort. Confirmations keep their full words.
 - Checks and manual runs: Launch preflight (passed checks behind Show all), Official line locks, Final scores and Saved finals, each a switch with its last run as one line, the details behind the "i".
 - Every read, button and confirmation is the one the page had before. The old ToolSection piece is gone (nothing else used it).
+## 2026-11-30 - What the league picks: International replaces Pick'em
+
+Owner (2026-11-30): "Instead of pickem, international games would be much better."
+
+- The splits table is Favorites, Underdogs, then Home, Away and International. The Pick'em row is gone.
+- A pick'em game (locked spread 0) is still never a favorite or an underdog: it is now simply left out of that pair, whose shares add up to the whole between them.
+- An international game is its own line and never counts as Home or Away; it still counts as a favorite or an underdog by its line. Home, Away and International shares add up to the whole.
+- Supersedes the 2026-10-early detail "International games are not treated as neutral" (docs/decisions/2026-10-early.md). The Super Bowl still keeps its designated home team.
+## 2026-11-30 - Season Snapshot 6 Wk scrolls smoothly
+
+Owner (2026-11-30): the 6 Wk scroll bar, and scrolling the chart in general, did not feel smooth.
+
+- The lines are drawn once for the axis they are heading to and only stretched while the axis glides; they are no longer redrawn on every frame. At rest they sit exactly as before.
+- The axis range is worked out at most once a frame while the chart moves; the clip and the bar still follow every scroll at once.
+- Letting go glides to the nearest week with one even ease-out (about a third of a second), run by the page so every phone moves the same; a new press stops it at once.
+- A quick flick carries on the way it was thrown, then rests on a week. A drag held still before letting go just settles where it is. The bar's thumb settles without a throw.
+- The bar and its thumb take a press a little above or below them (a finger-sized grip); they look the same.
+- Reduced motion still jumps straight to the week.
+- On the chalkboard the graph grows upward into the gap under the All / 6 Wk line (about 11px more chart; owner, 2026-11-30).
 
 ## 2026-11-26 - Pool stats: Most faded teams
 
