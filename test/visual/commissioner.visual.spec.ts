@@ -226,8 +226,8 @@ for (const [state, theme] of [["quiet", "day"], ["attention", "day"], ["attentio
       await signIn(page, theme);
       await serve(page, state);
       await settle(page, ".cw-page-head", "/admin/health");
-      const section = page.locator("section.commissioner-tool").filter({ hasText: "Action-only alerts" });
-      await expect(section.getByText(state === "quiet" ? "No warnings this week" : "Recent warnings")).toBeVisible({ timeout: 30_000 });
+      const section = page.locator("section.ops-card").filter({ hasText: "What the automation worked around" });
+      await expect(section.getByRole("heading", { name: state === "quiet" ? "No warnings this week" : /^Warnings this week/ })).toBeVisible({ timeout: 30_000 });
       await page.waitForTimeout(600);
       await expect(section).toHaveScreenshot(`commissioner-watchdog-warnings-${state}-${theme}-${label}.png`);
     });

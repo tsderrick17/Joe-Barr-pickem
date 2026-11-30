@@ -14,7 +14,7 @@ test("missing admin measurements never crash number formatting", async () => {
     "commissioner/odds-credits.tsx",
     "pool-stats.tsx",
     "account-capacity.tsx",
-    "automation-health.tsx",
+    "commissioner/health-board.tsx",
   ].map((name) => readFile(new URL(`../src/components/${name}`, import.meta.url), "utf8")));
   for (const panel of panels) assert.match(panel, /formatAdminNumber\(/);
 });

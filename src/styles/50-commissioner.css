@@ -271,31 +271,6 @@
 [aria-labelledby="grading-dashboard-title"] table td:nth-child(3),
 [aria-labelledby="grading-dashboard-title"] table th:nth-child(4),
 [aria-labelledby="grading-dashboard-title"] table td:nth-child(4) { width: 33%; }
-.grading-worker-table { min-width: 0; table-layout: fixed; }
-/* Worker activity. The prefix outranks the dashboard's generic table rules
-   (which force one-line cells and a pill on every second column). */
-[aria-labelledby="grading-dashboard-title"] table.grading-worker-table th,
-[aria-labelledby="grading-dashboard-title"] table.grading-worker-table td { white-space: normal; overflow-wrap: anywhere; }
-[aria-labelledby="grading-dashboard-title"] table.grading-worker-table tbody td.grading-worker-state { border-radius: 0; font-size: inherit; letter-spacing: normal; text-transform: none; }
-/* On a phone, each run is a small card: the worker and its status on one line,
-   then when it started and finished, each on a labeled line of its own. */
-@media (max-width: 639px) {
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table,
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table tbody { display: block; }
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table thead,
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table colgroup { display: none; }
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table tbody tr { align-items: center; border: 1px solid var(--chart-row-rule); border-radius: .55rem; display: grid; gap: .3rem .5rem; grid-template-columns: minmax(0, 1fr) auto; margin-bottom: .45rem; padding: .65rem .75rem; }
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table tbody td:is(.grading-worker-name, .grading-worker-state, .grading-worker-started, .grading-worker-finished) { border: 0; border-radius: 0; overflow-wrap: normal; padding: 0; width: auto; }
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table .grading-worker-status { white-space: nowrap; }
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table tbody td.grading-worker-started,
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table tbody td.grading-worker-finished { grid-column: 1 / -1; }
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table tbody td.grading-worker-started::before { content: "Started  "; font-weight: 700; }
-  [aria-labelledby="grading-dashboard-title"] table.grading-worker-table tbody td.grading-worker-finished::before { content: "Finished  "; font-weight: 700; }
-}
-.grading-worker-status { display: inline-flex; max-width: 100%; align-items: center; border-radius: 999px; background: #f4f4f5; padding: .16rem .5rem; font-size: .68rem; font-weight: 700; letter-spacing: .06em; line-height: 1.2; text-transform: uppercase; }
-[aria-labelledby="grading-dashboard-title"] ol { border-left: 2px solid var(--gray-90); margin-left: .25rem; padding-left: 1rem; }
-[aria-labelledby="grading-dashboard-title"] ol li { position: relative; padding-top: .75rem; padding-bottom: .75rem; }
-[aria-labelledby="grading-dashboard-title"] ol li::before { background: #4f46e5; border: 3px solid var(--gray-100); border-radius: 999px; content: ""; height: .65rem; left: -1.4rem; position: absolute; top: 1rem; width: .65rem; }
 [aria-labelledby="grading-dashboard-title"] h3 { text-wrap: balance; }
 
 /* The period picker is a utility rail, not a second hero. Keep it to one
@@ -380,9 +355,6 @@ select.desk-button { background-color: var(--select-bg, transparent); border-col
 .grading-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
 .grading-facts dt { color: var(--club-muted); flex: 0 0 auto; }
 .grading-facts dd { font-weight: 600; min-width: 0; overflow-wrap: anywhere; text-align: right; }
-.grading-log { background: var(--club-paper); box-shadow: 0 0 0 1px var(--club-line); border-radius: 3px; margin-top: 1rem; padding: .8rem 1rem; }
-.grading-log > .grading-log-title { margin: 0; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 400; }
-.grading-log > .grading-log-title > span { color: var(--club-muted); display: block; font-family: Arial, sans-serif; font-size: .75rem; font-weight: 700; }
 @media (max-width: 767px) {
   /* The phone nav is sticky too; park the grading rail just below it. */
   .grading-desk > .grading-rail { top: calc(var(--site-nav-height, 2.6rem) + .25rem); }

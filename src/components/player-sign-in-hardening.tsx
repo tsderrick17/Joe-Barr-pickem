@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { OpsButton, ToolRow } from "@/components/commissioner/ops-kit";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 
 export default function PlayerSignInHardening() {
@@ -35,15 +36,11 @@ export default function PlayerSignInHardening() {
   }
 
   return (
-    <section className="commissioner-tool" aria-labelledby="player-sign-in-hardening-title">
-      <p className="commissioner-tool-eyebrow">SECURITY</p>
-      <h2 className="mt-1 font-serif text-2xl font-bold" id="player-sign-in-hardening-title">Player sign-ins</h2>
-      <p className="mt-2 text-sm text-(color:--themed-text-29)">Replace predictable legacy Auth passwords with server-protected credentials. Player PINs stay the same. The operation is audited and safe to re-run.</p>
-      <button className="mt-4 desk-button-solid px-4 py-2 font-bold disabled:opacity-40" disabled={busy || Boolean(message)} onClick={hardenAccounts} type="button">
-        {busy ? "Hardening sign-ins…" : message ? "Sign-ins hardened" : "Harden player sign-ins"}
-      </button>
-      {message ? <p className="mt-3 text-sm font-semibold text-green-800">{message}</p> : null}
-      {error ? <p className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
-    </section>
+    <ToolRow
+      action={<OpsButton busy={busy} disabled={Boolean(message)} onClick={() => void hardenAccounts()}>{busy ? "Hardening sign-ins…" : message ? "Sign-ins hardened" : "Harden player sign-ins"}</OpsButton>}
+      line="Replaces old, guessable account passwords with protected ones. Player PINs stay the same. Audited, and safe to run again."
+      note={message || error ? <span className={error ? "dash-error" : undefined}>{error || message}</span> : undefined}
+      title="Player sign-ins"
+    />
   );
 }
