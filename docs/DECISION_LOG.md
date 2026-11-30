@@ -764,3 +764,7 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 
 - The owner asked for a clean-up of the clubhouse now that it has settled, like the classic view's. First step, with no change on screen: `81-lab.css` (1,111 lines, the live clubhouse and the Lab's try-outs together) is split into files by piece, in the same order and imported in the same place, so the cascade is unchanged (the files joined back together are byte for byte the old file): `81-lab.css` (the Lab's shelf), `81a` room, `81b` boards, `81c` Trophy Room, `81d` the Lab's Pad skins, `81e` Big Board and ticket, `81f` rule book, `81g` lamps, `81h` the page, `81i` Bowl ticket, `81j` sheets, `81k` chat and Notifications, `81l` chalkboard, `81m` finishing touches.
 - Next: rename the live clubhouse's `lab-` classes, split the clubhouse page into focused parts, and split the clubhouse test file by area.
+
+### 2026-11-29 — Clubhouse clean-up 2: the clubhouse page split into focused parts
+
+- No change in behaviour. `src/app/clubhouse/page.tsx` (about 420 lines) keeps the pop-ups and the room; its four jobs move out to their own files in `src/components/clubhouse/`: `use-room-read.ts` (the room's one read and when it is read again), `use-unsent-guard.ts` (picks not sent yet are never lost), `use-season-look-back.ts` (another week or season from the year and week lists) and `ticket-tuck.ts` (the room ticket tucked or whole). Every clubhouse behaviour test passes unchanged.
