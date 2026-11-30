@@ -11,7 +11,7 @@ type GameException = {
   homeTeam: string;
   week: string;
   kickoffAt: string;
-  status: "postponed" | "cancelled" | "no_contest" | "pending_grade";
+  status: "postponed" | "cancelled" | "no_contest" | "pending_grade" | "moved";
 };
 
 type RecordableGame = Omit<GameException, "status">;
@@ -140,10 +140,13 @@ export default function GameExceptions() {
   // Undo a postponement, cancellation or no contest (the autopilot's or one recorded here) while its week is open.
   const [undoing, setUndoing] = useState<string | null>(null);
   async function undo(game: GameException) {
-    if (!window.confirm(`Undo the ${game.status === "no_contest" ? "no contest" : game.status} for ${game.awayTeam} at ${game.homeTeam}? The game goes back on the schedule and every pick it voided is pending again.`)) return;
+    const move = game.status === "moved";
+    if (!window.confirm(move
+      ? `Move ${game.awayTeam} at ${game.homeTeam} back to its old week? It goes back to postponed there, and the picks the move voided are pending again.`
+      : `Undo the ${game.status === "no_contest" ? "no contest" : game.status} for ${game.awayTeam} at ${game.homeTeam}? The game goes back on the schedule and every pick it voided is pending again.`)) return;
     setUndoing(game.id); setErrorMessage(""); setSuccessMessage("");
     try {
-      const response = await fetchWithSession("/api/admin/game-disruptions/undo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gameId: game.id }) });
+      const response = await fetchWithSession("/api/admin/game-disruptions/undo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gameId: game.id, ...(move ? { kind: "move" } : {}) }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error ?? "The disruption could not be undone.");
       setSuccessMessage(data.message);
@@ -274,7 +277,7 @@ export default function GameExceptions() {
               <p className="font-bold uppercase tracking-wide text-(color:--themed-text-23)">
                 {game.status === "pending_grade"
                   ? "FINAL PICK AWAITING LINE OR GRADE"
-                  : game.status}
+                  : game.status === "moved" ? "MOVED HERE BY THE AUTOPILOT" : game.status}
               </p>
               <p className="mt-1 font-serif text-lg font-bold">
                 {game.awayTeam} at {game.homeTeam}
@@ -282,7 +285,7 @@ export default function GameExceptions() {
               <p className="mt-1 text-sm text-(color:--themed-text-29)">
                 {game.week} · {new Date(game.kickoffAt).toLocaleString()}
               </p>
-              {game.status === "pending_grade" ? null : <button className="desk-button mt-2 px-3 py-1.5 text-sm font-bold disabled:opacity-40" disabled={undoing !== null} onClick={() => void undo(game)} type="button">{undoing === game.id ? "Undoing…" : "Undo"}</button>}
+              {game.status === "pending_grade" ? null : <button className="desk-button mt-2 px-3 py-1.5 text-sm font-bold disabled:opacity-40" disabled={undoing !== null} onClick={() => void undo(game)} type="button">{undoing === game.id ? "Undoing…" : game.status === "moved" ? "Undo move" : "Undo"}</button>}
             </li>
           ))}
         </ul>

@@ -644,8 +644,12 @@ may enrich spreads but cannot override canonical schedule assignments.
   no-contest game's pending ATS and Survivor picks become `void` atomically with append-only audit events; a legal unstarted replacement can
   be selected.
 - `undo_game_disruption` (Game exceptions → Undo, `/api/admin/game-disruptions/undo`) puts a disrupted game back on the schedule and every
-  pick the disruption voided back to pending, while its week is open; picks players moved meanwhile stay moved. A postponed game rescheduled
-  into a later week is not yet moved automatically (a warning says so); that is the next step.
+  pick the disruption voided back to pending, while its week is open; picks players moved meanwhile stay moved.
+- A postponed game ESPN reschedules into a later pool week moves there (`move_postponed_game_to_week`, the only way past the gameweek pin):
+  the picks left on it in its old week are voided (not losses, reason `moved_to_later_week`), it is scheduled at its new kickoff in the open
+  week of the same season that holds that date, its old line is released, and it can be picked there under the usual locks. Game day →
+  Game exceptions lists it as "Moved here by the autopilot" with Undo move (`undo_game_move`), allowed while nobody has picked it in the
+  new week, it has not kicked off and its old week is still open.
 - A verified score correction uses the audited atomic correction function. It
   preserves void rows, regrades affected picks, and records league impact. It
   has no Commissioner screen (owner decision 2026-11-01: rare enough to run by
