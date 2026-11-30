@@ -598,6 +598,47 @@ test("the year list turns the whole sheet to an earlier season: its Big Board we
   await expect(board.getByLabel("Change season")).toHaveValue("2026");
 });
 
+// The year in exactly the same spot on the Big Board, the ticket and Survivor; a chosen year and week stay while moving between the tabs, and
+// putting the sheet away and opening it again starts on this season's week (owner, 2026-11-29).
+for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280", SIZES["desktop-1280"]]] as const) {
+  test(`the year sits in exactly the same spot on the Big Board, the ticket and Survivor, and a chosen year and week last until the sheet is put away, at ${label}`, async ({ page }) => {
+    const { board } = await openPastSeason(page, size);
+    const deck = page.getByRole("navigation", { name: "Board" });
+    const spot = async (dialog: string) => {
+      const year = page.getByRole("dialog", { name: dialog }).getByLabel("Change season").locator("..");
+      await expect(year).toBeVisible({ timeout: 30_000 });
+      const box = (await year.boundingBox())!;
+      return [box.x, box.y, box.width, box.height].map((value) => Math.round(value));
+    };
+    const onBoard = await spot("The Big Board");
+    await deck.getByRole("button", { name: "Ticket" }).click();
+    expect(await spot("Your ticket")).toEqual(onBoard);
+    await deck.getByRole("button", { name: "Survivor" }).click();
+    expect(await spot("Survivor")).toEqual(onBoard);
+    // Another year and week, then round the tabs: they stay.
+    await deck.getByRole("button", { name: "Big Board" }).click();
+    await board.getByLabel("Change season").selectOption("2025");
+    await expect(board.locator(".lab-tote-year > span")).toHaveText(/^2025/);
+    await board.getByLabel("Change week").selectOption({ label: "Week 3 — Final" });
+    await expect(board.locator("header")).toContainText("WEEK 3");
+    expect(await spot("The Big Board")).toEqual(onBoard);   // a past season's year in the same place too
+    await deck.getByRole("button", { name: "Survivor" }).click();
+    await expect(page.getByRole("dialog", { name: "Survivor" }).getByLabel("Change season")).toHaveValue("2025");
+    await deck.getByRole("button", { name: "Ticket" }).click();
+    await expect(page.getByRole("dialog", { name: "Your ticket" }).getByLabel("Change season")).toHaveValue("2025");
+    await expect(page.getByRole("dialog", { name: "Your ticket" }).locator("header")).toContainText("WEEK 3");
+    await deck.getByRole("button", { name: "Big Board" }).click();
+    await expect(board.getByLabel("Change season")).toHaveValue("2025");
+    await expect(board.locator("header")).toContainText("WEEK 3");
+    // Put away, opened again: this season, this week.
+    await page.keyboard.press("Escape");
+    await expect(board).toHaveCount(0);
+    await page.getByRole("navigation", { name: "Clubhouse rooms" }).getByRole("button", { name: "The Big Board", exact: true }).click();
+    await expect(board.getByLabel("Change season")).toHaveValue("2026", { timeout: 30_000 });
+    await expect(board.locator("header")).toContainText("WEEK 5");
+  });
+}
+
 test("on a small phone the year and the longest week still fit beside PICK'EM, on the Big Board and the ticket, nothing touching or spilling", async ({ page }) => {
   await openClubhouse(page, { size: { width: 360, height: 780 }, at: "/clubhouse#standings", homeExtra: { seasonYear: 2026, seasons: [2026, 2025], week: "Week 18", weekStatus: "upcoming" } });
   const fits = async (dialog: string) => {

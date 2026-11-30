@@ -151,11 +151,14 @@ export function WeekChoice({ view, onWeek, text }: { view: BoardView; onWeek: (w
 }
 
 /**
- * The week in words: "WEEK 3 · FINAL". Beside the year on a phone there is room for the week alone, so the status steps out of sight there
- * (still read aloud, and still in the week list: "Week 3 — Final"); a wider screen shows it all.
+ * The week in its bubble: the week alone ("WEEK 3", a long playoff round shortened to "DIVISIONAL" or "CONFERENCE"), so the bubble is never
+ * wider than its fixed place beside the year (owner, 2026-11-29: the year in exactly the same spot on the Big Board, the ticket and Survivor).
+ * The full name and the status ("FINAL") are still read aloud, and both are in the week list ("Week 3 — Final").
  */
+const SHORT_WEEK: Record<string, string> = { "DIVISIONAL ROUND": "DIVISIONAL", "CONFERENCE CHAMPIONSHIPS": "CONFERENCE" };
 export function weekWords(view: BoardView): ReactNode {
-  return <>{view.week}{view.status ? <span className="lab-tote-status"> · {view.status}</span> : null}</>;
+  const short = SHORT_WEEK[view.week];
+  return <>{short ? <><span aria-hidden="true">{short}</span><span className="sr-only">{view.week}</span></> : view.week}{view.status ? <span className="sr-only"> · {view.status}</span> : null}</>;
 }
 
 /** The season the sheet shows and the seasons it can show: every one the pool has run, newest first. */
@@ -189,7 +192,7 @@ export function ToteBoard({ view, onOpen, onSurvivor, onWeek, year, sent = false
         {/* The year just left of the week (owner, 2026-11-29): any season, then any week of it. */}
         <span className="lab-tote-when">
           {year ? <YearChoice pick={year} /> : null}
-          {onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span>{weekText}</span>}
+          <span className="lab-tote-slot">{onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span>{weekText}</span>}</span>
         </span>
       </header>
       {onSurvivor ? (

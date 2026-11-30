@@ -109,6 +109,8 @@ export default function ClubhousePage() {
   // Another week on the Big Board: that week's Slate, and every player's wins added up through it. With `year`, an earlier season chosen from the
   // year list: its Standings read (`home`) too, which Survivor and the Big Board's names come from.
   const [lookBack, setLookBack] = useState<{ weekId: string; board: SlateResponse; totals: Record<string, number>; year?: number; home?: StandingsResponse } | null>(null);
+  // Only the latest choice of year or week lands: a slower read from an earlier choice (or from before the sheet was put away) never paints over it.
+  const choice = useRef(0);
   useEffect(() => { paneRef.current = pane; }, [pane]);
   // A ticket (Pick'em or the Bowl Pool's) holding picks not sent yet: how to send them. Putting the ticket away first asks (see UnsentPicks).
   const unsent = useRef<(() => Promise<boolean>) | null>(null);
@@ -236,7 +238,7 @@ export default function ClubhousePage() {
     setChatOpen(false);
     setTicketStart(start);
     if (paneFromHash(window.location.hash)) window.history.replaceState(null, "", `/clubhouse#${next}`);   // page to page: still one step back to the room
-    else { window.history.pushState(null, "", `/clubhouse#${next}`); openedHere.current = true; setLookBack(null); }   // opened from the room: the board starts on this week
+    else { window.history.pushState(null, "", `/clubhouse#${next}`); openedHere.current = true; choice.current += 1; setLookBack(null); }   // opened from the room: the board starts on this season's week, whatever was chosen last time
     setPane(next);
   }, []);
   const close = useCallback(() => {
@@ -298,11 +300,12 @@ export default function ClubhousePage() {
     const current = room ? selectDefaultScoringPeriod(room.board.bootstrap?.weeks ?? [])?.id : null;
     if (!room || weekId === (lookBack?.weekId ?? current)) return;
     const year = lookBack?.year;
+    const mine = ++choice.current;
     if (!year && weekId === current) { setLookBack(null); return; }
     try {
       // The week's own games and picks, and the pool's running wins through it: the board shows the pool as it stood when that week ended.
       const week = await readWeek(weekId, year);
-      if (week) setLookBack({ ...week, ...(year ? { year, home: lookBack?.home } : {}) });
+      if (week && mine === choice.current) setLookBack({ ...week, ...(year ? { year, home: lookBack?.home } : {}) });
     } catch (reason) {
       if (reason instanceof SessionUnavailableError) window.location.replace("/login");
     }
@@ -312,10 +315,11 @@ export default function ClubhousePage() {
   const thisYear = room?.home.seasonYear ?? currentSeasonYear();
   const chooseYear = useStableCallback(async (year: number) => {
     if (!room || year === (lookBack?.year ?? thisYear)) return;
+    const mine = ++choice.current;
     if (year === thisYear) { setLookBack(null); return; }
     try {
       const [homeResponse, week] = await Promise.all([fetchWithSession(`/api/home?season=${year}`, { cache: "no-store" }), readWeek(null, year)]);
-      if (!homeResponse.ok || !week) return;
+      if (!homeResponse.ok || !week || mine !== choice.current) return;
       setLookBack({ ...week, year, home: await homeResponse.json() as StandingsResponse });
     } catch (reason) {
       if (reason instanceof SessionUnavailableError) window.location.replace("/login");

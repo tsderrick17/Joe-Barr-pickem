@@ -116,7 +116,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
         </ul>
         <span className="lab-tote-when">
           {year ? <YearChoice pick={year} /> : null}
-          {onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span className="lab-ticket-week">{weekText}</span>}
+          <span className="lab-tote-slot">{onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span className="lab-ticket-week">{weekText}</span>}</span>
         </span>
       </header>
       {view.playoff?.you.forfeited || view.playoff?.you.out ? <p className="lab-ticket-raceover">{view.playoff.you.forfeited ? "You forfeited · your score stands" : "Out of the race · your score stands"}</p> : null}
