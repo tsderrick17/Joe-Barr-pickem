@@ -21,6 +21,16 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-11-30 - Commissioner control desk 3: Messages
+
+Owner (2026-11-30, "Go"): Messages is the next page on the control desk.
+
+- Three gauges: Scheduled, Delivery problems (failed sends in the past seven days), Not needed (empty reveal windows).
+- Send yourself a test: the delivery test and the selections email preview, each a switch (only to the Commissioner's own email).
+- The email image studio opens behind one switch; inside it, the email type as chips, the wording in desk fields (or the fixed words of the Bowl Pool announcements), the switches, then the real email on its own white page in a dark well.
+- Scheduled and Sent: each message one line (its time and deliveries), its wording and counts behind the "i", Cancel or its state at the right, and Images to open it in the studio. Sent shows the latest five, then Show all.
+- The same reads, cancels, tests and saves as before.
+
 ## 2026-11-30 - Commissioner control desk 2: Game day
 
 Owner (2026-11-30, "Merge then go"): the next page on the control desk after Health.

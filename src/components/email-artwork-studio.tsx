@@ -5,6 +5,7 @@ import { fetchWithSession } from "@/lib/auth-session";
 import { reminderTemplates } from "@/lib/reminder-templates";
 import { emailArtworkOptions, type EmailArtworkOptions } from "@/lib/email-artwork-options";
 import { ChoiceChips } from "@/components/commissioner/choice-chips";
+import { Plate, Switch, Titled } from "@/components/commissioner/desk-kit";
 
 type Draft = { title: string; body: string; imageOptions: EmailArtworkOptions };
 type Preview = { html: string; images: Array<{ kind: string; src: string }>; source: string; warning: string; templateId: string; subject?: string; phone?: { title: string; body: string } };
@@ -100,23 +101,39 @@ export function EmailArtworkStudio({ reminderId, onCloseReceipt, onSaved }: { re
 
   function edit(values: Partial<Draft>) { generation.current++; setDraft((current) => ({ ...current, ...values })); setDirty(true); setMessage(""); }
 
-  return <section id="email-artwork-studio" className="desk-rule-bottom py-8">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-black tracking-[.14em] text-[#007e72]">REVIEW BEFORE DELIVERY</p><h2 className="mt-1 font-serif text-2xl font-bold">Email image studio</h2><p className="mt-2 max-w-2xl text-sm text-(color:--themed-text-29)">See the actual generated images inside the email. Adjust the wording, refresh the preview, then save.</p></div>{reminderId ? <button type="button" className="min-h-11 font-bold underline" onClick={onCloseReceipt}>Back to template editor</button> : null}</div>
-    {!reminderId ? <div className="mt-5 grid gap-4 sm:grid-cols-2">
-      <div className="text-sm font-bold sm:col-span-2"><span id="email-type-label">Email type</span><ChoiceChips disabled={saving} label="Email type" onChange={choose} options={reminderTemplates.map((item) => ({ value: item.id, label: item.label }))} value={templateId} /></div>
-      {fixedWording ? <div className="text-sm sm:col-span-2"><p className="font-bold">Email subject</p><p className="mt-1">{preview?.subject ?? "…"}</p><p className="mt-3 font-bold">Phone notification</p><p className="mt-1">{preview?.phone ? `${preview.phone.title}: ${preview.phone.body}` : "…"}</p><p className="mt-3 text-xs text-(color:--themed-text-28)">This message goes out once, on its own. Its words are written in the app and fill in from the real first game, so they are not edited here. Look it over, then send it to yourself.</p></div> : <><label className="text-sm font-bold sm:col-span-2">Subject<input className="mt-2 min-h-11 w-full border border-zinc-400 bg-(color:--themed-bg-26) p-2 font-normal" maxLength={80} disabled={busy || saving} value={draft.title} onChange={(event) => edit({ title: event.target.value })} /></label>
-      <label className="text-sm font-bold sm:col-span-2">Message<textarea className="mt-2 min-h-24 w-full border border-zinc-400 bg-(color:--themed-bg-26) p-2 font-normal" maxLength={220} disabled={busy || saving} value={draft.body} onChange={(event) => edit({ body: event.target.value })} /></label>
-      <p className="text-xs text-(color:--themed-text-28) sm:col-span-2">Keep week/date placeholders for automatic subjects. Standings and selections come from saved game data; correct results through Grading.</p></>}
+  // On the control desk (owner, 2026-11-30): the email type as chips, the wording in desk fields (or fixed words for the Bowl Pool
+  // announcements), the switches, then the real email on its own white page in a dark well. The how-to is behind the "i".
+  return <div id="email-artwork-studio"><Plate
+    actions={reminderId ? <Switch onClick={onCloseReceipt}>Back to templates</Switch> : undefined}
+    info="See the real email with its generated images. Change the wording, refresh the preview, then save."
+    title="Email image studio"
+  >
+    {!reminderId ? <div className="cd-studio-fields">
+      <div className="cd-field"><span id="email-type-label">Email type</span><ChoiceChips disabled={saving} label="Email type" onChange={choose} options={reminderTemplates.map((item) => ({ value: item.id, label: item.label }))} value={templateId} /></div>
+      {fixedWording ? <div className="cd-fixed">
+        <div className="cd-field"><span>Email subject</span><p>{preview?.subject ?? "…"}</p></div>
+        <div className="cd-field"><Titled info="This message goes out once, on its own. Its words are written in the app and fill in from the real first game, so they are not edited here. Look it over, then send it to yourself." title="Phone notification" /><p>{preview?.phone ? `${preview.phone.title}: ${preview.phone.body}` : "…"}</p></div>
+      </div> : <>
+        <label className="cd-field"><span>Subject</span><input className="cd-input" maxLength={80} disabled={busy || saving} value={draft.title} onChange={(event) => edit({ title: event.target.value })} /></label>
+        <div className="cd-field"><Titled info="Keep the week and date placeholders for automatic subjects. Standings and selections come from saved game data; correct results through Grading." title="Message" /><textarea aria-label="Message" className="cd-input" maxLength={220} disabled={busy || saving} rows={3} value={draft.body} onChange={(event) => edit({ body: event.target.value })} /></div>
+      </>}
     </div> : null}
-    <div className="mt-4 flex flex-wrap gap-3"><button type="button" disabled={busy || saving} className="min-h-11 desk-button px-4 font-bold disabled:opacity-50" onClick={() => void render(templateId, draft, reminderId)}>{busy ? "Rendering images…" : "Refresh preview"}</button>{!reminderId && !fixedWording ? <button type="button" disabled={busy || saving || dirty || !preview} className="min-h-11 bg-[#007e72] px-4 font-bold text-white disabled:opacity-50" onClick={() => void save()}>Save email changes</button> : null}{fixedWording ? <button type="button" disabled={busy || saving || !preview} className="min-h-11 bg-[#007e72] px-4 font-bold text-white disabled:opacity-50" onClick={() => void sendTest()}>Send this to my email and phone</button> : null}</div>
-    {!reminderId && !fixedWording ? <button type="button" disabled={busy || saving} className="mt-2 min-h-11 text-sm font-bold underline disabled:opacity-50" onClick={() => { const original = reminderTemplates.find((item) => item.id === templateId)!; edit({ title: original.title, body: original.body }); }}>Use default wording</button> : null}
-    {dirty ? <p className="mt-3 text-sm font-semibold text-(color:--themed-text-21)">Changes are not previewed yet. Refresh to review them before saving.</p> : null}
-    {message ? <p role="status" className="mt-3 text-sm font-semibold text-green-800">{message}</p> : null}
-    {error ? <p role="alert" className="mt-3 text-sm font-semibold text-red-800">{error}</p> : null}
-    {preview ? <div className="mt-5 border border-zinc-300 bg-[#e9e5dc] p-3 sm:p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold text-[#2a2118]">{preview.source}</p>{preview.warning ? <p className="mt-1 text-sm text-[#8a3b12]">{preview.warning}</p> : null}</div><div className="flex gap-1"><button className={`min-h-11 px-3 text-sm font-bold ${phone ? "desk-button-solid " : "bg-(color:--themed-bg-26)"}`} type="button" aria-pressed={phone} onClick={() => setPhone(true)}>Phone</button><button className={`min-h-11 px-3 text-sm font-bold ${!phone ? "desk-button-solid " : "bg-(color:--themed-bg-26)"}`} type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>Desktop</button></div></div>
-      <iframe ref={frame} title="Actual email and image preview" sandbox="allow-same-origin" className="mx-auto block max-w-full border-0 bg-(color:--themed-bg-26)" style={{ width: phone ? 390 : 648, height }} srcDoc={`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0}*{box-sizing:border-box}a{pointer-events:none}</style></head><body>${preview.html}</body></html>`} onLoad={() => setHeight(frame.current?.contentDocument?.body.scrollHeight ?? 700)} />
-      {preview.images.length ? <div className="mt-3 flex flex-wrap gap-4">{preview.images.map((item) => <a key={item.kind} download={`pickem-${item.kind}.png`} href={item.src} className="min-h-11 py-3 text-sm font-bold underline">Download {item.kind} image</a>)}</div> : <p className="mt-3 text-sm text-[#5b5348]">This email has no images.</p>}
-    </div> : busy ? <p role="status" className="mt-5 text-sm">Generating the email artwork…</p> : null}
-  </section>;
+    <div className="cd-actions cd-row-actions">
+      <Switch busy={busy} disabled={saving} onClick={() => void render(templateId, draft, reminderId)}>{busy ? "Rendering images…" : "Refresh preview"}</Switch>
+      {!reminderId && !fixedWording ? <Switch disabled={busy || saving || dirty || !preview} lit onClick={() => void save()}>Save email changes</Switch> : null}
+      {fixedWording ? <Switch disabled={busy || saving || !preview} lit onClick={() => void sendTest()}>Send this to my email and phone</Switch> : null}
+      {!reminderId && !fixedWording ? <button className="cd-more" disabled={busy || saving} onClick={() => { const original = reminderTemplates.find((item) => item.id === templateId)!; edit({ title: original.title, body: original.body }); }} type="button">Use default wording</button> : null}
+    </div>
+    {dirty ? <p className="cd-warn-text">Not previewed yet. Refresh to see the changes before saving.</p> : null}
+    {message ? <p className="cd-note" role="status">{message}</p> : null}
+    {error ? <p className="cd-error" role="alert">{error}</p> : null}
+    {preview ? <div className="cd-preview">
+      <div className="cd-preview-head">
+        <div><b>{preview.source}</b>{preview.warning ? <p className="cd-warn-text">{preview.warning}</p> : null}</div>
+        <ChoiceChips label="Preview size" onChange={(size) => setPhone(size === "phone")} options={[{ value: "phone", label: "Phone" }, { value: "desktop", label: "Desktop" }]} value={phone ? "phone" : "desktop"} />
+      </div>
+      <iframe ref={frame} title="Actual email and image preview" sandbox="allow-same-origin" className="cd-preview-frame" style={{ width: phone ? 390 : 648, height }} srcDoc={`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0}*{box-sizing:border-box}a{pointer-events:none}</style></head><body>${preview.html}</body></html>`} onLoad={() => setHeight(frame.current?.contentDocument?.body.scrollHeight ?? 700)} />
+      {preview.images.length ? <div className="cd-actions cd-row-actions">{preview.images.map((item) => <a className="cd-link" download={`pickem-${item.kind}.png`} href={item.src} key={item.kind}>Download {item.kind} image</a>)}</div> : <p className="cd-line-right">This email has no images.</p>}
+    </div> : busy ? <p className="cd-line-right" role="status">Generating the email artwork…</p> : null}
+  </Plate></div>;
 }
