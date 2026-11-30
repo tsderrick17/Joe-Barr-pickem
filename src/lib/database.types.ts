@@ -2563,10 +2563,7 @@ export type Database = {
         Returns: boolean
       }
       pick_limit_for: {
-        Args: {
-          target_player_id: string
-          target_scoring_period_id: string
-        }
+        Args: { target_player_id: string; target_scoring_period_id: string }
         Returns: number
       }
       pin_login_cooldown_seconds: {
