@@ -3,7 +3,7 @@ import { signIn } from "./session";
 
 // The Workshop Lab's try-outs, with sample data only. Each try-out's states get a picture.
 const SIZES = { "phone-390": { width: 390, height: 844 }, "desktop-1280": { width: 1280, height: 800 } } as const;
-// A try-out that is live in the clubhouse is pictured there in full (clubhouse.visual.spec.ts); here it keeps one picture a state, by day on a phone.
+// A try-out that is live in the clubhouse is pictured there in full (the clubhouse-*.visual.spec.ts files); here it keeps one picture a state, by day on a phone.
 const LIVE = [["day", "phone-390"]] as const;
 
 async function openLab(page: Page, tryOut: string, { theme = "day", size = SIZES["phone-390"] }: { theme?: string; size?: { width: number; height: number } } = {}) {
