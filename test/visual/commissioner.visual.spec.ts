@@ -319,7 +319,7 @@ test("Commissioner wheel: ten spokes, each opens its page, and the tools are in 
   for (const title of ["Fix something", "Checks and manual runs"]) await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
   await expect(page.locator(".commissioner-diagnostics")).toHaveCount(0);   // the old fold-down drawers
   await page.goto("/admin/health");
-  await expect(page.getByRole("heading", { level: 2, name: "Alerts and sign-in" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { level: 2, name: "Emergency switches" })).toBeVisible({ timeout: 30_000 });
   await page.goto("/admin/season");
   await expect(page.getByRole("heading", { level: 2, name: "Season readiness checks" })).toBeVisible({ timeout: 30_000 });
 });
