@@ -176,6 +176,23 @@
   --cw-brass-2: #f3ead6;
   --cw-brass-3: #dcc79a;
   --cw-pip-ink: #2a1f00;
+  /* The Commissioner's control desk (53-commissioner-desk.css): felt, plates, wells, flip cards, ticker tape. The same by day and by night. */
+  --desk-felt: #10211b;
+  --desk-felt-hi: #24453a;
+  --desk-felt-lo: #0a1511;
+  --desk-plate: #11201a;
+  --desk-plate-hi: #1b2e26;
+  --desk-well: #0b1410;
+  --desk-ink: #efe6cf;
+  --desk-muted: #b8ad92;
+  --desk-faint: #8f876f;
+  --desk-amber: #ffb02e;
+  --desk-flap: #1b1b18;
+  --desk-flap-hi: #262622;
+  --desk-tape: #efe6cf;
+  --desk-tape-ink: #2b2418;
+  --desk-lamp-off: #2a2a24;
+  --desk-brass-lo: #7a5f2a;
   /* The numbers pages' charts: green and cognac series (validated for colour-blind readers), a hairline grid, a red limit line. */
   --dash-s1: #1c8a5a;
   --dash-s2: #b5651d;

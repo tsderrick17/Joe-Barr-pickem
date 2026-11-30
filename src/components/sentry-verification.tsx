@@ -2,6 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useState } from "react";
+import { Switch, Tool } from "@/components/commissioner/desk-kit";
 
 export default function SentryVerification() {
   const [message, setMessage] = useState("");
@@ -34,16 +35,11 @@ export default function SentryVerification() {
   }
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3">
-      <button
-        className="desk-button px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
-        disabled={sending}
-        onClick={sendTest}
-        type="button"
-      >
-        {sending ? "Sending Sentry test..." : "Send Sentry browser test"}
-      </button>
-      {message ? <p className="max-w-xl text-sm text-(color:--themed-text-29)">{message}</p> : null}
-    </div>
+    <Tool
+      action={<Switch busy={sending} onClick={() => void sendTest()}>{sending ? "Sending…" : "Send test"}</Switch>}
+      info="Sends one harmless test error, to check that error alerts reach Sentry."
+      note={message || undefined}
+      title="Error alerts"
+    />
   );
 }

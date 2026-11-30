@@ -27,6 +27,9 @@ function PageHead({ index }: { index: number }) {
   </div>;
 }
 
+/** The pages already on the control desk (owner, 2026-11-29); the rest follow one by one, until every Commissioner page is. */
+const DESK_PAGES = new Set(["health"]);
+
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const index = spokeIndexForPath(pathname);
@@ -34,7 +37,8 @@ function Shell({ children }: { children: ReactNode }) {
 
   useEffect(() => { if (index < 0) document.title = "Commissioner"; }, [index]);
 
-  return <div className={`cw-shell ${index >= 0 ? "has-dial" : ""}`} data-status={map || failed ? "ready" : "loading"}>
+  const desk = index >= 0 && DESK_PAGES.has(SPOKES[index].key);
+  return <div className={`cw-shell ${index >= 0 ? "has-dial" : ""}${desk ? " cw-desk" : ""}`} data-status={map || failed ? "ready" : "loading"}>
     <header className="cw-top">
       <div className="cw-top-in">
         <div><small>Commissioner</small><b>Operations</b></div>

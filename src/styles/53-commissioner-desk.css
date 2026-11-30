@@ -1,0 +1,89 @@
+/* The Commissioner's control desk (owner, 2026-11-29): one look for every Commissioner page. Green felt under brass-bezelled plates, real lamps
+   for state, amber flip readouts for figures, ticker tape for warnings, brass switches for buttons. The desk is the same by day and by night (the
+   Wheel and the room's boards are too), so its colours are fixed tokens (00-tokens.css, --desk-*); a state is always a lamp and a word. */
+.cw-shell.cw-desk { background: radial-gradient(120% 900px at 50% -10%, var(--desk-felt-hi) 0, var(--desk-felt) 55%, transparent 100%) no-repeat, var(--desk-felt-lo); color: var(--desk-ink); }
+.cw-desk .cw-page-head h1 { color: var(--desk-ink); }
+.cw-desk .cw-page-head h1::after { background: var(--cw-gold); }
+.cw-desk .cw-page-head p { color: var(--desk-muted); }
+.cd-page { display: grid; gap: 14px; }
+
+/* Lamps: a glass bulb in a brass ring, glowing in its colour; an unlit one is dark glass. */
+.cd-lamp { --lamp: var(--desk-lamp-off); border-radius: 50%; box-shadow: 0 0 0 2px var(--cw-gold), inset 0 -2px 3px rgba(0, 0, 0, .45); display: inline-block; flex: none; height: 14px; width: 14px; background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, .75) 0, var(--lamp) 42%, color-mix(in srgb, var(--lamp) 45%, black) 100%); }
+.cd-lamp.is-ok { --lamp: var(--cw-ok); box-shadow: 0 0 0 2px var(--cw-gold), 0 0 10px color-mix(in srgb, var(--cw-ok) 70%, transparent), inset 0 -2px 3px rgba(0, 0, 0, .35); }
+.cd-lamp.is-warn { --lamp: var(--cw-warn); box-shadow: 0 0 0 2px var(--cw-gold), 0 0 10px color-mix(in srgb, var(--cw-warn) 70%, transparent), inset 0 -2px 3px rgba(0, 0, 0, .35); }
+.cd-lamp.is-bad { --lamp: var(--cw-bad); box-shadow: 0 0 0 2px var(--cw-gold), 0 0 14px var(--cw-bad), inset 0 -2px 3px rgba(0, 0, 0, .35); }
+.cd-lamp.is-off { background: var(--desk-lamp-off); }
+.cd-lamp.is-sm { height: 10px; width: 10px; box-shadow: 0 0 0 1.5px var(--cw-gold), inset 0 -1px 2px rgba(0, 0, 0, .4); }
+.cd-lamp.is-sm.is-ok { box-shadow: 0 0 0 1.5px var(--cw-gold), 0 0 7px color-mix(in srgb, var(--cw-ok) 70%, transparent); }
+.cd-lamp.is-sm.is-warn { box-shadow: 0 0 0 1.5px var(--cw-gold), 0 0 7px color-mix(in srgb, var(--cw-warn) 70%, transparent); }
+.cd-lamp.is-sm.is-bad { box-shadow: 0 0 0 1.5px var(--cw-gold), 0 0 9px var(--cw-bad); }
+.cd-lamp.is-lg { height: 20px; width: 20px; }
+@media (prefers-reduced-motion: no-preference) { .cd-lamp.is-bad.is-lg { animation: cd-pulse 2s ease-in-out infinite; } }
+@keyframes cd-pulse { 50% { filter: brightness(1.35); } }
+
+/* Plates: dark felt in a brass bezel, the name engraved across the top in small spaced capitals. */
+.cd-plate { background: linear-gradient(var(--desk-plate-hi), var(--desk-plate)); border-radius: 10px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 40%, transparent), inset 0 2px 10px rgba(0, 0, 0, .55), 0 1px 0 color-mix(in srgb, var(--cw-gold) 25%, transparent), 0 6px 16px rgba(0, 0, 0, .3); padding: 14px 16px; }
+.cd-plate-head { align-items: center; display: grid; gap: 4px 12px; grid-template-columns: minmax(0, 1fr) auto; margin-bottom: 8px; }
+.cd-plate-head h2 { color: var(--cw-gold); font-size: 10.5px; font-weight: 700; letter-spacing: .22em; margin: 0; text-transform: uppercase; }
+.cd-plate-head p { color: var(--desk-muted); font-size: 12.5px; grid-column: 1 / -1; line-height: 1.45; margin: 0; }
+.cd-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* The verdict: the page's one answer, a big lamp beside it. */
+.cd-verdict-head { align-items: center; display: grid; gap: 12px; grid-template-columns: auto minmax(0, 1fr); }
+.cd-verdict-head h2 { color: var(--desk-ink); font-family: var(--font-serif); font-size: 24px; font-weight: 600; line-height: 1.15; margin: 0; }
+.cd-verdict-head p { color: var(--desk-muted); font-size: 12.5px; line-height: 1.45; margin: 3px 0 0; }
+.cd-verdict .cd-list { margin-top: 10px; }
+.cd-verdict-actions { justify-content: flex-start; margin-top: 12px; }
+
+/* Switches: brass, pressed in when thrown; a plain one is a brass outline. */
+.cd-switch { background: transparent; border: 0; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--cw-gold); color: var(--cw-gold-lt); cursor: pointer; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; min-height: 40px; padding: 0 14px; text-transform: uppercase; transition: translate .08s ease-out; }
+.cd-switch.is-lit { background: linear-gradient(var(--cw-gold-lt), var(--cw-gold)); box-shadow: 0 2px 0 var(--desk-brass-lo), inset 0 1px 0 rgba(255, 255, 255, .55); color: var(--cw-pip-ink); }
+.cd-switch:active:not(:disabled) { translate: 0 1px; }
+.cd-switch:disabled { cursor: default; opacity: .45; }
+
+/* Gauges: a lamp and a name, the figure on amber flip cards, a small line under it. Two to a row; an odd last one across the row. */
+.cd-gauges { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+@media (max-width: 640px) { .cd-gauges { grid-template-columns: 1fr 1fr; } .cd-gauges > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.cd-gauge { background: var(--desk-well); border-radius: 8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 28%, transparent), inset 0 2px 6px rgba(0, 0, 0, .6); min-width: 0; padding: 10px 12px; }
+.cd-gauge-name { align-items: center; color: var(--desk-muted); display: flex; font-size: 10px; font-weight: 700; gap: 7px; letter-spacing: .16em; text-transform: uppercase; }
+.cd-gauge small { color: var(--desk-faint); display: block; font-size: 11.5px; line-height: 1.4; margin-top: 7px; }
+.cd-readout { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 9px; }
+.cd-readout > * { align-items: center; background: linear-gradient(var(--desk-flap-hi) 50%, var(--desk-flap) 50%); border-radius: 3px; box-shadow: 0 1px 0 rgba(0, 0, 0, .6); color: var(--desk-amber); display: inline-flex; font-family: "Courier New", monospace; font-size: 22px; font-weight: 700; height: 32px; justify-content: center; line-height: 1; min-width: 19px; padding: 0 2px; position: relative; text-shadow: 0 0 6px color-mix(in srgb, var(--desk-amber) 55%, transparent); }
+.cd-readout > *::after { border-top: 1px solid rgba(0, 0, 0, .75); content: ""; left: 0; position: absolute; right: 0; top: 50%; }
+.cd-readout i { min-width: 8px; }
+
+/* Lines: a lamp (or a brass tick), the words, a word or a time at the right. */
+.cd-list { list-style: none; margin: 0; padding: 0; }
+.cd-line { align-items: start; border-top: 1px solid color-mix(in srgb, var(--cw-gold) 16%, transparent); display: grid; gap: 10px; grid-template-columns: auto minmax(0, 1fr) auto; padding: 10px 0; }
+.cd-list > :first-child { border-top: 0; }
+.cd-line > .cd-lamp { margin-top: 4px; }
+.cd-line-mark { background: color-mix(in srgb, var(--cw-gold) 55%, transparent); border-radius: 1px; height: 2px; margin-top: 9px; width: 10px; }
+.cd-line b, .cd-tool b { color: var(--desk-ink); display: block; font-size: 14px; font-weight: 700; }
+.cd-line small, .cd-tool small { color: var(--desk-faint); display: block; font-size: 12px; line-height: 1.45; margin-top: 2px; }
+.cd-line-right { color: var(--desk-muted); font-size: 12px; text-align: right; }
+.cd-state { align-items: center; color: var(--desk-ink); display: inline-flex; font-size: 11px; font-weight: 700; gap: 6px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.cd-sub { color: var(--cw-gold); font-size: 10px; font-weight: 700; letter-spacing: .2em; margin: 16px 0 2px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; }
+.cd-sub:first-child { margin-top: 0; }
+.cd-more { color: var(--cw-gold-lt); cursor: pointer; font-size: 12px; letter-spacing: 0; min-height: 32px; text-decoration: underline; text-transform: none; }
+
+/* Ticker tape: cream paper, typed. */
+.cd-tape { align-items: baseline; background: var(--desk-tape); border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, .5); color: var(--desk-tape-ink); display: flex; font-family: "Courier New", monospace; font-size: 12.5px; gap: 10px; justify-content: space-between; line-height: 1.4; margin-top: 8px; padding: 7px 10px; }
+.cd-tape:first-child { margin-top: 0; }
+.cd-tape b::before { content: "▸ "; }
+.cd-tape em { flex: none; font-style: normal; opacity: .7; text-align: right; }
+
+/* The emergency switches. */
+.cd-tool { align-items: center; border-top: 1px solid color-mix(in srgb, var(--cw-gold) 16%, transparent); display: grid; gap: 6px 14px; grid-template-columns: minmax(0, 1fr) auto; padding: 11px 0; }
+.cd-tool-note { color: var(--desk-muted); font-size: 12px; grid-column: 1 / -1; margin: 0; }
+.cd-note { color: var(--cw-ok); font-weight: 600; margin: 0; }
+.cd-error { color: var(--cw-bad); font-weight: 600; margin: 0; }
+
+/* The details, on demand: a small engraved "i" after a name opens the explanation under it (owner, 2026-11-29: less copy up front). */
+.cd-info { align-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 70%, transparent); color: var(--cw-gold-lt); cursor: pointer; display: inline-flex; font-family: var(--font-serif); font-size: 10px; font-style: italic; font-weight: 700; height: 16px; justify-content: center; letter-spacing: 0; margin-left: 7px; position: relative; text-transform: none; vertical-align: 1px; width: 16px; }
+.cd-info::before { content: ""; inset: -14px; position: absolute; }   /* a thumb-sized target round a small mark */
+.cd-info[aria-expanded="true"] { background: var(--cw-gold); color: var(--cw-pip-ink); }
+.cd-info-text { color: var(--desk-muted); font-size: 12px; line-height: 1.45; margin: 5px 0 2px; }
+.cd-tape .cd-info-text { color: var(--desk-tape-ink); }
+.cd-tape .cd-info { box-shadow: inset 0 0 0 1px var(--desk-tape-ink); color: var(--desk-tape-ink); }
+.cd-tape b { font-weight: 400; }
+.cd-plate-title { min-width: 0; }
