@@ -5,7 +5,7 @@ import { BowlClaimSeat } from "@/components/bowl-pool-marks";
 import { BowlTicketCard } from "@/components/bowl-ticket";
 import ForfeitPanel from "@/components/forfeit-panel";
 import PoolChat, { type Message as ChatMessage } from "@/components/pool-chat";
-import { ToteBoard, type Ticket } from "@/components/clubhouse/big-board";
+import { ToteBoard, YearChoice, type Ticket, type YearPick } from "@/components/clubhouse/big-board";
 import { TicketForm } from "@/components/clubhouse/ticket-form";
 import { RealTrophyRoom } from "@/components/clubhouse/trophy-room";
 import SurvivorToteBoard from "@/components/clubhouse/survivor-board";
@@ -28,8 +28,8 @@ import { currentSeasonYear } from "@/lib/season";
 const PICK_SAVE_TIMEOUT_MS = 30_000;
 
 /** The Big Board: everyone's picks this week, and the bar that opens your ticket. */
-export function BoardPopup({ view, onOpenTicket, onWeek, savedAt = null }: { view: BoardView; onOpenTicket: () => void; onWeek: (weekId: string) => void; savedAt?: string | null }) {
-  return <ToteBoard onOpen={onOpenTicket} onWeek={onWeek} savedAt={savedAt} view={view} />;
+export function BoardPopup({ view, onOpenTicket, onWeek, year, savedAt = null }: { view: BoardView; onOpenTicket: () => void; onWeek: (weekId: string) => void; year?: YearPick; savedAt?: string | null }) {
+  return <ToteBoard onOpen={onOpenTicket} onWeek={onWeek} savedAt={savedAt} view={view} year={year} />;
 }
 
 /** "7:42 PM": when picks were saved, as the ticket and the Big Board say it. */
@@ -70,7 +70,7 @@ export function DeckTabs({ tabs, current, onChoose }: { tabs: DeckTab[]; current
  * Your ticket, the middle tab of the clubhouse's board: sends the very same POST the Slate makes. Always there to look at, every week: once
  * every game has kicked off it is the week's ticket as it stands, nothing left to change.
  */
-export function TicketPanel({ view, onSent, onChanged, onWeek, startOn = "pickem", onDirty, onSaved }: { view: BoardView; onSent: () => void; onSaved?: () => void; onChanged: () => Promise<void>; onWeek?: (weekId: string) => void; startOn?: "pickem" | "survivor"; onDirty?: (send: (() => Promise<boolean>) | null) => void }) {
+export function TicketPanel({ view, onSent, onChanged, onWeek, year, startOn = "pickem", onDirty, onSaved }: { view: BoardView; onSent: () => void; onSaved?: () => void; onChanged: () => Promise<void>; onWeek?: (weekId: string) => void; year?: YearPick; startOn?: "pickem" | "survivor"; onDirty?: (send: (() => Promise<boolean>) | null) => void }) {
   // All games / Pool action is the Slate's own choice, saved to the same place (the profile), and kept while the clubhouse is open.
   const [actionOnly, setActionOnly] = useState<boolean | null>(null);
   const poolAction = actionOnly ?? view.poolAction;
@@ -120,7 +120,7 @@ export function TicketPanel({ view, onSent, onChanged, onWeek, startOn = "pickem
     <>
       {/* In the playoffs, Forfeit sits at the very foot of the ticket, inside it, as on the Slate: three questions, and only the last one
           acts. Once it does, the room and the board are read again in place (no reload) and the Big Board shows the FORFEITED row. */}
-      <TicketForm footer={view.playoff?.you.forfeitAvailable ? <ForfeitPanel onForfeited={async () => { await onChanged(); onSent(); }} /> : null} key={`${view.weekId ?? ""}-${startOn}`} onDirty={onDirty} onPoolAction={choosePoolAction} onSubmit={submit} onWeek={onWeek} poolAction={poolAction} startOn={startOn} view={view} />
+      <TicketForm footer={view.playoff?.you.forfeitAvailable ? <ForfeitPanel onForfeited={async () => { await onChanged(); onSent(); }} /> : null} key={`${view.weekId ?? ""}-${startOn}`} onDirty={onDirty} onPoolAction={choosePoolAction} onSubmit={submit} onWeek={onWeek} poolAction={poolAction} startOn={startOn} view={view} year={year} />
     </>
   );
 }
@@ -129,8 +129,8 @@ export function TicketPanel({ view, onSent, onChanged, onWeek, startOn = "pickem
  * The Survivor table, the Standings' own rows, in the Big Board's housing with the same two tabs. Always the whole table: this view has no
  * show/hide switches, so a player's own display choices never blank it.
  */
-export function SurvivorPopup({ home, onBoard, onPick }: { home: StandingsResponse; onBoard?: () => void; onPick?: () => void }) {
-  return <SurvivorToteBoard home={home} onBoard={onBoard} onPick={onPick} />;
+export function SurvivorPopup({ home, onBoard, onPick, year }: { home: StandingsResponse; onBoard?: () => void; onPick?: () => void; year?: YearPick }) {
+  return <SurvivorToteBoard home={home} onBoard={onBoard} onPick={onPick} year={year} />;
 }
 
 type Season = Parameters<typeof RealTrophyRoom>[0]["trophies"][number];
@@ -210,10 +210,13 @@ export async function prefetchBowlPool(): Promise<any> {
   return lastBowlRead;
 }
 
-export function BowlPopup({ viewerPlayerId, onDirty }: { viewerPlayerId: string | null; onDirty?: (save: (() => Promise<boolean>) | null) => void }) {
+export function BowlPopup({ viewerPlayerId, onDirty, year }: { viewerPlayerId: string | null; onDirty?: (save: (() => Promise<boolean>) | null) => void; year?: YearPick }) {
+  // An earlier season, chosen from the year list: its Bowl Pool, read only, opened on the Sheet. This season's is the ticket as always.
+  // (The page gives each year its own BowlPopup, so a new year starts clean.)
+  const pastYear = year && year.year < currentSeasonYear() ? year.year : null;
   const [savedAt, setSavedAt] = useState("");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Bowl Pool's read, as the classic page takes it
-  const [payload, setPayload] = useState<any>(lastBowlRead);
+  const [payload, setPayload] = useState<any>(pastYear ? null : lastBowlRead);
   const [reads, setReads] = useState(0);
   // Saving reads the pool again and redraws the ticket; where you were on it is kept, so Save leaves you where you are (owner, 2026-11-28)
   // instead of back at the top.
@@ -235,6 +238,16 @@ export function BowlPopup({ viewerPlayerId, onDirty }: { viewerPlayerId: string 
     let disposed = false;
     (async () => {
       try {
+        if (pastYear) {
+          const response = await fetchWithSession(`/api/bowl-pool?season=${pastYear}`, { cache: "no-store" });
+          const body = await response.json().catch(() => null);
+          if (disposed) return;
+          if (!response.ok) { setPayload(null); setMessage(body?.error ?? `There was no Bowl Pool in ${pastYear}.`); return; }
+          setPayload(body);
+          setReads((count) => count + 1);
+          setMessage("");
+          return;
+        }
         const response = await fetchWithSession("/api/bowl-pool", { cache: "no-store" });
         if (response.status === 404) {
           const opens = dateFormat("en-US", { timeZone: "America/New_York", month: "long", day: "numeric" }).format(new Date(bowlPoolLaunchAt(currentSeasonYear())));
@@ -260,7 +273,7 @@ export function BowlPopup({ viewerPlayerId, onDirty }: { viewerPlayerId: string 
       }
     })();
     return () => { disposed = true; };
-  }, [asked]);
+  }, [asked, pastYear]);
 
   async function send(body: object) {
     const response = await fetchWithSession("/api/bowl-pool", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -302,15 +315,18 @@ export function BowlPopup({ viewerPlayerId, onDirty }: { viewerPlayerId: string 
     catch (reason) { setMessage(reason instanceof Error ? reason.message : "Your opt-out could not be saved."); }
   }
 
-  if (message && !payload) return <p className="lab-board-note" role="alert">{message}</p>;
-  if (!payload) return <p className="lab-board-note">Loading the Bowl Pool…</p>;
+  // With no Sheet to carry it (a year with no Bowl Pool, or before this year's opens), the year list sits alone over the note, so any other year is a tap away.
+  const yearAlone = year ? <div className="club-bowl-year"><YearChoice pick={year} /></div> : null;
+  if (message && !payload) return <>{yearAlone}<p className="lab-board-note" role="alert">{message}</p></>;
+  if (!payload) return <>{yearAlone}<p className="lab-board-note">Loading the Bowl Pool…</p></>;
   const view = bowlTicketView(payload, { viewerPlayerId });
+  if (pastYear) return view.sheet ? <BowlTicketCard key={`${pastYear}-${reads}`} onSave={() => undefined} outsider={!view.optedIn} past startOnSheet view={view} year={year} /> : <>{yearAlone}<p className="lab-board-note">The {pastYear} Bowl Pool has no sheet to show.</p></>;
   if (!view.optedIn) {
     return view.entryOpen
       ? <div className="club-bowl-claim"><BowlClaimSeat busy={claiming} onClaim={() => void claim()} /></div>
       // Sat out, and entry has closed (owner, 2026-11-28): the Sheet alone, from the first kickoff, to follow the pool; a seat comes again
       // next year, when the Bowl Pool opens.
-      : view.sheet ? <BowlTicketCard onSave={() => undefined} outsider view={view} /> : <p className="lab-board-note">Bowl Pool entry closed at the first kickoff. Check back next year.</p>;
+      : view.sheet ? <BowlTicketCard onSave={() => undefined} outsider view={view} year={year} /> : <p className="lab-board-note">Bowl Pool entry closed at the first kickoff. Check back next year.</p>;
   }
-  return <BowlTicketCard key={reads} onDirty={onDirty} onOptOut={() => void optOut()} onSave={save} savedAt={savedAt} view={view} />;
+  return <BowlTicketCard key={reads} onDirty={onDirty} onOptOut={() => void optOut()} onSave={save} savedAt={savedAt} view={view} year={year} />;
 }

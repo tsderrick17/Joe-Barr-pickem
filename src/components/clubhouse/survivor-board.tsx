@@ -2,6 +2,7 @@
 
 import { haptic } from "@/lib/haptics-client";
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { YearChoice, type YearPick } from "@/components/clubhouse/big-board";
 import { HiddenPick, Logo } from "@/components/clubhouse/lamps";
 import PlayerTrophyName from "@/components/player-trophy-name";
 import type { StandingsResponse } from "@/lib/api-contracts";
@@ -27,7 +28,7 @@ const DESKTOP = "(min-width: 1024px)";
 const watchDesktop = (change: () => void) => { const query = window.matchMedia(DESKTOP); query.addEventListener("change", change); return () => query.removeEventListener("change", change); };
 const mark = (value: string) => (value === "W" ? "W" : value === "L" ? "L" : null);
 
-export default function SurvivorToteBoard({ home, onBoard, onPick }: { home: StandingsResponse; onBoard?: () => void; onPick?: () => void }) {
+export default function SurvivorToteBoard({ home, onBoard, onPick, year }: { home: StandingsResponse; onBoard?: () => void; onPick?: () => void; year?: YearPick }) {
   const rows = home.survivorRows ?? [];
   const desktop = useSyncExternalStore(watchDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
   const played = survivorWeekCount(rows, Boolean(home.survivorComplete));   // the weeks with something to show
@@ -53,10 +54,12 @@ export default function SurvivorToteBoard({ home, onBoard, onPick }: { home: Sta
     <div className="lab-tote lab-survivor-tote">
       <header>
         <h3>SURVIVOR</h3>
-        <span className="lab-survivor-when">
-          <span>{String(home.week ?? "").toUpperCase()}</span>
+        {/* The table is the whole season, so it names the season, not a week (owner, 2026-11-29), in the same place as the Big Board's year:
+            the place where the Big Board has its week holds Make pick, or stays empty. */}
+        <span className={year ? "lab-tote-when" : "lab-survivor-when"}>
+          {year ? <YearChoice pick={year} /> : <span>{String(home.week ?? "").toUpperCase()}</span>}
           {/* Your Survivor pick is made on your ticket: this opens it on Survivor. */}
-          {onPick ? <button className="lab-survivor-pick" onClick={() => { haptic("tick"); onPick(); }} type="button">Make pick <span aria-hidden="true">›</span></button> : null}
+          {(() => { const pick = onPick ? <button className="lab-survivor-pick" onClick={() => { haptic("tick"); onPick(); }} type="button">Make pick <span aria-hidden="true">›</span></button> : null; return year ? <span className="lab-tote-slot">{pick}</span> : pick; })()}
         </span>
       </header>
       {onBoard ? (

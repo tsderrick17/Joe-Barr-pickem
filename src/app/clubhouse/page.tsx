@@ -20,6 +20,8 @@ import { bowlChartReady, bowlSnapshot } from "@/lib/chalkboard.js";
 import { bowlPlateNews, bowlTickerGames, clubhouseFeed, mergeTicker } from "@/lib/clubhouse-feed.js";
 import { paneForHref, paneFromHash, setClubhouseMode } from "@/lib/clubhouse-mode.js";
 import { selectDefaultScoringPeriod } from "@/lib/scoring-period.js";
+import { currentSeasonYear } from "@/lib/season";
+import type { YearPick } from "@/components/clubhouse/big-board";
 import { useClubhouseAccess } from "@/lib/use-commissioner-access";
 import { useStableCallback } from "@/lib/use-stable-callback";
 
@@ -104,7 +106,11 @@ export default function ClubhousePage() {
   const [chatOpen, setChatOpen] = useState(false);
   const [pane, setPane] = useState<Pane | null>(null);
   const paneRef = useRef<Pane | null>(null);   // the pop-up that is current, so a pop-up closing under a newer one does not close that one
-  const [lookBack, setLookBack] = useState<{ weekId: string; board: SlateResponse; totals: Record<string, number> } | null>(null);   // another week on the Big Board: that week's Slate, and every player's wins added up through it
+  // Another week on the Big Board: that week's Slate, and every player's wins added up through it. With `year`, an earlier season chosen from the
+  // year list: its Standings read (`home`) too, which Survivor and the Big Board's names come from.
+  const [lookBack, setLookBack] = useState<{ weekId: string; board: SlateResponse; totals: Record<string, number>; year?: number; home?: StandingsResponse } | null>(null);
+  // Only the latest choice of year or week lands: a slower read from an earlier choice (or from before the sheet was put away) never paints over it.
+  const choice = useRef(0);
   useEffect(() => { paneRef.current = pane; }, [pane]);
   // A ticket (Pick'em or the Bowl Pool's) holding picks not sent yet: how to send them. Putting the ticket away first asks (see UnsentPicks).
   const unsent = useRef<(() => Promise<boolean>) | null>(null);
@@ -232,7 +238,7 @@ export default function ClubhousePage() {
     setChatOpen(false);
     setTicketStart(start);
     if (paneFromHash(window.location.hash)) window.history.replaceState(null, "", `/clubhouse#${next}`);   // page to page: still one step back to the room
-    else { window.history.pushState(null, "", `/clubhouse#${next}`); openedHere.current = true; setLookBack(null); }   // opened from the room: the board starts on this week
+    else { window.history.pushState(null, "", `/clubhouse#${next}`); openedHere.current = true; choice.current += 1; setLookBack(null); }   // opened from the room: the board starts on this season's week, whatever was chosen last time
     setPane(next);
   }, []);
   const close = useCallback(() => {
@@ -275,24 +281,51 @@ export default function ClubhousePage() {
 
   // Which pop-up is open: the new views, or (a week the new board does not cover) the classic page in place.
   const newBoard = room ? boardViewSupported(room.home, room.board) : false;
-  const view = useMemo(() => (room && newBoard ? realBoardView({ home: room.home, board: lookBack?.board ?? room.board }, { weekId: lookBack?.weekId ?? null, totals: lookBack?.totals ?? null }) : null), [room, newBoard, lookBack]);
+  const view = useMemo(() => (room && newBoard ? realBoardView({ home: lookBack?.home ?? room.home, board: lookBack?.board ?? room.board }, { weekId: lookBack?.weekId ?? null, totals: lookBack?.totals ?? null, past: Boolean(lookBack?.year) }) : null), [room, newBoard, lookBack]);
+  /** A week's board and the pool's running wins through it (a past season's when `year` is given), or null when either read fails. */
+  const readWeek = async (weekId: string | null, year?: number) => {
+    const season = year ? `&season=${year}` : "";
+    const response = await fetchWithSession(`/api/board?bootstrap=1${season}${weekId ? `&week=${encodeURIComponent(weekId)}` : ""}`, { cache: "no-store" });
+    if (!response.ok) return null;
+    const board = await response.json() as SlateResponse;
+    // A past season opens on its last regular week, as the server chose it.
+    const shown = weekId ?? (board.bootstrap?.weeks ?? []).filter((week) => week.period_type === "regular").at(-1)?.id ?? null;
+    if (!shown) return null;
+    const totals = await fetchWithSession(`/api/board-totals?week=${encodeURIComponent(shown)}`, { cache: "no-store" });
+    if (!totals.ok) return null;
+    return { weekId: shown, board, totals: ((await totals.json()) as { totals?: Record<string, number> }).totals ?? {} };
+  };
   // The Big Board opens on this week; choosing another week reads that week from the Slate (the default week is the room's own read).
   const chooseWeek = useStableCallback(async (weekId: string) => {
     const current = room ? selectDefaultScoringPeriod(room.board.bootstrap?.weeks ?? [])?.id : null;
     if (!room || weekId === (lookBack?.weekId ?? current)) return;
-    if (weekId === current) { setLookBack(null); return; }
+    const year = lookBack?.year;
+    const mine = ++choice.current;
+    if (!year && weekId === current) { setLookBack(null); return; }
     try {
       // The week's own games and picks, and the pool's running wins through it: the board shows the pool as it stood when that week ended.
-      const [response, totals] = await Promise.all([
-        fetchWithSession(`/api/board?bootstrap=1&week=${encodeURIComponent(weekId)}`, { cache: "no-store" }),
-        fetchWithSession(`/api/board-totals?week=${encodeURIComponent(weekId)}`, { cache: "no-store" }),
-      ]);
-      if (!response.ok || !totals.ok) return;
-      setLookBack({ weekId, board: await response.json() as SlateResponse, totals: ((await totals.json()) as { totals?: Record<string, number> }).totals ?? {} });
+      const week = await readWeek(weekId, year);
+      if (week && mine === choice.current) setLookBack({ ...week, ...(year ? { year, home: lookBack?.home } : {}) });
     } catch (reason) {
       if (reason instanceof SessionUnavailableError) window.location.replace("/login");
     }
   });
+  // The season the sheet shows: this one, or an earlier one chosen from the year list (every season the pool has run, newest first). One
+  // choice turns all four tabs; opening the sheet from the room starts it on this season again.
+  const thisYear = room?.home.seasonYear ?? currentSeasonYear();
+  const chooseYear = useStableCallback(async (year: number) => {
+    if (!room || year === (lookBack?.year ?? thisYear)) return;
+    const mine = ++choice.current;
+    if (year === thisYear) { setLookBack(null); return; }
+    try {
+      const [homeResponse, week] = await Promise.all([fetchWithSession(`/api/home?season=${year}`, { cache: "no-store" }), readWeek(null, year)]);
+      if (!homeResponse.ok || !week || mine !== choice.current) return;
+      setLookBack({ ...week, year, home: await homeResponse.json() as StandingsResponse });
+    } catch (reason) {
+      if (reason instanceof SessionUnavailableError) window.location.replace("/login");
+    }
+  });
+  const yearPick: YearPick = { year: lookBack?.year ?? thisYear, years: room?.home.seasons?.length ? room.home.seasons : [thisYear], onYear: (year) => guarded(() => void chooseYear(year)) };
   const shown: Pane | null = pane;
   // Your ticket tucked away to half its height, or whole: remembered on this device.
   const ticketTucked = useSyncExternalStore(subscribeTicketTuck, readTicketTuck, () => false);
@@ -353,10 +386,10 @@ export default function ClubhousePage() {
       {room.ticket ? <RoomTicket onOpen={() => show("slate")} onTuck={tuckTicket} tucked={ticketTucked} savedAt={savedAt && savedAt.weekId === view?.weekId ? savedAt.time : null} ticket={room.ticket} week={room.feed.week} /> : null}
       {deck ? <Sheet bare closeSignal={deckClose} guard={holdDeck} onClose={() => { unsent.current = null; leave(...DECK); }} open title={TITLE[deck]}>
         {tabs.length > 1 ? <DeckTabs current={deck} onChoose={(next) => guarded(() => show(next as Pane))} tabs={tabs} /> : null}
-        {deck === "standings" && view ? <BoardPopup onOpenTicket={() => show("slate")} onWeek={(weekId) => void chooseWeek(weekId)} savedAt={savedAt && savedAt.weekId === view.weekId ? savedAt.time : null} view={view} /> : null}
-        {deck === "slate" && view ? <TicketPanel onChanged={() => read(false)} onDirty={holdUnsent} onSaved={() => { unsent.current = null; if (view.weekId) setSavedAt({ weekId: view.weekId, time: savedTime() }); }} onSent={() => show("standings")} onWeek={(weekId) => guarded(() => void chooseWeek(weekId))} startOn={ticketStart} view={view} /> : null}
-        {deck === "survivor" ? <SurvivorPopup home={room.home} onPick={view?.survivor.playing ? () => show("slate", "survivor") : undefined} /> : null}
-        {deck === "bowl" ? <BowlPopup onDirty={holdUnsent} viewerPlayerId={room.home.viewerPlayerId ?? null} /> : null}
+        {deck === "standings" && view ? <BoardPopup onOpenTicket={() => show("slate")} onWeek={(weekId) => void chooseWeek(weekId)} savedAt={savedAt && savedAt.weekId === view.weekId ? savedAt.time : null} view={view} year={yearPick} /> : null}
+        {deck === "slate" && view ? <TicketPanel onChanged={() => read(false)} onDirty={holdUnsent} onSaved={() => { unsent.current = null; if (view.weekId) setSavedAt({ weekId: view.weekId, time: savedTime() }); }} onSent={() => show("standings")} onWeek={(weekId) => guarded(() => void chooseWeek(weekId))} startOn={ticketStart} view={view} year={yearPick} /> : null}
+        {deck === "survivor" ? <SurvivorPopup home={lookBack?.home ?? room.home} onPick={view?.survivor.playing ? () => show("slate", "survivor") : undefined} year={yearPick} /> : null}
+        {deck === "bowl" ? <BowlPopup key={yearPick.year} onDirty={holdUnsent} viewerPlayerId={room.home.viewerPlayerId ?? null} year={yearPick} /> : null}
       </Sheet> : null}
       {asking ? <UnsentPicks
         bowl={deck === "bowl"}

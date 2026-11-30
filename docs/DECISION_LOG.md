@@ -560,7 +560,6 @@ Dragging the clubhouse ticket to tuck it away is replaced by a small arrow tab o
 
 The Bowl Pool pop-up's heading is compact (no row of stars, a smaller title, counts and dial, a slimmer Picks/Sheet switch): the first game day starts about 65px higher on a phone. The earlier smaller-tile note is superseded: the games-left tile shrank by its flap size (1.9rem by 1.2rem), not its font.
 
-
 ## 2026-11-27 - Every non-Sunday-afternoon kickoff gets a public pick reveal
 
 The Black Friday game sent no reveal email because the featured reveal was planned only for Wednesday, Thursday, Monday, Sunday night and International games. It now covers every kickoff outside the two Sunday afternoon windows (which keep their own reveals): Friday, Saturday, Tuesday and holiday games included. The notification wording says so.
@@ -734,6 +733,15 @@ The owner found the ticket's grain and top-to-bottom shading looked like cheap p
 
 - The red LIVE dot on a lines-board card sits centred on the day and time beside it (it sat high). Still high on the owner's iPhone, whose Courier measures differently, so the dot no longer leans on the font's baseline: the kickoff text's box is trimmed to its capitals (`text-box: trim-both cap alphabetic`) and the dot is centred on that box, the same on any phone.
 - On the standings board a tie's T is set a touch larger, so it stands as tall as the place number beside it (a Courier capital is shorter than its figures, so "T7" looked uneven; owner, iPhone).
+
+### 2026-11-29 — Clubhouse history: a year list beside the week
+
+- The owner's "grand idea" for the month: players can go back through every season and every week from the clubhouse. A year list sits just left of the week on the Big Board and the ticket, replaces the week on the Survivor table (it is the whole season), and is centred over Wins and Player on the Bowl Pool's Sheet. It shows even while 2026 is the only season (owner's choice), so players learn where it is; 2027 joins it by itself.
+- An earlier year turns all four tabs at once and is only ever looked back on: no ticket, no Survivor pick, no Bowl Pool save. Its Big Board opens on the season's last regular week, and the week list then offers every week of it. Opening the sheet from the room starts on this season again (never remembered, like the Standings' season list).
+- `GET /api/board?bootstrap=1&season=YEAR` reads an earlier season (all its weeks, everyone who played it). It skips the Survivor read for that season, since that read can enrol a player, and an old season must never gain an entry.
+- The year sits in exactly the same spot on the Big Board, the ticket and Survivor (owner, 2026-11-29). The week bubble sits right against it and is a fixed width (Survivor's Make pick takes that same width in the same place, or the place stays empty), and on a computer the ticket's heading is inset to the Big Board's width. So the week bubble shows the week alone on every screen ("WEEK 3"; a long playoff round shortened to "DIVISIONAL" or "CONFERENCE"). Its status and full name are still read aloud and are in the week list.
+- A chosen year and week stay while moving between the four tabs. Putting the sheet away and opening it again starts on this season's current week. Only the latest choice lands: a slower read from an earlier choice never paints over it.
+- Not yet: playoff rounds of an earlier season on the Big Board (the board's week list has always been the regular season's). There are no past playoffs to show until January.
 
 ### 2026-11-29 — The Commissioner's Handbook is retired
 

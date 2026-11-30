@@ -216,7 +216,7 @@ test("Lab Game states changes the board and the ticket together, and steps throu
   await states.getByRole("button", { name: "Week final", exact: true }).click();
   await expect(states.locator(".lab-room-ticket .slip-stub b")).toHaveText("VIEW");
   await expect(states.locator(".lab-room-ticket .slip-status")).toContainText("FINAL");
-  await expect(states.locator(".lab-tote header span")).toContainText("FINAL");
+  await expect(states.locator(".lab-tote header")).toContainText("FINAL");
   await states.getByRole("button", { name: "Playoff round", exact: true }).click();
   await expect(states.locator(".lab-tote table.is-playoff")).toBeVisible();
   // The arrows go state to state: nine in all, no way past either end.
