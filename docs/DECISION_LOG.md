@@ -29,6 +29,12 @@ Owner (2026-12-02, "merge and continue"): the Bowl Pool page is next on the cont
 - Four gauges: Games, Lines in (neutral until a line is due; the due ones show below), Changes awaiting review, Next kickoff.
 - Lines to set: each game with no line, due within a day or over, one line with its lock time, then the favorite as chips, the spread and Set line.
 - Fix a bowl: ESPN schedule changes to review, the bowls already marked, a new kickoff for a postponed bowl, and record a disruption. Every confirmation keeps its full words.
+## 2026-12-02 - Tuesday note: the week ahead is the next week
+
+Owner (2026-12-02): the Tuesday note (email and phone) said "Week 12 has no games loaded yet", which was wrong.
+
+- Cause: on Tuesday morning the week just played is still the active week (the handoff is Wednesday at 3 AM), and the note counted that week's games still to kick off: none.
+- Now the note names the first of the active week and the next one to open that has games ahead (`weekAhead`), so Tuesday's note reads the coming week. Only a week still to open with no games is flagged; the season's last week, all played, says nothing.
 
 ## 2026-11-30 - Commissioner control desk 4: Players
 

@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { composeWeeklyNote, noteSlot, type WeekFacts } from "@/lib/weekly-commissioner-note.js";
+import { composeWeeklyNote, noteSlot, weekAhead, type WeekFacts } from "@/lib/weekly-commissioner-note.js";
 import { noteCommissioners } from "@/lib/watchdog-notify";
 import { bowlWindowIsOpen, currentSeasonPhase } from "@/lib/season-phase";
 
@@ -52,12 +52,12 @@ export async function gatherWeekFacts(now: Date, creditsLeft: number | null): Pr
     resolvedThisWeek: (alerts.data ?? []).filter((alert) => alert.resolved_at).length,
   };
 
-  // The week ahead: the active week (or the next one to open), and its games.
+  // The week ahead: the active week and the next one to open, each with its games still to kick off (weekAhead picks which to name).
   let next: WeekFacts["next"] = null;
-  const period = periods.error ? null : (periods.data ?? []).find((row) => row.status === "active") ?? (periods.data ?? [])[0] ?? null;
-  if (period) {
-    const ahead = await supabaseAdmin.from("games").select("kickoff_at").eq("scoring_period_id", period.id).gte("kickoff_at", now.toISOString()).order("kickoff_at");
-    if (!ahead.error) next = { name: period.display_name, games: (ahead.data ?? []).length, firstKickoff: ahead.data?.[0]?.kickoff_at ? kickoffWords(ahead.data[0].kickoff_at) : null };
+  if (!periods.error) {
+    const rows = [...(periods.data ?? [])].sort((left, right) => Number(right.status === "active") - Number(left.status === "active") || left.display_order - right.display_order);
+    const reads = await Promise.all(rows.map((row) => supabaseAdmin.from("games").select("kickoff_at").eq("scoring_period_id", row.id).gte("kickoff_at", now.toISOString()).order("kickoff_at")));
+    if (reads.every((read) => !read.error)) next = weekAhead(rows.map((row, index) => ({ name: row.display_name, status: row.status, games: (reads[index].data ?? []).length, firstKickoff: reads[index].data?.[0]?.kickoff_at ? kickoffWords(reads[index].data![0].kickoff_at) : null })));
   }
 
   return { lines, games: gameFacts, picks, recap: recapFacts, incidents, warnings: warnings.error ? null : warnings.count ?? 0, credits: creditsLeft, next };
