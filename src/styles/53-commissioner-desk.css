@@ -178,3 +178,10 @@ textarea.cd-input { line-height: 1.45; resize: vertical; }
 .cd-meter.is-warn u { background: var(--cw-warn); }
 .cd-meter.is-bad u { background: var(--cw-bad); }
 .cd-meter s { background: var(--cw-gold-lt); height: 100%; position: absolute; top: 0; width: 2px; }
+
+/* Charts on the desk (owner, 2026-12-02: Odds credits on the control desk): the dashboard's charts drawn on a plate, in the desk's own colours:
+   the actual in the lamps' green, the forecast in brass, the grid a faint brass, the labels in the desk's ink. */
+.cd-charts .cd-plate { --club-paper: var(--desk-plate); --club-ink: var(--desk-ink); --club-muted: var(--desk-muted); --club-line: color-mix(in srgb, var(--cw-gold) 22%, transparent); --club-page: var(--desk-well); --dash-s1: var(--cw-ok); --dash-s2: var(--cw-gold-lt); --dash-grid: color-mix(in srgb, var(--cw-gold) 14%, transparent); --dash-ref: var(--cw-bad); }
+.cd-chart-figure { color: var(--desk-muted); font-size: 12px; }
+.cd-chart-figure b { color: var(--cw-gold-lt); font-size: 18px; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.cd-charts .cd-gauges + * { margin-top: 12px; }

@@ -21,6 +21,14 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Commissioner control desk 8: Odds credits
+
+Owner (2026-12-02, "1 yes 2 no 3 yes"): Odds credits is next on the control desk.
+
+- Four gauges on flip cards: used this month, the month-end forecast, score checking (its tier) and credits per game, each with its lamp (green, amber from 70% of the free credits, red from 90%).
+- The three charts (credits this month, credits per game, how fast finals arrive) each on a plate, drawn in the desk's colours; what each shows is behind its "i", and Total/Daily and Season/Last 14 are chips.
+- The same figures as before, read from the grading dashboard.
+
 ## 2026-12-02 - Commissioner control desk 7: Free limits
 
 Owner (2026-12-02, "1 yes 2 no 3 yes"): continue the control desk with Pool stats, Odds credits and Free limits.
