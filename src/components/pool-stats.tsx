@@ -73,9 +73,9 @@ export default function PoolStats() {
   const spanSwitch = (label: string, value: Span, onChange: (span: Span) => void) => (view?.thisSeason ? <ViewSwitch label={label} onChange={onChange} options={SPANS} value={value} /> : null);
 
   return (
-    <section aria-labelledby="pool-stats-title" className="pool-stats dash-page">
+    <section aria-labelledby="pool-stats-title" className="pool-stats dash-page cd-charts">
       <h2 className="sr-only" id="pool-stats-title">Pick&rsquo;em performance</h2>
-      {error ? <p className="dash-error" role="alert">{error}</p> : null}
+      {error ? <p className="cd-error" role="alert">{error}</p> : null}
       {!stats && !error ? <div aria-label="Counting the picks" className="dash-loading" /> : null}
       {stats && view ? <>
         <div aria-label="Show" className="dash-chips" role="group">

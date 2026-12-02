@@ -21,6 +21,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Commissioner control desk 9: Pool stats
+
+Owner (2026-12-02, "1 yes 2 no 3 yes"): Pool stats is the last of the three numbers pages on the control desk.
+
+- The same tiles, charts and tables, laid out as before (the two bottom tables stay level row for row, the figures stay under the axis): each card is a plate in a brass bezel with its name engraved, the tiles' figures in amber, the charts in the desk's colours, and the chosen player a lit brass chip.
+- Nothing about the figures changes.
+
 ## 2026-12-02 - Commissioner control desk 8: Odds credits
 
 Owner (2026-12-02, "1 yes 2 no 3 yes"): Odds credits is next on the control desk.
