@@ -65,6 +65,11 @@ pipeline, the key counts, what is up next, then **Fix something** (postponements
 **Checks and manual runs**, always in view. **Health** holds automation, the watchdog, alerts, player sign-in and the
 activity log. Use the specialist tools only after the map identifies a need.
 
+A **free-limit warning** (email and phone, "[Pick'em free limits]") means one account is at or past 80% of its free
+allowance; it comes at most once a month per account. Open **Free limits** to see what is using it. Nothing paid is
+ever turned on: ease the use (for odds credits the score checking already slows by itself from 440 used), or wait for
+the allowance to reset at the start of its period.
+
 Use this page only after the [SOP index](SOP_INDEX.md) identifies an abnormal
 condition. Scheduled automation is the normal operator. Recovery controls must
 retain the same authentication, execution lease, provider allowance,

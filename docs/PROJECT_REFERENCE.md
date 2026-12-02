@@ -399,7 +399,12 @@ measure database requests or end-to-end route time.
   `details.weeklyNote` before it goes out), by email and phone; unreadable parts say "?" and are never called fine. Health → Weekly note
   sends a preview (`POST /api/admin/weekly-note`) without recording it. Its week-ahead line names the first of the active week and the next one
   to open that still has games to kick off (`weekAhead`): on Tuesday the week just played is still active with none left, which is not "no games
-  loaded"; only a week still to open with no games is flagged.
+  loaded"; only a week still to open with no games is flagged. It also has a free-limits line: a tick when every account is under 80%, a line to
+  look at for each one past it, "?" when they cannot be read.
+- Free-limit warnings (autopilot 4, `src/lib/free-limit-warnings.js`): the watchdog reads the accounts (`loadAccountCapacity`) every six hours and
+  tells the Commissioner by email and phone, at most once an Eastern month per account, about any account at or past 80% of a known free limit,
+  with its figures. An account with no reading or no known limit is never guessed at. The month's warned accounts are kept on the watchdog run
+  (`details.freeLimits.warned`), written before the warning goes out. Nothing paid is ever turned on.
 - The numbers pages (Pool stats, Odds credits, Free limits) share one chart engine (`src/components/commissioner/dash-chart.tsx`, its arithmetic in
   `src/lib/dash-chart.js`): one y-axis, a hairline grid, 2px lines, columns at most 24px wide with a rounded top, a legend for two or more series,
   labels only at line ends and column tops, a crosshair and read-out under the pointer or finger, and a hidden table with the same numbers. Two series
