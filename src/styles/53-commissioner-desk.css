@@ -172,7 +172,7 @@ textarea.cd-input { line-height: 1.45; resize: vertical; }
 /* Free limits (owner, 2026-12-02): each account a lamp-lit line with a brass meter (the fill in the lamp's colour, the month-end pace as a tick),
    the share used at the right in the readout's amber. */
 .cd-limit-name { color: var(--desk-ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--cw-gold) 55%, transparent); text-underline-offset: 3px; }
-.cd-limit-pc { color: var(--cw-gold-lt); font-size: 15px; font-variant-numeric: tabular-nums; font-weight: 800; }
+.cd-limit-pc { color: var(--cw-gold-lt); display: inline-block; min-width: 3.4em; text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; font-weight: 800; }
 .cd-meter { background: rgba(0, 0, 0, .35); border-radius: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 35%, transparent); display: block; height: 8px; margin: 6px 0 5px; overflow: hidden; position: relative; }
 .cd-meter u { background: var(--cw-ok); border-radius: 4px; display: block; height: 100%; }
 .cd-meter.is-warn u { background: var(--cw-warn); }
