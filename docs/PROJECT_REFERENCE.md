@@ -397,7 +397,9 @@ measure database requests or end-to-end route time.
 - The Commissioner's Tuesday note (`src/lib/weekly-commissioner-note.js` rules, `weekly-commissioner-note-send.ts` reads): sent by the watchdog
   every Tuesday from 7:30 AM Eastern while the season or the Bowl Pool is on, once a week (its send recorded on the watchdog run's
   `details.weeklyNote` before it goes out), by email and phone; unreadable parts say "?" and are never called fine. Health → Weekly note
-  sends a preview (`POST /api/admin/weekly-note`) without recording it.
+  sends a preview (`POST /api/admin/weekly-note`) without recording it. Its week-ahead line names the first of the active week and the next one
+  to open that still has games to kick off (`weekAhead`): on Tuesday the week just played is still active with none left, which is not "no games
+  loaded"; only a week still to open with no games is flagged.
 - The numbers pages (Pool stats, Odds credits, Free limits) share one chart engine (`src/components/commissioner/dash-chart.tsx`, its arithmetic in
   `src/lib/dash-chart.js`): one y-axis, a hairline grid, 2px lines, columns at most 24px wide with a rounded top, a legend for two or more series,
   labels only at line ends and column tops, a crosshair and read-out under the pointer or finger, and a hidden table with the same numbers. Two series

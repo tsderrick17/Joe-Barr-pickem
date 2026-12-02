@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { composeWeeklyNote, noteSlot, weeklyNoteDue } from "../src/lib/weekly-commissioner-note.js";
+import { composeWeeklyNote, noteSlot, weeklyNoteDue, weekAhead } from "../src/lib/weekly-commissioner-note.js";
 
 // Tuesday 2026-12-01 7:30 AM Eastern is 12:30 UTC (standard time); Tuesday 2026-10-06 7:30 AM Eastern is 11:30 UTC (daylight time).
 const at = (iso) => new Date(iso);
@@ -59,4 +59,16 @@ test("a quiet week with no games says so rather than counting zeros as problems"
   const note = composeWeeklyNote({ ...good, lines: { locked: 0, due: 0 }, games: { final: 0, kickedOff: 0 }, picks: { graded: 0, pending: 0 }, recap: { sent: false, scheduled: false } });
   assert.equal(note.verdict, "All good");
   assert.ok(note.text.includes("✓ No games were played this week."));
+});
+
+test("the week ahead on Tuesday morning is the next week, not the week just played (owner, 2026-12-02)", () => {
+  const played = { name: "Week 12", status: "active", games: 0, firstKickoff: null };
+  const coming = { name: "Week 13", status: "upcoming", games: 16, firstKickoff: "Thu, Dec 3, 8:15 PM" };
+  assert.deepEqual(weekAhead([played, coming]), { name: "Week 13", games: 16, firstKickoff: "Thu, Dec 3, 8:15 PM" });
+  // A week in progress with games still ahead is named first.
+  assert.deepEqual(weekAhead([{ ...played, games: 2, firstKickoff: "Mon, Nov 30, 8:15 PM" }, coming]).name, "Week 12");
+  // Only a week still to open with no games is flagged.
+  assert.deepEqual(weekAhead([played, { ...coming, games: 0, firstKickoff: null }]), { name: "Week 13", games: 0, firstKickoff: null });
+  assert.equal(weekAhead([played]), null, "the season's last week, all played: nothing to report");
+  assert.equal(weekAhead([]), null);
 });
