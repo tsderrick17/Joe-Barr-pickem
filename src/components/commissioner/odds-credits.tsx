@@ -8,7 +8,9 @@ import { rollingCreditsPerGame15Days, rollingCreditsPerGame30Days, slatesSince }
 import { FIRST_SCORE_CHECK_DELAY_MINUTES } from "@/lib/score-window.js";
 import { shareWithin } from "@/lib/dash-chart.js";
 import type { CreditUsage, EfficiencyPoint, EfficiencySummary } from "@/components/commissioner/odds-types";
-import { Big, CardHead, Change, DashChart, Meter, Sparkline, Tile, ViewSwitch } from "@/components/commissioner/dash-chart";
+import { DashChart } from "@/components/commissioner/dash-chart";
+import { ChoiceChips } from "@/components/commissioner/choice-chips";
+import { Gauge, Gauges, Plate, type Tone } from "@/components/commissioner/desk-kit";
 
 type Ladder = Array<{ rung: number; windowMinutes: number; newFinals: number; pickedUp: number; percentage: number; newFinalsPercentage: number }>;
 type Dashboard = {
@@ -28,9 +30,9 @@ const slateTime = (value: string) => new Date(value).toLocaleString("en-US", { t
 const roundTop = (value: number) => Math.max(100, Math.ceil((value * 1.04) / 100) * 100);
 
 /**
- * Odds credits: what the odds and scores feed spends this month against the free 500, what each game costs, and how fast finals arrive.
- * The same figures the old Performance tab showed (read from the grading dashboard), drawn as a finance dashboard: four headline tiles,
- * then one chart per question.
+ * Odds credits on the control desk (owner, 2026-12-02): what the odds and scores feed spends this month against the free 500, what each game
+ * costs, and how fast finals arrive. Four gauges on flip cards, then one chart per question, each on its own plate with its explanation
+ * behind the "i". The same figures as before (read from the grading dashboard).
  */
 export default function OddsCredits() {
   const [data, setData] = useState<Dashboard | null>(null);
@@ -43,7 +45,7 @@ export default function OddsCredits() {
     (async () => {
       try {
         const response = await fetchWithSession("/api/admin/grading-dashboard");
-        const body = await response.json();
+        const body = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(body.error ?? "The credit figures could not be loaded.");
         if (live) setData(body as Dashboard);
       } catch (reason) {
@@ -54,8 +56,8 @@ export default function OddsCredits() {
     return () => { live = false; };
   }, []);
 
-  if (error) return <p className="dash-error" role="alert">{error}</p>;
-  if (!data) return <div aria-label="Loading the credit figures" className="dash-loading" />;
+  if (error) return <p className="cd-error" role="alert">{error}</p>;
+  if (!data) return <p className="cd-line-right">Reading the credits…</p>;
 
   const usage = data.creditUsage;
   const limit = usage.providerLimit ?? 500;
@@ -96,64 +98,67 @@ export default function OddsCredits() {
     return index > today ? `Forecast: ${one(entry.forecast)} credits · ${entry.forecastGames} game${entry.forecastGames === 1 ? "" : "s"} scheduled` : index === today ? `Today so far: ${entry.credits} credits` : `${entry.credits} credits spent`;
   };
 
-  return <div className="dash-page">
-    <section aria-label="Monthly provider credit usage" className="dash-section">
-      <div className="dash-tiles">
-        <Tile label="Used this month" sub={`of the free ${whole(limit)} credits`} value={whole(used)}>
-          <Meter label={`${whole(used)} of ${whole(limit)} credits used; month-end forecast ${whole(usage.forecastTotal)}`} pace={usage.forecastTotal / limit} share={used / limit} />
-        </Tile>
-        <Tile label="Month-end forecast" sub={`${Math.round((usage.forecastTotal / limit) * 100)}% of the free ${whole(limit)} · ${one(usage.forecastCredits)} more`} value={whole(usage.forecastTotal)} />
-        {usage.tierPlan ? <Tile label="Score checking" sub={usage.tierPlan.message} value={TIER_NAMES[usage.tierPlan.tier]} /> : null}
-        <Tile
-          label="Credits per game"
-          sub={latest15 !== null && latest30 !== null && Math.abs(latest15 - latest30) >= 0.05
-            ? <Change good={latest15 < latest30} up={latest15 > latest30}>{one(Math.abs(latest15 - latest30))} {latest15 < latest30 ? "under" : "over"} the 30-day average</Change>
-            : `${settledGames} settled games`}
-          trend={<Sparkline values={rolling15} />}
-          value={one(latest15 ?? perGame)}
-        />
-      </div>
-      <div className="dash-card">
-        <CardHead right={<ViewSwitch label="Credits this month" onChange={setMonthView} options={[["total", "Total"], ["daily", "Daily"]]} value={monthView} />} title={`Credits in ${usage.monthLabel}`} />
-        {monthView === "total" ? <DashChart
-          endLabels
-          height={230}
-          label={`Credits used in ${usage.monthLabel}, with the forecast to month end`}
-          note={dayNote}
-          refs={[{ y: limit, label: `Free limit ${whole(limit)}` }, ...(slower ? [{ y: slower, label: `Slower checking from ${whole(slower)}` }] : [])]}
-          series={[
-            { key: "actual", label: "Actual", tone: "s1", area: true, values: days.map((entry, index) => (index <= today ? entry.usedCumulative : null)) },
-            { key: "forecast", label: "Forecast", tone: "s2", dash: true, values: days.map((entry, index) => (index === today ? entry.usedCumulative : index > today ? entry.forecastCumulative : null)) },
-          ]}
-          today={today}
-          x={days.map((entry, index) => `${day(entry.date)}${index === today ? " · today" : index > today ? " · forecast" : ""}`)}
-          xTicks={dayTicks}
-          yMax={totalTop}
-          yTicks={[0, totalTop / 4, totalTop / 2, (totalTop * 3) / 4, totalTop]}
-        /> : <DashChart
-          height={230}
-          kind="columns"
-          label={`Credits each day in ${usage.monthLabel}, scores and lines`}
-          note={dayNote}
-          series={[
-            { key: "scores", label: "Score checks", tone: "s1", values: days.map((entry, index) => (index > today ? entry.forecastScores : entry.scores)) },
-            { key: "lines", label: "Line checks", tone: "s2", values: days.map((entry, index) => (index > today ? entry.forecastLines : entry.lines)) },
-          ]}
-          today={today}
-          x={days.map((entry, index) => `${day(entry.date)}${index === today ? " · today" : index > today ? " · forecast" : ""}`)}
-          xTicks={dayTicks}
-          yMax={dailyTop}
-          yTicks={[0, dailyTop / 4, dailyTop / 2, (dailyTop * 3) / 4, dailyTop]}
-        />}
-      </div>
-    </section>
+  const share = used / limit;
+  const forecastShare = usage.forecastTotal / limit;
+  const toneOf = (ratio: number): Tone => (ratio >= 0.9 ? "bad" : ratio >= 0.7 ? "warn" : "ok");
+  const tierTone: Record<keyof typeof TIER_NAMES, Tone> = { normal: "ok", lean: "warn", minimal: "warn", paused: "bad" };
+  const perGameNow = latest15 ?? perGame;
+  const perGameSub = latest15 !== null && latest30 !== null && Math.abs(latest15 - latest30) >= 0.05
+    ? `${one(Math.abs(latest15 - latest30))} ${latest15 < latest30 ? "under" : "over"} the 30-day average`
+    : `${settledGames} settled games`;
 
-    <section aria-label="Provider cost: credits per game, 15- and 30-day averages" className="dash-card">
-      <CardHead
-        line={data.metrics.efficiency.averagesSince ? `Since ${day(data.metrics.efficiency.averagesSince, "America/New_York")}, when checks moved to every 5 minutes` : undefined}
-        right={<ViewSwitch label="Which slates" onChange={setRange} options={[["all", "Season"], ["14", "Last 14"]]} value={range} />}
-        title="Credits per game"
-      />
+  return <div className="cd-page cd-charts">
+    <Gauges label="Monthly provider credit usage">
+      <Gauge label="Used this month" sub={`of the free ${whole(limit)} credits`} tone={toneOf(share)} value={whole(used)} />
+      <Gauge label="Month-end forecast" sub={`${Math.round(forecastShare * 100)}% of the free ${whole(limit)}`} tone={toneOf(forecastShare)} value={whole(usage.forecastTotal)} />
+      {usage.tierPlan ? <Gauge label="Score checking" sub={usage.tierPlan.message} tone={tierTone[usage.tierPlan.tier]} value={TIER_NAMES[usage.tierPlan.tier].toUpperCase()} /> : null}
+      <Gauge label="Credits per game" sub={perGameSub} tone={latest15 !== null && latest30 !== null && latest15 > latest30 + 0.05 ? "warn" : "ok"} value={one(perGameNow)} />
+    </Gauges>
+
+    <Plate
+      actions={<ChoiceChips label="Credits this month" onChange={setMonthView} options={[{ value: "total" as const, label: "Total" }, { value: "daily" as const, label: "Daily" }]} value={monthView} />}
+      info={`${whole(used)} of the free ${whole(limit)} credits used; ${one(usage.forecastCredits)} more forecast by month end. The line at the top is the free limit${slower ? `; checking slows from ${whole(slower)}` : ""}. Tap a day for its figures.`}
+      label="Monthly provider credit usage chart"
+      title={`Credits in ${usage.monthLabel}`}
+    >
+      {monthView === "total" ? <DashChart
+        endLabels
+        height={230}
+        label={`Credits used in ${usage.monthLabel}, with the forecast to month end`}
+        note={dayNote}
+        refs={[{ y: limit, label: `Free limit ${whole(limit)}` }, ...(slower ? [{ y: slower, label: `Slower checking from ${whole(slower)}` }] : [])]}
+        series={[
+          { key: "actual", label: "Actual", tone: "s1", area: true, values: days.map((entry, index) => (index <= today ? entry.usedCumulative : null)) },
+          { key: "forecast", label: "Forecast", tone: "s2", dash: true, values: days.map((entry, index) => (index === today ? entry.usedCumulative : index > today ? entry.forecastCumulative : null)) },
+        ]}
+        today={today}
+        x={days.map((entry, index) => `${day(entry.date)}${index === today ? " · today" : index > today ? " · forecast" : ""}`)}
+        xTicks={dayTicks}
+        yMax={totalTop}
+        yTicks={[0, totalTop / 4, totalTop / 2, (totalTop * 3) / 4, totalTop]}
+      /> : <DashChart
+        height={230}
+        kind="columns"
+        label={`Credits each day in ${usage.monthLabel}, scores and lines`}
+        note={dayNote}
+        series={[
+          { key: "scores", label: "Score checks", tone: "s1", values: days.map((entry, index) => (index > today ? entry.forecastScores : entry.scores)) },
+          { key: "lines", label: "Line checks", tone: "s2", values: days.map((entry, index) => (index > today ? entry.forecastLines : entry.lines)) },
+        ]}
+        today={today}
+        x={days.map((entry, index) => `${day(entry.date)}${index === today ? " · today" : index > today ? " · forecast" : ""}`)}
+        xTicks={dayTicks}
+        yMax={dailyTop}
+        yTicks={[0, dailyTop / 4, dailyTop / 2, (dailyTop * 3) / 4, dailyTop]}
+      />}
+    </Plate>
+
+    <Plate
+      actions={<ChoiceChips label="Which slates" onChange={setRange} options={[{ value: "all" as const, label: "Season" }, { value: "14" as const, label: "Last 14" }]} value={range} />}
+      info={data.metrics.efficiency.averagesSince ? `The 15- and 30-day averages since ${day(data.metrics.efficiency.averagesSince, "America/New_York")}, when checks moved to every 5 minutes. Tap a slate for its games and checks.` : "The 15- and 30-day averages. Tap a slate for its games and checks."}
+      label="Provider cost: credits per game, 15- and 30-day averages"
+      title="Credits per game"
+    >
       {shown.length ? <DashChart
         endLabels
         format={(value) => value.toFixed(1)}
@@ -174,32 +179,29 @@ export default function OddsCredits() {
         yMax={costHigh}
         yMin={costLow}
         yTicks={[costLow, costLow + (costHigh - costLow) / 4, costLow + (costHigh - costLow) / 2, costLow + ((costHigh - costLow) * 3) / 4, costHigh]}
-      /> : <p className="dash-empty">No game has settled on the 5-minute schedule yet. The chart fills in as games finish.</p>}
-    </section>
+      /> : <p className="cd-line-right">No game has settled on the 5-minute schedule yet. The chart fills in as games finish.</p>}
+    </Plate>
 
-    <section aria-label="Fresh finals picked up by polling ladder" className="dash-card">
-      <CardHead
-        line={`When each final was found, in minutes after the first score check (${FIRST_SCORE_CHECK_DELAY_MINUTES} minutes after kickoff). Tap a bar for its window.`}
-        right={within10 !== null ? <Big sub="found in 10 min" value={`${within10}%`} /> : undefined}
-        title="How fast finals arrive"
-      />
-      {ladder.points.length ? <>
-        <DashChart
-          bins={bins}
-          capLabels
-          format={(value) => `${Math.round(value)}%`}
-          height={210}
-          kind="histogram"
-          label="Share of new finals found in each polling window"
-          note={(index) => ladder.points[index].note}
-          series={[{ key: "finals", label: "Share of finals", tone: "s1", values: ladder.points.map((point: { values: { finals: number } }) => point.values.finals) }]}
-          x={ladder.points.map((point: { start: number; end: number }) => `${point.start} to ${point.end} minutes`)}
-          xTicks={ladder.ticks.map((minutes: number) => ({ index: minutes, text: `+${minutes}` }))}
-          yMax={histogramTop}
-          yTicks={[0, histogramTop / 2, histogramTop]}
-        />
-        {ladder.laterFinals || ladder.laterMinutes.length ? <p className="dash-foot">Later windows, not drawn: {ladder.laterFinals} final{ladder.laterFinals === 1 ? "" : "s"}.</p> : null}
-      </> : <p className="dash-empty">Fills in as score checks record their window.</p>}
-    </section>
+    <Plate
+      actions={within10 !== null ? <span className="cd-chart-figure"><b>{within10}%</b> found in 10 min</span> : undefined}
+      info={`When each final was found, in minutes after the first score check (${FIRST_SCORE_CHECK_DELAY_MINUTES} minutes after kickoff). Tap a bar for its window.${ladder.laterFinals ? ` Later windows, not drawn: ${ladder.laterFinals} final${ladder.laterFinals === 1 ? "" : "s"}.` : ""}`}
+      label="Fresh finals picked up by polling ladder"
+      title="How fast finals arrive"
+    >
+      {ladder.points.length ? <DashChart
+        bins={bins}
+        capLabels
+        format={(value) => `${Math.round(value)}%`}
+        height={210}
+        kind="histogram"
+        label="Share of new finals found in each polling window"
+        note={(index) => ladder.points[index].note}
+        series={[{ key: "finals", label: "Share of finals", tone: "s1", values: ladder.points.map((point: { values: { finals: number } }) => point.values.finals) }]}
+        x={ladder.points.map((point: { start: number; end: number }) => `${point.start} to ${point.end} minutes`)}
+        xTicks={ladder.ticks.map((minutes: number) => ({ index: minutes, text: `+${minutes}` }))}
+        yMax={histogramTop}
+        yTicks={[0, histogramTop / 2, histogramTop]}
+      /> : <p className="cd-line-right">Fills in as score checks record their window.</p>}
+    </Plate>
   </div>;
 }
