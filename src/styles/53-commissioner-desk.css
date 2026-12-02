@@ -181,7 +181,18 @@ textarea.cd-input { line-height: 1.45; resize: vertical; }
 
 /* Charts on the desk (owner, 2026-12-02: Odds credits on the control desk): the dashboard's charts drawn on a plate, in the desk's own colours:
    the actual in the lamps' green, the forecast in brass, the grid a faint brass, the labels in the desk's ink. */
-.cd-charts .cd-plate { --club-paper: var(--desk-plate); --club-ink: var(--desk-ink); --club-muted: var(--desk-muted); --club-line: color-mix(in srgb, var(--cw-gold) 22%, transparent); --club-page: var(--desk-well); --dash-s1: var(--cw-ok); --dash-s2: var(--cw-gold-lt); --dash-grid: color-mix(in srgb, var(--cw-gold) 14%, transparent); --dash-ref: var(--cw-bad); }
+.cd-charts { --club-paper: var(--desk-plate); --club-gold: var(--cw-gold); --club-ink: var(--desk-ink); --club-muted: var(--desk-muted); --club-line: color-mix(in srgb, var(--cw-gold) 22%, transparent); --club-page: var(--desk-well); --dash-s1: var(--cw-ok); --dash-s2: var(--cw-gold-lt); --dash-grid: color-mix(in srgb, var(--cw-gold) 14%, transparent); --dash-ref: var(--cw-bad); }
 .cd-chart-figure { color: var(--desk-muted); font-size: 12px; }
 .cd-chart-figure b { color: var(--cw-gold-lt); font-size: 18px; font-variant-numeric: tabular-nums; margin-right: 4px; }
+
+/* Pool stats on the desk (owner, 2026-12-02): the same tiles, charts and level tables, each card a plate in a brass bezel, its name engraved in
+   small spaced capitals, the tiles' figures in the readouts' amber, the chosen player a lit brass chip. */
+.cd-charts .dash-card, .cd-charts .dash-tile { background: linear-gradient(var(--desk-plate-hi), var(--desk-plate)); border-color: transparent; border-radius: 10px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 40%, transparent), inset 0 2px 10px rgba(0, 0, 0, .55), 0 6px 16px rgba(0, 0, 0, .3); color: var(--desk-ink); }
+.cd-charts .dash-tile > span { color: var(--cw-gold); font-family: inherit; font-size: 10.5px; font-weight: 700; letter-spacing: .22em; line-height: 16px; text-transform: uppercase; }
+.cd-charts .dash-tile > b, .cd-charts .dash-tile-row > b { color: var(--desk-amber); }
+.cd-charts .dash-chips button { color: var(--desk-ink); }
+.cd-charts .dash-chips button[aria-pressed="true"] { background: linear-gradient(var(--cw-gold-lt), var(--cw-gold)); border-color: var(--cw-gold); color: var(--cw-pip-ink); }
 .cd-charts .cd-gauges + * { margin-top: 12px; }
+/* The heavier line before Home sits its row half a pixel lower in the splits table than the same row beside it; this half pixel on the card names
+   keeps both rounding to the same row, so the side-by-side tables stay level (as on the old cards). */
+.cd-charts .dash-head h3 { color: var(--cw-gold); font-family: inherit; font-size: 10.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; line-height: 16.5px; }
