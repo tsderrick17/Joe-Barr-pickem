@@ -74,7 +74,7 @@ export default function SeasonBootstrapStatus() {
       <ul className="cd-list cd-tapes">
         <Line right={when(status.lastRun?.completed_at ?? null)} sub={status.lastRun?.details?.outcome ? status.lastRun.details.outcome.replaceAll("_", " ") : undefined} title="Last automatic check" />
         {status.turnover ? <Line
-          info={status.turnover.status === "completed" ? `Official games, lines, picks, championships and message receipts were kept; ${deleted.toLocaleString()} disposable record${deleted === 1 ? "" : "s"} were cleared. Completed ${when(status.turnover.completed_at)}.` : undefined}
+          info={status.turnover.status === "completed" ? `Season turnover is certified. Official games, lines, picks, championships, and message receipts were preserved; ${deleted.toLocaleString()} disposable record${deleted === 1 ? "" : "s"} were cleared. Completed ${when(status.turnover.completed_at)}.` : undefined}
           right={<State tone={status.turnover.status === "completed" ? "ok" : "bad"}>{status.turnover.status === "completed" ? "Certified" : "Review"}</State>}
           sub={status.turnover.status === "completed" ? undefined : status.turnover.blockers.join(" · ")}
           title="Season turnover"
