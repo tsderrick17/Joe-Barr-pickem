@@ -21,6 +21,16 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Commissioner control desk 6: Season
+
+Owner (2026-12-02): the Season page is next on the control desk.
+
+- The schedule: three gauges (games pinned, regular weeks, the season's state), the last automatic check and the season turnover as lines, and Check now.
+- Season readiness checks: Season readiness and the Opening Week checklist, each one line with its lamp; anything to do listed at once, every check behind Show all, each detail behind its "i".
+- Odds feed: one switch; the games it lists as lines with their spread.
+- Import games: the full-season schedule (Validate, then Load and pin) and the in-season game import (Preview, then Import), each write behind its full confirmation.
+- The same reads, imports and confirmations as before.
+
 ## 2026-12-02 - Commissioner control desk 5: Bowl Pool
 
 Owner (2026-12-02, "merge and continue"): the Bowl Pool page is next on the control desk.

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { currentSeasonYear } from "@/lib/season";
+import { Line, Plate, Switch, Tool } from "@/components/commissioner/desk-kit";
 
 const SeasonBootstrapStatus = dynamic(() => import("@/components/season-bootstrap-status"));
 const SeasonReadiness = dynamic(() => import("@/components/season-readiness"));
@@ -212,214 +213,48 @@ export default function SeasonTools() {
     } finally { setFullScheduleBusy(false); }
   }
 
-  return (
-    <>
-      <SeasonBootstrapStatus />
-      <section className="cw-section" aria-labelledby="cw-season-readiness">
-        <h2 id="cw-season-readiness">Season readiness checks</h2>
-        <p className="cw-section-line">Before the opener, or for a rare lifecycle recovery</p>
+  // The Season on the control desk (owner, 2026-12-02): the schedule, the readiness checks, the odds feed check and the game imports, each a
+  // plate of switches; what each does is behind its "i", and every write keeps its full confirmation.
+  const spreadWords = (outcomes: Array<{ team: string; value: number | null }>) => outcomes.map((outcome) => `${outcome.team} ${outcome.value !== null && outcome.value > 0 ? "+" : ""}${outcome.value}`).join(" / ");
+  const kickoff = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return <div className="cd-page">
+    <SeasonBootstrapStatus />
+
+    <Plate info="Before the opener, or for a rare lifecycle recovery. Both are read-only." label="Season readiness checks" title="Season readiness checks">
+      <ul className="cd-list">
         <SeasonReadiness />
         <OpeningWeekChecklist />
-      </section>
-        <section className="commissioner-tool-card mt-8">
-          <p className="commissioner-tool-eyebrow">READ-ONLY PROVIDER CHECK</p>
-          <h2 className="font-serif text-2xl font-bold">Odds feed</h2>
+      </ul>
+    </Plate>
 
-          <p className="mt-2 text-(color:--themed-text-29)">
-            This is a read-only preview. It does not add games or lock lines.
-          </p>
+    <Plate info="A read-only look at the NFL odds feed. It adds no games and locks no lines." label="Odds feed" title="Odds feed">
+      <ul className="cd-list">
+        <Tool action={<Switch busy={isLoading} onClick={() => void previewOdds()}>{isLoading ? "Checking…" : "Check feed"}</Switch>} note={errorMessage ? <span className="cd-error">{errorMessage}</span> : preview ? `${preview.events.length} game${preview.events.length === 1 ? "" : "s"} listed · ${preview.requestsRemaining ?? "not reported"} requests left this month` : undefined} title="NFL odds feed" />
+        {preview?.events.map((event) => {
+          const line = event.bookmakerSpreads.find((bookmaker) => bookmaker.outcomes.length === 2);
+          return <Line key={event.id} right={line ? spreadWords(line.outcomes.map((outcome) => ({ team: outcome.team, value: outcome.spread }))) : "No spread yet"} sub={`${kickoff(event.kickoffAt)}${line ? ` · ${line.source}` : ""}`} title={`${event.awayTeam} at ${event.homeTeam}`} />;
+        })}
+      </ul>
+    </Plate>
 
-          <button
-            className="mt-5 desk-button-solid px-5 py-3 font-bold disabled:cursor-not-allowed disabled:opacity-40"
-            disabled={isLoading}
-            onClick={previewOdds}
-          >
-            {isLoading ? "Checking feed..." : "Check NFL odds feed"}
-          </button>
-
-          {errorMessage ? (
-            <p className="mt-4 font-semibold text-red-700">{errorMessage}</p>
-          ) : null}
-
-          {preview ? (
-            <div className="mt-8">
-              <p className="text-sm text-(color:--themed-text-28)">
-                API requests remaining this month:{" "}
-                <span className="font-bold">
-                  {preview.requestsRemaining ?? "Not reported"}
-                </span>
-              </p>
-
-              {preview.events.length === 0 ? (
-                <p className="mt-4 text-(color:--themed-text-29)">
-                  No NFL games are listed right now.
-                </p>
-              ) : (
-                <div className="mt-5 space-y-4">
-                  {preview.events.map((event) => {
-                    const exampleLine = event.bookmakerSpreads.find(
-                      (bookmaker) => bookmaker.outcomes.length === 2,
-                    );
-
-                    return (
-                      <article
-                        className="border border-zinc-400 bg-(color:--themed-bg-26) p-4"
-                        key={event.id}
-                      >
-                        <p className="text-sm text-(color:--themed-text-28)">
-                          {new Date(event.kickoffAt).toLocaleString()}
-                        </p>
-
-                        <h3 className="mt-1 font-serif text-xl font-bold">
-                          {event.awayTeam} at {event.homeTeam}
-                        </h3>
-
-                        {exampleLine ? (
-                          <p className="mt-2 text-sm">
-                            Example line from{" "}
-                            <span className="font-semibold">
-                              {exampleLine.source}
-                            </span>
-                            :{" "}
-                            {exampleLine.outcomes
-                              .map((outcome) => {
-                                const sign =
-                                  outcome.spread !== null &&
-                                  outcome.spread > 0
-                                    ? "+"
-                                    : "";
-
-                                return `${outcome.team} ${sign}${outcome.spread}`;
-                              })
-                              .join(" / ")}
-                          </p>
-                        ) : (
-                          <p className="mt-2 text-sm text-(color:--themed-text-28)">
-                            No spread is currently available.
-                          </p>
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          ) : null}
-        </section>
-
-        <section className="commissioner-tool-card commissioner-tool-card--write">
-          <p className="commissioner-tool-eyebrow">VALIDATE BEFORE WRITING</p>
-          <h2 className="font-serif text-2xl font-bold">Import games</h2>
-
-          <div className="desk-panel mt-5 p-5">
-            <h3 className="font-serif text-xl font-bold">Preseason full-schedule bootstrap</h3>
-            <p className="mt-2 text-sm text-(color:--themed-text-29)">Run once during preseason. It validates every regular-season game and week (272 games over 18 weeks today; a longer season is read from the feed) before saving anything, then permanently pins every matchup to its pool week.</p>
-            <button className="mt-4 desk-button-solid px-4 py-2 font-bold disabled:opacity-40" disabled={fullScheduleBusy} onClick={previewFullSchedule}>{fullScheduleBusy ? "Checking..." : "Validate full season"}</button>
-            {fullSchedulePreview ? <div className="mt-4"><p className="font-semibold">{fullSchedulePreview.games} games across {fullSchedulePreview.weeks} weeks passed provider validation. {fullSchedulePreview.note}</p><button className="mt-3 bg-(color:--fill-danger-solid) px-4 py-2 font-bold text-white disabled:opacity-40" disabled={fullScheduleBusy} onClick={importFullSchedule}>Load and pin full season</button></div> : null}
-            {fullScheduleMessage ? <p className="mt-4 font-semibold text-green-800">{fullScheduleMessage}</p> : null}
-            {fullScheduleError ? <p className="mt-4 font-semibold text-red-700">{fullScheduleError}</p> : null}
-          </div>
-
-          <p className="mt-2 text-(color:--themed-text-29)">
-            During the season, each import checks the complete canonical NFL schedule first, then refreshes current DraftKings line history. Safe future kickoff changes apply automatically; anything locked, settled, or cross-week is held for review without stopping the rest of the refresh.
-          </p>
-
-          <button
-            className="mt-5 desk-button-solid px-5 py-3 font-bold disabled:cursor-not-allowed disabled:opacity-40"
-            disabled={isImportLoading || isImporting}
-            onClick={previewImport}
-          >
-            {isImportLoading
-              ? "Preparing preview..."
-              : "Preview game import"}
-          </button>
-
-          {importErrorMessage ? (
-            <p className="mt-4 font-semibold text-red-700">
-              {importErrorMessage}
-            </p>
-          ) : null}
-
-          {importPreview ? (
-            <div className="mt-8">
-              <p className="text-(color:--themed-text-29)">
-                Signed in as Commissioner {importPreview.commissioner}.{" "}
-                {importPreview.note}
-              </p>
-
-              <p className="mt-2 text-sm text-(color:--themed-text-28)">
-                Live games found:{" "}
-                <span className="font-bold">{importPreview.games.length}</span>
-                {" · "}API requests remaining:{" "}
-                <span className="font-bold">
-                  {importPreview.requestsRemaining ?? "Not reported"}
-                </span>
-              </p>
-
-              <button
-                className="mt-5 bg-(color:--fill-danger-solid) px-5 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
-                disabled={isImporting}
-                onClick={importGames}
-              >
-                {isImporting
-                  ? "Importing games..."
-                  : `Import ${importPreview.games.length} games`}
-              </button>
-
-              {importResult ? (
-                <div className="mt-5 desk-status is-ok p-4">
-                  <p className="font-bold">{importResult.message}</p>
-                  <p className="mt-1 text-sm">
-                    Games saved: {importResult.importedGames}
-                    {" · "}Preliminary spreads saved:{" "}
-                    {importResult.preliminarySpreadsSaved}
-                    {" · "}Weeks updated: {importResult.weeksUpdated}
-                  </p>
-                </div>
-              ) : null}
-
-              <div className="mt-5 space-y-4">
-                {importPreview.games.map((game) => (
-                  <article
-                    className="border border-zinc-400 bg-(color:--themed-bg-26) p-4"
-                    key={game.externalGameId}
-                  >
-                    <p className="text-sm text-(color:--themed-text-28)">
-                      {new Date(game.kickoff).toLocaleString()}
-                    </p>
-                    <p className="mt-1 text-sm font-bold uppercase tracking-wide text-(color:--themed-text-28)">
-  {game.scoringWeek}
-</p>
-
-                    <h3 className="mt-1 font-serif text-xl font-bold">
-                      {game.awayTeam} at {game.homeTeam}
-                    </h3>
-
-                    {game.spread.length === 2 ? (
-                      <p className="mt-2 text-sm">
-                        DraftKings:{" "}
-                        {game.spread
-                          .map((outcome) => {
-                            const sign =
-                              outcome.point !== null && outcome.point > 0
-                                ? "+"
-                                : "";
-
-                            return `${outcome.team} ${sign}${outcome.point}`;
-                          })
-                          .join(" / ")}
-                      </p>
-                    ) : (
-                      <p className="mt-2 text-sm text-(color:--themed-text-28)">
-                        DraftKings has not posted a spread for this game yet.
-                      </p>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </section>
-    </>
-  );
+    <Plate info="Each import checks first and writes only after you confirm." label="Import games" title="Import games">
+      <ul className="cd-list">
+        <Tool
+          action={<Switch busy={fullScheduleBusy} onClick={() => void previewFullSchedule()}>{fullScheduleBusy ? "Checking…" : "Validate"}</Switch>}
+          info="Run once in the preseason. It checks every regular-season game and week (272 games over 18 weeks today; a longer season is read from the feed) before saving anything, then pins every matchup to its pool week for good."
+          note={fullScheduleError ? <span className="cd-error">{fullScheduleError}</span> : fullScheduleMessage ? fullScheduleMessage : fullSchedulePreview ? `${fullSchedulePreview.games} games across ${fullSchedulePreview.weeks} weeks passed. ${fullSchedulePreview.note}` : undefined}
+          title="Full-season schedule"
+        />
+        {fullSchedulePreview ? <Tool action={<Switch busy={fullScheduleBusy} lit onClick={() => void importFullSchedule()}>Load and pin full season</Switch>} title={`Load ${fullSchedulePreview.games} games`} /> : null}
+        <Tool
+          action={<Switch busy={isImportLoading} disabled={isImporting} onClick={() => void previewImport()}>{isImportLoading ? "Preparing…" : "Preview"}</Switch>}
+          info="In season, each import checks the complete NFL schedule first, then refreshes the DraftKings line history. Safe future kickoff changes apply by themselves; anything locked, settled or moving between weeks is held for review without stopping the rest."
+          note={importErrorMessage ? <span className="cd-error">{importErrorMessage}</span> : importPreview ? `${importPreview.games.length} live game${importPreview.games.length === 1 ? "" : "s"} found · ${importPreview.requestsRemaining ?? "not reported"} requests left. ${importPreview.note}` : undefined}
+          title="Game import"
+        />
+        {importPreview ? <Tool action={<Switch busy={isImporting} lit onClick={() => void importGames()}>{isImporting ? "Importing…" : `Import ${importPreview.games.length} games`}</Switch>} note={importResult ? `${importResult.message} ${importResult.importedGames} games saved · ${importResult.preliminarySpreadsSaved} preliminary spreads · ${importResult.weeksUpdated} weeks updated.` : undefined} title="Import them" /> : null}
+        {importPreview?.games.map((game) => <Line key={game.externalGameId} right={game.spread.length === 2 ? spreadWords(game.spread.map((outcome) => ({ team: outcome.team, value: outcome.point }))) : "No spread yet"} sub={`${game.scoringWeek} · ${kickoff(game.kickoff)}`} title={`${game.awayTeam} at ${game.homeTeam}`} />)}
+      </ul>
+    </Plate>
+  </div>;
 }
