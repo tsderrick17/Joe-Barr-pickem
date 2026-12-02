@@ -193,3 +193,6 @@ textarea.cd-input { line-height: 1.45; resize: vertical; }
 .cd-charts .dash-chips button { color: var(--desk-ink); }
 .cd-charts .dash-chips button[aria-pressed="true"] { background: linear-gradient(var(--cw-gold-lt), var(--cw-gold)); border-color: var(--cw-gold); color: var(--cw-pip-ink); }
 .cd-charts .cd-gauges + * { margin-top: 12px; }
+/* The heavier line before Home sits its row half a pixel lower in the splits table than the same row beside it; this half pixel on the card names
+   keeps both rounding to the same row, so the side-by-side tables stay level (as on the old cards). */
+.cd-charts .dash-head h3 { line-height: 16.5px; }
