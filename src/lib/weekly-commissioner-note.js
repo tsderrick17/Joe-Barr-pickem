@@ -52,6 +52,21 @@ export function weeklyNoteDue({ now, lastSentAt, active }) {
  * }} WeekFacts
  */
 
+/**
+ * The week ahead, from the active week and the next one to open (in order), each with the games still to kick off. On Tuesday morning the week
+ * just played is still the active one (the handoff is Wednesday), with nothing left to kick off; that is not "no games loaded" (owner,
+ * 2026-12-02: a note said Week 12 had none), so the first week with games ahead is the one named. Only a week still to open with none is
+ * flagged; the active week alone with none left (the season's last week) is nothing to report.
+ * @param {Array<{ name: string, status: string, games: number, firstKickoff: string | null }>} weeks
+ * @returns {WeekFacts["next"]}
+ */
+export function weekAhead(weeks) {
+  const withGames = weeks.find((week) => week.games > 0);
+  if (withGames) return { name: withGames.name, games: withGames.games, firstKickoff: withGames.firstKickoff };
+  const toOpen = weeks.find((week) => week.status !== "active");
+  return toOpen ? { name: toOpen.name, games: 0, firstKickoff: null } : null;
+}
+
 const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
 /**

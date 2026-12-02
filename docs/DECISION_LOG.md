@@ -21,6 +21,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Tuesday note: the week ahead is the next week
+
+Owner (2026-12-02): the Tuesday note (email and phone) said "Week 12 has no games loaded yet", which was wrong.
+
+- Cause: on Tuesday morning the week just played is still the active week (the handoff is Wednesday at 3 AM), and the note counted that week's games still to kick off: none.
+- Now the note names the first of the active week and the next one to open that has games ahead (`weekAhead`), so Tuesday's note reads the coming week. Only a week still to open with no games is flagged; the season's last week, all played, says nothing.
+
 ## 2026-11-30 - Commissioner control desk 4: Players
 
 Owner (2026-11-30, "Go"): Players is the next page on the control desk.
