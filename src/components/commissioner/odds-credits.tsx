@@ -108,19 +108,18 @@ export default function OddsCredits() {
     : `${settledGames} settled games`;
 
   return <div className="cd-page cd-charts">
-    <Gauges label="Monthly provider credit usage">
-      <Gauge label="Used this month" sub={`of the free ${whole(limit)} credits`} tone={toneOf(share)} value={whole(used)} />
-      <Gauge label="Month-end forecast" sub={`${Math.round(forecastShare * 100)}% of the free ${whole(limit)}`} tone={toneOf(forecastShare)} value={whole(usage.forecastTotal)} />
-      {usage.tierPlan ? <Gauge label="Score checking" sub={usage.tierPlan.message} tone={tierTone[usage.tierPlan.tier]} value={TIER_NAMES[usage.tierPlan.tier].toUpperCase()} /> : null}
-      <Gauge label="Credits per game" sub={perGameSub} tone={latest15 !== null && latest30 !== null && latest15 > latest30 + 0.05 ? "warn" : "ok"} value={one(perGameNow)} />
-    </Gauges>
-
     <Plate
       actions={<ChoiceChips label="Credits this month" onChange={setMonthView} options={[{ value: "total" as const, label: "Total" }, { value: "daily" as const, label: "Daily" }]} value={monthView} />}
       info={`${whole(used)} of the free ${whole(limit)} credits used; ${one(usage.forecastCredits)} more forecast by month end. The line at the top is the free limit${slower ? `; checking slows from ${whole(slower)}` : ""}. Tap a day for its figures.`}
-      label="Monthly provider credit usage chart"
+      label="Monthly provider credit usage"
       title={`Credits in ${usage.monthLabel}`}
     >
+      <Gauges label="This month">
+        <Gauge label="Used this month" sub={`of the free ${whole(limit)} credits`} tone={toneOf(share)} value={whole(used)} />
+        <Gauge label="Month-end forecast" sub={`${Math.round(forecastShare * 100)}% of the free ${whole(limit)}`} tone={toneOf(forecastShare)} value={whole(usage.forecastTotal)} />
+        {usage.tierPlan ? <Gauge label="Score checking" sub={usage.tierPlan.message} tone={tierTone[usage.tierPlan.tier]} value={TIER_NAMES[usage.tierPlan.tier].toUpperCase()} /> : null}
+        <Gauge label="Credits per game" sub={perGameSub} tone={latest15 !== null && latest30 !== null && latest15 > latest30 + 0.05 ? "warn" : "ok"} value={one(perGameNow)} />
+      </Gauges>
       {monthView === "total" ? <DashChart
         endLabels
         height={230}
