@@ -115,7 +115,7 @@ const CAPACITY = {
   ],
   storageTables: [["picks", 4_200_000, 120_000], ["games", 2_100_000, 3_000], ["audit_log", 1_400_000, 41_000]].map(([relation_name, total_bytes, estimated_rows]) => ({ relation_name, total_bytes, table_bytes: Math.round(total_bytes * 0.7), index_bytes: Math.round(total_bytes * 0.3), estimated_rows })),
 };
-const BOWL_READINESS = (state) => ({ checkedAt: NOW, seasonYear: 2026, playerVisibleAt: "2026-11-30T05:00:00Z", firstKickoffAt: "2026-12-19T18:00:00Z", games: 42, missingTeams: state === "attention" ? 2 : 0, missingLines: state === "attention" ? 5 : 0, nextKickoffAt: "2026-12-19T18:00:00Z", openScheduleChanges: state === "attention" ? 2 : 0, cronHealth: "ok", lockedGames: 0, integrity: { healthy: true, problems: [] }, settlement: { healthy: true, problems: [] } });
+const BOWL_READINESS = (state) => ({ checkedAt: NOW, seasonYear: 2026, playerVisibleAt: "2026-11-30T05:00:00Z", firstKickoffAt: "2026-12-19T18:00:00Z", games: 42, missingTeams: state === "attention" ? 2 : 0, missingLines: state === "attention" ? 5 : 0, nextKickoffAt: "2026-12-19T18:00:00Z", openScheduleChanges: state === "attention" ? 2 : 0, cronHealth: "healthy", lockedGames: 0, integrity: { healthy: true, problems: [] }, settlement: { healthy: true, problems: [] } });
 // The real shape of the exceptions answer: games that can still be recorded, the ones already recorded, and schedule changes awaiting review.
 const BOWL_RECORDABLE = [{ id: "b1", bowlName: "Frisco Bowl", kickoffAt: "2026-12-19T18:00:00Z", status: "scheduled", awayTeam: "Memphis", homeTeam: "Toledo" }, { id: "b2", bowlName: "Cure Bowl", kickoffAt: "2026-12-20T18:00:00Z", status: "scheduled", awayTeam: "Troy", homeTeam: "Buffalo" }];
 const BOWL_EXCEPTIONS = (state) => ({

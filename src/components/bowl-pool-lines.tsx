@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { dateFormat } from "@/lib/date-format.js";
 import { ChoiceChips } from "@/components/commissioner/choice-chips";
+import { Line, Plate, State, Switch } from "@/components/commissioner/desk-kit";
 
 type LineGame = { id: string; bowlName: string; kickoffAt: string; lineLockAt: string; status: string; away: { id: string; name: string }; home: { id: string; name: string } };
 type Entry = { favorite: string; spread: string };
@@ -58,20 +59,21 @@ export default function BowlPoolLines() {
     finally { setBusy(false); }
   }
 
-  return <section className="commissioner-tool" id="bowl-pool-lines" aria-labelledby="bowl-lines-title">
-    <h2 className="font-serif text-2xl font-bold" id="bowl-lines-title">Bowl Pool lines</h2>
-    <p className="mt-2 text-(color:--themed-text-29)">ESPN sets every line. A game shows here only if its line locks within a day, or it is over, and it still has none. Without a line a pick cannot be graded.</p>
-    {error ? <p className="mt-3 font-semibold text-red-700">{error}</p> : null}
-    {message ? <p className="mt-3 font-semibold text-green-800">{message}</p> : null}
-    {loaded && !games.length && !error ? <p className="desk-status is-ok mt-4 p-3 text-sm">Every game that is due has its line.</p> : null}
-    {games.length ? <ul className="mt-4 space-y-3">{games.map((game) => <li className="desk-status is-warn p-3 text-sm" key={game.id}>
-      <b>{game.bowlName}</b> · {game.away.name} at {game.home.name}
-      <br /><span className="text-(color:--themed-text-29)">{game.status === "final" ? "Final, waiting on a line to be graded" : `Line locks ${when(game.lineLockAt)} · kickoff ${when(game.kickoffAt)}`}</span>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+  // On the control desk (owner, 2026-12-02): a game with no line yet, due within a day or already over, is one line with its lock time; under
+  // it the favorite as chips, the spread in a desk field and the switch. The confirmation keeps its full words.
+  return <Plate info="ESPN sets every line. A game shows here only if its line locks within a day, or it is over, and it still has none. Without a line a pick cannot be graded." label="Bowl Pool lines" title="Lines to set">
+    <div id="bowl-pool-lines">
+      {error ? <p className="cd-error" role="alert">{error}</p> : null}
+      {message ? <p className="cd-note" role="status">{message}</p> : null}
+      {loaded && !games.length && !error ? <ul className="cd-list"><Line right={<State tone="ok">Clear</State>} title="Every game that is due has its line" /></ul> : null}
+      {games.map((game) => <div className="cd-block" key={game.id}>
+        <ul className="cd-list"><Line sub={`${game.away.name} at ${game.home.name}`} right={game.status === "final" ? <State tone="bad">Final, no line</State> : <State tone="warn">{`Locks ${when(game.lineLockAt)}`}</State>} title={game.bowlName} tone={game.status === "final" ? "bad" : "warn"} /></ul>
         <ChoiceChips label={`Favorite in ${game.bowlName}`} onChange={(favorite) => change(game, { favorite, ...(favorite === PICKEM ? { spread: "" } : {}) })} options={[{ value: game.away.id, label: game.away.name }, { value: game.home.id, label: game.home.name }, { value: PICKEM, label: "No favorite (pick’em)" }]} value={entryFor(game).favorite} />
-        <input aria-label={`Spread in ${game.bowlName}`} className="desk-input w-28 px-3 py-2" disabled={entryFor(game).favorite === PICKEM} inputMode="decimal" onChange={(event) => change(game, { spread: event.target.value })} placeholder="e.g. 3.5" value={entryFor(game).spread} />
-        <button className="desk-button-solid px-3 py-2 text-sm font-bold disabled:opacity-40" disabled={busy} onClick={() => void save(game)} type="button">Set line</button>
-      </div>
-    </li>)}</ul> : null}
-  </section>;
+        <div className="cd-form">
+          <label><span>Spread</span><input aria-label={`Spread in ${game.bowlName}`} className="cd-input is-score" disabled={entryFor(game).favorite === PICKEM} inputMode="decimal" onChange={(event) => change(game, { spread: event.target.value })} placeholder="3.5" value={entryFor(game).spread} /></label>
+          <Switch busy={busy} lit onClick={() => void save(game)}>Set line</Switch>
+        </div>
+      </div>)}
+    </div>
+  </Plate>;
 }
