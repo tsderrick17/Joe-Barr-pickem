@@ -21,6 +21,14 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Commissioner control desk 7: Free limits
+
+Owner (2026-12-02, "1 yes 2 no 3 yes"): continue the control desk with Pool stats, Odds credits and Free limits.
+
+- Free allowances: each account one line with its lamp (green, amber from 70% used, red from 90%, unlit with no reading), a brass meter with the month-end pace tick, the reading, and the share used at the right. The account's name still opens its own dashboard; a missing reading's set-up note is behind its "i".
+- Database space: the total on flip cards and the largest tables as lines (size, share, rows).
+- The same read as before; it never makes an extra Odds API request.
+
 ## 2026-12-02 - Commissioner control desk 6: Season
 
 Owner (2026-12-02): the Season page is next on the control desk.
