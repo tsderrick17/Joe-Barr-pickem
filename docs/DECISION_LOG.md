@@ -21,6 +21,15 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Commissioner control desk 5: Bowl Pool
+
+Owner (2026-12-02, "merge and continue"): the Bowl Pool page is next on the control desk.
+
+- Readiness is the verdict: Bowl Pool ready, or what needs you (team slots still open, schedule or settlement problems, workers behind), each its own line; schedule warnings show amber. When players see it and the first kickoff sit under it; the check time is behind the "i". A Refresh switch reads it again.
+- Four gauges: Games, Lines in (neutral until a line is due; the due ones show below), Changes awaiting review, Next kickoff.
+- Lines to set: each game with no line, due within a day or over, one line with its lock time, then the favorite as chips, the spread and Set line.
+- Fix a bowl: ESPN schedule changes to review, the bowls already marked, a new kickoff for a postponed bowl, and record a disruption. Every confirmation keeps its full words.
+
 ## 2026-11-30 - Commissioner control desk 4: Players
 
 Owner (2026-11-30, "Go"): Players is the next page on the control desk.

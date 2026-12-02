@@ -1,9 +1,61 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
+import { Gauge, Gauges, Line, State, Switch, Verdict } from "@/components/commissioner/desk-kit";
+
 type Readiness = { checkedAt: string; seasonYear: number; playerVisibleAt: string; firstKickoffAt: string | null; games: number; missingTeams: number; missingLines: number; nextKickoffAt: string | null; openScheduleChanges: number; cronHealth: string; lockedGames: number; integrity: { healthy: boolean; problems: string[]; warnings?: string[] }; settlement: { healthy: boolean; problems: string[] } };
+
+const eastern = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "not set");
+
+/**
+ * Bowl Pool readiness on the control desk (owner, 2026-12-02): one verdict (ready, or what needs you, each its own line), when players can see
+ * it and the first kickoff, and four gauges: games, lines, schedule changes to review and the workers.
+ */
 export default function BowlPoolReadiness() {
-  const [data, setData] = useState<Readiness | null>(null); const [error, setError] = useState("");
-  useEffect(() => { void fetchWithSession("/api/admin/bowl-pool-readiness").then(async (response) => { const payload = await response.json(); if (!response.ok) throw new Error(payload.error); setData(payload); }).catch((reason) => setError(reason instanceof Error ? reason.message : "Readiness unavailable.")); }, []);
-  return <section className="commissioner-tool" aria-labelledby="bowl-readiness-title"><p className="text-xs font-black tracking-[.16em] text-(color:--themed-text-28)">NCAA BOWL POOL</p><h2 className="mt-1 font-serif text-2xl font-bold" id="bowl-readiness-title">Bowl Pool readiness</h2>{error ? <p className="mt-2 text-sm text-red-700">{error}</p> : data ? <div className="mt-4 grid gap-2 sm:grid-cols-3"><p className="desk-status p-3 text-sm"><b>Schedule</b><br />{data.games} games · {data.missingTeams} missing team slots</p><p className="desk-status p-3 text-sm"><b>Lines</b><br />{data.missingLines} missing · {data.lockedGames} locked</p><p className={`desk-status p-3 text-sm ${data.openScheduleChanges ? "is-warn" : ""}`}><b>Schedule changes</b><br />{data.openScheduleChanges} awaiting review</p><p className="desk-status p-3 text-sm"><b>Next kickoff</b><br />{data.nextKickoffAt ? new Date(data.nextKickoffAt).toLocaleString("en-US", { timeZone: "America/New_York" }) : "None scheduled"}</p><p className={`desk-status p-3 text-sm ${data.cronHealth === "healthy" ? "is-ok" : "is-warn"}`}><b>Cron health</b><br />{data.cronHealth}</p><p className={`desk-status p-3 text-sm ${data.integrity.healthy ? (data.integrity.warnings?.length ? "is-warn" : "is-ok") : "is-alert"}`}><b>Schedule integrity</b><br />{data.integrity.healthy ? (data.integrity.warnings?.length ? data.integrity.warnings.join(" ") : "No discrepancies") : data.integrity.problems.join(" ")}</p><p className={`desk-status p-3 text-sm ${data.settlement.healthy ? "is-ok" : "is-alert"}`}><b>Settlement</b><br />{data.settlement.healthy ? "Grades and receipts reconcile" : data.settlement.problems.join(" ")}</p><p className="desk-status p-3 text-sm sm:col-span-3"><b>Launch gate</b><br />Player-visible {new Date(data.playerVisibleAt).toLocaleString("en-US", { timeZone: "America/New_York", timeZoneName: "short" })} · first kickoff {data.firstKickoffAt ? new Date(data.firstKickoffAt).toLocaleString("en-US", { timeZone: "America/New_York", timeZoneName: "short" }) : "not set"}</p></div> : <p className="mt-2 text-sm text-(color:--themed-text-28)">Checking schedule and worker health…</p>}</section>;
+  const [data, setData] = useState<Readiness | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(true);
+  const read = useCallback(async () => {
+    setBusy(true);
+    try {
+      const response = await fetchWithSession("/api/admin/bowl-pool-readiness");
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error ?? "Readiness unavailable.");
+      setData(payload); setError("");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Readiness unavailable."); }
+    finally { setBusy(false); }
+  }, []);
+  useEffect(() => { const timer = window.setTimeout(() => void read(), 0); return () => window.clearTimeout(timer); }, [read]);
+
+  const problems = data ? [
+    ...(data.missingTeams ? [`${data.missingTeams} team slot${data.missingTeams === 1 ? "" : "s"} still to fill`] : []),
+    ...(data.integrity.healthy ? [] : data.integrity.problems),
+    ...(data.settlement.healthy ? [] : data.settlement.problems),
+    ...(data.cronHealth === "healthy" ? [] : [`Workers: ${data.cronHealth}`]),
+  ] : [];
+  const warnings = data?.integrity.healthy ? data.integrity.warnings ?? [] : [];
+  return <>
+    <Verdict
+      actions={<Switch busy={busy} onClick={() => void read()}>{busy ? "Checking…" : "Refresh"}</Switch>}
+      info={data ? `Checked ${eastern(data.checkedAt)}. Grades and receipts ${data.settlement.healthy ? "reconcile" : "do not reconcile"}; the schedule ${data.integrity.healthy ? "matches ESPN" : "has discrepancies"}.` : undefined}
+      line={data ? `Players see it ${eastern(data.playerVisibleAt)} · first kickoff ${eastern(data.firstKickoffAt)}` : undefined}
+      title={!data ? (error ? "Readiness unavailable" : "Checking the Bowl Pool…") : problems.length ? `${problems.length} ${problems.length === 1 ? "thing needs" : "things need"} you` : "Bowl Pool ready"}
+      tone={!data ? (error ? "bad" : "off") : problems.length ? "bad" : warnings.length ? "warn" : "ok"}
+    >
+      {problems.length || warnings.length ? <ul aria-label="What needs you" className="cd-list">
+        {problems.map((problem) => <Line key={problem} right={<State tone="bad">Fix</State>} title={problem} tone="bad" />)}
+        {warnings.map((warning) => <Line key={warning} right={<State tone="warn">Check</State>} title={warning} tone="warn" />)}
+      </ul> : null}
+    </Verdict>
+    {error && data ? <p className="cd-error" role="alert">{error}</p> : null}
+    {data ? <div className="cd-plate" aria-label="Bowl Pool at a glance" role="group">
+      <Gauges label="Bowl Pool at a glance">
+        <Gauge label="Games" sub={data.missingTeams ? `${data.missingTeams} team slots open` : "Every team in"} tone={data.missingTeams ? "warn" : "ok"} value={String(data.games)} />
+        <Gauge label="Lines in" sub={`${data.lockedGames} locked · a line due within a day shows below`} tone={data.missingLines ? "off" : "ok"} value={`${data.games - data.missingLines}/${data.games}`} />
+        <Gauge label="Changes" sub="Awaiting review" tone={data.openScheduleChanges ? "warn" : "ok"} value={String(data.openScheduleChanges)} />
+        <Gauge label="Next kickoff" sub={data.nextKickoffAt ? eastern(data.nextKickoffAt) : "None scheduled"} tone="off" value={data.nextKickoffAt ? new Date(data.nextKickoffAt).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).toUpperCase() : "—"} />
+      </Gauges>
+    </div> : null}
+  </>;
 }
