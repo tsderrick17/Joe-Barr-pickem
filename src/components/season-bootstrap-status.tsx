@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
+import { Gauge, Gauges, Line, Plate, State, Switch } from "@/components/commissioner/desk-kit";
 
 type Status = {
   seasonYear: number; seasonState: string | null; regularPeriods: number;
@@ -16,7 +17,12 @@ type Status = {
 function countValues(counts: Record<string, number>) {
   return Object.values(counts).reduce((sum, count) => sum + (Number(count) || 0), 0);
 }
+const when = (value: string | null) => (value ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "not run yet");
 
+/**
+ * The season's schedule on the control desk (owner, 2026-12-02): three gauges (games pinned, regular weeks, the season's state), the last
+ * automatic attempt and the season turnover as lines, and the switch to run the automatic check now.
+ */
 export default function SeasonBootstrapStatus() {
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
@@ -52,31 +58,29 @@ export default function SeasonBootstrapStatus() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Automatic bootstrap could not run."); }
     finally { setBusy(false); }
   }
-  return (
-    <section className="commissioner-tool">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-black tracking-[0.16em] text-(color:--themed-text-28)">AUTOMATIC SEASON HANDOFF</p>
-          <h2 className="mt-1 font-serif text-2xl font-bold">Full schedule bootstrap</h2>
-          <p className="mt-1 max-w-2xl text-sm text-(color:--themed-text-29)">Beginning August 1, automation checks daily for the full regular-season schedule. A partial or malformed feed changes nothing. Once complete, the schedule is pinned and further provider calls stop.</p>
-        </div>
-        <button className="desk-button px-4 py-2 text-sm font-bold disabled:opacity-40" disabled={busy} onClick={runNow} type="button">{busy ? "Running…" : "Run automatic check now"}</button>
-      </div>
-      {error ? <p className="mt-4 font-semibold text-red-700">{error}</p> : null}
-      {status ? <div className={`mt-4 desk-status p-4 ${status.complete ? "is-ok" : "is-warn"}`}>
-        <p className="font-bold">{status.complete ? `${status.seasonYear} schedule is fully loaded` : `${status.seasonYear} is waiting safely`}</p>
-        <p className="mt-1 text-sm">{status.loadedGames} games pinned · {status.regularPeriods} regular weeks ready · season state: {status.seasonState ?? "not created yet"}</p>
-        <p className="mt-2 text-xs text-(color:--themed-text-28)">Last automatic attempt: {status.lastRun?.completed_at ? new Date(status.lastRun.completed_at).toLocaleString() : "not run yet"}{status.lastRun?.details?.outcome ? ` · ${status.lastRun.details.outcome.replaceAll("_", " ")}` : ""}</p>
-      </div> : null}
-      {status?.turnover ? <div className={`mt-3 desk-status p-4 ${status.turnover.status === "completed" ? "is-ok" : "is-alert"}`}>
-        <p className="font-bold">{status.turnover.status === "completed" ? `${status.seasonYear} season turnover is certified` : "Season turnover needs Commissioner review"}</p>
-        {status.turnover.status === "completed" ? <>
-          <p className="mt-1 text-sm">Official games, lines, picks, championships, and message receipts were preserved. {countValues(status.turnover.deleted_counts).toLocaleString()} disposable record{countValues(status.turnover.deleted_counts) === 1 ? "" : "s"} were cleared.</p>
-          <p className="mt-2 text-xs text-(color:--themed-text-28)">Completed: {status.turnover.completed_at ? new Date(status.turnover.completed_at).toLocaleString() : "recorded"}</p>
-        </> : <ul className="mt-2 list-disc pl-5 text-sm">
-          {status.turnover.blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}
-        </ul>}
-      </div> : null}
-    </section>
-  );
+  const deleted = status?.turnover ? countValues(status.turnover.deleted_counts) : 0;
+  return <Plate
+    actions={<Switch busy={busy} onClick={() => void runNow()}>{busy ? "Running…" : "Check now"}</Switch>}
+    info="From August 1 the automation checks daily for the full regular-season schedule. A partial or malformed feed changes nothing; once it is complete the schedule is pinned and the provider calls stop."
+    title={status ? `${status.seasonYear} schedule` : "The schedule"}
+  >
+    {error ? <p className="cd-error" role="alert">{error}</p> : null}
+    {status ? <>
+      <Gauges label="The schedule">
+        <Gauge label="Games pinned" sub={status.complete ? "Fully loaded" : "Waiting safely"} tone={status.complete ? "ok" : "warn"} value={String(status.loadedGames)} />
+        <Gauge label="Regular weeks" tone="ok" value={String(status.regularPeriods)} />
+        <Gauge label="Season" sub="Its state" tone="off" value={(status.seasonState ?? "none").replaceAll("_", " ").toUpperCase()} wide />
+      </Gauges>
+      <ul className="cd-list cd-tapes">
+        <Line right={when(status.lastRun?.completed_at ?? null)} sub={status.lastRun?.details?.outcome ? status.lastRun.details.outcome.replaceAll("_", " ") : undefined} title="Last automatic check" />
+        {status.turnover ? <Line
+          info={status.turnover.status === "completed" ? `Official games, lines, picks, championships and message receipts were kept; ${deleted.toLocaleString()} disposable record${deleted === 1 ? "" : "s"} were cleared. Completed ${when(status.turnover.completed_at)}.` : undefined}
+          right={<State tone={status.turnover.status === "completed" ? "ok" : "bad"}>{status.turnover.status === "completed" ? "Certified" : "Review"}</State>}
+          sub={status.turnover.status === "completed" ? undefined : status.turnover.blockers.join(" · ")}
+          title="Season turnover"
+          tone={status.turnover.status === "completed" ? undefined : "bad"}
+        /> : null}
+      </ul>
+    </> : <p className="cd-line-right">Loading…</p>}
+  </Plate>;
 }
