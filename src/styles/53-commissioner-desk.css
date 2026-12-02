@@ -188,7 +188,7 @@ textarea.cd-input { line-height: 1.45; resize: vertical; }
 /* Pool stats on the desk (owner, 2026-12-02): the same tiles, charts and level tables, each card a plate in a brass bezel, its name engraved in
    small spaced capitals, the tiles' figures in the readouts' amber, the chosen player a lit brass chip. */
 .cd-charts .dash-card, .cd-charts .dash-tile { background: linear-gradient(var(--desk-plate-hi), var(--desk-plate)); border-color: transparent; border-radius: 10px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 40%, transparent), inset 0 2px 10px rgba(0, 0, 0, .55), 0 6px 16px rgba(0, 0, 0, .3); color: var(--desk-ink); }
-.cd-charts .dash-tile > span, .cd-charts .dash-head h3 { color: var(--cw-gold); font-family: inherit; font-size: 10.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.cd-charts .dash-tile > span, .cd-charts .dash-head h3 { color: var(--cw-gold); font-family: inherit; font-size: 10.5px; font-weight: 700; letter-spacing: .22em; line-height: 16px; text-transform: uppercase; }
 .cd-charts .dash-tile > b, .cd-charts .dash-tile-row > b { color: var(--desk-amber); }
 .cd-charts .dash-chips button { color: var(--desk-ink); }
 .cd-charts .dash-chips button[aria-pressed="true"] { background: linear-gradient(var(--cw-gold-lt), var(--cw-gold)); border-color: var(--cw-gold); color: var(--cw-pip-ink); }
