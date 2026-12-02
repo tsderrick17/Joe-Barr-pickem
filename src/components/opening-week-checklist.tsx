@@ -9,7 +9,7 @@ type Result = { checkedAt: string; status: "ready" | "setup" | "attention"; chec
 
 async function loadChecklist() {
   const response = await fetchWithSession("/api/admin/opening-week-checklist");
-  const payload = await response.json();
+  const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error ?? "The opening-week checklist could not be checked.");
   return payload as Result;
 }

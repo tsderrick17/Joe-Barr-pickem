@@ -29,7 +29,7 @@ export default function SeasonBootstrapStatus() {
   const [error, setError] = useState("");
   async function load() {
     const response = await fetchWithSession("/api/admin/season-bootstrap-status");
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error ?? "Season bootstrap status could not be loaded.");
     setStatus(data);
   }
@@ -38,7 +38,7 @@ export default function SeasonBootstrapStatus() {
     async function loadInitialStatus() {
       try {
         const response = await fetchWithSession("/api/admin/season-bootstrap-status");
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error ?? "Season bootstrap status could not be loaded.");
         if (!cancelled) setStatus(data);
       } catch (reason) {
@@ -52,7 +52,7 @@ export default function SeasonBootstrapStatus() {
     setBusy(true); setError("");
     try {
       const response = await fetchWithSession("/api/admin/season-bootstrap-status", { method: "POST" });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error ?? "Automatic bootstrap could not run.");
       await load();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Automatic bootstrap could not run."); }

@@ -9,7 +9,7 @@ type Result = { checkedAt: string; status: "ready" | "setup" | "attention"; chec
 
 async function fetchReadiness() {
   const response = await fetchWithSession("/api/admin/season-readiness");
-  const payload = await response.json();
+  const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error ?? "Season readiness could not be checked.");
   return payload as Result;
 }

@@ -134,6 +134,20 @@ const GAME_EXCEPTIONS = (state) => (state === "attention"
 const LAST_LOCK = { latestRun: { status: "success", started_at: T(6), completed_at: T(6), details: { checkedAt: T(6), dueGames: 5, lockedGames: 5, fallbackLocks: 0, pickEmLocks: 0, missingGames: [], providerAvailable: true, requestsRemaining: null, warnings: [] }, error_message: null } };
 const LAST_SCORES = { latestRun: { status: "success", started_at: T(0.4), completed_at: T(0.4), details: { eligibleGames: 2, providerChecked: true, finalScoresImported: 1, picksGraded: 8, picksAwaitingLine: 0, warnings: [] }, error_message: null } };
 
+// The Season desk's two read-only checks (owner, 2026-12-02: Season on the control desk): all clear, one later item in the opener rehearsal.
+const SEASON_READINESS = { checkedAt: NOW, status: "ready", checks: [
+  { id: "active-period", label: "One active scoring period", detail: "Week 5 is the only active week.", state: "pass" },
+  { id: "completed-periods", label: "Completed-period continuity", detail: "Weeks 1 to 4 are complete in order.", state: "pass" },
+  { id: "game-timing", label: "Game timing and matchups", detail: "Every game has a kickoff and two teams.", state: "pass" },
+  { id: "gameweek-pins", label: "Permanent gameweek assignments", detail: "All 272 games are pinned to their week.", state: "pass" },
+] };
+const OPENING_WEEK = { checkedAt: NOW, status: "ready", checks: [
+  { id: "week-one", label: "Week 1 is on the board", detail: "16 games are loaded for Week 1.", state: "ready" },
+  { id: "timing", label: "Kickoff and line locks agree", detail: "Every line locks before its kickoff.", state: "ready" },
+  { id: "roster", label: "Player access is loaded", detail: "8 active players can sign in.", state: "ready" },
+  { id: "automation", label: "Automation is armed", detail: "Every schedule ran on time.", state: "ready" },
+] };
+
 /** Everything the desk calls, keyed by the endpoint's path after /api/. */
 export function commissionerApi(state) {
   return {
@@ -148,6 +162,8 @@ export function commissionerApi(state) {
     "admin/bowl-pool/exceptions": BOWL_EXCEPTIONS(state),
     "admin/bowl-pool/lines": BOWL_LINES(state),
     "admin/season-bootstrap-status": BOOTSTRAP,
+    "admin/season-readiness": SEASON_READINESS,
+    "admin/opening-week-checklist": OPENING_WEEK,
     "admin/game-exceptions": GAME_EXCEPTIONS(state),
     "admin/lock-lines": LAST_LOCK,
     "admin/sync-scores": LAST_SCORES,
