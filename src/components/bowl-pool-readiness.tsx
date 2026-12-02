@@ -32,7 +32,7 @@ export default function BowlPoolReadiness() {
     ...(data.missingTeams ? [`${data.missingTeams} team slot${data.missingTeams === 1 ? "" : "s"} still to fill`] : []),
     ...(data.integrity.healthy ? [] : data.integrity.problems),
     ...(data.settlement.healthy ? [] : data.settlement.problems),
-    ...(data.cronHealth === "healthy" ? [] : [`Workers: ${data.cronHealth}`]),
+    ...(data.cronHealth === "healthy" ? [] : [data.cronHealth === "unavailable" ? "The workers' status could not be read" : "A worker's last run did not succeed"]),
   ] : [];
   const warnings = data?.integrity.healthy ? data.integrity.warnings ?? [] : [];
   return <>
