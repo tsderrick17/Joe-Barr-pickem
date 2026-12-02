@@ -65,6 +65,10 @@ pipeline, the key counts, what is up next, then **Fix something** (postponements
 **Checks and manual runs**, always in view. **Health** holds automation, the watchdog, alerts, player sign-in and the
 activity log. Use the specialist tools only after the map identifies a need.
 
+A **"Bowl Pool game passed its line lock with no line"** alert means ESPN never posted a spread for that bowl. Open
+**Bowl Pool → Lines to set**, pick the favorite, enter the spread and **Set line** before kickoff; the alert clears on
+the next watchdog run.
+
 Use this page only after the [SOP index](SOP_INDEX.md) identifies an abnormal
 condition. Scheduled automation is the normal operator. Recovery controls must
 retain the same authentication, execution lease, provider allowance,

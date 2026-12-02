@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const { data: season, error } = await supabaseAdmin.from("bowl_pool_seasons").select("id, season_year, player_visible_at, first_kickoff_at").eq("season_year", currentSeasonYear()).maybeSingle();
   if (error || !season) return NextResponse.json({ error: "Bowl Pool season is not configured." }, { status: 404 });
   const [gamesRead, entriesRead, heartbeatsRead] = await Promise.all([
-    supabaseAdmin.from("bowl_pool_games").select("id, kickoff_at, order_index, away_team_id, home_team_id, status, bowl_name, is_cfp").eq("season_id", season.id).order("kickoff_at"),
+    supabaseAdmin.from("bowl_pool_games").select("id, kickoff_at, line_lock_at, order_index, away_team_id, home_team_id, status, bowl_name, is_cfp").eq("season_id", season.id).order("kickoff_at"),
     supabaseAdmin.from("bowl_pool_entries").select("id,status").eq("season_id", season.id),
     supabaseAdmin.from("automation_worker_heartbeats").select("job_name, last_status, last_succeeded_at, updated_at").eq("job_name", "bowl_scores"),
   ]);

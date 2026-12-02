@@ -4,6 +4,7 @@ import { FINAL_OVERDUE_HOURS } from "./final-overdue.js";
 const BOWL_ISSUE_TITLES = {
   teams: "A Bowl Pool game is still missing a team",
   line: "A started Bowl Pool game has no official line",
+  lock: "A Bowl Pool game passed its line lock with no line",
   final: "A Bowl Pool game is overdue for a final score",
   settlement: "Bowl Pool results do not reconcile",
   structure: "Bowl Pool schedule data is inconsistent",

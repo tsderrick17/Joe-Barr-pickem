@@ -21,6 +21,14 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Autopilot: a bowl with no line is flagged at its lock, not at kickoff
+
+Owner (2026-12-02, "Continue with the other stuff"): the autopilot inventory's "a bowl with no line near lock" (D:/Pickem/AUTOPILOT_INVENTORY.md).
+
+- An hour after a scheduled bowl's line lock time with still no official line, the watchdog alerts (email and phone) with the bowl named, so the line can be set under Bowl Pool → Lines to set before kickoff. Before this, the only alert came once the game had started without a line.
+- Why an hour: the Bowl sync runs hourly and locks ESPN's preliminary line at the lock; a game still bare an hour later means ESPN never posted one, and asking sooner would page for a line the sync is about to lock.
+- The Bowl Pool readiness page reads the same check.
+
 ## 2026-12-02 - Commissioner control desk 9: Pool stats
 
 Owner (2026-12-02, "1 yes 2 no 3 yes"): Pool stats is the last of the three numbers pages on the control desk.

@@ -46,3 +46,13 @@ test("Bowl readiness counts each missing team slot rather than incomplete games"
     { ...games[1], away_team_id: "away-b", home_team_id: null },
   ]), 3);
 });
+
+test("a bowl still without a line an hour after its lock time is flagged before kickoff, named by bowl and date, and clears once a line is set", () => {
+  const frisco = { id: "f", bowl_name: "Frisco Bowl", kickoff_at: "2026-12-19T17:30:00Z", line_lock_at: "2026-12-19T13:00:00Z", order_index: 1, status: "scheduled", away_team_id: "mem", home_team_id: "tol" };
+  const at = (now, lines = [], game = frisco) => assessBowlPoolIntegrity([game], lines, new Date(now));
+  assert.equal(at("2026-12-19T13:59:00Z").healthy, true, "the hourly sync still has time to lock ESPN's line");
+  assert.deepEqual(at("2026-12-19T14:00:00Z").issues, [{ kind: "lock", message: "Frisco Bowl (Dec 19) has passed the line lock with no line. Set it under Bowl Pool → Lines to set before kickoff." }]);
+  assert.equal(at("2026-12-19T14:00:00Z", [{ game_id: "f" }]).healthy, true, "a line set by hand clears it");
+  assert.deepEqual(at("2026-12-19T17:30:00Z").issues.map((issue) => issue.kind), ["line"], "at kickoff it becomes the started-without-a-line alert");
+  assert.equal(at("2026-12-19T15:00:00Z", [], { ...frisco, status: "postponed" }).healthy, true);
+});
