@@ -21,6 +21,16 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-11-30 - Commissioner control desk 4: Players
+
+Owner (2026-11-30, "Go"): Players is the next page on the control desk.
+
+- The pool: four gauges (Active, Have the app, Notifications, Emails), and who has not been here in seven days on ticker tape.
+- Clubhouse for everyone: one plate with its two-tap switch (the first tap only asks); what it does is behind the "i".
+- Each player a compact card: the name (Commissioner or Inactive beside it), the PIN on flip cards, lamps for Emails, App and Notifications, one line of when they were last here, then the Clubhouse switch, Extra picks and, if they forfeited, Reinstate.
+- Extra picks: the week on a stepper (no drop-down, so the Commissioner pages stay free of drop-downs), the count as chips, the reason in a desk field.
+- Add a player at the foot. The same reads and switches as before.
+
 ## 2026-11-30 - Commissioner control desk 3: Messages
 
 Owner (2026-11-30, "Go"): Messages is the next page on the control desk.

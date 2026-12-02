@@ -35,8 +35,9 @@ export function Titled({ as: Tag = "b", title, info }: { as?: "b" | "h2"; title:
 }
 
 /** A brass switch: the panel's button. `lit` is the one main action on a plate. */
-export function Switch({ children, onClick, busy = false, disabled = false, lit = false, label }: { children: ReactNode; onClick: () => void; busy?: boolean; disabled?: boolean; lit?: boolean; label?: string }) {
-  return <button aria-busy={busy || undefined} aria-label={label} className={`cd-switch${lit ? " is-lit" : ""}`} disabled={disabled || busy} onClick={onClick} type="button">{children}</button>;
+/** `pressed` makes it an on/off switch (a screen reader hears whether it is on). */
+export function Switch({ children, onClick, busy = false, disabled = false, lit = false, label, pressed }: { children: ReactNode; onClick: () => void; busy?: boolean; disabled?: boolean; lit?: boolean; label?: string; pressed?: boolean }) {
+  return <button aria-busy={busy || undefined} aria-label={label} aria-pressed={pressed} className={`cd-switch${lit ? " is-lit" : ""}`} disabled={disabled || busy} onClick={onClick} type="button">{children}</button>;
 }
 
 /** A plate in a brass bezel, its name engraved across the top; `info` behind an "i" beside the name; `actions` at the top right. */

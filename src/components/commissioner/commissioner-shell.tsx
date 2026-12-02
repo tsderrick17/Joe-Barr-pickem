@@ -28,7 +28,7 @@ function PageHead({ index }: { index: number }) {
 }
 
 /** The pages already on the control desk (owner, 2026-11-29); the rest follow one by one, until every Commissioner page is. */
-const DESK_PAGES = new Set(["health", "gameday", "messages"]);
+const DESK_PAGES = new Set(["health", "gameday", "messages", "players"]);
 
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();

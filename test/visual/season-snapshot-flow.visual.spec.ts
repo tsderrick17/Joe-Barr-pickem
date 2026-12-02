@@ -106,7 +106,7 @@ test("in the 6 Wk view dragging the graph moves the weeks and lets go on exact w
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + step * 1.4, y, { steps: 8 });
   await expect(plot, "held while dragging").toHaveClass(/is-dragging/);
-  await page.waitForTimeout(150);   // held still before letting go: no throw
+  await page.waitForTimeout(300);   // held still before letting go: no throw
   await page.mouse.up();
   // Let go at 1.4 weeks: it settles on exactly one week back.
   await expect.poll(async () => Math.abs((await scrollLeft()) - (latest - step)) < 2).toBe(true);

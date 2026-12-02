@@ -737,8 +737,11 @@ test("a player's card opens extra picks in place: the week, how many and why; it
   await expect(card.getByRole("button", { name: "Extra picks for Zac" })).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("button", { name: /Extra picks for Al/ })).toHaveCount(0);   // an inactive player has no card actions
   await card.getByRole("button", { name: "Extra picks for Zac" }).click();
-  await expect(card.getByLabel("Week")).toHaveValue("w12");   // the week in play, not a finished one
-  await expect(card.getByLabel("Week").locator("option")).toHaveText(["Week 12", "Week 13"]);
+  // The week in play, not a finished one, on a stepper (no drop-down); the open weeks are the only ones it steps through.
+  const stepper = card.getByRole("group", { name: "Week" });
+  await expect(stepper.locator("b")).toHaveText("Week 12");
+  await expect(stepper.getByRole("button", { name: /^Previous/ })).toBeDisabled();
+  await expect(stepper.getByRole("button", { name: "Next: Week 13" })).toBeEnabled();
   const give = card.getByRole("button", { name: "Give 1 extra pick" });
   await expect(give).toBeDisabled();   // a reason is needed
   await card.getByLabel("Why").fill("Bills–Bengals abandoned");
@@ -763,12 +766,12 @@ test("the clubhouse launch switch starts OFF and takes two taps to open the club
   });
   await page.goto("/admin/players");
   const launch = page.getByRole("group", { name: "Clubhouse for everyone" });
-  await expect(launch).toContainText("CLUBHOUSE FOR EVERYONE · OFF", { timeout: 30_000 });
+  await expect(launch).toContainText("Clubhouse for everyone · Off", { timeout: 30_000 });
   await launch.getByRole("button", { name: "Open to everyone" }).click();
   expect(sent).toEqual([]);   // the first tap only asks
   await launch.getByRole("button", { name: "Cancel" }).click();
   await launch.getByRole("button", { name: "Open to everyone" }).click();
   await launch.getByRole("button", { name: "Tap again to open it to everyone" }).click();
   await expect.poll(() => sent).toEqual([{ clubhouseOpen: true }]);
-  await expect(launch).toContainText("CLUBHOUSE FOR EVERYONE · ON");
+  await expect(launch).toContainText("Clubhouse for everyone · On");
 });
