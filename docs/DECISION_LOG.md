@@ -21,6 +21,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - The page-scroll step of screenshot tests no longer waits on the page's clock
+
+The Slate and Standings screenshots scroll the page once so lazy images start loading. The pauses ran inside the page, on the clock the test
+installs, and on a busy runner one could stall for the whole minute (seen once on the Slate). `scrollThrough` (`test/visual/images-loaded.ts`)
+now pauses on the test's side and stops after 200 steps whatever the page does.
+
 ## 2026-12-03 - Commissioner control desk 10: the Workshop
 
 The last Commissioner page joins the control desk (owner, 2026-12-03: "finishing up the control desk"). The Showroom and the Lab sit on the
