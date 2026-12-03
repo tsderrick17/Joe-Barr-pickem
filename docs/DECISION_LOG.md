@@ -21,6 +21,15 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Bowl team fill-ins need no review; Fix a bowl cards say what changed
+
+Owner (2026-12-02, "Go ahead and make the fix"): the live check found a Puerto Rico Bowl card reading "Dec 22, 1:30 PM → Dec 22, 1:30 PM"
+because ESPN had set its teams; around the Dec 6 announcements that would be some 46 such cards.
+
+- The database logs a Bowl change only for a kickoff move or a replaced team; Team TBD filled in is not logged. The one fill-in already waiting
+  is marked reviewed by the migration.
+- Each card names the bowl and shows the old and new kickoff, or "Now A at B" with what it was.
+
 ## 2026-12-02 - Autopilot 3: Week 1 readiness runs by itself
 
 Owner (2026-12-02, "Continue"): the next autopilot step from the inventory (D:/Pickem/AUTOPILOT_INVENTORY.md), "run all three by themselves the

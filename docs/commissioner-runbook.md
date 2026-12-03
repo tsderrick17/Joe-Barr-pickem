@@ -69,6 +69,10 @@ A **"Bowl Pool game passed its line lock with no line"** alert means ESPN never 
 **Bowl Pool → Lines to set**, pick the favorite, enter the spread and **Set line** before kickoff; the alert clears on
 the next watchdog run.
 
+A card under **Bowl Pool → Fix a bowl** means ESPN moved a bowl's kickoff or replaced a team that was already set; the card
+names the bowl and shows old and new. Check it looks right, then **Mark reviewed**. Teams filling in after the bowl
+announcements make no card.
+
 A **free-limit warning** (email and phone, "[Pick'em free limits]") means one account is at or past 80% of its free
 allowance; it comes at most once a month per account. Open **Free limits** to see what is using it. Nothing paid is
 ever turned on: ease the use (for odds credits the score checking already slows by itself from 440 used), or wait for
