@@ -110,40 +110,40 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
   const anyLocked = shownGames.some((game) => game.lineFinal);
 
   return (
-    <div className={`lab-bigboard is-tote trace-gilt lab-window${justSent ? " is-just-sent" : ""}`}>
+    <div className={`club-bigboard is-tote trace-gilt club-window${justSent ? " is-just-sent" : ""}`}>
       <header>
         {/* Your lamps on the left; the week on the right, the same bubble in the same place as the Big Board’s (owner, 2026-11-27). */}
-        <ul aria-label="Your picks" className="lab-lamps">
+        <ul aria-label="Your picks" className="club-lamps">
           {lamps.map((lamp) => <li key={lamp.label}><Lamp label={`${lamp.label}: ${LAMP_SAYS[lamp.state]}`} state={lamp.state} survivor={lamp.survivor} /><small aria-hidden="true">{lamp.survivor ? "SURV" : lamp.label.replace("Pick ", "P")}</small></li>)}
         </ul>
-        <span className="lab-tote-when">
+        <span className="club-tote-when">
           {year ? <YearChoice pick={year} /> : null}
-          <span className="lab-tote-slot">{onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span className="lab-ticket-week">{weekText}</span>}</span>
+          <span className="club-tote-slot">{onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span className="club-ticket-week">{weekText}</span>}</span>
         </span>
       </header>
-      {view.playoff?.you.forfeited || view.playoff?.you.out ? <p className="lab-ticket-raceover">{view.playoff.you.forfeited ? "You forfeited · your score stands" : "Out of the race · your score stands"}</p> : null}
+      {view.playoff?.you.forfeited || view.playoff?.you.out ? <p className="club-ticket-raceover">{view.playoff.you.forfeited ? "You forfeited · your score stands" : "Out of the race · your score stands"}</p> : null}
 
       {/* The two switches share one row, each as wide as the game column under it: All games / Pool action over the left one, Pick'em /
           Survivor (while Survivor is still yours to pick) over the right one. */}
-      <div className="lab-ticket-switches">
-        <div aria-label="Games shown" className="lab-chips lab-ticket-switch lab-ticket-action" role="group">
+      <div className="club-ticket-switches">
+        <div aria-label="Games shown" className="club-chips club-ticket-switch club-ticket-action" role="group">
           <button aria-pressed={!actionOnly} onClick={() => { haptic("tick"); chooseAction(false); }} type="button">All games</button>
           <button aria-pressed={actionOnly} onClick={() => { haptic("tick"); chooseAction(true); }} type="button">Pool action</button>
         </div>
         {pickingSurvivor ? (
-          <div aria-label="What to pick" className="lab-chips lab-ticket-switch lab-ticket-action" role="group">
+          <div aria-label="What to pick" className="club-chips club-ticket-switch club-ticket-action" role="group">
             <button aria-label={`Pick’em: pick ${upTo}${cap} vs. the spread`} aria-pressed={mode === "pickem"} onClick={() => { haptic("tick"); setMode("pickem"); }} title={`Pick ${upTo}${cap} vs. the spread`} type="button">Pick’em</button>
             <button aria-label={`Survivor: pick 1, ${survivor.left} teams left`} aria-pressed={mode === "survivor"} onClick={() => { haptic("tick"); setMode("survivor"); }} title={`Pick 1 · ${survivor.left} teams left`} type="button">Survivor</button>
           </div>
         ) : null}
       </div>
-      {survivor.out && !view.champion ? <p className="lab-window-out">You’re out of Survivor{survivor.outWeek ? ` (lost in week ${survivor.outWeek})` : ""}. The pool goes on: follow it at the Survivor table.</p> : null}
+      {survivor.out && !view.champion ? <p className="club-window-out">You’re out of Survivor{survivor.outWeek ? ` (lost in week ${survivor.outWeek})` : ""}. The pool goes on: follow it at the Survivor table.</p> : null}
 
       {/* The games, the ticket and its send button scroll as one, under the heading that stands still. */}
-      <div className="lab-window-scroll">
-      <section aria-label={mode === "survivor" ? "Survivor" : "Pick’em"} className={`lab-window-part${mode === "survivor" ? " is-felt" : ""}`}>
-        {shownGames.length === 0 ? <p className="lab-board-note">No pool action in this week’s games yet. Switch to All games to see them.</p> : null}
-        {mode === "pickem" && anyMoving ? <p className={`lab-line-key${anyLocked ? " is-keyed" : ""}`}>{anyLocked ? <><span><b className="is-gold">Gold line:</b>{" "}locked.</span><span><b>White line:</b>{" "}moves until 8 AM on game day.</span></> : <>Lines can move until 8 AM on game day, then lock in gold.</>}</p> : null}
+      <div className="club-window-scroll">
+      <section aria-label={mode === "survivor" ? "Survivor" : "Pick’em"} className={`club-window-part${mode === "survivor" ? " is-felt" : ""}`}>
+        {shownGames.length === 0 ? <p className="club-board-note">No pool action in this week’s games yet. Switch to All games to see them.</p> : null}
+        {mode === "pickem" && anyMoving ? <p className={`club-line-key${anyLocked ? " is-keyed" : ""}`}>{anyLocked ? <><span><b className="is-gold">Gold line:</b>{" "}locked.</span><span><b>White line:</b>{" "}moves until 8 AM on game day.</span></> : <>Lines can move until 8 AM on game day, then lock in gold.</>}</p> : null}
         <ol>
           {shownGames.map((game) => {
             // A postponed game: your pick on it stays open (keep it, or tap it off to swap); its other team cannot be newly picked.
@@ -153,12 +153,12 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
                 const entry = survivor.teams[team];
                 const picked = chip === team;
                 return (
-                  <button aria-label={name(team)} aria-pressed={picked} className={`lab-board-cell is-survivor ${picked ? "is-picked" : ""}${picked && view.mine.survivor === team ? " is-sent" : ""} ${entry.free ? "" : "is-locked"}`} disabled={!entry.free} onClick={() => { haptic(picked ? "lightTick" : "lockIn"); setChip(picked ? null : team); if (!picked) setTossed((at) => ({ ...at, [team]: (at[team] ?? 0) + 1 })); }} type="button">
+                  <button aria-label={name(team)} aria-pressed={picked} className={`club-board-cell is-survivor ${picked ? "is-picked" : ""}${picked && view.mine.survivor === team ? " is-sent" : ""} ${entry.free ? "" : "is-locked"}`} disabled={!entry.free} onClick={() => { haptic(picked ? "lightTick" : "lockIn"); setChip(picked ? null : team); if (!picked) setTossed((at) => ({ ...at, [team]: (at[team] ?? 0) + 1 })); }} type="button">
                     {/* Survivor on the felt (owner, 2026-11-28): each team is the pool's own poker chip, tossed when you pick it. */}
-                    <span className="lab-board-chip"><SurvivorPokerChip abbreviation={team} animate={Boolean(tossed[team])} key={`${team}-${tossed[team] ?? 0}`} official={picked && view.mine.survivor === team} selected={picked} size="slate" teamName={name(team)} unavailable={!entry.free} /></span>
-                    <span className="lab-board-team">{team}</span>
-                    <span className="lab-board-used">{entry.usedWeek ? `USED WK ${entry.usedWeek}` : entry.used ? "USED" : entry.locked ? "KICKED OFF" : picked ? "YOUR PICK" : ""}</span>
-                    <span aria-hidden="true" className="lab-board-trace" />
+                    <span className="club-board-chip"><SurvivorPokerChip abbreviation={team} animate={Boolean(tossed[team])} key={`${team}-${tossed[team] ?? 0}`} official={picked && view.mine.survivor === team} selected={picked} size="slate" teamName={name(team)} unavailable={!entry.free} /></span>
+                    <span className="club-board-team">{team}</span>
+                    <span className="club-board-used">{entry.usedWeek ? `USED WK ${entry.usedWeek}` : entry.used ? "USED" : entry.locked ? "KICKED OFF" : picked ? "YOUR PICK" : ""}</span>
+                    <span aria-hidden="true" className="club-board-trace" />
                   </button>
                 );
               }
@@ -170,20 +170,20 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
               // From kickoff, while the game is being played, each side names who took it (picks are public once a game kicks off).
               const live = !final && locked && result.pickers.length > 0 ? result.pickers : null;
               return (
-                <button aria-label={`${name(team)} ${line}${final ? `, final ${final.score}, ${final.says.toLowerCase()}, picked by ${final.pickers.length ? final.pickers.join(", ") : "no one"}` : live ? `, picked by ${live.join(", ")}` : ""}`} aria-pressed={picked} className={`lab-board-cell ${picked ? "is-picked" : ""}${picked && view.mine.picks.includes(team) ? " is-sent" : ""} ${locked ? "is-locked" : ""}`} disabled={locked} onClick={() => choose(team, game.id)} type="button">
-                  <span className="lab-board-team"><Logo team={team} />{team}</span>
-                  <span className={`lab-board-line ${game.lineFinal ? "is-final" : ""}`}>{line}</span>
-                  {final ? <span className={`lab-board-final ${final.covered ? "is-covered" : ""}`}><b>{final.score}</b><em className={final.pickers.length > 2 ? "is-stacked" : undefined}>{final.pickers.length ? final.pickers.map((picker, index) => <Fragment key={picker}>{index ? <i aria-hidden="true"> · </i> : ""}<u>{picker.toUpperCase()}</u></Fragment>) : "NO PICKS"}</em></span> : null}
-                  {live ? <span className="lab-board-final is-live"><em className={live.length > 2 ? "is-stacked" : undefined}>{live.map((picker, index) => <Fragment key={picker}>{index ? <i aria-hidden="true"> · </i> : ""}<u>{picker.toUpperCase()}</u></Fragment>)}</em></span> : null}
-                  <span aria-hidden="true" className="lab-board-trace" />
+                <button aria-label={`${name(team)} ${line}${final ? `, final ${final.score}, ${final.says.toLowerCase()}, picked by ${final.pickers.length ? final.pickers.join(", ") : "no one"}` : live ? `, picked by ${live.join(", ")}` : ""}`} aria-pressed={picked} className={`club-board-cell ${picked ? "is-picked" : ""}${picked && view.mine.picks.includes(team) ? " is-sent" : ""} ${locked ? "is-locked" : ""}`} disabled={locked} onClick={() => choose(team, game.id)} type="button">
+                  <span className="club-board-team"><Logo team={team} />{team}</span>
+                  <span className={`club-board-line ${game.lineFinal ? "is-final" : ""}`}>{line}</span>
+                  {final ? <span className={`club-board-final ${final.covered ? "is-covered" : ""}`}><b>{final.score}</b><em className={final.pickers.length > 2 ? "is-stacked" : undefined}>{final.pickers.length ? final.pickers.map((picker, index) => <Fragment key={picker}>{index ? <i aria-hidden="true"> · </i> : ""}<u>{picker.toUpperCase()}</u></Fragment>) : "NO PICKS"}</em></span> : null}
+                  {live ? <span className="club-board-final is-live"><em className={live.length > 2 ? "is-stacked" : undefined}>{live.map((picker, index) => <Fragment key={picker}>{index ? <i aria-hidden="true"> · </i> : ""}<u>{picker.toUpperCase()}</u></Fragment>)}</em></span> : null}
+                  <span aria-hidden="true" className="club-board-trace" />
                 </button>
               );
             };
             return (
               <li key={game.id}>
-                <span className="lab-board-time">{game.kickoff.toUpperCase()}{game.postponed ? <span className="lab-board-status is-postponed">Postponed · your pick is open</span> : game.kickedOff ? (game.results[game.away].ats !== null ? <span className="lab-board-status is-final">Final</span> : <span className="lab-board-status is-live">Live</span>) : null}{game.venue ? <span className="lab-board-venue"><span aria-hidden="true">📍</span> {game.venue}</span> : null}</span>
+                <span className="club-board-time">{game.kickoff.toUpperCase()}{game.postponed ? <span className="club-board-status is-postponed">Postponed · your pick is open</span> : game.kickedOff ? (game.results[game.away].ats !== null ? <span className="club-board-status is-final">Final</span> : <span className="club-board-status is-live">Live</span>) : null}{game.venue ? <span className="club-board-venue"><span aria-hidden="true">📍</span> {game.venue}</span> : null}</span>
                 {cell(game.away)}
-                <span aria-hidden="true" className="lab-board-at">@</span>
+                <span aria-hidden="true" className="club-board-at">@</span>
                 {cell(game.home)}
               </li>
             );
@@ -191,25 +191,25 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
         </ol>
       </section>
 
-      <section aria-label="Your ticket" className="lab-window-ticket">
+      <section aria-label="Your ticket" className="club-window-ticket">
         <dl>
           {lines.map((line) => <div key={line.label}><dt>{line.label}</dt><dd>{line.value ?? "—"}</dd></div>)}
         </dl>
-        {problem ? <p className="lab-window-problem" role="alert">{problem}</p> : null}
-        <p className="lab-board-note">{view.playoff ? "Pick every game against the spread. Send the whole round at once, and change any pick until its game kicks off." : view.champion ? `Survivor is decided: ${view.champion} won it.` : "Change any pick until its game kicks off."}</p>
+        {problem ? <p className="club-window-problem" role="alert">{problem}</p> : null}
+        <p className="club-board-note">{view.playoff ? "Pick every game against the spread. Send the whole round at once, and change any pick until its game kicks off." : view.champion ? `Survivor is decided: ${view.champion} won it.` : "Change any pick until its game kicks off."}</p>
       </section>
       {/* The send button rides a bar pinned to the foot of the ticket while there is something to send, so it is never a scroll away. */}
       <SaveBar changes={changes} pinned={changed || Boolean(swap)} prompt={swap ? (
-        <div className="lab-ticket-swap" role="alert">
+        <div className="club-ticket-swap" role="alert">
           <span>Picks are full</span>
-          <button className="lab-ticket-swap-cancel" onClick={() => { haptic("lightTick"); setSwap(null); }} type="button">Cancel</button>
+          <button className="club-ticket-swap-cancel" onClick={() => { haptic("lightTick"); setSwap(null); }} type="button">Cancel</button>
           <p>Replace which one with {swap} {lineOf(view, swap)}?</p>
-          <div className="lab-ticket-swap-choices">
+          <div className="club-ticket-swap-choices">
             {ordered.filter((pick) => !gameOf(view, pick).kickedOff).map((pick) => <button key={pick} onClick={() => replace(pick)} type="button">{pick} {lineOf(view, pick)}</button>)}
           </div>
         </div>
       ) : null}>
-        <button className="lab-window-submit" disabled={!changed || sending} onClick={() => void send()} type="button">
+        <button className="club-window-submit" disabled={!changed || sending} onClick={() => void send()} type="button">
           {sending ? "Sending…" : changed ? (hasSent ? "Submit changes" : "Submit picks") : hasSent ? "Submitted ✓" : "Submit picks"}
         </button>
       </SaveBar>

@@ -1,17 +1,17 @@
 /* Trophy Room: a lit case; plaques of engraved brass on walnut. Only the trophy moves in the real room; here a plaque never moves. */
-.lab-case { background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255, 230, 170, .25), transparent 70%), linear-gradient(rgb(46 30 22), rgb(26 17 12)); border: 6px solid rgb(74 50 34); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(230, 207, 152, .25), 0 8px 18px rgba(37, 30, 18, .3); color: var(--cw-cream); display: grid; gap: 14px; overflow: hidden; padding: 10px 12px; }
-.lab-case-shelf { border-bottom: 4px solid rgb(74 50 34); display: grid; gap: 12px; grid-template-columns: minmax(0, 15rem); justify-content: center; padding-bottom: 8px; }
+.club-case { background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255, 230, 170, .25), transparent 70%), linear-gradient(rgb(46 30 22), rgb(26 17 12)); border: 6px solid rgb(74 50 34); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(230, 207, 152, .25), 0 8px 18px rgba(37, 30, 18, .3); color: var(--cw-cream); display: grid; gap: 14px; overflow: hidden; padding: 10px 12px; }
+.club-case-shelf { border-bottom: 4px solid rgb(74 50 34); display: grid; gap: 12px; grid-template-columns: minmax(0, 15rem); justify-content: center; padding-bottom: 8px; }
 /* The Trophy Room as one tall wall, top to bottom: banners in the rafters, trophies on the mantle, plaques down the front of the bar. */
-.lab-wall { gap: 8px; justify-items: center; }
-.lab-wall-part { display: grid; gap: 6px; justify-items: center; width: 100%; }
-.lab-wall-part h4 { font-family: var(--font-serif); font-size: 1.05rem; margin: 0; text-align: center; }
-.lab-wall-part h4 small { color: var(--cw-gold-lt); display: block; font-family: Arial, Helvetica, sans-serif; font-size: .78rem; font-weight: 400; }
-.lab-wall .lab-chips { justify-content: center; }
-.lab-wall-table { max-width: 34rem; width: 100%; }
+.club-wall { gap: 8px; justify-items: center; }
+.club-wall-part { display: grid; gap: 6px; justify-items: center; width: 100%; }
+.club-wall-part h4 { font-family: var(--font-serif); font-size: 1.05rem; margin: 0; text-align: center; }
+.club-wall-part h4 small { color: var(--cw-gold-lt); display: block; font-family: Arial, Helvetica, sans-serif; font-size: .78rem; font-weight: 400; }
+.club-wall .club-chips { justify-content: center; }
+.club-wall-table { max-width: 34rem; width: 100%; }
 /* The plaque, kept quiet: satin brass on bevelled walnut. Its details are few and deliberate: indented corners (the walnut shows in
    each), one engraved keyline that follows them, the year over a diamond rule, dotted leaders to each name. */
-.lab-plaque { background: linear-gradient(135deg, rgb(92 58 36), rgb(58 34 20) 60%, rgb(76 46 28)); border-radius: 4px; box-shadow: inset 1px 1px 0 rgba(255, 220, 170, .25), inset -1px -1px 0 rgba(0, 0, 0, .5), 0 4px 8px rgba(0, 0, 0, .55); padding: 8px; }
-.lab-plaque-plate {
+.club-plaque { background: linear-gradient(135deg, rgb(92 58 36), rgb(58 34 20) 60%, rgb(76 46 28)); border-radius: 4px; box-shadow: inset 1px 1px 0 rgba(255, 220, 170, .25), inset -1px -1px 0 rgba(0, 0, 0, .5), 0 4px 8px rgba(0, 0, 0, .55); padding: 8px; }
+.club-plaque-plate {
   --plaque-corner: 7px;
   background: linear-gradient(rgba(255, 253, 247, .4), transparent 45%), repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px), linear-gradient(var(--cw-brass-3), var(--cw-gold));
   color: var(--cw-pip-ink);
@@ -24,7 +24,7 @@
   text-align: center;
 }
 /* The keyline: four straight hairlines and four arcs, each arc drawn round the plate's own corner so it runs level with the cut. */
-.lab-plaque-plate::before {
+.club-plaque-plate::before {
   --ink: rgba(42, 31, 0, .5);
   --arc: transparent 10px, var(--ink) 10px 11px, transparent 11px;
   background:
@@ -38,22 +38,22 @@
     linear-gradient(var(--ink), var(--ink)) 100% 50% / 1px calc(100% - 12.5px) no-repeat;
   content: ""; inset: 4px; pointer-events: none; position: absolute;
 }
-.lab-plaque-season { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; letter-spacing: .08em; line-height: 1.1; margin: 0; text-shadow: 0 1px 0 rgba(255, 253, 247, .5); }
+.club-plaque-season { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; letter-spacing: .08em; line-height: 1.1; margin: 0; text-shadow: 0 1px 0 rgba(255, 253, 247, .5); }
 /* A hairline either side of a small diamond. */
-.lab-plaque-rule { background: linear-gradient(90deg, rgba(42, 31, 0, .45) 0 calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), rgba(42, 31, 0, .45) calc(50% + 7px)) 50% / 100% 1px no-repeat; display: block; height: 7px; margin: 4px 6px 6px; position: relative; }
-.lab-plaque-rule::before { background: rgba(42, 31, 0, .6); content: ""; height: 4px; left: calc(50% - 2px); position: absolute; top: 1.5px; transform: rotate(45deg); width: 4px; }
-.lab-plaque dl { display: grid; gap: 5px; margin: 0; }
-.lab-plaque dl div { align-items: baseline; display: flex; font-size: .8rem; gap: 5px; }
-.lab-plaque dt { align-items: baseline; display: flex; flex: 1; font-size: .58rem; font-weight: 800; gap: 5px; letter-spacing: .1em; min-width: 0; text-transform: uppercase; white-space: nowrap; }
-.lab-plaque dt::after { border-bottom: 1px dotted rgba(42, 31, 0, .5); content: ""; flex: 1; min-width: .5rem; }
-.lab-plaque dd { color: rgb(20 14 0); font-family: var(--font-serif); font-weight: 700; margin: 0; text-shadow: 0 1px 0 rgba(255, 253, 247, .45); white-space: nowrap; }
+.club-plaque-rule { background: linear-gradient(90deg, rgba(42, 31, 0, .45) 0 calc(50% - 7px), transparent calc(50% - 7px) calc(50% + 7px), rgba(42, 31, 0, .45) calc(50% + 7px)) 50% / 100% 1px no-repeat; display: block; height: 7px; margin: 4px 6px 6px; position: relative; }
+.club-plaque-rule::before { background: rgba(42, 31, 0, .6); content: ""; height: 4px; left: calc(50% - 2px); position: absolute; top: 1.5px; transform: rotate(45deg); width: 4px; }
+.club-plaque dl { display: grid; gap: 5px; margin: 0; }
+.club-plaque dl div { align-items: baseline; display: flex; font-size: .8rem; gap: 5px; }
+.club-plaque dt { align-items: baseline; display: flex; flex: 1; font-size: .58rem; font-weight: 800; gap: 5px; letter-spacing: .1em; min-width: 0; text-transform: uppercase; white-space: nowrap; }
+.club-plaque dt::after { border-bottom: 1px dotted rgba(42, 31, 0, .5); content: ""; flex: 1; min-width: .5rem; }
+.club-plaque dd { color: rgb(20 14 0); font-family: var(--font-serif); font-weight: 700; margin: 0; text-shadow: 0 1px 0 rgba(255, 253, 247, .45); white-space: nowrap; }
 /* A champion is crowned: their pennant swings down from the rod and settles, once. */
 
 @media (min-width: 768px) {
-  .lab-bigboard li { grid-template-columns: 9rem 1fr 1.6rem 1fr; }
-  .lab-board-time { grid-column: auto; }
-  .lab-board-at { color: rgba(240, 180, 41, .6); display: block; text-align: center; }
-  .lab-case-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; }
+  .club-bigboard li { grid-template-columns: 9rem 1fr 1.6rem 1fr; }
+  .club-board-time { grid-column: auto; }
+  .club-board-at { color: rgba(240, 180, 41, .6); display: block; text-align: center; }
+  .club-case-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; }
 }
 
 /* ---- Pick'em Pad skins: one pad, five materials ----

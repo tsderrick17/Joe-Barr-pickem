@@ -17,7 +17,7 @@ export default function LabGameStates() {
   const at = STATES.findIndex((item) => item.id === state.id);
   return (
     <section aria-label="Game states" className="lab-states">
-      <div aria-label="Game state" className="lab-chips" role="group">
+      <div aria-label="Game state" className="club-chips" role="group">
         {STATES.map((item) => <button aria-pressed={item.id === state.id} key={item.id} onClick={() => setId(item.id)} type="button">{item.name}</button>)}
       </div>
       <p className="lab-states-about">{state.about}</p>
@@ -25,7 +25,7 @@ export default function LabGameStates() {
       <div className="lab-states-ticket">
         <RoomTicket onOpen={() => {}} ticket={state.ticket} week={state.view.week} />
       </div>
-      <div className="lab-chips lab-states-step">
+      <div className="club-chips lab-states-step">
         <button disabled={at <= 0} onClick={() => setId(STATES[at - 1].id)} type="button">Earlier state</button>
         <span>{at + 1} of {STATES.length}</span>
         <button disabled={at >= STATES.length - 1} onClick={() => setId(STATES[at + 1].id)} type="button">Next state</button>

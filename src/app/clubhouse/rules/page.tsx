@@ -14,11 +14,11 @@ export default function ClubhouseRulesPage() {
   if (access !== "allowed") return null;
   return (
     <main className="clubhouse-page is-rules">
-      <header className="lab-room-bar">
-        <Link className="lab-room-back" href="/clubhouse"><span aria-hidden="true">‹</span> Back to Clubhouse</Link>
+      <header className="club-room-bar">
+        <Link className="club-room-back" href="/clubhouse"><span aria-hidden="true">‹</span> Back to Clubhouse</Link>
       </header>
       <Constitution />
-      <Link className="lab-room-back is-foot" href="/clubhouse"><span aria-hidden="true">‹</span> Back to Clubhouse</Link>
+      <Link className="club-room-back is-foot" href="/clubhouse"><span aria-hidden="true">‹</span> Back to Clubhouse</Link>
     </main>
   );
 }

@@ -7,9 +7,9 @@ import type { ReactNode } from "react";
  */
 export function SaveBar({ changes, pinned, children, prompt = null }: { changes: number; pinned: boolean; children: ReactNode; prompt?: ReactNode }) {
   return (
-    <div className={`lab-savebar${pinned ? " is-pinned" : ""}`}>
+    <div className={`club-savebar${pinned ? " is-pinned" : ""}`}>
       {prompt}
-      {pinned && changes > 0 ? <span className="lab-savebar-count">{changes} {changes === 1 ? "change" : "changes"}</span> : null}
+      {pinned && changes > 0 ? <span className="club-savebar-count">{changes} {changes === 1 ? "change" : "changes"}</span> : null}
       {children}
     </div>
   );

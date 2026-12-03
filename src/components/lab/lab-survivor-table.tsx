@@ -80,7 +80,7 @@ export function LabSurvivorTable() {
           <strong aria-live="polite">{playoffs ? "Playoffs" : `Week ${week}`}</strong>
           <button aria-label="Later week" disabled={week >= PLAYOFFS} onClick={() => setWeek(week + 1)} type="button">›</button>
         </div>
-        {playoffs ? null : <div aria-label="Moment" className="lab-chips" role="group">
+        {playoffs ? null : <div aria-label="Moment" className="club-chips" role="group">
           {([["before", "Before kickoff"], ["gameday", "Game day"], ["graded", "Graded"]] as const).map(([key, label]) => <button aria-pressed={moment === key} key={key} onClick={() => setMoment(key)} type="button">{label}</button>)}
         </div>}
       </div>

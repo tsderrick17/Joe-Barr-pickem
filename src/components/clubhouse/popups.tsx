@@ -160,7 +160,7 @@ export async function prefetchPoolChat() {
 /** The pool chat in the clubhouse: the chat itself, in the Big Board's green-and-gold housing. */
 export function ClubChat({ onHide, open }: { onHide: () => void; open: boolean }) {
   return (
-    <div className="lab-tote club-chat">
+    <div className="club-tote club-chat">
       <header><h3>POOL CHAT</h3></header>
       <PoolChat initialMessages={lastChatRead} onHide={onHide} open={open} />
     </div>
@@ -223,7 +223,7 @@ export function BowlPopup({ viewerPlayerId, onDirty, year }: { viewerPlayerId: s
   const keepPlace = useRef<number | null>(null);
   useLayoutEffect(() => {
     if (keepPlace.current === null) return;
-    const scroller = document.querySelector<HTMLElement>(".lab-bowl-ticket .lab-window-scroll");
+    const scroller = document.querySelector<HTMLElement>(".club-bowl-ticket .club-window-scroll");
     if (scroller) scroller.scrollTop = keepPlace.current;
     keepPlace.current = null;
   }, [reads]);
@@ -293,7 +293,7 @@ export function BowlPopup({ viewerPlayerId, onDirty, year }: { viewerPlayerId: s
       await send({ optedIn: true, selections, championshipTotalGuess: guess.trim() === "" ? null : Number(guess) });
       haptic("success");
       setSavedAt(savedTime());
-      keepPlace.current = document.querySelector<HTMLElement>(".lab-bowl-ticket .lab-window-scroll")?.scrollTop ?? null;
+      keepPlace.current = document.querySelector<HTMLElement>(".club-bowl-ticket .club-window-scroll")?.scrollTop ?? null;
       load();
     } catch (reason) {
       if (reason instanceof SessionUnavailableError) { window.location.replace("/login"); return ""; }
@@ -317,16 +317,16 @@ export function BowlPopup({ viewerPlayerId, onDirty, year }: { viewerPlayerId: s
 
   // With no Sheet to carry it (a year with no Bowl Pool, or before this year's opens), the year list sits alone over the note, so any other year is a tap away.
   const yearAlone = year ? <div className="club-bowl-year"><YearChoice pick={year} /></div> : null;
-  if (message && !payload) return <>{yearAlone}<p className="lab-board-note" role="alert">{message}</p></>;
-  if (!payload) return <>{yearAlone}<p className="lab-board-note">Loading the Bowl Pool…</p></>;
+  if (message && !payload) return <>{yearAlone}<p className="club-board-note" role="alert">{message}</p></>;
+  if (!payload) return <>{yearAlone}<p className="club-board-note">Loading the Bowl Pool…</p></>;
   const view = bowlTicketView(payload, { viewerPlayerId });
-  if (pastYear) return view.sheet ? <BowlTicketCard key={`${pastYear}-${reads}`} onSave={() => undefined} outsider={!view.optedIn} past startOnSheet view={view} year={year} /> : <>{yearAlone}<p className="lab-board-note">The {pastYear} Bowl Pool has no sheet to show.</p></>;
+  if (pastYear) return view.sheet ? <BowlTicketCard key={`${pastYear}-${reads}`} onSave={() => undefined} outsider={!view.optedIn} past startOnSheet view={view} year={year} /> : <>{yearAlone}<p className="club-board-note">The {pastYear} Bowl Pool has no sheet to show.</p></>;
   if (!view.optedIn) {
     return view.entryOpen
       ? <div className="club-bowl-claim"><BowlClaimSeat busy={claiming} onClaim={() => void claim()} /></div>
       // Sat out, and entry has closed (owner, 2026-11-28): the Sheet alone, from the first kickoff, to follow the pool; a seat comes again
       // next year, when the Bowl Pool opens.
-      : view.sheet ? <BowlTicketCard onSave={() => undefined} outsider view={view} year={year} /> : <p className="lab-board-note">Bowl Pool entry closed at the first kickoff. Check back next year.</p>;
+      : view.sheet ? <BowlTicketCard onSave={() => undefined} outsider view={view} year={year} /> : <p className="club-board-note">Bowl Pool entry closed at the first kickoff. Check back next year.</p>;
   }
   return <BowlTicketCard key={reads} onDirty={onDirty} onOptOut={() => void optOut()} onSave={save} savedAt={savedAt} view={view} year={year} />;
 }

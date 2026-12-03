@@ -12,8 +12,8 @@ test("every thing in the room opens its pop-up over it, on the real week, and th
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
   await expect(page.locator(".pool-chat-dock")).toHaveCount(0);
   // No sample players: the boards show the fixture's league and week.
-  await expect(page.locator(".lab-room-screen.is-board header")).not.toContainText("WEEK 10");
-  await expect(page.locator(".lab-ticker p").first()).toBeVisible();
+  await expect(page.locator(".club-room-screen.is-board header")).not.toContainText("WEEK 10");
+  await expect(page.locator(".club-ticker p").first()).toBeVisible();
   await expect(page.getByText("You must choose a week")).toHaveCount(0);
   const opens = async (button: string, pane: string, inside: RegExp | string) => {
     await room.getByRole("button", { name: button, exact: true }).click();
@@ -109,7 +109,7 @@ test("the Survivor pop-up shows the whole table", async ({ page }) => {
 test("the Survivor pop-up wears the Big Board's housing, under the board's switch, a ring round each week's team and the out players dimmed, not crossed off", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#survivor" });
   const popup = page.getByRole("dialog", { name: "Survivor" });
-  await expect(popup.locator(".lab-tote.lab-survivor-tote")).toBeVisible({ timeout: 30_000 });
+  await expect(popup.locator(".club-tote.club-survivor-tote")).toBeVisible({ timeout: 30_000 });
   await expect(popup.locator(".survivor-ledger")).toHaveCount(0);   // not the classic ledger
   // The board's switch: Survivor is the lit one here, and Big Board and Ticket are the ways across.
   await expect(popup.locator(".club-deck-tabs [aria-current=page]")).toHaveText("Survivor");
@@ -117,8 +117,8 @@ test("the Survivor pop-up wears the Big Board's housing, under the board's switc
   // A player who is out is dimmed (never crossed off), their lost week is the red ring, and the players still in say IN.
   await expect(popup.locator("tbody tr.is-out").first()).toBeVisible();
   expect(await popup.locator("tbody tr.is-out").first().locator("th").evaluate((cell) => getComputedStyle(cell).textDecorationLine)).toBe("none");
-  await expect(popup.locator(".lab-tote-logo.is-l").first()).toBeVisible();
-  await expect(popup.locator("tbody tr:not(.is-out) .lab-tote-in").first()).toHaveText("IN");
+  await expect(popup.locator(".club-tote-logo.is-l").first()).toBeVisible();
+  await expect(popup.locator("tbody tr:not(.is-out) .club-tote-in").first()).toHaveText("IN");
   // Your own row is marked, and the names and status stay put while the weeks scroll sideways.
   await expect(popup.locator("tbody tr.is-you")).toHaveCount(1);
   const scroll = popup.getByRole("region", { name: /Survivor Table/ });
@@ -171,12 +171,12 @@ test("Survivor shows only the weeks played so far and the next one, and opens on
 
 test("the ticker keeps each game's spread on its card once the game is over, beside the final score; a game still to play shows just its line", async ({ page }) => {
   await openClubhouse(page, { scenarios: ["complete-survivor"], size: SIZES["desktop-1280"] });
-  const cards = page.locator(".lab-room-screen.is-spreads p");
+  const cards = page.locator(".club-room-screen.is-spreads p");
   await expect(cards.first()).toBeVisible({ timeout: 30_000 });
   const done = cards.first().locator("span.is-final").first();
   expect(await done.locator("i").innerText()).toMatch(/^([+-]\d+(\.\d)?|PK)$/);   // its line
   expect(await done.locator("em").innerText()).toMatch(/^\d+$/);                   // and its final score
-  await expect(page.locator(".lab-room-screen.is-spreads p > span:not(.is-final) i")).toHaveCount(0);
+  await expect(page.locator(".club-room-screen.is-spreads p > span:not(.is-final) i")).toHaveCount(0);
 });
 
 test("a pop-up has no X: sliding it down, tapping its handle or the space above it puts it away, and each one slides closed", async ({ page }) => {
@@ -280,23 +280,23 @@ test("the pool chat wears the Big Board's housing and opens already full, read a
   await expect.poll(() => reads).toBeGreaterThan(0);   // read ahead, before the chat is opened
   await page.goto("/clubhouse#chat");
   const chat = page.getByRole("dialog", { name: "Pool chat" });
-  await expect(chat.locator(".lab-tote.club-chat")).toBeVisible({ timeout: 30_000 });
+  await expect(chat.locator(".club-tote.club-chat")).toBeVisible({ timeout: 30_000 });
   await expect(chat.locator(".pool-chat-message")).toContainText("Bills by a million");
   await expect(chat.getByText("Opening chat...")).toHaveCount(0);
 });
 
 test("the room's Big Board keeps the leader on its top line and turns a page of standings every 8 seconds", async ({ page }) => {
   await openClubhouse(page);
-  const board = page.locator(".lab-room-screen.is-board");
+  const board = page.locator(".club-room-screen.is-board");
   await expect(board.locator("header")).toContainText("1/2", { timeout: 30_000 });
-  const leader = await board.locator(".lab-room-leader").textContent();
+  const leader = await board.locator(".club-room-leader").textContent();
   await page.clock.runFor(7_000);
   await expect(board.locator("header")).toContainText("1/2");   // not yet: a page stays up the full 8 seconds
   await page.clock.runFor(1_000);
   await expect(board.locator("header")).toContainText("2/2");
-  await expect(board.locator(".lab-room-leader")).toHaveText(leader!);
+  await expect(board.locator(".club-room-leader")).toHaveText(leader!);
   // The leader's name starts where every other name on the board does.
-  const starts = await board.evaluate((node) => [node.querySelector(".lab-room-leader span")!, ...node.querySelectorAll("li > span")].map((name) => Math.round(name.getBoundingClientRect().left)));
+  const starts = await board.evaluate((node) => [node.querySelector(".club-room-leader span")!, ...node.querySelectorAll("li > span")].map((name) => Math.round(name.getBoundingClientRect().left)));
   expect(new Set(starts).size, "one left edge for every name").toBe(1);
   await page.clock.runFor(8_000);
   await expect(board.locator("header")).toContainText("1/2");
@@ -307,13 +307,13 @@ test("three players level at the top: the room's board says a 3-way tie on its t
   const top = Math.max(...home.rows.map((row: { wins: number }) => row.wins));
   const rows = home.rows.map((row: { wins: number }, index: number) => (index < 3 ? { ...row, wins: top } : row));
   await openClubhouse(page, { homeExtra: { rows } });
-  const board = page.locator(".lab-room-screen.is-board");
-  await expect(board.locator(".lab-room-leader")).toContainText("3-WAY TIE", { timeout: 30_000 });
+  const board = page.locator(".club-room-screen.is-board");
+  await expect(board.locator(".club-room-leader")).toContainText("3-WAY TIE", { timeout: 30_000 });
   await expect(board.locator("li i").filter({ hasText: /^T1$/ })).toHaveCount(3);
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
   await expect(board).toHaveScreenshot("clubhouse-board-tie-phone-390.png", { maxDiffPixels: 80 });
   await page.goto("/clubhouse#standings");
-  const sheet = page.locator(".lab-tote:not(.lab-survivor-tote)").first();
+  const sheet = page.locator(".club-tote:not(.club-survivor-tote)").first();
   await expect(sheet.locator("tbody tr").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await expect(sheet).toHaveScreenshot("clubhouse-bigboard-tie-phone-390.png", { maxDiffPixels: 60 });
@@ -325,10 +325,10 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
     const form = page.getByRole("dialog", { name: "Your ticket" });
     await expect(form.getByRole("group", { name: "What to pick" })).toBeVisible({ timeout: 30_000 });
     // On a phone a game's two teams fill the row, so each switch matches one team's box; on a desktop two games share a row, so one game.
-    const under = label === "phone-390" ? ".lab-window-part li:first-of-type .lab-board-cell" : ".lab-window-part > ol > li";
+    const under = label === "phone-390" ? ".club-window-part li:first-of-type .club-board-cell" : ".club-window-part > ol > li";
     const edges = await form.evaluate((node, below) => {
       const box = (el: Element) => { const rect = el.getBoundingClientRect(); return [rect.left, rect.right, rect.top]; };
-      const switches = [...node.querySelectorAll(".lab-ticket-action")].map(box);
+      const switches = [...node.querySelectorAll(".club-ticket-action")].map(box);
       const columns = [...node.querySelectorAll(below)].slice(0, 2).map(box);
       return { switches, columns };
     }, under);
@@ -340,7 +340,7 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
     if (label === "phone-390") {
       await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
       await page.evaluate(() => document.fonts.ready);
-      await expect(form.locator(".lab-ticket-switches")).toHaveScreenshot("clubhouse-ticket-switches-phone-390.png", { maxDiffPixels: 20 });
+      await expect(form.locator(".club-ticket-switches")).toHaveScreenshot("clubhouse-ticket-switches-phone-390.png", { maxDiffPixels: 20 });
     }
   });
 }
@@ -348,7 +348,7 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
 test("on a desktop the Survivor table shows at least six weeks, and a week nobody played is plain felt", async ({ page }) => {
   // Survivor decided in week 5: a phone shows the five weeks played, a desktop a sixth, empty column beside them.
   await openClubhouse(page, { size: SIZES["desktop-1280"], at: "/clubhouse#survivor", homeExtra: { survivorComplete: true, survivorChampionPlayerId: "p0", survivorChampionName: "Gary", survivorRows: homeResponse("regular-out").survivorRows } });
-  const table = page.locator(".lab-survivor-scroll");
+  const table = page.locator(".club-survivor-scroll");
   await expect(table.locator("thead th")).toHaveCount(2 + 6, { timeout: 30_000 });
   await expect(table.locator("tbody tr").first().locator("td.is-blank")).toHaveCount(1);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
@@ -360,7 +360,7 @@ test("the Survivor table: your row tinted with a gold edge, a loss a thin slash 
   await openClubhouse(page, { homeExtra: { survivorRows: homeResponse("regular-out").survivorRows } });
   const room = page.getByRole("navigation", { name: "Clubhouse rooms" });
   await room.getByRole("button", { name: "Survivor", exact: true }).click({ timeout: 30_000 });
-  const table = page.locator(".lab-survivor-scroll");
+  const table = page.locator(".club-survivor-scroll");
   await expect(table.locator("tr.is-you")).toHaveCount(1);
   await expect(table.locator("tr.is-you td.is-blank").first()).toBeVisible();
   await expect(table.locator("tr.is-out td.is-blank")).not.toHaveCount(0);
@@ -380,10 +380,10 @@ for (const [label, size] of Object.entries(SIZES)) {
     const row = (name: string) => sheet.locator("tbody tr").filter({ hasText: name.toUpperCase() });
     await expect(row("Tyler").locator("td.lab-tote-pick")).toHaveCount(3);
     await expect(row("Tyler").locator("td.lab-tote-pick").nth(2).getByRole("button", { name: /Pick 3: extra pick, if you want it/ })).toBeVisible();   // yours, open
-    await expect(row("Gary").locator("td.lab-tote-pick").nth(2).locator(".lab-tote-cover")).toHaveCount(1);   // Gary's, empty
+    await expect(row("Gary").locator("td.lab-tote-pick").nth(2).locator(".club-tote-cover")).toHaveCount(1);   // Gary's, empty
     await expect(row("Rick").locator("td.lab-tote-pick").nth(2)).toBeEmpty();   // Rick has no third place
     // Two picks are in, so nothing is owed: the bar names the extra instead.
-    await expect(sheet.locator(".lab-tote-ticket")).toContainText("1 EXTRA PICK");
+    await expect(sheet.locator(".club-tote-ticket")).toContainText("1 EXTRA PICK");
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
     await page.evaluate(() => document.fonts.ready);
     await expect(sheet).toHaveScreenshot(`clubhouse-bigboard-extra-pick-${label}.png`, { maxDiffPixels: 80 });
@@ -396,5 +396,5 @@ test("in an ordinary week the Big Board keeps its two Pick columns", async ({ pa
   await expect(sheet).toBeVisible({ timeout: 30_000 });
   await expect(sheet.locator("thead th")).toContainText(["W", "PLAYER", "PICK 1", "PICK 2"]);
   await expect(sheet.getByRole("columnheader", { name: "PICK 3" })).toHaveCount(0);
-  await expect(sheet.locator(".lab-tote-ticket")).not.toContainText("EXTRA");
+  await expect(sheet.locator(".club-tote-ticket")).not.toContainText("EXTRA");
 });

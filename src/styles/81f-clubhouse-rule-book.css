@@ -1,19 +1,19 @@
 /* The constitution, posted in full as a printed rule book: cream paper, a gilt keyline, parts in small capitals, each article a short
    numbered list. A row of the ten articles at the top jumps straight to one. */
-.lab-rules { background: var(--club-paper); border: 1px solid var(--club-line); border-radius: 10px; box-shadow: inset 0 0 0 4px var(--club-paper), inset 0 0 0 5px var(--club-gold); color: var(--club-ink); padding: 22px 18px 18px; }
-.lab-rules header { border-bottom: 1px solid var(--club-gold); padding-bottom: 12px; text-align: center; }
-.lab-rules header p { color: var(--club-gold-dk); font-size: .66rem; font-weight: 800; letter-spacing: .16em; margin: 0; }
-.lab-rules header h4 { font-family: var(--font-serif); font-size: 1.6rem; margin: 4px 0; }
-.lab-rules header small { color: var(--club-muted); font-size: .8rem; }
-.lab-rules-index { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 14px 0 4px; }
-.lab-rules-index a { align-items: center; background: color-mix(in srgb, var(--club-ink) 4%, transparent); border: 1px solid var(--club-line); border-radius: 8px; color: var(--club-ink); display: flex; font-size: .8rem; font-weight: 700; gap: 8px; min-height: 44px; padding: 0 10px; text-decoration: none; }
-.lab-rules-index a:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* an odd count (5 articles) closes on one full-width row, never a lone half */
-.lab-rules-index b { color: var(--club-gold-dk); font-family: var(--font-serif); min-width: 2.1rem; }
-.lab-rules-part h5 { color: var(--club-gold-dk); font-size: .72rem; font-weight: 800; letter-spacing: .18em; margin: 22px 0 6px; text-align: center; }
-.lab-rules-article { border-top: 1px solid var(--club-line); padding: 12px 0 4px; scroll-margin-top: calc(var(--site-nav-height, 0px) + 72px); }
-.lab-rules-article h6 { align-items: baseline; display: flex; font-family: var(--font-serif); font-size: 1.15rem; gap: 10px; margin: 0 0 6px; }
-.lab-rules-article h6 span { color: var(--club-gold-dk); font-size: .72rem; font-family: inherit; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.club-rules { background: var(--club-paper); border: 1px solid var(--club-line); border-radius: 10px; box-shadow: inset 0 0 0 4px var(--club-paper), inset 0 0 0 5px var(--club-gold); color: var(--club-ink); padding: 22px 18px 18px; }
+.club-rules header { border-bottom: 1px solid var(--club-gold); padding-bottom: 12px; text-align: center; }
+.club-rules header p { color: var(--club-gold-dk); font-size: .66rem; font-weight: 800; letter-spacing: .16em; margin: 0; }
+.club-rules header h4 { font-family: var(--font-serif); font-size: 1.6rem; margin: 4px 0; }
+.club-rules header small { color: var(--club-muted); font-size: .8rem; }
+.club-rules-index { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 14px 0 4px; }
+.club-rules-index a { align-items: center; background: color-mix(in srgb, var(--club-ink) 4%, transparent); border: 1px solid var(--club-line); border-radius: 8px; color: var(--club-ink); display: flex; font-size: .8rem; font-weight: 700; gap: 8px; min-height: 44px; padding: 0 10px; text-decoration: none; }
+.club-rules-index a:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* an odd count (5 articles) closes on one full-width row, never a lone half */
+.club-rules-index b { color: var(--club-gold-dk); font-family: var(--font-serif); min-width: 2.1rem; }
+.club-rules-part h5 { color: var(--club-gold-dk); font-size: .72rem; font-weight: 800; letter-spacing: .18em; margin: 22px 0 6px; text-align: center; }
+.club-rules-article { border-top: 1px solid var(--club-line); padding: 12px 0 4px; scroll-margin-top: calc(var(--site-nav-height, 0px) + 72px); }
+.club-rules-article h6 { align-items: baseline; display: flex; font-family: var(--font-serif); font-size: 1.15rem; gap: 10px; margin: 0 0 6px; }
+.club-rules-article h6 span { color: var(--club-gold-dk); font-size: .72rem; font-family: inherit; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
 /* Every clause is lettered, (a) (b) (c), so one can be cited the way a lawyer would: Article III(b). The same in the Commissioner's Handbook. */
-.lab-rules-article ol { counter-reset: clause; display: grid; gap: 6px; list-style: none; margin: 0; padding-left: 0; }
-.lab-rules-article li { counter-increment: clause; display: grid; font-size: .95rem; gap: .45rem; grid-template-columns: 1.7rem minmax(0, 1fr); line-height: 1.45; }
-.lab-rules-article li::before { color: var(--club-gold-dk); content: "(" counter(clause, lower-alpha) ")"; font-weight: 700; white-space: nowrap; }
+.club-rules-article ol { counter-reset: clause; display: grid; gap: 6px; list-style: none; margin: 0; padding-left: 0; }
+.club-rules-article li { counter-increment: clause; display: grid; font-size: .95rem; gap: .45rem; grid-template-columns: 1.7rem minmax(0, 1fr); line-height: 1.45; }
+.club-rules-article li::before { color: var(--club-gold-dk); content: "(" counter(clause, lower-alpha) ")"; font-weight: 700; white-space: nowrap; }

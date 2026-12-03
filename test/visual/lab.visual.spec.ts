@@ -211,15 +211,15 @@ for (const [name, theme, label] of [["Results coming in", "night", "phone-390"],
 test("Lab Game states changes the board and the ticket together, and steps through every state", async ({ page }) => {
   await openLab(page, "states");
   const states = page.locator(".lab-states");
-  await expect(states.locator(".lab-tote")).toBeVisible();
-  await expect(states.locator(".lab-room-ticket .slip-stub b")).toHaveText("PICK");   // picks owed
-  await expect(states.locator(".lab-tote-ticket b")).toContainText("TO MAKE");
+  await expect(states.locator(".club-tote")).toBeVisible();
+  await expect(states.locator(".club-room-ticket .slip-stub b")).toHaveText("PICK");   // picks owed
+  await expect(states.locator(".club-tote-ticket b")).toContainText("TO MAKE");
   await states.getByRole("button", { name: "Week final", exact: true }).click();
-  await expect(states.locator(".lab-room-ticket .slip-stub b")).toHaveText("VIEW");
-  await expect(states.locator(".lab-room-ticket .slip-status")).toContainText("FINAL");
-  await expect(states.locator(".lab-tote header")).toContainText("FINAL");
+  await expect(states.locator(".club-room-ticket .slip-stub b")).toHaveText("VIEW");
+  await expect(states.locator(".club-room-ticket .slip-status")).toContainText("FINAL");
+  await expect(states.locator(".club-tote header")).toContainText("FINAL");
   await states.getByRole("button", { name: "Playoff round", exact: true }).click();
-  await expect(states.locator(".lab-tote table.is-playoff")).toBeVisible();
+  await expect(states.locator(".club-tote table.is-playoff")).toBeVisible();
   // The arrows go state to state: nine in all, no way past either end.
   await states.getByRole("button", { name: "Picks owed", exact: true }).click();
   await expect(states.getByRole("button", { name: "Earlier state" })).toBeDisabled();
