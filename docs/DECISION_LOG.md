@@ -26,7 +26,8 @@ and add a row above. (It is read at the start of every change, so short is cheap
 The last Commissioner page joins the control desk (owner, 2026-12-03: "finishing up the control desk"). The Showroom and the Lab sit on the
 green felt: the Showroom/Lab tabs and the Lab's try-out chips are brass switches, the settings bar is a plate, and the shelves are a felt tray in
 a brass bezel. The pieces on the shelves and in the try-outs keep the look players see. The Lab's Feel test, a tool rather than a piece, is on
-the desk too (plates for its buttons, a brass-dashed pull box). Every Commissioner page is now on the desk.
+the desk too (plates for its buttons, a brass-dashed pull box). The other try-outs were made for the page they will live on, so each sits
+on that page's paper in a brass frame, as the Showroom's pieces do. Every Commissioner page is now on the desk.
 
 ## 2026-12-02 - The clubhouse's new-message envelope is real
 

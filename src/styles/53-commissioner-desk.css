@@ -216,3 +216,6 @@ textarea.cd-input { line-height: 1.45; resize: vertical; }
 .cw-desk [data-haptic-test] p, .cw-desk [data-haptic-test] button span + span { color: var(--desk-muted); }
 .cw-desk [data-haptic-test] button { background: linear-gradient(var(--desk-plate-hi), var(--desk-plate)); border: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 40%, transparent), inset 0 2px 10px rgba(0, 0, 0, .55), 0 4px 10px rgba(0, 0, 0, .25); color: var(--desk-ink); }
 .cw-desk [data-haptic-test] [data-pull-count] { border-color: color-mix(in srgb, var(--cw-gold) 60%, transparent); border-radius: 10px; color: var(--cw-gold-lt); }
+/* The Lab's try-outs were made for the page they will live on, not the desk: each sits on that page's paper, in a brass frame, as the Showroom's
+   pieces do. The Feel test is the exception (a tool, on the desk itself). */
+.cw-desk .lab-stage:not(:has([data-haptic-test])) { background: var(--club-paper); border-radius: 12px; box-shadow: 0 0 0 1px var(--cw-gold), 0 6px 16px rgba(0, 0, 0, .3); color: var(--club-ink); overflow: hidden; padding: 12px; }
