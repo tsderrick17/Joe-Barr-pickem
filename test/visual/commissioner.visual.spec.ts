@@ -775,3 +775,40 @@ test("the clubhouse launch switch starts OFF and takes two taps to open the club
   await expect.poll(() => sent).toEqual([{ clubhouseOpen: true }]);
   await expect(launch).toContainText("Clubhouse for everyone · On");
 });
+
+// An NFL schedule change the importer may not make by itself, waiting on Game day with Keep as is (autopilot, 2026-12-03).
+for (const { theme, label, width } of shots()) {
+  test(`Commissioner schedule change waiting ${theme} at ${label}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page, theme);
+    await serve(page, "attention");
+    await settle(page, ".cw-page-head", "/admin/gameday");
+    const plate = page.getByRole("region", { name: "Schedule changes" });
+    await expect(plate).toBeVisible({ timeout: 30_000 });
+    await expect(plate).toHaveScreenshot(`commissioner-schedule-change-${theme}-${label}.png`);
+  });
+}
+
+test("Keep as is on a schedule change asks first, then sends only that review, and says it will not ask again", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await signIn(page, "day");
+  await serve(page, "attention");
+  let sent: unknown = null;
+  await page.route("**/api/admin/schedule-reviews", async (route) => {
+    if (route.request().method() === "POST") { sent = route.request().postDataJSON(); return route.fulfill({ json: { message: "The game stays as saved. This schedule change will not ask again." } }); }
+    return route.fulfill({ json: { reviews: sent ? [] : [{ id: "sr1", matchup: "DAL at PHI", week: "Week 5", title: "New time after its line locked", change: "Sun, Oct 4, 1:00 PM ET → Mon, Oct 5, 8:15 PM ET." }] } });
+  });
+  await settle(page, ".cw-page-head", "/admin/gameday");
+  const plate = page.getByRole("region", { name: "Schedule changes" });
+  const keep = plate.getByRole("button", { name: "Keep as is" });
+  let asked = "";
+  page.once("dialog", (dialog) => { asked = dialog.message(); void dialog.dismiss(); });
+  await keep.click();
+  await expect.poll(() => asked).toContain("Keep DAL at PHI as saved?");
+  expect(sent, "declining the question sends nothing").toBeNull();
+  page.once("dialog", (dialog) => { void dialog.accept(); });
+  await keep.click();
+  await expect.poll(() => sent).toEqual({ reviewId: "sr1", action: "keep" });
+  await expect(plate.getByRole("status")).toHaveText("The game stays as saved. This schedule change will not ask again.");
+  await expect(plate.getByRole("button", { name: "Keep as is" })).toHaveCount(0);
+});

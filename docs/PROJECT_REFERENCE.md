@@ -696,6 +696,12 @@ may enrich spreads but cannot override canonical schedule assignments.
   since, then the audited correction) or **Keep as is** (`keep_score_as_is`, audited; the same ESPN score never asks again). ESPN going back to
   the saved score withdraws it. Nothing is ever corrected without the tap. The Tuesday note lists waiting decisions (score corrections, Bowl
   changes, NFL schedule reviews).
+- An NFL schedule change the importer may not make by itself (a locked game's new time, a game the schedule puts in another week, changed
+  teams: `schedule_change_reviews`) shows on Game day → Schedule changes, in words (`describeScheduleReview`, `src/lib/schedule-reviews.js`),
+  only while one waits. **Keep as is** (`keep_schedule_as_is`, audited, `resolution = 'kept'`) leaves the game as saved, and
+  `reconcile_full_schedule_atomically` never reopens it for the same provider schedule (a game going final is not a change); a different
+  provider value asks again. Nothing there moves a game: a real change is made with Fix a game (postponed games, moves) or a correction.
+  A review the provider takes back by itself closes as `cleared`.
 - A game still not final more than three days after kickoff (past the score
   provider's window) can be finalized by hand: Game Exceptions → "Enter a
   verified final" calls `record_verified_final`, which requires a verification

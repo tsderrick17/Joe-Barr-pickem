@@ -1921,7 +1921,9 @@ export type Database = {
           id: string
           last_seen_at: string
           provider_snapshot: Json
+          resolution: string | null
           resolved_at: string | null
+          resolved_by: string | null
           review_type: string
           saved_snapshot: Json
         }
@@ -1931,7 +1933,9 @@ export type Database = {
           id?: string
           last_seen_at?: string
           provider_snapshot: Json
+          resolution?: string | null
           resolved_at?: string | null
+          resolved_by?: string | null
           review_type: string
           saved_snapshot: Json
         }
@@ -1941,7 +1945,9 @@ export type Database = {
           id?: string
           last_seen_at?: string
           provider_snapshot?: Json
+          resolution?: string | null
           resolved_at?: string | null
+          resolved_by?: string | null
           review_type?: string
           saved_snapshot?: Json
         }
@@ -1951,6 +1957,13 @@ export type Database = {
             columns: ["game_id"]
             isOneToOne: false
             referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schedule_change_reviews_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "players"
             referencedColumns: ["id"]
           },
         ]
@@ -2599,6 +2612,10 @@ export type Database = {
           new_weeks_assigned: number
           preliminary_spreads_saved: number
         }[]
+      }
+      keep_schedule_as_is: {
+        Args: { reviewer_id: string; target_review_id: string }
+        Returns: undefined
       }
       keep_score_as_is: {
         Args: { reviewer_id: string; target_review_id: string }
