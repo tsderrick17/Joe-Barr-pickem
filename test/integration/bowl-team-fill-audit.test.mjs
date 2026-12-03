@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -24,7 +25,7 @@ test("isolated Bowl Pool: ESPN filling in Team TBD is not a change to review; a 
   await client.query("begin");
   try {
     const token = `team-fill-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const season = await one(client, "insert into public.bowl_pool_seasons (season_year, player_visible_at) values ($1, $2) returning id", [5000 + Math.floor(Math.random() * 4000), at(24 * HOUR)]);
+    const season = await one(client, "insert into public.bowl_pool_seasons (season_year, player_visible_at) values ($1, $2) returning id", [await freshYear(client, 5000, 4000, { table: "bowl_pool_seasons" }), at(24 * HOUR)]);
     const teams = [];
     for (let index = 0; index < 3; index += 1) {
       teams.push((await one(client, "insert into public.bowl_pool_teams (provider_team_id, display_name, short_name, abbreviation) values ($1, $2, $3, $3) returning id", [`${token}-t${index}`, `Fill Team ${index} ${token}`, `F${index}`])).id);

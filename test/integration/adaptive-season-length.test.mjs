@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -11,7 +12,7 @@ async function withPreseason(run) {
   await client.connect();
   await client.query("begin");
   try {
-    const season = (await client.query("insert into public.seasons(year, state) values ($1, 'preseason') returning id", [6000 + Math.floor(Math.random() * 900)])).rows[0];
+    const season = (await client.query("insert into public.seasons(year, state) values ($1, 'preseason') returning id", [await freshYear(client, 6000, 900)])).rows[0];
     const specs = [
       ...Array.from({ length: 18 }, (_, index) => [`Week ${index + 1}`, "regular", 2]),
       ["Wild Card", "playoff", 6], ["Divisional Round", "playoff", 4], ["Conference Championships", "playoff", 2], ["Super Bowl", "playoff", 1],

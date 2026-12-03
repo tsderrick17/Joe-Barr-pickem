@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -26,7 +27,7 @@ test("isolated Bowl Pool: a game ESPN lists as cancelled is cancelled like the C
   try {
     const token = `espn-cancel-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const { id: playerId } = await one(client, "insert into public.players(first_name) values ($1) returning id", [`Bowl ${token}`]);
-    const season = await one(client, "insert into public.bowl_pool_seasons (season_year, player_visible_at) values ($1, $2) returning id", [5000 + Math.floor(Math.random() * 4000), at(-24 * HOUR)]);
+    const season = await one(client, "insert into public.bowl_pool_seasons (season_year, player_visible_at) values ($1, $2) returning id", [await freshYear(client, 5000, 4000, { table: "bowl_pool_seasons" }), at(-24 * HOUR)]);
     const teams = [];
     for (let index = 0; index < 2; index += 1) {
       teams.push((await one(client, `

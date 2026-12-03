@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -25,7 +26,7 @@ test("weekly isolated rehearsal revises picks, grades a slate, and hands off to 
 
   try {
     const token = `weekly-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const seasonYear = 8000 + Math.floor(Math.random() * 1000);
+    const seasonYear = await freshYear(client, 8000, 1000);
     const playerA = await insertOne(client,
       "insert into public.players(first_name) values ($1) returning id",
       [`Weekly A ${token}`],

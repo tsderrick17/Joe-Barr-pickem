@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { imagesLoaded } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
 
@@ -60,7 +61,7 @@ for (const { name, path, ready, auth, profile, commissioner, periods, after } of
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(600);
       await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
-      await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+      await imagesLoaded(page);
       await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))));
       await settleNetwork(page);
       await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });

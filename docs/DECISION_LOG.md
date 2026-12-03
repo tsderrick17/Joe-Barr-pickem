@@ -28,6 +28,15 @@ was only a count on Health with no way to settle it, so one the Commissioner had
 with **Keep as is**: the saved game stands, it is audited, and the importer does not reopen it for the same provider schedule (a game going final
 is not a change; a different provider value asks again). Approve was left out on purpose: moving a game between weeks or changing a locked
 game is already done by Fix a game's audited tools, and the rule that the importer never does it silently stays.
+## 2026-12-03 - Three flaky checks made steady
+
+- Database checks: each integration test picked its season year at random and now and then hit a year an earlier run had left behind
+  (`seasons_year_key`). `freshYear` in `test/integration/test-supabase.mjs` now picks a year the test database does not already have
+  (and its neighbour, where a test makes two seasons); integration files run one at a time, so the year is still free when it is used.
+- Screenshots: waiting for "every image loaded" could hang a whole minute on one stalled image request. `imagesLoaded`
+  (`test/visual/images-loaded.ts`) waits, asks again for any image still loading, and if one never finishes fails naming it.
+- The pop-up closing test reopened the rule book by changing only the #hash and reloading, which could race the closed sheet taking #rules
+  off the address. It now waits for that, leaves the page and loads it fresh.
 
 ## 2026-12-02 - The clubhouse's new-message envelope is real
 

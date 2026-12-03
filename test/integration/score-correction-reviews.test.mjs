@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -32,7 +33,7 @@ test("isolated score corrections: ESPN's different final is a review, confirmed 
   await client.query("begin");
   try {
     const token = `correction-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const season = await one(client, "insert into public.seasons(year, state) values ($1, 'regular_season') returning id", [7000 + Math.floor(Math.random() * 1000)]);
+    const season = await one(client, "insert into public.seasons(year, state) values ($1, 'regular_season') returning id", [await freshYear(client, 7000, 1000)]);
     const period = await one(client, "insert into public.scoring_periods(season_id, display_name, period_type, max_picks, status, display_order) values ($1, 'Correction week', 'regular', 3, 'active', 1) returning id", [season.id]);
     const teams = [];
     for (let index = 0; index < 2; index += 1) {

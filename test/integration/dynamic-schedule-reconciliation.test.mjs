@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -17,7 +18,7 @@ test("isolated schedule reconciliation preserves history and only moves unlocked
     const token = `schedule-sync-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const season = await client.query(
       "insert into public.seasons(year, state) values ($1, 'preseason') returning id",
-      [7000 + Math.floor(Math.random() * 1000)],
+      [await freshYear(client, 7000, 1000)],
     );
     const period = await client.query(`
       insert into public.scoring_periods

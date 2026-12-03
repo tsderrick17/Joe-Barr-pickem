@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig, testToken } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
 import { SCORING_SCENARIOS } from "../helpers/scoring-scenarios.mjs";
 
 const config = isolatedTestConfig();
@@ -12,7 +12,7 @@ const skip = !config && "Set the isolated PICKEM_TEST_SUPABASE_* variables to ru
 test("the database grades every shared scoring scenario exactly as the application rules do", { skip }, async () => {
   const { admin } = createIsolatedClients(config);
   const token = testToken();
-  const year = 4000 + Math.floor(Math.random() * 450);
+  const year = await freshYear(admin, 4000, 450);
   let seasonId;
   const teamIds = [];
   const playerIds = [];
