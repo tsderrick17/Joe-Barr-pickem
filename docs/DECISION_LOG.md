@@ -22,6 +22,14 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Playoff dress rehearsal: every round, every screen, the recap wording
+
+Owner: "dress rehearsal would be wonderful." Every screen, email and push was walked through the four playoff rounds (6, 4, 2 and 1 games), and the full-season drill was run on the isolated database.
+
+- **Pictures kept:** sample data for the Divisional, Conference Championships and Super Bowl rounds (`slate-fixtures.mjs`, `standings-fixtures.mjs`), so the Slate, Standings and clubhouse suites show them from now on; `playoff-rehearsal.visual.spec.ts` checks every round at 360.
+- **Fixed, the classic Slate from the Super Bowl on:** the week list grew to fit its longest name ("Conference Championships — Final") and pushed the All games / Pool action switch off a phone, so the page scrolled sideways. The list now gives way on a phone; the switch stays in full.
+- **Fixed, the playoff recap's wording (email and push):** it said "The completed playoff round is final… Good luck in the next round." It goes out after every game day, so after Wild Card Saturday the round is not final, and after the Super Bowl there is no next round. It now reads "Today's playoff games are final, and the updated Pick'em race is ready to look over." The champion's congratulations and the day's eliminations stay as added lines. A wording the Commissioner saved in Messages still wins over this default.
+- **Checked, no change:** playoff recap and reveal pictures at their real sizes (a day has at most three games; a reveal is one game), the playoff Slate email at 6/4/2/1 games, the clubhouse Big Board, ticket and strip in every round.
 ## 2026-12-03 - The Commissioner's Survivor practice ticket
 
 Owner: "I 100% want dummy survivor tickets each week acting as though i was still alive in the pool. just the ticket is fine. i just need to test it."
