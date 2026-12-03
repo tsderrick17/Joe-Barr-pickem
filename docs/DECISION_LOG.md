@@ -28,6 +28,13 @@ green felt: the Showroom/Lab tabs and the Lab's try-out chips are brass switches
 a brass bezel. The pieces on the shelves and in the try-outs keep the look players see. The Lab's Feel test, a tool rather than a piece, is on
 the desk too (plates for its buttons, a brass-dashed pull box). The other try-outs were made for the page they will live on, so each sits
 on that page's paper in a brass frame, as the Showroom's pieces do. Every Commissioner page is now on the desk.
+## 2026-12-03 - Autopilot: NFL schedule changes get Keep as is
+
+The last open autopilot item (owner, 2026-12-03: "finishing up ... automation"). An NFL schedule change the importer may not make by itself
+was only a count on Health with no way to settle it, so one the Commissioner had already judged stayed red. Game day now lists each in words
+with **Keep as is**: the saved game stands, it is audited, and the importer does not reopen it for the same provider schedule (a game going final
+is not a change; a different provider value asks again). Approve was left out on purpose: moving a game between weeks or changing a locked
+game is already done by Fix a game's audited tools, and the rule that the importer never does it silently stays.
 ## 2026-12-03 - Three flaky checks made steady
 
 - Database checks: each integration test picked its season year at random and now and then hit a year an earlier run had left behind

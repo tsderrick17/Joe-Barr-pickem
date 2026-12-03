@@ -167,6 +167,7 @@ export function commissionerApi(state) {
     "admin/game-exceptions": GAME_EXCEPTIONS(state),
     // A final ESPN changed after grading (autopilot 5): the attention desk shows one waiting, with whose picks it changes.
     "admin/score-corrections": { corrections: state === "attention" ? [{ id: "sc1", gameId: "gx2", matchup: "GB at TB", week: "Week 5", kickoffAt: "2026-10-04T19:25:00Z", saved: "24–20", espn: "24–23", confirmed: true, changes: [{ player: "Connor", pool: "Pick'em", from: "win", to: "loss" }, { player: "Zac", pool: "Pick'em", from: "loss", to: "win" }] }] : [] },
+    "admin/schedule-reviews": { reviews: state === "attention" ? [{ id: "sr1", matchup: "DAL at PHI", week: "Week 5", title: "New time after its line locked", change: "Sun, Oct 4, 1:00 PM ET → Mon, Oct 5, 8:15 PM ET." }] : [] },
     "admin/lock-lines": LAST_LOCK,
     "admin/sync-scores": LAST_SCORES,
   };
