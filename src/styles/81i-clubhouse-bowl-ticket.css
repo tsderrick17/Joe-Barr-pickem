@@ -47,7 +47,7 @@
 .club-bowl-leaf strong { font: 700 1.3rem/1.1 Georgia, serif; letter-spacing: 0; padding-top: 2px; }
 .club-bowl-leaf i { color: rgb(90 80 60); font: 700 .5rem/1 system-ui, sans-serif; font-style: normal; letter-spacing: .14em; padding: 0 0 4px; }
 .club-bowl-dayname { color: rgb(240 232 214); display: grid; font: 700 1rem/1.15 Georgia, serif; gap: 3px; letter-spacing: .04em; }
-.club-bowl-dayname small { margin-left: 0; }
+.club-bowl-day h4 .club-bowl-dayname small { margin-left: 0; }
 .club-bowl-day h4:has(.club-bowl-leaf) { gap: 12px; padding-block: 8px; }
 .club-bowl-ticket .club-bowl-day li.club-bowl-game:last-child { box-shadow: none; }
 .club-bowl-ticket .club-bowl-game { border-left: 3px solid transparent; box-shadow: inset 0 -1px 0 rgba(240, 232, 214, .08); grid-template-columns: 1fr 1fr; padding: 8px 0 10px 8px; }
