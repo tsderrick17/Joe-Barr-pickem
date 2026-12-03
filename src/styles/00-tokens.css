@@ -152,6 +152,8 @@
   --depth-press-light: rgba(255, 255, 255, .85);
   --depth-press-dark: rgba(70, 46, 12, .22);
   --depth-pool: rgba(255, 204, 130, .07);
+  /* the room behind an open clubhouse sheet: by day a soft pool where the sheet rises */
+  --lamp-room: radial-gradient(90% 55% at 50% 100%, rgba(255, 204, 130, .07), transparent 70%), rgba(6, 10, 8, .6);
   --club-paper-2: #f7f1e4;
   --club-line: #e3dac8;
   --club-ink: #1f1b16;
@@ -385,6 +387,8 @@ html[data-theme="night"] {
   --depth-press-light: rgba(255, 255, 255, .07);
   --depth-press-dark: rgba(0, 0, 0, .55);
   --depth-pool: rgba(255, 190, 110, .16);
+  /* Lamp-lit by night (owner, 2026-12-03): darker, corners in shadow, a pool of lamp light high over the sheet */
+  --lamp-room: radial-gradient(70% 40% at 50% 8%, rgba(255, 186, 110, .2), rgba(255, 170, 100, .06) 55%, transparent 80%), radial-gradient(120% 90% at 50% 30%, transparent 40%, rgba(0, 0, 0, .55) 100%), rgba(4, 7, 5, .72);
   --club-paper-2: #182a25;
   --club-line: #2c453d;
   --club-ink: #efe6d2;
