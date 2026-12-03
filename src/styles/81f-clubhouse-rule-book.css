@@ -7,6 +7,7 @@
 .lab-rules header small { color: var(--club-muted); font-size: .8rem; }
 .lab-rules-index { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 14px 0 4px; }
 .lab-rules-index a { align-items: center; background: color-mix(in srgb, var(--club-ink) 4%, transparent); border: 1px solid var(--club-line); border-radius: 8px; color: var(--club-ink); display: flex; font-size: .8rem; font-weight: 700; gap: 8px; min-height: 44px; padding: 0 10px; text-decoration: none; }
+.lab-rules-index a:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* an odd count (5 articles) closes on one full-width row, never a lone half */
 .lab-rules-index b { color: var(--club-gold-dk); font-family: var(--font-serif); min-width: 2.1rem; }
 .lab-rules-part h5 { color: var(--club-gold-dk); font-size: .72rem; font-weight: 800; letter-spacing: .18em; margin: 22px 0 6px; text-align: center; }
 .lab-rules-article { border-top: 1px solid var(--club-line); padding: 12px 0 4px; scroll-margin-top: calc(var(--site-nav-height, 0px) + 72px); }

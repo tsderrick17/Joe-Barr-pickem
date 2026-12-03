@@ -4,7 +4,7 @@ import { POOL_CONSTITUTION } from "@/lib/pool-constitution";
 
 /**
  * The pool's constitution, posted in full: the very text the Commissioner Handbook holds, so the two can never differ. Quick to use:
- * a row of the ten articles at the top jumps straight to one, each article is a short numbered list, and the three parts are headed
+ * a row of the articles at the top jumps straight to one, each article is a short numbered list, and the three parts are headed
  * like the sections of a printed rule book.
  */
 export function Constitution() {

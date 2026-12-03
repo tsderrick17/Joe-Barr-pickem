@@ -21,6 +21,14 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - The constitution, cut to five short articles
+
+The owner rewrote the constitution in their own words: Pick'em is three articles (your picks, the lines, winning), Survivor one, the Bowl
+Pool one (joining, picking, winning and lines folded together). The old Playoffs, When a game moves, Emails and reminders and Commissioner
+articles are gone, along with the "Good to know" part. Nothing the site does changed; every clause still states a rule the site already keeps
+(pushes and ties score nothing, Survivor co-champions on a shared last-week loss or several alive after the regular season, Bowl half points).
+The article index shows its odd last article on one full-width row.
+
 ## 2026-12-02 - A tap picks the nearest Season Snapshot line
 
 Owner (2026-12-02): on the clubhouse snapshot on a phone it took dozens of taps to hit one line. A tap now picks the line passing
