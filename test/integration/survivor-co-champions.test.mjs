@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -30,7 +31,7 @@ async function withSeason(run) {
   await client.query("begin");
   try {
     const token = `cochamp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const season = await one(client, "insert into public.seasons(year, state) values ($1, 'regular_season') returning id, year", [7000 + Math.floor(Math.random() * 900)]);
+    const season = await one(client, "insert into public.seasons(year, state) values ($1, 'regular_season') returning id, year", [await freshYear(client, 7000, 900)]);
     const periods = [];
     for (const order of [1, 2]) {
       periods.push(await one(client, `insert into public.scoring_periods (season_id, display_name, period_type, max_picks, status, display_order)

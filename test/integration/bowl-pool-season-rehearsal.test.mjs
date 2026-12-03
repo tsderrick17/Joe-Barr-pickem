@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -47,7 +48,7 @@ async function startSeason(client) {
     "insert into public.players(first_name, is_commissioner) values ($1, $2) returning id", [`${name} ${token}`, commissioner])).id;
   const [A, B, commissioner] = [await player("Rehearsal A"), await player("Rehearsal B"), await player("Rehearsal Commissioner", true)];
   const season = await one(client, "insert into public.bowl_pool_seasons (season_year, player_visible_at) values ($1, $2) returning id",
-    [5000 + Math.floor(Math.random() * 4000), at(-24 * HOUR)]);
+    [await freshYear(client, 5000, 4000, { table: "bowl_pool_seasons" }), at(-24 * HOUR)]);
   const games = [];
   const sides = [];
   for (const [index, hours] of [2, 30, 54, 78].entries()) {

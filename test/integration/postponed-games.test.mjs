@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig, testToken } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
 
 // Postponed NFL games (owner, 2026-11-29), on the disposable test database only: a postponed game's picks stay pending and open (kept, or
 // swapped off), nobody newly picks it, a reschedule inside its week puts it back, a cancellation voids and undo restores, and a week hands
@@ -11,7 +11,7 @@ const HOUR = 60 * 60 * 1000;
 const at = (ms) => new Date(Date.now() + ms).toISOString();
 
 async function regularWeek(admin, token, kickoffs) {
-  const year = 8000 + Math.floor(Math.random() * 900);
+  const year = await freshYear(admin, 8000, 900);
   const { data: season, error: seasonError } = await admin.from("seasons").insert({ year, state: "regular_season" }).select("id").single();
   assert.equal(seasonError, null, seasonError?.message);
   const { data: period, error: periodError } = await admin.from("scoring_periods")

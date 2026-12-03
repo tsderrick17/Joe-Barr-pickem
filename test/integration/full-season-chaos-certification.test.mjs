@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -54,7 +55,7 @@ test("one-button full-season chaos certification", {
 
   try {
     const token = `chaos-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const seasonYear = 8000 + Math.floor(Math.random() * 900);
+    const seasonYear = await freshYear(client, 8000, 900);
     const calendarAnchor = new Date(Date.now() + 60 * DAY);
     calendarAnchor.setUTCHours(12, 0, 0, 0);
     calendarAnchor.setUTCDate(

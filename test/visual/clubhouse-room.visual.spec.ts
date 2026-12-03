@@ -1,5 +1,6 @@
 // The clubhouse room: the picture, its boards, lights, chalkboard, Notifications, and who is let in.
 import { expect, test } from "@playwright/test";
+import { imagesLoaded } from "./images-loaded";
 
 import { SIZES, type BoardRead, openClubhouse } from "./clubhouse-helpers";
 
@@ -12,7 +13,7 @@ for (const [label, size] of Object.entries(SIZES)) {
       await expect(room).toBeVisible({ timeout: 30_000 });
       await page.evaluate(() => document.fonts.ready);
       await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
-      await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+      await imagesLoaded(page);
       // The room covers the whole screen under the site's bar: as wide as the screen at least, and as tall as what is left.
       const stage = (await page.locator(".lab-room-stage").boundingBox())!;
       expect(stage.width).toBe(size.width);

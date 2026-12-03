@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -18,7 +19,7 @@ test("a Bowl game whose time is not announced can have its kickoff corrected eve
   try {
     const token = `times-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const one = async (sql, values) => (await client.query(sql, values)).rows[0];
-    const season = await one("insert into public.bowl_pool_seasons (season_year, player_visible_at) values ($1, $2) returning id", [5000 + Math.floor(Math.random() * 4000), at(-24 * HOUR)]);
+    const season = await one("insert into public.bowl_pool_seasons (season_year, player_visible_at) values ($1, $2) returning id", [await freshYear(client, 5000, 4000, { table: "bowl_pool_seasons" }), at(-24 * HOUR)]);
     const team = async (name) => (await one("insert into public.bowl_pool_teams (provider_team_id, display_name, short_name) values ($1, $1, 'X') returning id", [`${token}-${name}`])).id;
     const [away, home, other] = [await team("away"), await team("home"), await team("other")];
     const game = (await one(`

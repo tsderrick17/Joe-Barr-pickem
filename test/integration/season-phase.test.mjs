@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, freshYear } from "./test-supabase.mjs";
 import { SEASON_PHASE_SCENARIOS, atYear } from "../helpers/season-phase-scenarios.mjs";
 
 const config = isolatedTestConfig();
@@ -26,7 +26,7 @@ async function clear(admin, years) {
 test("the database season phase and Bowl window match the shared scenarios", { skip }, async () => {
   const { admin } = createIsolatedClients(config);
   // Far enough ahead that this proof cannot collide with a real or another test's season.
-  const year = 6000 + Math.floor(Math.random() * 1000);
+  const year = await freshYear(admin, 6000, 1000, { alsoFree: [1] });
   try {
     for (const scenario of SEASON_PHASE_SCENARIOS) {
       await clear(admin, [year, year + 1]);
@@ -53,7 +53,7 @@ test("the database season phase and Bowl window match the shared scenarios", { s
 
 test("on August 1 the new season opens by itself: the phase flips at midnight Eastern and every active player carries over", { skip }, async () => {
   const { admin } = createIsolatedClients(config);
-  const year = 7000 + Math.floor(Math.random() * 1000);
+  const year = await freshYear(admin, 7000, 1000, { alsoFree: [1] });
   try {
     await createSeason(admin, year, { regular: "complete", superBowl: "complete" });
     const before = await admin.rpc("season_phase", { evaluated_at: `${year + 1}-08-01T03:59:59Z` });
