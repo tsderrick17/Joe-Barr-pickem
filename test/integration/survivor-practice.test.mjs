@@ -36,8 +36,8 @@ test("isolated Survivor practice: Survivor's rules (each team once a season, loc
     };
     const ahead = await game(weekOne, teams[0], teams[1], 48);
     const later = await game(weekOne, teams[2], teams[3], 72);
-    const nextWeek = await game(weekTwo, teams[0], teams[4], 200);
-    const playoffGame = await game(playoff, teams[2], teams[5], 300);
+    const nextWeek = await game(weekTwo, teams[0], teams[4], 96);   // every period here shares one window, so all kickoffs fall inside it
+    const playoffGame = await game(playoff, teams[2], teams[5], 110);
     const save = (periodId, gameId, teamId) => client.query("select public.save_survivor_practice_pick($1, $2, $3, $4)", [commissioner.id, periodId, gameId, teamId]);
     const refused = async (call, message) => {
       await client.query("savepoint refusal");
