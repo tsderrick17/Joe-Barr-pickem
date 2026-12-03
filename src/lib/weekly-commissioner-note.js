@@ -49,6 +49,7 @@ export function weeklyNoteDue({ now, lastSentAt, active }) {
  *   warnings: number | null,
  *   credits: number | null,
  *   next: { name: string, games: number, firstKickoff: string | null } | null,
+ *   limits?: Array<{ service: string, metric: string, percent: number }> | null,
  * }} WeekFacts
  */
 
@@ -106,6 +107,11 @@ export function composeWeeklyNote(facts) {
   else add(facts.credits < 50 ? "look" : "ok", `${facts.credits} odds credits left this month.`);
 
   if (facts.next) add(facts.next.games > 0 ? "ok" : "look", facts.next.games > 0 ? `${facts.next.name}: ${plural(facts.next.games, "game")} loaded${facts.next.firstKickoff ? `, first kickoff ${facts.next.firstKickoff}` : ""}.` : `${facts.next.name} has no games loaded yet.`);
+
+  // Free limits (autopilot 4): every account past 80% named; left out when the note was built without them.
+  if (facts.limits === null) add("unknown", "Free limits could not be read.");
+  else if (facts.limits && !facts.limits.length) add("ok", "Every free limit is under 80%.");
+  else if (facts.limits) for (const account of facts.limits) add("look", `${account.service} ${account.metric.toLowerCase()} at ${account.percent}% of the free limit.`);
 
   const looks = rows.filter((row) => row.mark === "look").length;
   const unknowns = rows.filter((row) => row.mark === "unknown").length;

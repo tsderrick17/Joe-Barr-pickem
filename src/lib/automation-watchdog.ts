@@ -9,8 +9,10 @@ import { checkBowlPoolHealth } from "@/lib/bowl-pool-health";
 import { recordAutomationWorkerHeartbeat } from "@/lib/critical-worker-heartbeat-recorder";
 import { evaluateWatchdogSignals, isConfigurationDriftCheckDue, isWatchdogRepeatNotificationDue, isWeeklyStoragePruneDue } from "@/lib/watchdog-rules";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
-import { notifyCommissioners, type WatchdogSignal } from "@/lib/watchdog-notify";
+import { noteCommissioners, notifyCommissioners, type WatchdogSignal } from "@/lib/watchdog-notify";
 import { weeklyNoteDue } from "@/lib/weekly-commissioner-note.js";
+import { composeLimitWarning, freeLimitsDue, newWarnings } from "@/lib/free-limit-warnings.js";
+import { loadAccountCapacity } from "@/lib/account-capacity";
 import { sendWeeklyCommissionerNote, weeklyNoteActive } from "@/lib/weekly-commissioner-note-send";
 import { checkNflDisruptions } from "@/lib/nfl-disruption-autopilot";
 
@@ -167,7 +169,9 @@ export async function runAutomationWatchdog(now = new Date()) {
     }
     const weeklyNote = await maybeSendWeeklyNote(run.id, now, health.providerAllowance ?? null);
     const nflDisruptions = await maybeCheckNflDisruptions(now);
+    const freeLimits = await maybeWarnFreeLimits(run.id, now, weeklyNote);
     const details = {
+      ...(freeLimits ? { freeLimits } : {}),
       ...(weeklyNote ? { weeklyNote } : {}),
       ...(nflDisruptions ? { nflDisruptions } : {}),
       signals: signals.length,
@@ -211,6 +215,38 @@ async function maybeSendWeeklyNote(runId: string, now: Date, creditsLeft: number
     }
   } catch {
     return null;
+  }
+}
+
+/**
+ * Autopilot 4 (owner, 2026-12-02): the free limits read every six hours, and the Commissioner warned once a month about any account past 80%,
+ * with the figures. The month's warned accounts are kept on the watchdog run (details.freeLimits.warned) and written before the warning goes out,
+ * so a run that stops halfway never sends it twice. A failed read or send is a warning and never stops the watchdog.
+ */
+async function maybeWarnFreeLimits(runId: string, now: Date, weeklyNote: Awaited<ReturnType<typeof maybeSendWeeklyNote>>) {
+  try {
+    const last = await supabaseAdmin.from("sync_runs").select("details").eq("job_type", "watchdog").not("details->freeLimits", "is", null)
+      .order("started_at", { ascending: false }).limit(1).maybeSingle();
+    if (last.error) return null;
+    const previous = (last.data?.details as { freeLimits?: { checkedAt?: string; warned?: string[] } } | null)?.freeLimits;
+    if (!freeLimitsDue(previous?.checkedAt, now)) return null;
+    const accounts = await loadAccountCapacity(now);
+    const { fresh, keys } = newWarnings(accounts, previous?.warned ?? [], now);
+    const record: { checkedAt: string; warned: string[]; sent?: string[] } = { checkedAt: now.toISOString(), warned: keys };
+    if (fresh.length) record.sent = fresh.map((account) => account.id);
+    if (!fresh.length) return record;
+    const { error: markError } = await supabaseAdmin.from("sync_runs").update({ details: { ...(weeklyNote ? { weeklyNote } : {}), freeLimits: record } }).eq("id", runId);
+    if (markError) return null;   // not recorded, so not sent: the next run tries again
+    try {
+      await noteCommissioners({ ...composeLimitWarning(fresh), kind: "limits" });
+    } catch (error) {
+      await noteOperationalWarning("watchdog", "The free-limit warning could not be sent.", { reason: error instanceof Error ? error.message : String(error) });
+      return { ...record, failed: true };
+    }
+    return record;
+  } catch (error) {
+    await noteOperationalWarning("watchdog", "The free limits could not be read.", { reason: error instanceof Error ? error.message : String(error) });
+    return { checkedAt: now.toISOString(), failed: true };
   }
 }
 

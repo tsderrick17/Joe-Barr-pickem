@@ -29,6 +29,14 @@ Owner (2026-12-02, "Continue with the other stuff"): the autopilot inventory's "
 - Why an hour: the Bowl sync runs hourly and locks ESPN's preliminary line at the lock; a game still bare an hour later means ESPN never posted one, and asking sooner would page for a line the sync is about to lock.
 - The Bowl Pool readiness page reads the same check.
 
+## 2026-12-02 - Autopilot 4: free-limit warnings at 80%
+
+Owner (2026-12-02, "Continue with the other stuff"): the next autopilot step from the inventory (D:/Pickem/AUTOPILOT_INVENTORY.md, item 4).
+
+- The watchdog reads the accounts every six hours and warns the Commissioner by email and phone, once an Eastern month per account, about any account at or past 80% of a known free limit, with its figures. No reading or no known limit is never guessed at.
+- The Tuesday note gains a free-limits line (a tick under 80%, a line to look at for each one past it, "?" when unreadable).
+- Why monthly and not once: a limit that stays high (database size) is worth a reminder each month, never one every six hours. Nothing paid is ever turned on (owner: no paid services).
+
 ## 2026-12-02 - Commissioner control desk 9: Pool stats
 
 Owner (2026-12-02, "1 yes 2 no 3 yes"): Pool stats is the last of the three numbers pages on the control desk.

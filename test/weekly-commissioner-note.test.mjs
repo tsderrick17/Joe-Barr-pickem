@@ -72,3 +72,12 @@ test("the week ahead on Tuesday morning is the next week, not the week just play
   assert.equal(weekAhead([played]), null, "the season's last week, all played: nothing to report");
   assert.equal(weekAhead([]), null);
 });
+
+test("free limits in the note: all under 80% is a tick, each one past it is a line to look at, and an unreadable reading is never called fine", () => {
+  assert.ok(composeWeeklyNote({ ...good, limits: [] }).text.includes("✓ Every free limit is under 80%."));
+  const close = composeWeeklyNote({ ...good, limits: [{ service: "Brevo", metric: "Emails today", percent: 85 }] });
+  assert.equal(close.verdict, "1 thing to look at");
+  assert.ok(close.text.includes("! Brevo emails today at 85% of the free limit."));
+  assert.ok(composeWeeklyNote({ ...good, limits: null }).text.includes("? Free limits could not be read."));
+  assert.equal(composeWeeklyNote(good).text.some((line) => line.includes("free limit")), false);   // built without them: left out
+});
