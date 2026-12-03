@@ -115,6 +115,12 @@
 @media (prefers-reduced-motion: reduce) { .slip, .club-ticket-arrow, .club-ticket-tab { transition: none; } }
 .club-room-ticket:hover .slip-stub { background: linear-gradient(180deg, rgb(60 51 40), rgb(34 29 22)); }
 .club-room-ticket:active .slip { transform: translateY(1px); }
+/* Docked, the arrow tab and the ticket are one piece: a press sinks both together (no seam opens under the tab), and a pull moves both
+   (room-ticket.tsx). The dock takes the pull itself, so the page never scrolls or bounces under the finger. */
+.club-ticket-dock { touch-action: none; -webkit-user-select: none; user-select: none; }
+.club-ticket-dock img { -webkit-user-drag: none; }
+.club-ticket-dock .club-room-ticket:active .slip { transform: none; }
+.club-ticket-dock:has(.club-room-ticket:active):not(.is-pulling) { translate: 0 1px; }
 .club-room-ticket:focus-visible { outline: none; }
 .club-room-ticket:focus-visible .slip-body::before { border: 2px solid var(--cw-gold-lt); }
 

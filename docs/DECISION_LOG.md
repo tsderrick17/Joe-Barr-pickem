@@ -22,6 +22,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - The room's ticket and its arrow tab are one piece you can pull
+
+Owner (on an iPhone): "when I pull down on the ticket it separated from the minimize arrow slightly. They act disconnected."
+
+- **Cause:** a press sank the ticket 1px while the tab stayed put, and a pull did nothing, so the two read as separate pieces.
+- **Now:** the dock (tab and ticket) is one piece. A press sinks both together. A pull moves both with the finger: down past 36px and let go tucks the ticket away; up on a tucked ticket opens it. The phone ticks once as the pull passes that point, and anything shorter settles back. The other way gives a little and springs back. A pull never opens your ticket; a tap still does. The dock takes the gesture itself (`touch-action: none`), and its logos cannot be dragged off as pictures.
+- **Test:** `clubhouse-ticket.visual.spec.ts`, "pulling the ticket moves it and its arrow tab as one".
 ## 2026-12-03 - Playoff dress rehearsal: every round, every screen, the recap wording
 
 Owner: "dress rehearsal would be wonderful." Every screen, email and push was walked through the four playoff rounds (6, 4, 2 and 1 games), and the full-season drill was run on the isolated database.
