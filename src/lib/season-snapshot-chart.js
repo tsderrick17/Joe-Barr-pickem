@@ -55,7 +55,7 @@ export function snapshotWeekLines(label) {
 }
 
 /** About how wide a word is in the 10px bold capitals under the chart, in pixels: enough to tell which names fit side by side. */
-export const snapshotTextWidth = (text) => text.length * 6.8;
+const snapshotTextWidth = (text) => text.length * 6.8;
 
 /**
  * The playoff game days that belong to one round, side by side: [{ label, first, last }] with the positions of its first and

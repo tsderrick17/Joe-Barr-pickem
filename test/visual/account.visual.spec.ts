@@ -136,3 +136,17 @@ for (const [device, width] of [["phone", 390], ["desktop", 1280]] as const) for 
     await expect(page).toHaveURL(/\/board$/);
   });
 }
+
+// The safe-sender note (add this address so pool email is not marked as spam) is shown only once email is turned on.
+test("Notifications shows the safe-sender address only while pool emails are on", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await signIn(page, "day");
+  await serve(page, { profile: PROFILE(false) });
+  await page.goto("/profile");
+  const note = page.getByText("Keep PickemJB out of spam");
+  await expect(note).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("pool@example.com")).toBeVisible();
+  await page.getByText("Send pool emails to this address").click();
+  await expect(note).toHaveCount(0);
+  await expect(page.getByText("pool@example.com")).toHaveCount(0);
+});

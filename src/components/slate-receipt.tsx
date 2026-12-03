@@ -6,7 +6,7 @@ import { HapticTap } from "@/components/haptic-tap";
 import { haptic } from "@/lib/haptics-client";
 import SurvivorPokerChip from "@/components/survivor-poker-chip";
 
-export type ReceiptTeam = {
+type ReceiptTeam = {
   gameId: string;
   name: string;
   abbreviation: string;

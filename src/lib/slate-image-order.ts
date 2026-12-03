@@ -1,4 +1,4 @@
-export type SlateImageGame = {
+type SlateImageGame = {
   away: string;
   home: string;
   favorite: "away" | "home" | null;

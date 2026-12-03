@@ -9,7 +9,7 @@ import { ET } from "./game-lines.js";
 const OFF = new Set(["postponed", "cancelled", "no_contest"]);
 
 /** How many bowls must be final before the chalkboard and the Season Snapshot show the Bowl Pool's chart. */
-export const BOWL_CHART_AFTER = 10;
+const BOWL_CHART_AFTER = 10;
 
 /** Whether the Bowl Pool's chart is shown yet: once `BOWL_CHART_AFTER` bowls are final. */
 export const bowlChartReady = (payload) => (payload?.games ?? []).filter((game) => game.status === "final").length >= BOWL_CHART_AFTER;

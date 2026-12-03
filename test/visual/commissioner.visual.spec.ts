@@ -66,8 +66,6 @@ for (const view of PAGES) {
         await signIn(page, theme);
         await serve(page, state);
         await settle(page, view.ready, view.path);
-        // Game day's tool sections and Season's readiness checks load at their own pace, so the page shot leaves them out (Game day's tools have shots of their own).
-        if (view.id === "gameday" || view.id === "season") await page.addStyleTag({ content: ".cw-section { display: none !important; }" });
         await page.waitForTimeout(600);
         await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
         await imagesLoaded(page);
@@ -812,4 +810,24 @@ test("Keep as is on a schedule change asks first, then sends only that review, a
   await expect.poll(() => sent).toEqual({ reviewId: "sr1", action: "keep" });
   await expect(plate.getByRole("status")).toHaveText("The game stays as saved. This schedule change will not ask again.");
   await expect(plate.getByRole("button", { name: "Keep as is" })).toHaveCount(0);
+});
+
+test("Season: a certified turnover reads Certified, and its i says what was kept", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await signIn(page, "day");
+  await serve(page, "healthy");
+  await settle(page, ".cw-page-head", "/admin/season");
+  const about = page.getByRole("button", { name: "About Season turnover" });
+  await expect(about).toBeVisible({ timeout: 30_000 });
+  await about.click();
+  await expect(page.getByText(/Season turnover is certified\. Official games, lines, picks, championships, and message receipts were preserved/)).toBeVisible();
+});
+
+test("Players: a player list that cannot be reached says to check the connection", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await signIn(page, "day");
+  await serve(page, "healthy");
+  await page.route("**/api/admin/players", (route) => route.request().method() === "GET" ? route.abort("internetdisconnected") : route.fallback());
+  await page.goto("/admin/players");
+  await expect(page.getByText("The player list could not be loaded. Check your connection and try again.")).toBeVisible({ timeout: 30_000 });
 });

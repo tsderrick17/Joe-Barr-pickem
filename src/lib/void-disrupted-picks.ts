@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-export type VoidDisruptedPicksResult = {
+type VoidDisruptedPicksResult = {
   ats_voided: number;
   survivor_voided: number;
 };

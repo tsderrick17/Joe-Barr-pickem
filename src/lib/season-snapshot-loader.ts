@@ -4,8 +4,8 @@ import { buildSeasonSnapshot, seasonSnapshotReleased, snapshotReleaseWeek, unset
 import { CLOSED_CHART_MS, activeWeekState, snapshotFreshForMs } from "@/lib/season-snapshot-freshness.js";
 import { readAllPages } from "@/lib/read-all-pages";
 
-export type SeasonSnapshotPayload = ReturnType<typeof buildSeasonSnapshot> & { colorOrder: string[] };
-export type SeasonSnapshotResult =
+type SeasonSnapshotPayload = ReturnType<typeof buildSeasonSnapshot> & { colorOrder: string[] };
+type SeasonSnapshotResult =
   | { ok: true; released: boolean; payload: SeasonSnapshotPayload | null; freshForMs: number }
   | { ok: false; status: 503; error: string };
 

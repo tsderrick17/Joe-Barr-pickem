@@ -5,7 +5,7 @@ import { SCORE_POLLING_RETRY_MINUTES } from "@/lib/score-check-backoff";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { estimateFluidCpu, estimateFunctionsStorageBytes, FLUID_CPU_LIMIT_SECONDS, FUNCTIONS_STORAGE_LIMIT_BYTES } from "@/lib/vercel-usage-estimate.js";
 
-export type ProviderEfficiency = {
+type ProviderEfficiency = {
   windowDays: number;
   providerCalls: number;
   totalCredits: number;

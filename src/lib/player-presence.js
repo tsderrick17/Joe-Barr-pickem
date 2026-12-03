@@ -2,7 +2,7 @@
 import { dateFormat } from "./date-format.js";
 
 /** How many days the Players page counts visits over. */
-export const VISIT_WINDOW_DAYS = 7;
+const VISIT_WINDOW_DAYS = 7;
 
 const DAY = 86_400_000;
 

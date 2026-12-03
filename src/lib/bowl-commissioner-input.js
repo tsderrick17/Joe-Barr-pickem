@@ -2,7 +2,7 @@
 import { easternDateTimeToUtc, easternParts } from "./eastern-time.js";
 
 /** The largest spread the Commissioner can type for a bowl: far past any real line, so a slipped key (35 for 3.5) is caught. */
-export const BOWL_MANUAL_SPREAD_MAX = 30;
+const BOWL_MANUAL_SPREAD_MAX = 30;
 
 /**
  * Why a hand-entered Bowl line cannot be saved, or null when it can. A pool spread always has a half point (3.5, never 3) so a pick can never tie,

@@ -3,7 +3,7 @@
 import { memo, useId, useState, type ChangeEvent } from "react";
 import HowItWorksToggle from "@/components/how-it-works-toggle";
 
-export type SlateWeek = { id: string; display_name: string; status: "upcoming" | "active" | "complete"; period_type: "regular" | "playoff" };
+type SlateWeek = { id: string; display_name: string; status: "upcoming" | "active" | "complete"; period_type: "regular" | "playoff" };
 
 type Props = {
   week: SlateWeek;

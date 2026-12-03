@@ -15,10 +15,10 @@ import { withPick, withoutGame } from "@/lib/slate-view";
  * picks that were sent (not whatever the draft became while it was in flight).
  */
 export type SelectedPick = { gameId: string; teamId: string };
-export type SurvivorStatus = "active" | "eliminated" | "complete";
-export type SelectionFeedback = { gameId: string; teamId: string; type: "sweep"; token: number };
+type SurvivorStatus = "active" | "eliminated" | "complete";
+type SelectionFeedback = { gameId: string; teamId: string; type: "sweep"; token: number };
 
-export type SlateState = {
+type SlateState = {
   // loaded
   weeks: ScoringPeriod[];
   week: ScoringPeriod | null;
@@ -64,7 +64,7 @@ export const initialSlateState: SlateState = {
   isSubmitting: false, warning: "", feedback: null, feedbackToken: 0,
 };
 
-export type SlateAction =
+type SlateAction =
   | { type: "load-started"; loadId: number; week: ScoringPeriod }
   | { type: "bootstrap-loaded"; loadId: number; weeks: ScoringPeriod[]; nextWeekAvailableAt: number | null; week: ScoringPeriod; board: BoardResponse }
   | { type: "board-loaded"; loadId: number; board: BoardResponse }

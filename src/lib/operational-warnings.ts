@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { Json } from "@/lib/database.types";
 
 /** The workers that raise warnings: the lease jobs plus the pool-integrity health checks, which run as their own routes. */
-export type WarningJob = "line_locks" | "scores" | "bowl_scores" | "reminders" | "reminder_schedule" | "season_bootstrap" | "watchdog" | "schedule_refresh" | "pool_integrity";
+type WarningJob = "line_locks" | "scores" | "bowl_scores" | "reminders" | "reminder_schedule" | "season_bootstrap" | "watchdog" | "schedule_refresh" | "pool_integrity";
 
 // A loop that hits the same problem for every game would otherwise save and report it once per game. Within one server
 // instance the same warning is saved at most once in this window; the database keeps the 12-hour rule for Sentry.

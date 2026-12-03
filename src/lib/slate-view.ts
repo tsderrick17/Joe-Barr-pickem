@@ -22,7 +22,7 @@ export type SlateGame = {
   homePickers: string[];
 };
 
-export type SlatePick = { gameId: string; teamId: string };
+type SlatePick = { gameId: string; teamId: string };
 
 export const SEALED_MESSAGE = "That game has kicked off. Its submitted pick is sealed.";
 
@@ -33,7 +33,7 @@ export function easternDate(value: string) {
 }
 
 /** What choosing a team does to the Pick'em selection (the page applies it with the matching update). */
-export type PickChoice =
+type PickChoice =
   | { kind: "sealed"; warning: string }
   | { kind: "remove" }
   | { kind: "swap" }
@@ -54,7 +54,7 @@ export const withoutGame = (picks: SlatePick[], gameId: string) => picks.filter(
 export const withPick = (picks: SlatePick[], gameId: string, teamId: string) => [...withoutGame(picks, gameId), { gameId, teamId }];
 
 /** What choosing a Survivor team does: nothing, a warning, or select it. */
-export type SurvivorChoice = { kind: "ignore" } | { kind: "warn"; warning: string } | { kind: "select" };
+type SurvivorChoice = { kind: "ignore" } | { kind: "warn"; warning: string } | { kind: "select" };
 
 export function decideSurvivorChoice({ games, gameId, teamId, now, current, saved, usedTeamIds }: { games: SlateGame[]; gameId: string; teamId: string; now: number; current: SlatePick | null; saved: SlatePick | null; usedTeamIds: string[] }): SurvivorChoice {
   const game = games.find((item) => item.id === gameId);
@@ -89,7 +89,7 @@ export function filterPoolActionDays<Game extends SlateGame>(days: Array<[string
     .filter(([, dayGames]) => dayGames.length > 0);
 }
 
-export type SelectedTeamLine = { gameId: string; name: string; abbreviation: string; lineValue: string | null; isLineLocked: boolean; canRemove: boolean; isSaved: boolean };
+type SelectedTeamLine = { gameId: string; name: string; abbreviation: string; lineValue: string | null; isLineLocked: boolean; canRemove: boolean; isSaved: boolean };
 
 /** The receipt's list of the player's selections, in game order. */
 export function describeSelectedTeams({ picks, savedPicks, games, now }: { picks: SlatePick[]; savedPicks: SlatePick[]; games: SlateGame[]; now: number }): SelectedTeamLine[] {

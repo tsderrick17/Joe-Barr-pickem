@@ -55,7 +55,7 @@ type LockDecision = {
   recordHistory: boolean;
 };
 
-export type LockLinesResult = {
+type LockLinesResult = {
   checkedAt: string;
   dueGames: number;
   lockedGames: number;

@@ -70,7 +70,7 @@ export type SlateResponse = {
   error?: string;
 };
 
-export type StandingsPick = {
+type StandingsPick = {
   label: string | null;
   abbreviation?: string | null;
   isHidden: boolean;
@@ -80,7 +80,7 @@ export type StandingsPick = {
   kickoffAt?: string | null;
 };
 
-export type StandingsRow = {
+type StandingsRow = {
   id: string;
   firstName: string;
   wins: number;

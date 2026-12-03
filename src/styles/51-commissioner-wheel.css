@@ -130,11 +130,6 @@
 .cw-page-head p { color: var(--club-muted); margin: 2px 0 0; }
 @media (max-width: 520px) { .cw-page-head h1 { font-size: 24px; } }
 .cw-main > * + * { margin-top: 16px; }
-.cw-section { border-top: 1px solid var(--club-line); padding-top: 18px; }
-.cw-section > h2 { font-family: var(--font-serif); font-size: 22px; font-weight: 600; margin: 0; }
-.cw-section-line { color: var(--club-muted); font-size: 14px; margin: 2px 0 12px; }
-.cw-section > * + * { margin-top: 12px; }
-.cw-section > .cw-section-line { margin-top: 2px; }
 
 /* The dial */
 .cw-dial {

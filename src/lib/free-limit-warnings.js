@@ -7,7 +7,7 @@ import { easternParts } from "./eastern-time.js";
  */
 
 /** The share of a free limit that is worth a warning. */
-export const WARN_SHARE = 0.8;
+const WARN_SHARE = 0.8;
 
 /** How often the watchdog reads the accounts (some readings call other services, so not on every five-minute run). */
 export const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
@@ -27,7 +27,7 @@ export function overLimit(accounts) {
 }
 
 /** The Eastern month a warning belongs to: an account is warned about at most once a month. @param {Date} now */
-export function warningMonth(now) {
+function warningMonth(now) {
   const parts = easternParts(now);
   return `${parts.year}-${String(parts.month).padStart(2, "0")}`;
 }
@@ -56,7 +56,7 @@ export function newWarnings(accounts, warnedKeys, now) {
 const amount = (value) => (Number.isInteger(value) ? value.toLocaleString("en-US") : value.toFixed(1));
 
 /** One line for an account over the mark. @param {OverLimit} account */
-export const limitLine = (account) => `${account.service} ${account.metric.toLowerCase()} at ${account.percent}% of the free limit (${amount(account.used)} of ${amount(account.limit)} ${account.unit}, ${account.period}).`;
+const limitLine = (account) => `${account.service} ${account.metric.toLowerCase()} at ${account.percent}% of the free limit (${amount(account.used)} of ${amount(account.limit)} ${account.unit}, ${account.period}).`;
 
 /** The warning itself, for the Commissioner's email and phone. @param {OverLimit[]} accounts */
 export function composeLimitWarning(accounts) {

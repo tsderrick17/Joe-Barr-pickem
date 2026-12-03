@@ -14,7 +14,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 type Review = { id: string; game_id: string; saved_away_score: number; saved_home_score: number; provider_away_score: number; provider_home_score: number; first_seen_at: string; last_seen_at: string; notified_at: string | null };
 
-export type CorrectionDetail = {
+type CorrectionDetail = {
   id: string; gameId: string; matchup: string; week: string; kickoffAt: string;
   saved: string; espn: string; confirmed: boolean;
   changes: Array<{ player: string; pool: string; from: string; to: string }>;

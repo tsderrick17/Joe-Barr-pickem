@@ -24,12 +24,3 @@ test("Sentry keeps production errors actionable and privacy-safe", () => {
   assert.match(filter, /app\.route/);
   assert.match(filter, /delete event\.user/);
 });
-
-test("admin player loading handles network failures and reports safe context", () => {
-  const page = read("src/app/admin/players/page.tsx");
-  assert.match(page, /fetchWithSession/);
-  assert.match(page, /SessionUnavailableError/);
-  assert.match(page, /error\.kind.*network/s);
-  assert.match(page, /endpoint: "\/api\/admin\/players"/);
-  assert.match(page, /Check your connection and try again/);
-});

@@ -36,6 +36,19 @@ Audit items 1 and 2 (owner, 2026-12-03, "let's tackle those first 4"). Three pie
   `supabase/migrations` (never committed), so it applies only its own migrations. Reverting the other branch's history instead would
   re-run its migration, which is not repeatable. When a stand-in was needed the database also holds that branch's schema, so the types
   check is skipped for that run (a notice says so) and runs again on `main`.
+## 2026-12-03 - Leftovers cleared: unused styles, needless exports, and the last tests that read page markup
+
+Audit item 3 (owner, 2026-12-03). Nothing on the site changes.
+
+- 179 style rules for 63 classes no page draws any more (mostly the Commissioner pages from before the control desk, the old
+  Free limits rows, and the Lab's `lab-bowl-due`) are gone, with the comments that described them. `Meter` (an unused chart piece)
+  and a stray screenshot-test line that hid the removed `cw-section` went with them.
+- 115 `export` keywords on names no other file imports were dropped (the names stay, private to their file; `startErrorReplay`
+  stays exported for `instrumentation-client.ts`). A name with no use at all was deleted.
+- The nine tests that matched the text of a page or component now check behaviour: the email reveal image is drawn with and
+  without a player who has no revealed pick and must come out identical; the Season page's turnover certificate, the Players page's
+  connection message, the Notifications safe-sender note (only while email is on) and a Commissioner's placeholder Bowl pick coming
+  back on its game are Playwright checks. Matches that only repeated what the email artwork render and baseline tests measure were dropped.
 
 ## 2026-12-03 - The page-scroll step of screenshot tests no longer waits on the page's clock
 

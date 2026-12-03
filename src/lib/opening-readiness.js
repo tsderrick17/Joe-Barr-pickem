@@ -9,10 +9,10 @@ import { easternParts } from "./eastern-time.js";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The first run: a week before Week 1's first line lock. */
-export const FIRST_RUN_BEFORE_MS = 7 * DAY_MS;
+const FIRST_RUN_BEFORE_MS = 7 * DAY_MS;
 
 /** The follow-up, only when the first run found something to fix: a day before the first lock. */
-export const FOLLOW_UP_BEFORE_MS = DAY_MS;
+const FOLLOW_UP_BEFORE_MS = DAY_MS;
 
 /** How often the watchdog looks for the first lock (August and September only), so the five-minute runs stay cheap. */
 export const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;

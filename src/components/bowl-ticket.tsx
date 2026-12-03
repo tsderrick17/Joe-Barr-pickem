@@ -10,7 +10,7 @@ import type { BowlRowState, BowlSide, BowlTicketGame } from "@/lib/bowl-ticket-v
 import { haptic } from "@/lib/haptics-client";
 import { useStableCallback } from "@/lib/use-stable-callback";
 
-export type BowlTicketData = {
+type BowlTicketData = {
   optedIn: boolean;
   entryOpen: boolean;
   games: BowlTicketGame[];
@@ -27,7 +27,7 @@ export type BowlTicketData = {
 };
 
 export type BowlSheetCell = { kind: "pick"; team: string; result: "W" | "L" | null } | { kind: "hidden" } | { kind: "none"; result: "W" | "L" | null; missed?: boolean };
-export type BowlSheetData = {
+type BowlSheetData = {
   games: Array<{ id: string; name: string; day: string; locked: boolean; matchup: Array<{ team: string; line: string }> }>;
   todayIndex: number;
   rows: Array<{ id: string; name: string; trophies?: string[]; holdsTrophy?: boolean; wins: number; losses: number; place: number; tied: boolean; tiebreaker?: number | null; you: boolean; cells: BowlSheetCell[] }>;
@@ -310,7 +310,7 @@ function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPick }) {
  * The bowl's name pennant: a tapered felt pennant with a gold hoist, lettered with the bowl's short name. Gold while a pick is owed, navy once
  * picked, grey when the bowl kicked off without one.
  */
-export function BowlFlag({ flag, state, small = false }: { flag: string; state: BowlRowState; small?: boolean }) {
+function BowlFlag({ flag, state, small = false }: { flag: string; state: BowlRowState; small?: boolean }) {
   const size = flag.length > 7 ? 11 : flag.length > 4 ? 13 : 16;
   return (
     <span aria-hidden="true" className={`lab-bowl-flag is-${state} ${small ? "is-small" : ""}`}>
@@ -333,7 +333,7 @@ const BARE_LOGOS = new Set([CFP_LOGO, "las-vegas", "la"]);
  * with the real logo, in full colour, on a cream patch of the same taper so every logo reads, dark or light. The logo sits
  * toward the hoist, where the cloth is tallest, and fits inside it. It hangs still; it greys when the bowl kicked off without a pick.
  */
-export function BowlLogoFlag({ logo, cloth, hoist, state }: { logo: string; cloth: string | null; hoist: string | null; state: BowlRowState }) {
+function BowlLogoFlag({ logo, cloth, hoist, state }: { logo: string; cloth: string | null; hoist: string | null; state: BowlRowState }) {
   const medal = `medal-${useId().replace(/:/g, "")}`;
   return (
     <span aria-hidden="true" className={`lab-bowl-flag is-logo is-${state}`} style={{ "--flag-cloth": cloth ?? undefined, "--flag-hoist": hoist ?? undefined } as CSSProperties}>
@@ -394,7 +394,7 @@ const PHASES = [0, 0.25, 0.5, 0.75, 1];
  * moon's phases (new, crescent, half, gibbous, full) in place of fractions (no stars: up close they read as specks); each moon lights as the season passes it, the needle points
  * at the share decided, and the bowls left are read out beneath.
  */
-export function BowlGauge({ played, total, bare = false }: { played: number; total: number; /** no games-left caption (the ticket's heading counts them) */ bare?: boolean }) {
+function BowlGauge({ played, total, bare = false }: { played: number; total: number; /** no games-left caption (the ticket's heading counts them) */ bare?: boolean }) {
   const id = useId().replace(/:/g, "");
   const share = total ? Math.min(1, played / total) : 0;
   const point = (fraction: number, radius: number) => {

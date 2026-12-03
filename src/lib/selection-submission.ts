@@ -1,13 +1,13 @@
 export type Selection = { gameId: string; teamId: string };
-export type BowlSelection = { gameId: string; teamId?: string; side?: "favorite" | "underdog" };
+type BowlSelection = { gameId: string; teamId?: string; side?: "favorite" | "underdog" };
 
-export type PickSubmission = {
+type PickSubmission = {
   scoringPeriodId: string;
   selections: Selection[];
   survivorSelection?: Selection | null;
 };
 
-export type BowlSubmission = {
+type BowlSubmission = {
   optedIn: boolean;
   selections: BowlSelection[];
   championshipTotalGuess: number | null;

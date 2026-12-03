@@ -6,9 +6,9 @@ import { easternDateTimeToUtc, easternParts } from "./eastern-time.js";
  */
 
 /** Tuesday 7:30 AM Eastern: an hour after the weekly recap becomes eligible, so the note can say whether it went out. */
-export const NOTE_WEEKDAY = "Tuesday";
-export const NOTE_HOUR = 7;
-export const NOTE_MINUTE = 30;
+const NOTE_WEEKDAY = "Tuesday";
+const NOTE_HOUR = 7;
+const NOTE_MINUTE = 30;
 
 /** This week's send time (the most recent Tuesday 7:30 AM Eastern at or before `now`). @param {Date} now */
 export function noteSlot(now) {
