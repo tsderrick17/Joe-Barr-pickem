@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The yearly logo refresh starts it on the pull request it opens (one opened by a workflow does not start checks itself).
+  workflow_dispatch:
 
 permissions:
   contents: read

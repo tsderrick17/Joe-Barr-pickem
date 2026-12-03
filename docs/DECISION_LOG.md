@@ -21,6 +21,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Autopilot 6: new logos arrive as a pull request ready to merge
+
+Owner (2026-12-02, "the automatic logos would be great!"): the yearly logo refresh now records the Linux baselines on its branch, opens
+the pull request itself and starts its required checks, instead of an issue. The owner approved turning on the repository setting
+"Allow GitHub Actions to create and approve pull requests" for it (done 2026-12-02). Nothing goes live until the pull request is merged.
+The other open question (a Keep as is tap for NFL schedule reviews) stays as it is: owner undecided, recommendation was to skip it.
+
 ## 2026-12-02 - The chalkboard sheet no longer slides sideways
 
 Owner (2026-12-02, iPhone screenshot): the Season Snapshot chalkboard in the clubhouse could be dragged left and right. The chalk tray

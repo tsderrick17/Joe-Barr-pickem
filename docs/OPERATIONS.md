@@ -611,8 +611,11 @@ The site shows three kinds of team art. Each has one yearly check, listed again 
 
 **Automatic:** `.github/workflows/logo-refresh.yml` (`scripts/refresh-logos.mjs`) fetches the current bowl logos (from each bowl's
 Wikipedia article, on the Friday two days before Selection Sunday) and NFL logos (from ESPN, on July 31). When any changed it
-pushes them to a `logo-refresh-...` branch and opens an issue (GitHub emails the owner). Look the new logos over, open a pull
-request from that branch, record the Linux visual baselines on it, and merge. A new bowl still needs its row in
+pushes them to a `logo-refresh-...` branch, records the Linux visual baselines on it, opens a pull request (GitHub emails the
+owner) and starts its two required checks (`quality.yml` and `isolated-integration.yml` by `workflow_dispatch`, since a pull
+request opened by a workflow starts none itself; this needs the repository setting "Allow GitHub Actions to create and approve
+pull requests", on since 2026-12-02). Look the new logos over and merge. If the pull request cannot be opened, an issue says
+where the branch is. A new bowl still needs its row in
 `src/lib/bowl-logos.js` and its article in `BOWL_ARTICLES` (by hand, below); the job can be run any time from the Actions tab.
 
 - **NFL team logos (every August, after the schedule import).** The 32 logos are `public/team-logos/<ABBR>.png`
