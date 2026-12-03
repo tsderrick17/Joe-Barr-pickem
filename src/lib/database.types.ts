@@ -2989,8 +2989,6 @@ export type Database = {
             }
             Returns: undefined
           }
-      score_work_is_due: { Args: { evaluated_at?: string }; Returns: boolean }
-      season_phase: { Args: { evaluated_at?: string }; Returns: string }
       save_survivor_practice_pick: {
         Args: {
           target_game_id: string
@@ -3000,6 +2998,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      score_work_is_due: { Args: { evaluated_at?: string }; Returns: boolean }
+      season_phase: { Args: { evaluated_at?: string }; Returns: string }
       settle_bowl_pool_missing_picks: {
         Args: { evaluated_at?: string }
         Returns: number
