@@ -126,8 +126,9 @@ function WeekFace({ view, open }: { view: BoardView; open: (() => void) | null }
   );
 }
 
-/** What the ticket bar says: the picks still owed (Pick'em, then Survivor while still in it). */
-function owedCount(view: BoardView) {
+/** The picks still owed (Pick'em, then Survivor while still in it): the ticket bar and the ticket's send button both say it. */
+export function owedCount(view: BoardView) {
+  if (view.playoff?.you.out || view.playoff?.you.forfeited) return 0;
   // A playoff round owes a pick for every game still to kick off that has none.
   if (view.playoff) return view.games.filter((game) => !game.kickedOff && !view.mine.picks.some((team) => team === game.away || team === game.home)).length;
   return Math.max(0, view.maxPicks - view.mine.picks.length) + (view.survivor.playing && !view.mine.survivor ? 1 : 0);

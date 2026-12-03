@@ -16,6 +16,13 @@
 
 /* ---- 11 · The room steps back: darker and soft behind an open sheet, with a warm pool of lamp light where the sheet rises (stronger by night). */
 .clubhouse-page .cw-sheet::backdrop { -webkit-backdrop-filter: blur(3px) saturate(.85); backdrop-filter: blur(3px) saturate(.85); background: radial-gradient(90% 55% at 50% 100%, var(--depth-pool, rgba(255, 204, 130, .07)), transparent 70%), rgba(6, 10, 8, .6); }
+/* Lamp-lit (owner, 2026-12-03, picked A of the mock-ups): one warm lamp hangs over the open sheet. By night the room falls darker
+   and its corners into shadow, a pool of lamp light high over the sheet; on the sheet itself the light lands on its top and fades down,
+   and a soft warm glow sits around it. The glow rides the sheets' one shadow, so nothing new is painted while the sheet scrolls. */
+html[data-theme="night"] .clubhouse-page .cw-sheet::backdrop { background: radial-gradient(70% 40% at 50% 8%, rgba(255, 186, 110, .2), rgba(255, 170, 100, .06) 55%, transparent 80%), radial-gradient(120% 90% at 50% 30%, transparent 40%, rgba(0, 0, 0, .55) 100%), rgba(4, 7, 5, .72); }
+.clubhouse-page .cw-sheet { --depth-drop: 0 1px 1px rgba(0, 0, 0, .45), 2px 4px 8px -2px rgba(0, 0, 0, .4), 4px 18px 34px -12px rgba(0, 0, 0, .65), 0 0 26px rgba(255, 190, 110, .16); }
+.clubhouse-page .cw-sheet :is(.club-tote, .club-bigboard) { position: relative; }
+.clubhouse-page .cw-sheet :is(.club-tote, .club-bigboard)::after { background: radial-gradient(90% 45% at 50% 0%, rgba(255, 200, 130, .24), rgba(255, 190, 120, .07) 55%, transparent 75%); border-radius: inherit; content: ""; inset: 0; mix-blend-mode: screen; pointer-events: none; position: absolute; }
 
 /* ---- 3 · The Big Board as a real board: a frame lit along its top and shaded at its foot (no rivets), and every panel sunk into
    it (dark along its top edge, a glint of light along its foot). No split-flap seam: split flaps are the Bowl Pool's alone. */

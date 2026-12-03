@@ -4,7 +4,7 @@ import { haptic } from "@/lib/haptics-client";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import type { BoardView } from "@/lib/board-view.js";
 import { useStableCallback } from "@/lib/use-stable-callback";
-import { gameOf, inOrder, lineOf, WeekChoice, weekWords, YearChoice, type Ticket, type YearPick } from "@/components/clubhouse/big-board";
+import { gameOf, inOrder, lineOf, owedCount, WeekChoice, weekWords, YearChoice, type Ticket, type YearPick } from "@/components/clubhouse/big-board";
 import { Lamp, LAMP_SAYS, lampFor, Logo, type LampState } from "@/components/clubhouse/lamps";
 import { SaveBar } from "@/components/clubhouse/save-bar";
 import SurvivorPokerChip from "@/components/survivor-poker-chip";
@@ -90,6 +90,9 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
   const changed = (!survivorOnly && ordered.join() !== inOrder(view, view.mine.picks).join()) || (pickingSurvivor && chip !== view.mine.survivor);
   // How many picks differ from the ticket as sent: a swap is one change, as is a Survivor team.
   const sentPicks = inOrder(view, view.mine.picks);
+  // What has been sent, and what is still owed (as the ticket bar counts it).
+  const owed = survivorOnly ? 0 : owedCount(view);
+  const sentCount = (survivorOnly ? 0 : view.mine.picks.length) + (pickingSurvivor && view.mine.survivor ? 1 : 0);
   const changes = (survivorOnly ? 0 : Math.max(ordered.filter((team) => !sentPicks.includes(team)).length, sentPicks.filter((team) => !ordered.includes(team)).length)) + (pickingSurvivor && chip !== view.mine.survivor ? 1 : 0);
 
   async function send(): Promise<boolean> {
@@ -212,7 +215,8 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
         </div>
       ) : null}>
         <button className="club-window-submit" disabled={!changed || sending} onClick={() => void send()} type="button">
-          {sending ? "Sending…" : changed ? (hasSent ? "Submit changes" : "Submit picks") : hasSent ? "Submitted ✓" : "Submit picks"}
+          {/* Sent but not all in (owner, 2026-12-03): the button counts what is still owed rather than saying "Submitted ✓". */}
+          {sending ? "Sending…" : changed ? (hasSent ? "Submit changes" : "Submit picks") : hasSent ? (owed > 0 ? `${sentCount} of ${sentCount + owed} in · ${owed} to pick` : "Submitted ✓") : "Submit picks"}
         </button>
       </SaveBar>
       {/* Below the games and the send button, inside the ticket: Forfeit in the playoffs. */}
