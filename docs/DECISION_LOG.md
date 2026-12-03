@@ -37,6 +37,16 @@ Owner: "dress rehearsal would be wonderful." Every screen, email and push was wa
 - **Fixed, the classic Slate from the Super Bowl on:** the week list grew to fit its longest name ("Conference Championships — Final") and pushed the All games / Pool action switch off a phone, so the page scrolled sideways. The list now gives way on a phone; the switch stays in full.
 - **Fixed, the playoff recap's wording (email and push):** it said "The completed playoff round is final… Good luck in the next round." It goes out after every game day, so after Wild Card Saturday the round is not final, and after the Super Bowl there is no next round. It now reads "Today's playoff games are final, and the updated Pick'em race is ready to look over." The champion's congratulations and the day's eliminations stay as added lines. A wording the Commissioner saved in Messages still wins over this default.
 - **Checked, no change:** playoff recap and reveal pictures at their real sizes (a day has at most three games; a reveal is one game), the playoff Slate email at 6/4/2/1 games, the clubhouse Big Board, ticket and strip in every round.
+## 2026-12-03 - The ticket's switches, no "PICK’EM" title, the Bowl Pool title and its calendar days
+
+Owner (2026-12-03): the ticket's Pick'em/Survivor and All games/Pool action switches should look better, take less room, be clearer and be satisfying to use; no "PICK’EM" label on the Big Board; the gold gradient "BOWL POOL" lettering looks cheap; the Bowl card should tell its calendar days apart better. Built from the recommended mock-ups (switch A, no label, title B, days A).
+
+- The ticket's switches are one row at the right edge of the games: Pick'em | Survivor, one slider whose gold knob slides to the half tapped with a small overshoot and a haptic tick, each half showing its count (0/2, 0/1 or ✓); then Pool action, a small on/off toggle (one tap on, the same tap off, still kept on the player's profile). The row ends where the games end, with or without a scrollbar gutter. On a phone the words are a size smaller and the spade is left off so each half's name and count fit (a test holds it); on a desktop the slider is no wider than 340px. Reduced motion: no slide.
+- The Big Board's sheet has no "PICK’EM" heading; its year and week still sit at the right, exactly where the ticket's do. The room's video board heads with the week alone ("WEEK 5", "WILD CARD", "CONFERENCE").
+- The Bowl Pool title is ivory with a short gold rule under it, no gradient.
+- Each Bowl day is headed by a small tear-off calendar leaf (the month on a red strip, the date large, the weekday under it), the day spelled out beside it with its count of games. Screen readers hear the day and date once.
+- The Bowl ticket's own Picks/Sheet switch is unchanged.
+
 ## 2026-12-03 - The Commissioner's Survivor practice ticket
 
 Owner: "I 100% want dummy survivor tickets each week acting as though i was still alive in the pool. just the ticket is fine. i just need to test it."

@@ -23,6 +23,7 @@
 .club-tote-week option { background: rgb(22 22 19); color: rgb(240 236 226); }
 .club-tote-week:focus-within { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
 .club-tote-when { align-items: center; display: inline-flex; flex: none; gap: 6px; }   /* the year, then the week: two bubbles side by side */
+.club-tote header > .club-tote-when:first-child { margin-left: auto; }   /* no title on the Big Board (owner, 2026-12-03): its year and week still sit at the right, where the ticket's do */
 .club-tote-when .club-tote-week > span { white-space: nowrap; }   /* each bubble on one line, its ▾ beside the words */
 .club-tote-slot { display: flex; min-width: 112px; }   /* a fixed place for the week (or Survivor's Make pick), so the year beside it sits in exactly the same spot on every tab */
 .club-tote-slot > :is(.club-tote-week, .club-survivor-pick, .club-ticket-week) { flex: 1; justify-content: center; text-align: center; }   /* the week bubble (or Make pick) fills that place, right against the year, never a gap between them */
@@ -175,11 +176,36 @@
 .club-ticket-switch button small { font-size: .64rem; font-weight: 600; opacity: .85; }
 /* All games | Pool action: one touching switch, like the chart's All | 6 Wk, in the left half of the row (owner, 2026-11-25). */
 .club-window:not(.club-bowl-ticket) .club-ticket-switch.club-ticket-action { border: 1px solid rgba(201, 164, 95, .6); border-radius: 999px; gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; }   /* two even halves even when the words would push one wider */
-.club-ticket-switches { column-gap: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* each switch as wide as the column of game boxes under it */
-.clubhouse-page .cw-sheet-body > .club-bigboard > .club-ticket-switches { column-gap: calc(1.1rem + 16px); padding-right: 14px; }   /* the games there sit inside a 14px scrollbar gutter; the gap spans the "@" between the teams */
 .club-ticket-switch.club-ticket-action button { min-height: 32px; }
 .club-window:not(.club-bowl-ticket) .club-ticket-switch.club-ticket-action button { border: 0; border-radius: 0; font-size: .66rem; letter-spacing: 0; padding: 2px 2px; white-space: nowrap; }
 .club-window:not(.club-bowl-ticket) .club-ticket-switch.club-ticket-action button + button { box-shadow: inset 1px 0 0 rgba(201, 164, 95, .6); }   /* the divider drawn inside, so the two halves stay the same width whatever the switch's width */
+/* The ticket's one row of switches (owner, 2026-12-03): Pick'em | Survivor, one switch with a gold knob that slides across with a small
+   overshoot as it lands, each half saying how far along it is; then Pool action, a small on/off toggle, at the end of the row. */
+.club-ticket-switches { align-items: center; display: flex; gap: 8px; justify-content: flex-end; margin: 2px 0 4px; }
+.clubhouse-page .cw-sheet-body > .club-bigboard > .club-ticket-switches { padding-right: 14px; }   /* the games under it sit inside a 14px scrollbar gutter: the row ends where they end */
+.club-seg { background: rgba(0, 0, 0, .35); border: 1px solid rgba(201, 164, 95, .45); border-radius: 999px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6); display: grid; flex: 0 1 340px; grid-template-columns: 1fr 1fr; min-width: 0; padding: 3px; position: relative; }   /* no wider than it needs on a desktop */
+.club-seg-knob { background: linear-gradient(180deg, rgb(232 204 140), rgb(196 158 86)); border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 6px rgba(0, 0, 0, .5); inset: 3px auto 3px 3px; position: absolute; transition: translate .38s cubic-bezier(.34, 1.45, .55, 1); width: calc(50% - 3px); }
+.club-seg.is-right .club-seg-knob { translate: 100% 0; }
+.club-seg button { align-items: center; background: none; border: 0; border-radius: 999px; color: rgba(240, 232, 214, .75); cursor: pointer; display: flex; font: 700 .78rem/1 Georgia, serif; gap: 5px; justify-content: center; letter-spacing: .03em; min-height: 34px; min-width: 0; padding: 0 4px; position: relative; transition: color .2s; white-space: nowrap; z-index: 1; }
+.club-seg button[aria-pressed="true"] { color: rgb(20 16 8); }
+.club-seg button:active { scale: .96; }
+.club-seg button em { background: rgba(201, 164, 95, .18); border-radius: 999px; color: rgb(226 196 130); font: 700 .62rem/1 ui-monospace, Menlo, monospace; font-style: normal; padding: 3px 5px; transition: background .2s, color .2s; }
+.club-seg button[aria-pressed="true"] em { background: rgba(0, 0, 0, .18); color: rgb(20 16 8); }
+/* On a phone the row is narrow: the words a size smaller and the spade left off, so each half's name and count fit inside it (a test holds it). */
+@media (max-width: 480px) {
+  .club-seg button { font-size: .72rem; gap: 4px; letter-spacing: 0; }
+  .club-seg button > span[aria-hidden="true"] { display: none; }
+  .club-pool-filter button { gap: 6px; padding: 0 9px 0 7px; }
+  .club-seg button em { padding: 3px 4px; }
+}
+.club-pool-filter button { align-items: center; background: none; border: 1px solid rgba(201, 164, 95, .45); border-radius: 999px; color: rgba(240, 232, 214, .8); cursor: pointer; display: flex; flex: none; font: 600 .68rem/1 system-ui, sans-serif; gap: 7px; min-height: 34px; padding: 0 11px 0 8px; white-space: nowrap; }
+.club-pool-filter button:active { scale: .96; }
+.club-pool-filter i { background: rgba(0, 0, 0, .45); border-radius: 999px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .7); height: 16px; position: relative; transition: background .2s; width: 28px; }
+.club-pool-filter i::after { background: rgb(150 140 120); border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .5); content: ""; height: 12px; left: 2px; position: absolute; top: 2px; transition: translate .3s cubic-bezier(.34, 1.45, .55, 1), background .2s; width: 12px; }
+.club-pool-filter button[aria-pressed="true"] { border-color: rgba(201, 164, 95, .8); color: rgb(240 232 214); }
+.club-pool-filter button[aria-pressed="true"] i { background: rgb(196 158 86); }
+.club-pool-filter button[aria-pressed="true"] i::after { background: #fff; translate: 12px 0; }
+@media (prefers-reduced-motion: reduce) { .club-seg-knob, .club-pool-filter i::after { transition: none; } }
 .club-room-leader { align-items: center; background: linear-gradient(90deg, rgba(201, 164, 95, .32), rgba(201, 164, 95, .08)); border-bottom: 1px solid rgba(240, 180, 41, .45); color: rgb(255 214 120); display: grid; font-size: 21px; gap: 10px; grid-template-columns: 44px 1fr auto; height: 26px; line-height: 1; margin: 3px 8px 0; padding: 0 10px; }
 .club-room-leader i { align-self: center; background: var(--cw-gold); border-radius: 2px; box-sizing: border-box; color: rgb(20 16 10); display: grid; font: 900 10px/1 Arial, sans-serif; font-style: normal; height: 18px; justify-self: stretch; letter-spacing: .1em; padding: 0 3px; place-items: center; }   /* a fixed height, centred in the slab whatever the phone's fonts */
 .club-room-leader span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

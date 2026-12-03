@@ -124,19 +124,20 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
       </header>
       {view.playoff?.you.forfeited || view.playoff?.you.out ? <p className="club-ticket-raceover">{view.playoff.you.forfeited ? "You forfeited · your score stands" : "Out of the race · your score stands"}</p> : null}
 
-      {/* The two switches share one row, each as wide as the game column under it: All games / Pool action over the left one, Pick'em /
-          Survivor (while Survivor is still yours to pick) over the right one. */}
+      {/* One row (owner, 2026-12-03: "take up less room and be more intuitive... super satisfying"): Pick'em | Survivor as one switch whose
+          gold knob slides across, each half saying how far along it is (2/2, ✓), while Survivor is still yours to pick; and Pool action as a
+          small on/off toggle at the end of the row. */}
       {survivorOnly ? null : <div className="club-ticket-switches">
-        <div aria-label="Games shown" className="club-chips club-ticket-switch club-ticket-action" role="group">
-          <button aria-pressed={!actionOnly} onClick={() => { haptic("tick"); chooseAction(false); }} type="button">All games</button>
-          <button aria-pressed={actionOnly} onClick={() => { haptic("tick"); chooseAction(true); }} type="button">Pool action</button>
-        </div>
         {pickingSurvivor ? (
-          <div aria-label="What to pick" className="club-chips club-ticket-switch club-ticket-action" role="group">
-            <button aria-label={`Pick’em: pick ${upTo}${cap} vs. the spread`} aria-pressed={mode === "pickem"} onClick={() => { haptic("tick"); setMode("pickem"); }} title={`Pick ${upTo}${cap} vs. the spread`} type="button">Pick’em</button>
-            <button aria-label={`Survivor: pick 1, ${survivor.left} teams left`} aria-pressed={mode === "survivor"} onClick={() => { haptic("tick"); setMode("survivor"); }} title={`Pick 1 · ${survivor.left} teams left`} type="button">Survivor</button>
+          <div aria-label="What to pick" className={`club-seg${mode === "survivor" ? " is-right" : ""}`} role="group">
+            <i aria-hidden="true" className="club-seg-knob" />
+            <button aria-label={`Pick’em: pick ${upTo}${cap} vs. the spread`} aria-pressed={mode === "pickem"} onClick={() => { haptic("tick"); setMode("pickem"); }} title={`Pick ${upTo}${cap} vs. the spread`} type="button">Pick’em<em aria-hidden="true">{picks.length}/{picks.length > view.maxPicks ? cap : view.maxPicks}</em></button>
+            <button aria-label={`Survivor: pick 1, ${survivor.left} teams left`} aria-pressed={mode === "survivor"} onClick={() => { haptic("tick"); setMode("survivor"); }} title={`Pick 1 · ${survivor.left} teams left`} type="button"><span aria-hidden="true">♠</span>Survivor<em aria-hidden="true">{chip ? "✓" : "0/1"}</em></button>
           </div>
         ) : null}
+        <div aria-label="Games shown" className="club-pool-filter" role="group">
+          <button aria-pressed={actionOnly} onClick={() => { haptic("tick"); chooseAction(!actionOnly); }} title="Only the games with a pool pick in them, once they kick off" type="button"><i aria-hidden="true" />Pool action</button>
+        </div>
       </div>}
       {survivor.out && !view.champion ? <p className="club-window-out">You’re out of Survivor{survivor.outWeek ? ` (lost in week ${survivor.outWeek})` : ""}. The pool goes on: follow it at the Survivor table.</p> : null}
 

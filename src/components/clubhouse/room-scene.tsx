@@ -166,9 +166,9 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
     <div aria-hidden="true" className="club-room-live">
       <Screen box={frame} className={`is-chalk${night ? " is-night" : ""}`} corners={picture.screens?.chalkboard} h={152} w={240}><ChalkSketch /></Screen>
       <Screen box={frame} className="is-board" corners={picture.screens?.board} h={196} w={267}>
-        {/* One family of video board (owner, 2026-11-28): a gold band across the top (the board's name, the week, a dot a page), the
+        {/* One family of video board (owner, 2026-11-28): a gold band across the top (the week, then a dot a page; owner, 2026-12-03: no "PICK’EM"), the
             leader on a gold slab, each page turning over a row at a time. */}
-        <header><b>PICK’EM</b><span>{feed.week.toUpperCase()}<span className="club-room-dots">{Array.from({ length: pages }, (_, at) => <i className={at === page ? "is-on" : undefined} key={at} />)}</span><span className="sr-only">{page + 1}/{pages}</span></span></header>
+        <header><b>{boardTitle(feed.week)}</b><span><span className="club-room-dots">{Array.from({ length: pages }, (_, at) => <i className={at === page ? "is-on" : undefined} key={at} />)}</span><span className="sr-only">{page + 1}/{pages}</span></span></header>
         {leaders.length ? <p className="club-room-leader"><i>{leaders.length === 1 ? "LEAD" : "TIED"}</i><span>{leaders.length === 1 ? leaders[0].name : `${leaders.length}-WAY TIE`}</span><b>{leaders[0].wins}</b></p> : null}
         <div className="club-roll">
           <ol data-page={page + 1} key={page}>
@@ -402,4 +402,9 @@ function RoomStage({ children }: { children: ReactNode }) {
     return () => { watch.disconnect(); window.removeEventListener("resize", measure); };
   }, []);
   return <div className="club-room-stage" ref={stage}>{children}</div>;
+}
+
+/** The room board's title: the week, or the round in one short word or two (Divisional, Conference) so it fits the band. */
+function boardTitle(week: string) {
+  return week.replace(/\s+round$/i, "").replace(/^conference championships?$/i, "Conference").toUpperCase();
 }

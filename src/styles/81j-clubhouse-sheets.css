@@ -14,7 +14,6 @@
   /* The ticket's games stand two across. The Bowl ticket keeps one bowl a row (its days are short), in a narrower sheet. */
   .clubhouse-page .cw-sheet:has(.club-bowl-ticket) { max-width: 720px; }
   .clubhouse-page .cw-sheet:has(.club-wall-table) { max-width: 760px; }   /* the Trophy Room as wide as its trophies, so its scroll bar runs down its own edge */
-  .clubhouse-page .cw-sheet-body > .club-bigboard > .club-ticket-switches { column-gap: 18px; }
   .clubhouse-page .cw-sheet-body > .club-bigboard.club-window > header { padding-inline: 80px; }   /* the ticket's heading as wide as the Big Board's (920 against 760), so the year and week sit exactly where the board has them */   /* two games a row here: each switch as wide as one game */
   .clubhouse-page .club-window-part > ol:not(.club-bowl-standings) { column-gap: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* the Bowl Pool standings stay one list */
   .clubhouse-page .club-window-part > ol:not(.club-bowl-standings) > li { align-content: start; grid-template-columns: 1fr 1fr; }   /* a game beside a taller one (a final) starts level with it, at the top */
@@ -51,10 +50,10 @@
 /* On a touch phone the scrollbar floats over the page: no gutter kept for it, so every sheet sits as far from its right edge as from its left. */
 @media (hover: none) and (pointer: coarse) {
   .clubhouse-page .cw-sheet-body > :is(.club-tote, .club-bigboard, .club-rules) > :is(.club-tote-data, .club-survivor-scroll, .club-window-scroll, .club-rules-body),
-  .clubhouse-page .cw-sheet-body > .club-wall-table,
-  .clubhouse-page .cw-sheet-body > .club-bigboard > .club-ticket-switches { padding-right: 0; scrollbar-width: none; }   /* and with no gutter the
+  .clubhouse-page .cw-sheet-body > .club-wall-table { padding-right: 0; scrollbar-width: none; }   /* and with no gutter the
      bar itself would lie over the right-hand text (owner, 2026-11-28: over a pick's line), so it is hidden; the sheet still scrolls under the finger */
   .clubhouse-page .cw-sheet-body .club-window-scroll .club-savebar.is-pinned { margin-right: 0; }   /* no gutter to reach into: it stops at the edge */
+  .clubhouse-page .cw-sheet-body > .club-bigboard > .club-ticket-switches { padding-right: 0; }   /* nor beside the ticket's switches */
 }
 /* The sheets scroll up and down only: nothing in them (the pinned Save bar reaches 4px past its edges) can slide them sideways (owner, 2026-11-28). Survivor keeps its own sideways scroll for the weeks. */
 .clubhouse-page .cw-sheet-body > :is(.club-tote, .club-bigboard, .club-rules) > :is(.club-tote-data, .club-window-scroll, .club-rules-body) { overflow-x: hidden; }
