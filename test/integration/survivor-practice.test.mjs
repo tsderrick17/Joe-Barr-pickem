@@ -41,7 +41,7 @@ test("isolated Survivor practice: Survivor's rules (each team once a season, loc
     const save = (periodId, gameId, teamId) => client.query("select public.save_survivor_practice_pick($1, $2, $3, $4)", [commissioner.id, periodId, gameId, teamId]);
     const refused = async (call, message) => {
       await client.query("savepoint refusal");
-      await assert.rejects(call, (error) => error.message.includes(message));
+      await assert.rejects(call(), (error) => error.message.includes(message));   // called only once the savepoint is set
       await client.query("rollback to savepoint refusal");
     };
     const practice = async () => (await client.query("select scoring_period_id, team_id from public.survivor_practice_picks where player_id = $1 order by created_at", [commissioner.id])).rows;
@@ -52,21 +52,21 @@ test("isolated Survivor practice: Survivor's rules (each team once a season, loc
     assert.deepEqual(await practice(), [{ scoring_period_id: weekOne, team_id: teams[2] }]);
 
     // A team in no game of the week, or not in the chosen game, is refused.
-    await refused(save(weekOne, ahead, teams[2]), "That team is not in this game.");
-    await refused(save(weekOne, nextWeek, teams[0]), "That game is not in this week.");
+    await refused(() => save(weekOne, ahead, teams[2]), "That team is not in this game.");
+    await refused(() => save(weekOne, nextWeek, teams[0]), "That game is not in this week.");
 
     // Each team once a season: week 1 back on its first team, which week 2 may then not use; a fresh one is taken.
     await save(weekOne, ahead, teams[0]);
-    await refused(save(weekTwo, nextWeek, teams[0]), "You already used that team this season.");
+    await refused(() => save(weekTwo, nextWeek, teams[0]), "You already used that team this season.");
     await save(weekTwo, nextWeek, teams[4]);
 
     // Locked at kickoff: a game under way cannot be chosen, and once this week's team has kicked off it cannot change.
     await client.query("update public.games set kickoff_at = clock_timestamp() - interval '1 minute' where id = $1", [ahead]);
-    await refused(save(weekOne, ahead, teams[1]), "That game has already kicked off.");
-    await refused(save(weekOne, later, teams[3]), "This week's practice team has already kicked off.");
+    await refused(() => save(weekOne, ahead, teams[1]), "That game has already kicked off.");
+    await refused(() => save(weekOne, later, teams[3]), "This week's practice team has already kicked off.");
 
     // Survivor has no playoff weeks, and nor does practice.
-    await refused(save(playoff, playoffGame, teams[2]), "Survivor practice is for regular-season weeks.");
+    await refused(() => save(playoff, playoffGame, teams[2]), "Survivor practice is for regular-season weeks.");
 
     // Kept apart from the pool: no Survivor entry or Survivor pick was made for the practice player.
     assert.equal(Number((await one("select count(*) from public.survivor_picks sp join public.survivor_entries se on se.id = sp.survivor_entry_id where se.player_id = $1", [commissioner.id])).count), 0);
