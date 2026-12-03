@@ -405,6 +405,12 @@ measure database requests or end-to-end route time.
   tells the Commissioner by email and phone, at most once an Eastern month per account, about any account at or past 80% of a known free limit,
   with its figures. An account with no reading or no known limit is never guessed at. The month's warned accounts are kept on the watchdog run
   (`details.freeLimits.warned`), written before the warning goes out. Nothing paid is ever turned on.
+- Week 1 readiness (autopilot 3, `src/lib/opening-readiness.js`): in Eastern August and September the watchdog looks every six hours for Week 1's
+  first line lock (the earliest lock of a playable Week 1 game). From seven days before it, it runs the opening-week checklist
+  (`loadOpeningWeekChecklist` in `src/lib/opening-week-load.ts`, which folds in season readiness and the full live launch preflight, the same read
+  as the Season page) and sends the Commissioner one result by email and phone. If that result was not all ready, it runs once more from a day
+  before the lock. Each run goes out at most once a season, recorded on the watchdog run (`details.openingReadiness`) before it is sent. Read-only.
+  A failed read keeps what was already sent, so nothing goes out twice.
 - The numbers pages (Pool stats, Odds credits, Free limits) share one chart engine (`src/components/commissioner/dash-chart.tsx`, its arithmetic in
   `src/lib/dash-chart.js`): one y-axis, a hairline grid, 2px lines, columns at most 24px wide with a rounded top, a legend for two or more series,
   labels only at line ends and column tops, a crosshair and read-out under the pointer or finger, and a hidden table with the same numbers. Two series

@@ -15,6 +15,9 @@ import { composeLimitWarning, freeLimitsDue, newWarnings } from "@/lib/free-limi
 import { loadAccountCapacity } from "@/lib/account-capacity";
 import { sendWeeklyCommissionerNote, weeklyNoteActive } from "@/lib/weekly-commissioner-note-send";
 import { checkNflDisruptions } from "@/lib/nfl-disruption-autopilot";
+import { composeOpeningReadiness, firstLockAt, openingCheckDue, openingRunDue, openingSeason } from "@/lib/opening-readiness.js";
+import { loadOpeningWeekChecklist } from "@/lib/opening-week-load";
+import type { Json } from "@/lib/database.types";
 
 type Signal = WatchdogSignal;
 type AlertRow = { id: string; signal_key: string; notified_at: string | null; notification_attempted_at: string | null };
@@ -170,7 +173,9 @@ export async function runAutomationWatchdog(now = new Date()) {
     const weeklyNote = await maybeSendWeeklyNote(run.id, now, health.providerAllowance ?? null);
     const nflDisruptions = await maybeCheckNflDisruptions(now);
     const freeLimits = await maybeWarnFreeLimits(run.id, now, weeklyNote);
+    const openingReadiness = await maybeRunOpeningReadiness(run.id, now, { ...(weeklyNote ? { weeklyNote } : {}), ...(freeLimits ? { freeLimits } : {}) });
     const details = {
+      ...(openingReadiness ? { openingReadiness } : {}),
       ...(freeLimits ? { freeLimits } : {}),
       ...(weeklyNote ? { weeklyNote } : {}),
       ...(nflDisruptions ? { nflDisruptions } : {}),
@@ -224,11 +229,12 @@ async function maybeSendWeeklyNote(runId: string, now: Date, creditsLeft: number
  * so a run that stops halfway never sends it twice. A failed read or send is a warning and never stops the watchdog.
  */
 async function maybeWarnFreeLimits(runId: string, now: Date, weeklyNote: Awaited<ReturnType<typeof maybeSendWeeklyNote>>) {
+  let previous: { checkedAt?: string; warned?: string[] } | undefined;
   try {
     const last = await supabaseAdmin.from("sync_runs").select("details").eq("job_type", "watchdog").not("details->freeLimits", "is", null)
       .order("started_at", { ascending: false }).limit(1).maybeSingle();
     if (last.error) return null;
-    const previous = (last.data?.details as { freeLimits?: { checkedAt?: string; warned?: string[] } } | null)?.freeLimits;
+    previous = (last.data?.details as { freeLimits?: { checkedAt?: string; warned?: string[] } } | null)?.freeLimits;
     if (!freeLimitsDue(previous?.checkedAt, now)) return null;
     const accounts = await loadAccountCapacity(now);
     const { fresh, keys } = newWarnings(accounts, previous?.warned ?? [], now);
@@ -246,7 +252,47 @@ async function maybeWarnFreeLimits(runId: string, now: Date, weeklyNote: Awaited
     return record;
   } catch (error) {
     await noteOperationalWarning("watchdog", "The free limits could not be read.", { reason: error instanceof Error ? error.message : String(error) });
-    return { checkedAt: now.toISOString(), failed: true };
+    return { checkedAt: now.toISOString(), warned: previous?.warned ?? [], failed: true };   // the month's warnings are kept, so none is sent twice
+  }
+}
+
+type OpeningRecord = { checkedAt: string; season?: number; sent?: string[]; status?: string; firstLock?: string | null; failed?: boolean };
+
+/**
+ * Autopilot 3 (owner, 2026-12-02): the opening-week checklist (season readiness and the live launch preflight folded in) runs by itself a week
+ * before Week 1's first line lock and sends the Commissioner one result; when that found something to fix, it runs once more a day before the
+ * lock. Looked at every six hours in August and September only. What was sent is kept on the watchdog run (details.openingReadiness) and written
+ * before the note goes out, so a run that stops halfway never sends it twice. A failed read or send is a warning and never stops the watchdog.
+ */
+async function maybeRunOpeningReadiness(runId: string, now: Date, carried: { [key: string]: Json | undefined }) {
+  if (!openingSeason(now)) return null;
+  let previous: OpeningRecord | undefined;
+  try {
+    const last = await supabaseAdmin.from("sync_runs").select("details").eq("job_type", "watchdog").not("details->openingReadiness", "is", null)
+      .order("started_at", { ascending: false }).limit(1).maybeSingle();
+    if (last.error) return null;
+    previous = (last.data?.details as { openingReadiness?: OpeningRecord } | null)?.openingReadiness;
+    if (!openingCheckDue(previous?.checkedAt, now)) return null;
+    const checklist = await loadOpeningWeekChecklist();
+    const firstLock = firstLockAt(checklist.periods, checklist.games);
+    const sameSeason = previous?.season === checklist.season ? previous : undefined;
+    const due = openingRunDue({ firstLock, now, season: checklist.season, previous: sameSeason });
+    const record: OpeningRecord = { checkedAt: now.toISOString(), season: checklist.season, sent: sameSeason?.sent ?? [], status: sameSeason?.status, firstLock: firstLock?.toISOString() ?? null };
+    if (!due || !firstLock) return record;
+    record.sent = [...(record.sent ?? []), due];
+    record.status = checklist.status;
+    const { error: markError } = await supabaseAdmin.from("sync_runs").update({ details: { ...carried, openingReadiness: record } }).eq("id", runId);
+    if (markError) return null;   // not recorded, so not sent: the next run tries again
+    try {
+      await noteCommissioners({ ...composeOpeningReadiness(checklist, firstLock, { followUp: due === "follow-up", automationAvailable: checklist.automationAvailable }), kind: "readiness" });
+    } catch (error) {
+      await noteOperationalWarning("watchdog", "The Week 1 readiness note could not be sent.", { reason: error instanceof Error ? error.message : String(error) });
+      return { ...record, failed: true };
+    }
+    return record;
+  } catch (error) {
+    await noteOperationalWarning("watchdog", "The Week 1 readiness checks could not be run.", { reason: error instanceof Error ? error.message : String(error) });
+    return { ...(previous ?? {}), checkedAt: now.toISOString(), failed: true };   // what was sent is kept, so nothing is sent twice
   }
 }
 

@@ -21,6 +21,16 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Autopilot 3: Week 1 readiness runs by itself
+
+Owner (2026-12-02, "Continue"): the next autopilot step from the inventory (D:/Pickem/AUTOPILOT_INVENTORY.md), "run all three by themselves the
+week before the first lock and send you one result. You act only on a red line."
+
+- A week before Week 1's first line lock the watchdog runs the opening-week checklist (season readiness and launch preflight folded in, the same
+  read as the Season page) and emails and pushes one result. Only when something was not ready does it run once more a day before the lock.
+- Looked at every six hours in August and September only, so the five-minute watchdog stays cheap; the preflight's odds check costs no credits.
+- The free-limit warning now keeps the month's warned accounts when a read fails, so a failure can never cause a second warning that month.
+
 ## 2026-12-02 - Autopilot: a bowl with no line is flagged at its lock, not at kickoff
 
 Owner (2026-12-02, "Continue with the other stuff"): the autopilot inventory's "a bowl with no line near lock" (D:/Pickem/AUTOPILOT_INVENTORY.md).

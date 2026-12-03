@@ -10,7 +10,9 @@ test("public health verifies both player and privileged database access", async 
 });
 
 test("Opening Week checklist consumes the full live launch preflight", async () => {
-  const source = await readFile(new URL("../src/app/api/admin/opening-week-checklist/route.ts", import.meta.url), "utf8");
+  const route = await readFile(new URL("../src/app/api/admin/opening-week-checklist/route.ts", import.meta.url), "utf8");
+  const source = await readFile(new URL("../src/lib/opening-week-load.ts", import.meta.url), "utf8");
+  assert.match(route, /loadOpeningWeekChecklist/);
   assert.match(source, /runLaunchPreflight/);
   assert.doesNotMatch(source, /rpc\("automation_preflight"\)/);
 });
