@@ -44,8 +44,8 @@ type Profile = {
   emailPlayoffPublicRevealEnabled: boolean;
 };
 
-export type NotificationPace = "essentials" | "regular" | "full" | "custom";
-export type FinalLineChoice = "all" | "sunday" | "none";
+type NotificationPace = "essentials" | "regular" | "full" | "custom";
+type FinalLineChoice = "all" | "sunday" | "none";
 
 export const essentials: NotificationChoices = { weekly: false, finalLines: false, sundayFinalLines: false, earlyLock: false, pickDueSundayEarly: true, pickDueSundayAfternoon: true, pickDuePrimetime: true, sundayEarlyReveal: false, sundayLateReveal: false, featuredWindowReveal: false, weeklyRecap: true, playoffDayRecap: false, playoffPublicReveal: false };
 export const regular: NotificationChoices = { weekly: true, finalLines: true, sundayFinalLines: false, earlyLock: true, pickDueSundayEarly: true, pickDueSundayAfternoon: true, pickDuePrimetime: true, sundayEarlyReveal: false, sundayLateReveal: false, featuredWindowReveal: false, weeklyRecap: true, playoffDayRecap: true, playoffPublicReveal: false };
@@ -55,7 +55,7 @@ function matches(left: NotificationChoices, right: NotificationChoices) {
   return (Object.keys(left) as Array<keyof NotificationChoices>).every((key) => left[key] === right[key]);
 }
 
-export function paceFor(preferences: NotificationChoices): NotificationPace {
+function paceFor(preferences: NotificationChoices): NotificationPace {
   if (matches(preferences, essentials)) return "essentials";
   if (matches(preferences, regular)) return "regular";
   if (matches(preferences, full)) return "full";

@@ -45,7 +45,7 @@ export function compareRows(a, b, key, descending) {
 }
 
 /** Whether the table shows "—" in this column for the player (nothing to show yet), so it sorts last. */
-export function isBlank(row, key) {
+function isBlank(row, key) {
   switch (key) {
     case "wins": case "halfW": case "halfL": case "pushes": return !row.ab;
     case "rate": return row.avg == null;

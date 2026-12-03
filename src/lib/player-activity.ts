@@ -10,7 +10,7 @@ const lastDayByPlayer = new Map<string, string>();
 const lastSeenByPlayer = new Map<string, string>();
 
 /** What a request says about where the visit came from. The installed app marks its requests with `X-Pickem-App`. */
-export type ActivityDetails = { userAgent: string | null; viaApp: boolean };
+type ActivityDetails = { userAgent: string | null; viaApp: boolean };
 
 /** The two facts of a request that the Players page shows. */
 export function activityDetails(request: { headers: Headers }): ActivityDetails {

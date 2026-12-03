@@ -2,7 +2,7 @@ import { sendNotification } from "web-push";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { vapidKeys } from "@/lib/web-push-keys";
 
-export type PushPayload = {
+type PushPayload = {
   title: string;
   body: string;
   /** Where tapping the notification opens, a path on this site. */

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /** How far a highlighter stroke may wander: sideways and up/down (em) and a slight turn (deg). */
-export type StrokeJitterAmount = { x: number; y: number; turn: number };
+type StrokeJitterAmount = { x: number; y: number; turn: number };
 export const STROKE_JITTER_DEFAULTS: StrokeJitterAmount = { x: 0.2, y: 0.2, turn: 2 };
 
 /** A fresh wobble for each highlighter stroke, anywhere within the amounts above (either way). Seeded from the team

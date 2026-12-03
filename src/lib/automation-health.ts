@@ -7,7 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { latestProviderCreditSnapshot } from "@/lib/provider-chart-data.js";
 import { decideScoreTier } from "@/lib/score-tier-plan";
 
-export type AutomationRun = {
+type AutomationRun = {
   job_type: "line_locks" | "scores" | "odds";
   status: "started" | "success" | "failed";
   started_at: string;

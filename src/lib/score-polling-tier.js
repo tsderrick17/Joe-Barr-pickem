@@ -19,7 +19,7 @@ export const LOW_BALANCE_USED_CREDITS = 450;
 export const LINE_NEED_CUSHION_CREDITS = 5;
 
 /** A paused game is looked at again this often, to notice the balance recovering (a new month) without waking the worker every tick. */
-export const PAUSED_RECHECK_MINUTES = 60;
+const PAUSED_RECHECK_MINUTES = 60;
 
 /** Normal first, then the lighter tiers in order. "paused" is not a schedule: it is what happens when no tier is affordable. */
 export const SCORE_TIERS = Object.freeze(["normal", "lean", "minimal"]);

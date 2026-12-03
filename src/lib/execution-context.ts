@@ -23,7 +23,7 @@ export class ExecutionCancelledError extends Error {
   }
 }
 
-export type ExecutionContext = {
+type ExecutionContext = {
   signal: AbortSignal;
   /** Epoch milliseconds after which the run must not start more work. */
   deadlineAt: number;

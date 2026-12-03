@@ -22,6 +22,20 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Leftovers cleared: unused styles, needless exports, and the last tests that read page markup
+
+Audit item 3 (owner, 2026-12-03). Nothing on the site changes.
+
+- 179 style rules for 63 classes no page draws any more (mostly the Commissioner pages from before the control desk, the old
+  Free limits rows, and the Lab's `lab-bowl-due`) are gone, with the comments that described them. `Meter` (an unused chart piece)
+  and a stray screenshot-test line that hid the removed `cw-section` went with them.
+- 115 `export` keywords on names no other file imports were dropped (the names stay, private to their file; `startErrorReplay`
+  stays exported for `instrumentation-client.ts`). A name with no use at all was deleted.
+- The nine tests that matched the text of a page or component now check behaviour: the email reveal image is drawn with and
+  without a player who has no revealed pick and must come out identical; the Season page's turnover certificate, the Players page's
+  connection message, the Notifications safe-sender note (only while email is on) and a Commissioner's placeholder Bowl pick coming
+  back on its game are Playwright checks. Matches that only repeated what the email artwork render and baseline tests measure were dropped.
+
 ## 2026-12-03 - The page-scroll step of screenshot tests no longer waits on the page's clock
 
 The Slate and Standings screenshots scroll the page once so lazy images start loading. The pauses ran inside the page, on the clock the test

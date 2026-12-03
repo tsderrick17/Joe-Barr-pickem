@@ -1,4 +1,4 @@
-export type AtsResultMark = string | null | undefined;
+type AtsResultMark = string | null | undefined;
 
 /**
  * The single visual receipt for a settled against-the-spread result.

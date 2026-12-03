@@ -7,7 +7,7 @@
  */
 
 /** A banner that moves exactly as every banner once did: the reference for the tests and the shape of a feel. */
-export const PLAIN_FEEL = { pace: 1, reach: 1, phase: 0, swingPhase: 0, gustDelay: 0, gusts: false };
+const PLAIN_FEEL = { pace: 1, reach: 1, phase: 0, swingPhase: 0, gustDelay: 0, gusts: false };
 
 const GOLDEN = 0.6180339887;
 const wrap = (x) => ((x % 1) + 1) % 1;

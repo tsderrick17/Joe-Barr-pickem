@@ -7,7 +7,7 @@ import { LAB_SLATE, LAB_STANDINGS, labAtsResult, labLineFor } from "./lab-sample
 export const LAB_VIEWER = "Walt";
 
 /** The six Wild Card games, for a playoff week's six picks: favourite first, the line on the favourite, the final. */
-export const LAB_WILDCARD = [
+const LAB_WILDCARD = [
   { id: "w1", away: "LAC", home: "HOU", favourite: "HOU", line: -2.5, kickoff: "Sat 4:30 PM", final: { LAC: 12, HOU: 32 } },
   { id: "w2", away: "PIT", home: "BAL", favourite: "BAL", line: -9.5, kickoff: "Sat 8:00 PM", final: { PIT: 14, BAL: 28 } },
   { id: "w3", away: "DEN", home: "BUF", favourite: "BUF", line: -8.5, kickoff: "Sun 1:00 PM", final: { DEN: 7, BUF: 31 } },
@@ -39,7 +39,7 @@ const WILDCARD_PICKS = {
   Bev: ["HOU", "PIT", "DEN", "PHI", "WAS", "MIN"], Gus: ["LAC", "PIT", "DEN", "GB", "TB", "MIN"],
 };
 /** Week 10's Survivor picks, for the players still in after week 9: each a team they have not used, on this week's board. */
-export const LAB_WEEK10_SURVIVOR = { Walt: "DEN", Rosie: "WAS", Dottie: "PIT", Earl: "IND", June: "IND" };
+const LAB_WEEK10_SURVIVOR = { Walt: "DEN", Rosie: "WAS", Dottie: "PIT", Earl: "IND", June: "IND" };
 
 /** Players out of the playoff race by the Wild Card round in the sample. */
 export const LAB_WILDCARD_OUT = ["Bev", "Gus"];
@@ -51,7 +51,7 @@ const WILDCARD_STANDINGS = [
 ];
 
 /** Whether a game has kicked off at a moment: none before, the first two on game day, all once graded. */
-export function labKickedOff(games, gameId, moment) {
+function labKickedOff(games, gameId, moment) {
   if (moment === "graded") return true;
   if (moment === "gameday") return games.findIndex((game) => game.id === gameId) < 2;
   return false;

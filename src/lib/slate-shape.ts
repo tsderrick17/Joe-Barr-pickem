@@ -10,7 +10,7 @@ export type TeamRow = { id: string; full_name: string; abbreviation: string };
 
 export type PreliminaryLineRow = { game_id: string; favorite_team_id: string | null; spread: number | string; captured_at: string };
 
-export type LockedLineRow = { game_id: string; favorite_team_id: string | null; locked_spread: number | string; source: string; locked_at: string };
+type LockedLineRow = { game_id: string; favorite_team_id: string | null; locked_spread: number | string; source: string; locked_at: string };
 
 export type GameRow = {
   id: string;
@@ -27,8 +27,8 @@ export type GameRow = {
   home_score: number | null;
 };
 
-export type SurvivorPickRow = { game_id: string; selected_team_id: string };
-export type PublicPickRow = { player_id: string; game_id: string; selected_team_id: string };
+type SurvivorPickRow = { game_id: string; selected_team_id: string };
+type PublicPickRow = { player_id: string; game_id: string; selected_team_id: string };
 
 export type SlateSurvivor = {
   available: boolean;

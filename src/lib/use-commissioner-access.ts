@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 
-export type CommissionerAccess = "checking" | "allowed" | "denied";
+type CommissionerAccess = "checking" | "allowed" | "denied";
 
 /**
  * Whether the signed-in account is the Commissioner, for pages that are the Commissioner's tools (the rehearsal, the Workshop's Lab):

@@ -8,8 +8,8 @@ import { scorePollingMode, type ScorePollingMode } from "@/lib/score-check-backo
  * Pure functions of what the worker already read (no database, no clock of their own), so each can be
  * exercised with a plain scenario. The worker reads context, asks these, then acts.
  */
-export type PlannedGame = { id: string; scoring_period_id: string; kickoff_at: string; status: GameStatus };
-export type PlannedBackoff = { game_id: string; attempts: number; next_check_at: string };
+type PlannedGame = { id: string; scoring_period_id: string; kickoff_at: string; status: GameStatus };
+type PlannedBackoff = { game_id: string; attempts: number; next_check_at: string };
 
 /** Games that have kicked off and are not final, and have waited long enough to be worth asking about. */
 export function selectDueGames<T extends PlannedGame>(unfinishedGames: T[], now: Date): T[] {

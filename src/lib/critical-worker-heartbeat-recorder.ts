@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { AutomationJob } from "@/lib/automation-execution-lease";
 
-export type AutomationHeartbeatStatus = "started" | "success" | "failed" | "skipped";
+type AutomationHeartbeatStatus = "started" | "success" | "failed" | "skipped";
 
 export async function recordAutomationWorkerHeartbeat(
   job: AutomationJob,

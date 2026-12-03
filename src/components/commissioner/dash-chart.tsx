@@ -7,9 +7,9 @@ import {
 
 export type Tone = "s1" | "s2";
 /** `axis2` puts a series on the chart's second (right-hand) axis. */
-export type DashSeries = { key: string; label: string; tone: Tone; values: Array<number | null>; dash?: boolean; area?: boolean; axis2?: boolean };
+type DashSeries = { key: string; label: string; tone: Tone; values: Array<number | null>; dash?: boolean; area?: boolean; axis2?: boolean };
 type Reference = { y: number; label?: string };
-export type SecondAxis = { yMin: number; yMax: number; yTicks: number[]; format: (value: number) => string };
+type SecondAxis = { yMin: number; yMax: number; yTicks: number[]; format: (value: number) => string };
 
 const plain = (value: number) => (Math.abs(value) >= 100 ? Math.round(value).toLocaleString("en-US") : String(Number(value.toFixed(2))));
 
@@ -215,15 +215,6 @@ export function Tile({ label, value, sub, children, trend }: { label: string; va
 /** An arrow before a change. Green when the change is good, whichever way it points. */
 export function Change({ up, good, children }: { up: boolean; good: boolean; children: ReactNode }) {
   return <><i aria-hidden="true" className={`dash-arrow ${up ? "is-up" : "is-down"} ${good ? "is-good" : "is-bad"}`} />{children}</>;
-}
-
-/** How full something is: a thin bar, and a tick where it is heading by month end. */
-export function Meter({ share, pace, tone = "s1", label }: { share: number; pace?: number | null; tone?: Tone | "warn" | "bad"; label: string }) {
-  const clamp = (value: number) => Math.max(0, Math.min(100, value * 100));
-  return <div aria-label={label} className={`dash-meter is-${tone}`} role="img">
-    <u style={{ width: `${clamp(share)}%` }} />
-    {pace !== null && pace !== undefined ? <s style={{ left: `${clamp(pace)}%` }} /> : null}
-  </div>;
 }
 
 /** A small two- or three-way switch for a chart's view. */

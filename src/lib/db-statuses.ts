@@ -7,11 +7,10 @@
 export const GAME_STATUSES = ["scheduled", "live", "final", "postponed", "cancelled", "no_contest"] as const;
 export type GameStatus = (typeof GAME_STATUSES)[number];
 
-export const PERIOD_STATUSES = ["upcoming", "active", "complete"] as const;
+const PERIOD_STATUSES = ["upcoming", "active", "complete"] as const;
 export type PeriodStatus = (typeof PERIOD_STATUSES)[number];
 
 const PERIOD_TYPES = ["regular", "playoff"] as const;
-export type PeriodType = (typeof PERIOD_TYPES)[number];
 
 /** Narrows a database value. A value the constraint does not allow is a bug, so it fails loudly. */
 function narrow<T extends string>(allowed: readonly T[], what: string) {

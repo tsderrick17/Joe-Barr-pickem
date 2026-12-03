@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-export type AnnualSeasonTurnoverResult = {
+type AnnualSeasonTurnoverResult = {
   status: "blocked" | "completed";
   targetYear: number;
   completedAt?: string;

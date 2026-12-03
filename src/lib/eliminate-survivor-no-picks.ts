@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-export type SurvivorNoPickResult = { entries_eliminated: number };
+type SurvivorNoPickResult = { entries_eliminated: number };
 
 export async function eliminateSurvivorNoPicks(
   evaluatedAt = new Date().toISOString(),

@@ -1,7 +1,7 @@
 import { generateVAPIDKeys } from "web-push";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-export type VapidKeys = { publicKey: string; privateKey: string };
+type VapidKeys = { publicKey: string; privateKey: string };
 
 let kept: VapidKeys | null = null;
 

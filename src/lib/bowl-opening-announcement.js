@@ -7,7 +7,7 @@ export const BOWL_INVITATION_CATEGORIES = /** @type {const} */ (["bowl_pool_open
 
 /** The email's subject. The phone notification's title (and the email's heading) is the shorter "The Bowl Pool is open". */
 export const BOWL_OPENING_EMAIL_SUBJECT = "The Bowl Pool is open: claim your seat";
-export const BOWL_OPENING_TITLE = "The Bowl Pool is open";
+const BOWL_OPENING_TITLE = "The Bowl Pool is open";
 
 /**
  * When the one-time "the Bowl Pool is open" email and phone notification go out: 9:00 AM Eastern on the day players first see the Bowl Pool
@@ -74,7 +74,7 @@ export function bowlOpeningMessage({ seasonYear, firstGame, finalGameKickoffAt =
 
 /** The last call's email subject, and its phone title (and the email's heading), "Last call for the Bowl Pool". */
 export const BOWL_LAST_CALL_EMAIL_SUBJECT = "Last call: claim your Bowl Pool seat";
-export const BOWL_LAST_CALL_TITLE = "Last call for the Bowl Pool";
+const BOWL_LAST_CALL_TITLE = "Last call for the Bowl Pool";
 
 /**
  * When the one-time "last call" email and phone notification go out: 24 hours before the first Bowl kickoff, to the players who have not joined

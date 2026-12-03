@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isSettledGameStatus } from "@/lib/game-status-policy.js";
 
-export type WeeklyRecapPeriod = {
+type WeeklyRecapPeriod = {
   id: string;
   season_id: string;
   display_name: string;

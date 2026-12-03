@@ -122,9 +122,9 @@ const TICKER_MS = 7_000;
 const SPREADS_H = 131;
 
 /** One player's line on the Big Board. */
-export type RoomStanding = { name: string; wins: number; place: number | null; tied: boolean; move?: number };
+type RoomStanding = { name: string; wins: number; place: number | null; tied: boolean; move?: number };
 /** One game on the spreads board: its kickoff as shown, the two teams (abbreviations) and each one's line. */
-export type RoomGame = { id: string; kickoff: string; at?: number; away: string; home: string; awayLine: string; homeLine: string; final?: { away: { score: number; covered: boolean }; home: { score: number; covered: boolean } }; bowl?: string; picked?: "away" | "home" | null };
+type RoomGame = { id: string; kickoff: string; at?: number; away: string; home: string; awayLine: string; homeLine: string; final?: { away: { score: number; covered: boolean }; home: { score: number; covered: boolean } }; bowl?: string; picked?: "away" | "home" | null };
 /**
  * Everything the room shows by itself: the standings for the Big Board, the week's games for the spreads board, your own picks (lit
  * there), the line of news on a label, whether a pick is owed, a new chat message, and whether it is bowl season (from Dec 7: the Bowl Pool takes the poker table once Survivor is done, and the chalkboard turns between the two pools). The Lab

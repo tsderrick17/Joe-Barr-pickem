@@ -17,7 +17,7 @@ import type { StandingsResponse } from "@/lib/api-contracts";
 
 /** The columns to show: every week up to the latest anyone has picked, plus the next one while Survivor is still being played (once it is
  * decided, or nobody is left in, there is no next week to show), and never fewer than `minimum` while the season has that many. */
-export function survivorWeekCount(rows: StandingsResponse["survivorRows"], decided = false, minimum = 1) {
+function survivorWeekCount(rows: StandingsResponse["survivorRows"], decided = false, minimum = 1) {
   const total = Math.max(0, ...rows.map((row) => row.picks.length));
   const last = Math.max(-1, ...rows.flatMap((row) => row.picks.map((pick, index) => (pick ? index : -1))));
   const over = decided || (rows.length > 0 && rows.every((row) => row.status !== "active"));

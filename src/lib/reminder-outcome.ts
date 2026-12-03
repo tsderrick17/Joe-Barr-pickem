@@ -17,7 +17,7 @@ export type ReminderUpdate = {
   suppression_reason?: string | null;
 };
 
-export type DeliveryOutcome = { suppressed?: boolean; suppressionReason?: string | null; retryableFailed: number; failed: number };
+type DeliveryOutcome = { suppressed?: boolean; suppressionReason?: string | null; retryableFailed: number; failed: number };
 
 const retryAt = (from: Date) => new Date(from.getTime() + RETRY_DELAY_MS).toISOString();
 
