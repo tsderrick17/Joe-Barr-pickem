@@ -37,3 +37,10 @@
 .lab-clubhouse { display: grid; gap: 16px; }
 .club-room-stack { display: grid; gap: 14px; }
 .lab-room-controls { display: grid; gap: 8px; }
+
+/* ---- Survivor practice: the Commissioner's own Survivor ticket, and the practice season under it ---- */
+.lab-practice { display: grid; gap: 12px; }
+.lab-practice > .workshop-lab-intro { text-align: center; }
+.lab-practice-season { display: grid; gap: 4px; justify-self: center; list-style: none; margin: 0; padding: 0; }
+.lab-practice-season li { align-items: center; display: grid; font: 700 13px/1.4 Arial, sans-serif; gap: 10px; grid-template-columns: 6.5em 5em auto; }
+.lab-practice-season b { align-items: center; display: inline-flex; gap: 6px; }
