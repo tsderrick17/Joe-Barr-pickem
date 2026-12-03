@@ -18,41 +18,27 @@ const PROFILE = (all: boolean, isCommissioner = false) => ({
   firstName: "Tyler", isCommissioner, showPoolChat: false,
 });
 
-const PERIODS = [
-  ["w4", "Week 4", 4, "regular", "2026-09-27T17:00:00Z"],
-  ["w3", "Week 3", 3, "regular", "2026-09-20T17:00:00Z"],
-  ["w2", "Week 2", 2, "regular", "2026-09-13T17:00:00Z"],
-  ["w1", "Week 1", 1, "regular", "2026-09-06T17:00:00Z"],
-].map(([id, display_name, display_order, period_type, starts_at]) => ({ id, display_name, display_order, period_type, starts_at }));
-
-async function serve(page: Page, { profile, periods }: { profile?: ReturnType<typeof PROFILE>; periods?: typeof PERIODS } = {}) {
+async function serve(page: Page, { profile }: { profile?: ReturnType<typeof PROFILE> } = {}) {
   await page.route("**/api/**", (route) => route.fulfill({ status: 204, body: "" }));
   await page.route("**/api/profile**", (route) => route.fulfill({ json: profile ?? PROFILE(false) }));
   await page.route("**/api/pool-chat**", (route) => route.fulfill({ json: { messages: [] } }));
-  // The archive reads two tables straight from the database client.
-  await page.route("https://placeholder.invalid/rest/v1/seasons**", (route) => route.fulfill({ json: { id: "season-2026" } }));
-  await page.route("https://placeholder.invalid/rest/v1/scoring_periods**", (route) => route.fulfill({ json: periods ?? [] }));
   await page.route("https://placeholder.invalid/auth/**", (route) => route.abort());
   await page.clock.install({ time: new Date(NOW) });
 }
 
-type Case = { name: string; path: string; ready: string; auth: boolean; profile?: boolean; commissioner?: boolean; periods?: typeof PERIODS; after?: (page: Page) => Promise<void> };
+type Case = { name: string; path: string; ready: string; auth: boolean; profile?: boolean; after?: (page: Page) => Promise<void> };
 const CASES: Case[] = [
   { name: "login", path: "/login", ready: "h1", auth: false },
   { name: "profile-default", path: "/profile", ready: "form", auth: true, profile: false },
   { name: "profile-custom", path: "/profile", ready: "form", auth: true, profile: true, after: async (page) => { await page.locator("main section button[aria-expanded='false']").first().click(); await page.waitForTimeout(400); } },
-  { name: "archive", path: "/archive", ready: "h1", auth: true, periods: PERIODS },
-  { name: "archive-empty", path: "/archive", ready: "h1", auth: true, periods: [] },
-  { name: "preview", path: "/preview", ready: "h1, h2", auth: true, commissioner: true },
-  { name: "preview-player", path: "/preview", ready: "h1", auth: true },
 ];
 
-for (const { name, path, ready, auth, profile, commissioner, periods, after } of CASES) {
-  for (const { theme, label, width } of shots({ night: name === "login" || name === "profile-custom" || name === "archive" })) {
+for (const { name, path, ready, auth, profile, after } of CASES) {
+  for (const { theme, label, width } of shots({ night: name === "login" || name === "profile-custom" })) {
     test(`Account ${name} ${theme} at ${label}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       if (auth) await signIn(page, theme); else await signedOut(page, theme);
-      await serve(page, { profile: profile === undefined && !commissioner ? undefined : PROFILE(profile ?? false, commissioner), periods });
+      await serve(page, { profile: profile === undefined ? undefined : PROFILE(profile) });
       await page.goto(path);
       await expect(page.locator(ready).first()).toBeVisible({ timeout: 30_000 });
       await page.evaluate(() => document.fonts.ready);
@@ -150,3 +136,13 @@ test("Notifications shows the safe-sender address only while pool emails are on"
   await expect(note).toHaveCount(0);
   await expect(page.getByText("pool@example.com")).toHaveCount(0);
 });
+
+// Past weeks (/archive) and the rehearsal (/preview) were removed on 2026-12-03: an old bookmark lands on Standings.
+for (const path of ["/archive", "/preview"]) {
+  test(`${path} goes to Standings`, async ({ page }) => {
+    await signIn(page, "day");
+    await serve(page, {});
+    await page.goto(path);
+    await expect(page).toHaveURL((url) => url.pathname === "/");
+  });
+}

@@ -549,7 +549,7 @@ across daylight-saving changes.
    24 hours after the prior week settled. If the next kickoff is less than 24
    hours away, the handoff may occur immediately when the prior week settles.
 7. Default handoff never hides history. Every completed period remains
-   available in the archive/week selector.
+   available in the week selector.
 
 Period completion is fail-closed for missing lines, pending grades, or other
 unresolved competitive records. Verified cancelled and no-contest games settle
