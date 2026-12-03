@@ -13,6 +13,18 @@ test("the logo refresh runs on the Friday before Selection Sunday (bowls) and Ju
   assert.doesNotMatch(workflow, /git push origin main|gh pr merge/);
 });
 
+test("new logos arrive as a pull request ready for Merge: baselines recorded on the branch, and its required checks started (autopilot 6)", () => {
+  const quality = readFileSync(new URL("../.github/workflows/quality.yml", import.meta.url), "utf8");
+  assert.match(workflow, /pull-requests: write/);
+  assert.match(workflow, /npm run test:visual -- -u/);
+  assert.match(workflow, /gh pr create --base main --head "\$BRANCH"/);
+  // A pull request opened by a workflow starts no checks itself: both required ones are started by name.
+  assert.match(workflow, /gh workflow run quality\.yml --ref "\$BRANCH"/);
+  assert.match(workflow, /gh workflow run isolated-integration\.yml --ref "\$BRANCH"/);
+  assert.match(quality, /^  workflow_dispatch:/m);
+  assert.match(workflow, /gh issue create --title "New \$\{KIND\} logos are ready to review"/, "an issue only if the pull request cannot be opened");
+});
+
 test("every saved bowl logo (except LA's poster and the playoff's two) has a Wikipedia article to refresh from", async () => {
   const { BOWL_ARTICLES } = await import("../scripts/bowl-logo-articles.mjs");
   for (const file of readdirSync(new URL("../assets/bowl-logos/", import.meta.url))) {

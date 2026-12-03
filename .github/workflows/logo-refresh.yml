@@ -1,7 +1,8 @@
 name: Logo refresh
 
-# Fetches the current logos and, when any changed, pushes them to a branch and opens an issue (GitHub emails the owner) so the
-# Commissioner can look and merge. Nothing goes live on its own.
+# Fetches the current logos and, when any changed, pushes them to a branch, records the Linux visual baselines on it, opens a pull
+# request (GitHub emails the owner) and starts its required checks, so it is ready for "Merge" (autopilot 6, owner 2026-12-02). Nothing
+# goes live on its own: the pull request waits for the Commissioner. If the pull request cannot be opened, an issue says where the branch is.
 #   Bowl logos: the Friday two days before Selection Sunday. Selection Sunday is the day after the first Saturday of December, so
 #   it falls Dec 2-8 and its Friday Nov 30 - Dec 6; the job wakes on each of those days and runs only on the Friday.
 #   NFL logos: July 31.
@@ -28,6 +29,8 @@ on:
 permissions:
   contents: write
   issues: write
+  pull-requests: write
+  actions: write
 
 concurrency:
   group: logo-refresh
@@ -63,6 +66,9 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      branch: ${{ steps.push.outputs.branch }}
+      kind: ${{ steps.pick.outputs.kind }}
     steps:
       - name: Decide which logos
         id: pick
@@ -89,11 +95,10 @@ jobs:
           LOGO_SUMMARY: ${{ runner.temp }}/logo-summary.md
         run: node scripts/refresh-logos.mjs ${{ steps.pick.outputs.kind }}
       - if: steps.pick.outputs.kind != '' && steps.refresh.outputs.changed != '0'
-        name: Push the new logos and open an issue
+        name: Push the new logos to a branch
+        id: push
         env:
-          GH_TOKEN: ${{ github.token }}
           KIND: ${{ steps.pick.outputs.kind }}
-          SUMMARY: ${{ runner.temp }}/logo-summary.md
         run: |
           set -euo pipefail
           branch="logo-refresh-${KIND}-$(date -u +%Y-%m-%d)"
@@ -103,16 +108,97 @@ jobs:
           git add assets/bowl-logos public/bowl-logos public/team-logos src/lib/team-logo-scale.js
           git commit -m "New ${KIND} logos from the yearly logo refresh"
           git push origin "$branch"
-          {
-            cat "$SUMMARY"
-            echo
-            echo "The new logos are on branch \`$branch\`: https://github.com/${GITHUB_REPOSITORY}/compare/main...$branch"
-            echo "Look them over, then open a pull request from that branch (record the Linux visual baselines on it) and merge it to put them live."
-          } > issue.md
-          gh issue create --title "New ${KIND} logos are ready to review" --body-file issue.md
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+      - if: steps.push.outputs.branch != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: logo-summary
+          path: ${{ runner.temp }}/logo-summary.md
+          retention-days: 7
       - if: steps.pick.outputs.kind != '' && steps.refresh.outputs.changed == '0' && steps.refresh.outputs.missed != '0'
         name: Report logos that could not be checked
         env:
           GH_TOKEN: ${{ github.token }}
           KIND: ${{ steps.pick.outputs.kind }}
         run: gh issue create --title "Some ${KIND} logos could not be checked" --body-file "${{ runner.temp }}/logo-summary.md"
+
+  # The new logos' Linux pictures, recorded on the logo branch the same way "Record Linux visual baselines" does, and committed there.
+  baselines:
+    needs: refresh
+    if: needs.refresh.outputs.branch != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    outputs:
+      recorded: ${{ steps.commit.outputs.recorded }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.refresh.outputs.branch }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Record the pictures the new logos change
+        id: record
+        continue-on-error: true
+        run: npm run test:visual -- -u
+      - name: Commit them to the logo branch
+        id: commit
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test/visual
+          if git diff --cached --quiet; then echo "recorded=none" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "Linux baselines for the new logos"
+          git push origin HEAD:${{ needs.refresh.outputs.branch }}
+          echo "recorded=${{ steps.record.outcome }}" >> "$GITHUB_OUTPUT"
+
+  # The pull request, ready for "Merge", and its required checks (a pull request opened by this workflow does not start them itself).
+  open-pr:
+    needs: [refresh, baselines]
+    if: ${{ !cancelled() && needs.refresh.outputs.branch != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: logo-summary
+          path: ${{ runner.temp }}/summary
+      - name: Open the pull request and start its checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.refresh.outputs.branch }}
+          KIND: ${{ needs.refresh.outputs.kind }}
+          RECORDED: ${{ needs.baselines.outputs.recorded }}
+        run: |
+          set -euo pipefail
+          {
+            cat "${{ runner.temp }}/summary/logo-summary.md"
+            echo
+            case "$RECORDED" in
+              success) echo "The Linux visual baselines for the new logos are recorded on this branch." ;;
+              none) echo "No screenshot changed with the new logos." ;;
+              *) echo "**The visual baselines could not all be recorded; the checks below will show which pictures differ.**" ;;
+            esac
+            echo
+            echo "Opened by the yearly logo refresh. Nothing goes live until this pull request is merged."
+          } > pr.md
+          if url=$(gh pr create --base main --head "$BRANCH" --title "New ${KIND} logos from the yearly logo refresh" --body-file pr.md); then
+            echo "Opened $url"
+            gh workflow run quality.yml --ref "$BRANCH"
+            gh workflow run isolated-integration.yml --ref "$BRANCH"
+          else
+            {
+              cat pr.md
+              echo
+              echo "The pull request could not be opened. The new logos are on branch \`$BRANCH\`: https://github.com/${GITHUB_REPOSITORY}/compare/main...$BRANCH"
+            } > issue.md
+            gh issue create --title "New ${KIND} logos are ready to review" --body-file issue.md
+          fi
