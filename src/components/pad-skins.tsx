@@ -1,4 +1,5 @@
 import { Acorn, Bat, Bauble, BEADS, Bough, ChristmasDefs, CLOUDS, DEW, FAR_RIDGE, FAR_WOODS, fixed, FURROWS, GARLAND_DARK, GARLAND_LIGHT, GARLAND_LINE, GEESE, GRAPES, GROVE, HalloweenDefs, Heirloom, HORN_OUTLINE, HORN_RIBS, HORN_SHADE, HORN_STRANDS, HORN_TILT, JackOLantern, LatticePie, Leaf, MID_FIELD, NEAR_EDGE, NEAR_GROUND, Snowflake, SWAGS, ThanksgivingDefs, Turkey, useIds, WEB_PATH, WEB_SIZE, Wheat, WREATH_DARK, WREATH_LIGHT } from "./pad-skin-art";
+
 /**
  * The Pick'em Pad's holiday skins (the week is chosen by src/lib/pad-skin.js): artwork across the top of the paper,
  * a scene under the last row, and the mark that stands in for a pick still hidden until kickoff. The rows, picks,
