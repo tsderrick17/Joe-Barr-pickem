@@ -81,3 +81,14 @@ test("free limits in the note: all under 80% is a tick, each one past it is a li
   assert.ok(composeWeeklyNote({ ...good, limits: null }).text.includes("? Free limits could not be read."));
   assert.equal(composeWeeklyNote(good).text.some((line) => line.includes("free limit")), false);   // built without them: left out
 });
+
+test("decisions waiting in the note: each kind named with where to settle it, a tick when none, never called fine when unreadable", () => {
+  assert.ok(composeWeeklyNote({ ...good, decisions: { corrections: 0, bowlChanges: 0, scheduleReviews: 0 } }).text.includes("✓ Nothing is waiting for your decision."));
+  const waiting = composeWeeklyNote({ ...good, decisions: { corrections: 1, bowlChanges: 2, scheduleReviews: 1 } });
+  assert.ok(waiting.text.includes("! 1 score correction from ESPN waiting: Apply or Keep as is on Game day."));
+  assert.ok(waiting.text.includes("! 2 Bowl changes waiting under Bowl Pool → Fix a bowl."));
+  assert.ok(waiting.text.includes("! 1 NFL schedule change held for your review."));
+  assert.equal(waiting.verdict, "3 things to look at");
+  assert.ok(composeWeeklyNote({ ...good, decisions: null }).text.includes("? Decisions waiting for you could not be read."));
+  assert.ok(!composeWeeklyNote(good).text.some((line) => /decision/i.test(line)), "left out when the note was built without them");
+});

@@ -172,14 +172,18 @@ last resort.
 
 ## Provider score disagrees with the saved final
 
-1. Run **Final Score Reconciliation**. It is read-only.
-2. Verify the official correction independently.
-3. There is no screen for this (owner decision 2026-11-01: a wrong final is rare
-   enough to handle by hand). Ask the developer to run the audited database
-   function `correct_final_game_score_atomically` once for the game. It
-   preserves void rows, regrades affected picks atomically, and records league
-   impact.
+When ESPN changes a final the pool already graded, you get a **[Pick'em score correction]** email and push, and
+**Game day → Score corrections** shows the game with old vs new and every pick it would change.
+
+1. Check the final yourself (NFL.com or the ESPN box score).
+2. Tap **Apply** to change it: every pick on the game is regraded through the audited correction and players get
+   a scoring-correction note in the chat. Or tap **Keep as is**: the saved score stands and the same ESPN score
+   never asks again. Nothing changes until you tap.
+3. If the saved score changed since the card appeared, Apply is refused: refresh and check again.
 4. Confirm standings, receipts, and week state before allowing handoff.
+
+A disagreement found another way (for example **Final Score Reconciliation**, which is read-only) that ESPN does
+not show goes to the developer, who runs `correct_final_game_score_atomically` once for the game.
 
 Never overwrite the original audit event or type an estimated score.
 

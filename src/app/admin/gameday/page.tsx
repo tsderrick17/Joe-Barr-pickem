@@ -8,6 +8,7 @@ import { Plate } from "@/components/commissioner/desk-kit";
 
 const FinalScoreReconciliation = dynamic(() => import("@/components/final-score-reconciliation"));
 const GameExceptions = dynamic(() => import("@/components/game-exceptions"));
+const ScoreCorrections = dynamic(() => import("@/components/score-corrections"));
 const AutomationPreflight = dynamic(() => import("@/components/automation-preflight"));
 const LineLockChecker = dynamic(() => import("@/components/line-lock-checker"));
 const ScoreSyncChecker = dynamic(() => import("@/components/score-sync-checker"));
@@ -21,6 +22,7 @@ export default function GameDayPage() {
   return <div className="cd-page">
     <CommissionerOperationsMap onOpenWorkspace={() => router.push("/admin/season")} />
     <GradingDashboard view="today" />
+    <ScoreCorrections />
     <GameExceptions />
     <Plate info="For when a scheduled lock or score check needs checking. Each uses the same rules and safeguards as the automation." label="Checks and manual runs" title="Checks and manual runs">
       <ul className="cd-list">

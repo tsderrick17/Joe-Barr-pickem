@@ -21,6 +21,18 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - Autopilot 5: score corrections as a one-tap decision
+
+Owner (2026-12-02, "do autopilot things"): inventory item 5, "spot a changed final from the provider and put a one-tap apply correction in
+front of you with old vs new score and who it changes. Never [applied on its own]." Replaces the 2026-11-01 decision that a wrong final has
+no screen.
+
+- The watchdog's 30-minute ESPN look also compares the last four days' finals with ESPN's (free; no odds credits). A different final must be
+  seen twice, 10+ minutes apart, before the Commissioner is told (email and push, once), with every pick it would flip.
+- Game day → Score corrections: Apply (the existing audited correction, refused if the saved score moved since) or Keep as is (audited; the
+  same ESPN score never asks again). ESPN going back withdraws it. D5 still holds: ESPN never writes a final; it only proposes one.
+- The Tuesday note lists decisions waiting: score corrections, Bowl changes, NFL schedule reviews.
+
 ## 2026-12-02 - Autopilot 3: Week 1 readiness runs by itself
 
 Owner (2026-12-02, "Continue"): the next autopilot step from the inventory (D:/Pickem/AUTOPILOT_INVENTORY.md), "run all three by themselves the

@@ -1984,6 +1984,66 @@ export type Database = {
           },
         ]
       }
+      score_correction_reviews: {
+        Row: {
+          first_seen_at: string
+          game_id: string
+          id: string
+          last_seen_at: string
+          notified_at: string | null
+          provider_away_score: number
+          provider_home_score: number
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          saved_away_score: number
+          saved_home_score: number
+        }
+        Insert: {
+          first_seen_at?: string
+          game_id: string
+          id?: string
+          last_seen_at?: string
+          notified_at?: string | null
+          provider_away_score: number
+          provider_home_score: number
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          saved_away_score: number
+          saved_home_score: number
+        }
+        Update: {
+          first_seen_at?: string
+          game_id?: string
+          id?: string
+          last_seen_at?: string
+          notified_at?: string | null
+          provider_away_score?: number
+          provider_home_score?: number
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          saved_away_score?: number
+          saved_home_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "score_correction_reviews_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "score_correction_reviews_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       scoring_periods: {
         Row: {
           created_at: string
@@ -2361,6 +2421,13 @@ export type Database = {
           blocked_reason: string
         }[]
       }
+      apply_score_correction_review: {
+        Args: { reviewer_id: string; target_review_id: string }
+        Returns: {
+          ats_results_changed: number
+          survivor_results_changed: number
+        }[]
+      }
       assert_scoring_period_accepts_picks: {
         Args: { evaluated_at?: string; target_scoring_period_id: string }
         Returns: undefined
@@ -2530,6 +2597,10 @@ export type Database = {
           preliminary_spreads_saved: number
         }[]
       }
+      keep_score_as_is: {
+        Args: { reviewer_id: string; target_review_id: string }
+        Returns: undefined
+      }
       line_lock_work_is_due: { Args: never; Returns: boolean }
       lock_official_lines_atomically: {
         Args: { decisions: Json; locked_at?: string }
@@ -2553,6 +2624,19 @@ export type Database = {
       normalize_bowl_pool_spread: {
         Args: { raw_spread: number }
         Returns: number
+      }
+      note_score_correction_seen: {
+        Args: {
+          provider_away: number
+          provider_home: number
+          seen_at?: string
+          target_game_id: string
+        }
+        Returns: {
+          confirmed: boolean
+          needs_notice: boolean
+          review_id: string
+        }[]
       }
       perform_annual_season_turnover: {
         Args: { evaluated_at?: string }
