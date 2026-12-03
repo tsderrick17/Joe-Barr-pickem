@@ -22,6 +22,14 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Past weeks (/archive) and the rehearsal (/preview) are removed; the classic pages stay after Aug 1
+
+Audit items 7 and 8 (owner, 2026-12-03). The classic Standings, Slate and Bowl pages stay after the clubhouse opens to every player on
+Aug 1 2027, as the fallback behind the light switch. Past weeks (`/archive`, a list of finished weeks that opened each on the Slate) and
+the Commissioner's rehearsal (`/preview`, one made-up week walked through, from before the first real season) are deleted: nothing
+linked to either, Standings and the Slate's week picker do the first, and the Workshop Lab does the second. Both addresses now go to
+Standings (`next.config.ts` redirects). Their nine screenshots and the rehearsal walk-through test went with them.
+
 ## 2026-12-03 - The Season Snapshot and the pad skins split into smaller files
 
 Audit item 6 (owner, 2026-12-03, "smart and efficient"). Pure moves, nothing on the site changes (the screenshots pass unchanged):

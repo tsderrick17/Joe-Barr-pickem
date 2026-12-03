@@ -86,7 +86,7 @@ and use the [SOP index](SOP_INDEX.md); for guarded recovery steps, use the
    slate is loaded. The default view normally changes Wednesday at 3:00 AM
    Eastern and at least 24 hours after settlement, unless the next kickoff is
    less than 24 hours away.
-4. Confirm the completed week remains available in the archive/week selector;
+4. Confirm the completed week remains available in the week selector;
    changing the default never hides historical weeks.
 
 The live operations map shows this as a separate **Week handoff** gate during

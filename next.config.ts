@@ -51,6 +51,13 @@ const nextConfig: NextConfig = {
   // The screenshot suite serves images as they are: the on-demand resizer builds each
   // logo the first time it is asked for and can stall pages under load. Never set in production.
   ...(process.env.NEXT_IMAGE_UNOPTIMIZED === "1" ? { images: { unoptimized: true } } : {}),
+  // Past weeks (/archive) and the rehearsal (/preview) were removed on 2026-12-03; an old bookmark lands on Standings.
+  async redirects() {
+    return [
+      { source: "/archive", destination: "/", permanent: false },
+      { source: "/preview", destination: "/", permanent: false },
+    ];
+  },
   async headers() {
     // The pictures that rarely change (trophy turntable frames, the loading football, team logos) are kept by the phone for a day and then
     // refreshed in the background, instead of being re-checked one by one on every page view. A re-rendered trophy shows within a day.
