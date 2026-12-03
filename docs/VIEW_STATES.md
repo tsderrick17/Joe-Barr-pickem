@@ -207,11 +207,12 @@ pixel for pixel with `test/email-artwork-baselines/<platform>/`.
 1. Locally, first record baselines from `main` (`npm run test:visual -- -u`, ignored by git),
    apply the change, rerun without `-u`, and look at the diff images in `test-results/`.
    Email artwork (its Windows PNGs stay committed): `EMAIL_BASELINE_UPDATE=1 npm test -- --test-name-pattern="email artwork baseline"`.
-2. Record Linux: `gh workflow run visual-baselines.yml --ref <branch>`, wait for
-   it, `gh run download <id> -n linux-baselines`, and commit the `*-linux.png`
-   files and `test/email-artwork-baselines/linux/`.
+2. Record Linux: `gh workflow run visual-baselines.yml --ref <branch>`. It records the `*-linux.png` files and
+   `test/email-artwork-baselines/linux/`, commits them to the branch itself and starts the branch's checks again; pull
+   (`git pull`) before the next local commit. With `-f commit=false` it only uploads the `linux-baselines` artifact, to
+   download (`gh run download <id> -n linux-baselines`) and commit by hand. It never commits to `main`.
 3. After removing or renaming screenshot tests, run it with `-f prune=true`: it records every picture afresh and leaves out any no test
-   uses; replace each `test/visual/*-snapshots` folder with the artifact's so no stale picture is kept.
+   uses, and the commit removes every picture the run did not record.
 4. Never re-record to make an unexpected diff go away.
 
 ## Pull down to refresh (the app on a home screen) — `pull-to-refresh.visual.spec.ts`

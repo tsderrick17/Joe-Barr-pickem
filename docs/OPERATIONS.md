@@ -510,7 +510,11 @@ and build configuration changes, and the isolated database run (Isolated integra
 `database-lifecycle`) runs when `supabase/`, `src/`, `scripts/`, the integration, browser and helper tests, or the
 package and workflow configuration changes. A pull request that only touches documentation, unit tests or screenshots
 skips the database run, which GitHub counts as passing for the required check. If the file list cannot be read, both run.
-Pushes to `main`, the weekly run and manual runs always run everything. Dependabot patch updates of npm packages
+Pushes to `main`, the weekly run and manual runs always run everything. Two workflows commit to a pull request's branch
+for it (never to `main`), then start its checks again: the visual-baselines run (its Linux screenshots) and the isolated run's
+`commit-types` job (a stale `src/lib/database.types.ts`); pull before committing locally afterwards. The isolated database is
+shared between open branches; a run stands in for another branch's migration with an empty file in its own checkout and then
+skips the types check, which runs again on `main`. Dependabot patch updates of npm packages
 (every dependency in the pull request a patch) are set to auto-merge by `.github/workflows/dependabot-auto-merge.yml`
 once the required checks pass; minor and major versions and GitHub Actions are never merged automatically. This needs
 Settings, General, "Allow auto-merge" switched on; until it is, the workflow says so and the pull request waits for the

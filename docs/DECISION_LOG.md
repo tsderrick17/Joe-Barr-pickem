@@ -22,6 +22,20 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Pull requests get their Linux screenshots and database types committed for them; the shared test database no longer blocks other branches
+
+Audit items 1 and 2 (owner, 2026-12-03, "let's tackle those first 4"). Three pieces, all in GitHub Actions:
+
+- `visual-baselines.yml` now commits what it records to the branch it ran on (`commit` input, on by default; never on `main`) and dispatches
+  Quality and Isolated integration again, since a push by the workflow's own token starts no checks. Recording keeps read-only access;
+  only the separate commit job, which runs none of the branch's code, can write.
+- When a pull request's `src/lib/database.types.ts` does not match its migrations, the isolated run keeps the regenerated file and a
+  separate `commit-types` job (same-repository pull requests only) commits it to the branch and dispatches the checks again.
+- The isolated database is shared, so an open branch's new migration stayed recorded there and every other branch's `supabase db push`
+  failed ("Remote migration versions not found"). Each run now puts an empty stand-in file for every such version in its own copy of
+  `supabase/migrations` (never committed), so it applies only its own migrations. Reverting the other branch's history instead would
+  re-run its migration, which is not repeatable. When a stand-in was needed the database also holds that branch's schema, so the types
+  check is skipped for that run (a notice says so) and runs again on `main`.
 ## 2026-12-03 - Leftovers cleared: unused styles, needless exports, and the last tests that read page markup
 
 Audit item 3 (owner, 2026-12-03). Nothing on the site changes.
