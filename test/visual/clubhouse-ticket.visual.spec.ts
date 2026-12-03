@@ -314,7 +314,7 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
   });
 }
 
-test("on a small phone the year and the longest week still fit beside PICK'EM, on the Big Board and the ticket, nothing touching or spilling", async ({ page }) => {
+test("on a small phone the year and the longest week still fit, on the Big Board and the ticket, nothing touching or spilling", async ({ page }) => {
   await openClubhouse(page, { size: { width: 360, height: 780 }, at: "/clubhouse#standings", homeExtra: { seasonYear: 2026, seasons: [2026, 2025], week: "Week 18", weekStatus: "upcoming" } });
   const fits = async (dialog: string) => {
     const sheet = page.getByRole("dialog", { name: dialog });
@@ -350,7 +350,7 @@ test("Survivor on the ticket is the green felt with every team as its poker chip
   await expect(page).toHaveScreenshot("clubhouse-ticket-survivor-felt-phone-390.png", { maxDiffPixels: 60 });
 });
 
-test("the ticket has the Slate's All games / Pool action switch, kept on the player's profile", async ({ page }) => {
+test("the ticket's Pool action toggle hides the games with no pool pick, kept on the player's profile", async ({ page }) => {
   // The first two games are over with nobody's pick in them: Pool action leaves them out.
   const emptied = (response: BoardRead) => ({ ...response, games: response.games.map((game, index) => (index < 2 ? { ...game, awayPickers: [], homePickers: [] } : game)) });
   await openClubhouse(page, { scenarios: ["live-mixed-locks-survivor"], shapeBoard: emptied });
@@ -361,16 +361,16 @@ test("the ticket has the Slate's All games / Pool action switch, kept on the pla
   await room.getByRole("button", { name: "Make your picks", exact: true }).click();
   const ticket = page.getByRole("dialog", { name: "Your ticket" });
   const games = ticket.locator(".club-window-part li");
-  const switcher = ticket.getByRole("group", { name: "Games shown" });
-  await expect(switcher.getByRole("button", { name: "All games" })).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
-  const halves = await switcher.getByRole("button").evaluateAll((nodes) => nodes.map((node) => { const box = node.getBoundingClientRect(); return [Math.round(box.width), Math.round(box.height)]; }));
-  expect(halves[0]).toEqual(halves[1]);   // the two halves of the switch mirror each other
+  const toggle = ticket.getByRole("group", { name: "Games shown" }).getByRole("button", { name: "Pool action" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false", { timeout: 30_000 });
   const all = await games.count();
   expect(all).toBeGreaterThan(2);
-  await switcher.getByRole("button", { name: "Pool action" }).click();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(games).toHaveCount(all - 2);
   expect(saved).toEqual([{ showPoolAction: true }]);
-  await switcher.getByRole("button", { name: "All games" }).click();
+  await toggle.click();   // one toggle: the same tap turns it back off
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(games).toHaveCount(all);
   expect(saved.at(-1)).toEqual({ showPoolAction: false });
 });

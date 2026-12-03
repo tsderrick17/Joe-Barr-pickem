@@ -320,29 +320,35 @@ test("three players level at the top: the room's board says a 3-way tie on its t
 });
 
 for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280", SIZES["desktop-1280"]]] as const) {
-  test(`All games / Pool action sits over the left game column and Pick'em / Survivor over the right, each exactly as wide, ${label}`, async ({ page }) => {
+  test(`Pick'em / Survivor and Pool action share one row at the right edge of the games, and the knob slides to the half tapped, ${label}`, async ({ page }) => {
     await openClubhouse(page, { size, scenarios: ["upcoming-unpicked"], at: "/clubhouse#slate" });
     const form = page.getByRole("dialog", { name: "Your ticket" });
-    await expect(form.getByRole("group", { name: "What to pick" })).toBeVisible({ timeout: 30_000 });
-    // On a phone a game's two teams fill the row, so each switch matches one team's box; on a desktop two games share a row, so one game.
-    const under = label === "phone-390" ? ".club-window-part li:first-of-type .club-board-cell" : ".club-window-part > ol > li";
-    const edges = await form.evaluate((node, below) => {
-      const box = (el: Element) => { const rect = el.getBoundingClientRect(); return [rect.left, rect.right, rect.top]; };
-      const switches = [...node.querySelectorAll(".club-ticket-action")].map(box);
-      const columns = [...node.querySelectorAll(below)].slice(0, 2).map(box);
-      return { switches, columns };
-    }, under);
-    for (const side of [0, 1]) {
-      expect(Math.abs(edges.switches[side][0] - edges.columns[side][0])).toBeLessThan(1);   // starts where its column starts
-      expect(Math.abs(edges.switches[side][1] - edges.columns[side][1])).toBeLessThan(1);   // and ends where it ends
-    }
-    expect(Math.abs(edges.switches[0][2] - edges.switches[1][2])).toBeLessThan(1);   // one row
+    const seg = form.getByRole("group", { name: "What to pick" });
+    await expect(seg).toBeVisible({ timeout: 30_000 });
+    const edges = await form.evaluate((node) => {
+      const box = (el: Element | null) => { const rect = el!.getBoundingClientRect(); return { left: rect.left, right: rect.right, mid: (rect.top + rect.bottom) / 2 }; };
+      return { seg: box(node.querySelector(".club-seg")), filter: box(node.querySelector(".club-pool-filter")), games: box(node.querySelector(".club-window-part > ol")) };
+    });
+    expect(Math.abs(edges.seg.mid - edges.filter.mid)).toBeLessThan(1);   // one row, centred on each other
+    expect(edges.seg.right).toBeLessThan(edges.filter.left);             // side by side, never overlapping
+    expect(edges.seg.left).toBeGreaterThanOrEqual(edges.games.left - 1);   // inside the games' width
+    expect(Math.abs(edges.filter.right - edges.games.right)).toBeLessThan(1);   // ending where the games end
+    // Both halves of the slider are the same width, and tapping Survivor moves the knob under it.
+    const halves = await seg.getByRole("button").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
+    expect(halves[0]).toBe(halves[1]);
+    const cramped = await form.locator(".club-ticket-switches button").evaluateAll((nodes) => nodes.filter((node) => { const outer = node.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(node); const inner = range.getBoundingClientRect(); return inner.left < outer.left + 2 || inner.right > outer.right - 2; }).map((node) => node.textContent));
+    expect(cramped).toEqual([]);   // every name and count fits inside its half
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+    await seg.getByRole("button", { name: /^Survivor/ }).click();
+    await expect(seg.getByRole("button", { name: /^Survivor/ })).toHaveAttribute("aria-pressed", "true");
+    const knob = await form.evaluate((node) => { const k = node.querySelector(".club-seg-knob")!.getBoundingClientRect(); const s = node.querySelector(".club-seg button:last-of-type")!.getBoundingClientRect(); return [k.left - s.left, k.right - s.right]; });
+    for (const gap of knob) expect(Math.abs(gap)).toBeLessThan(3);
     if (label === "phone-390") {
-      await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
       await page.evaluate(() => document.fonts.ready);
       await expect(form.locator(".club-ticket-switches")).toHaveScreenshot("clubhouse-ticket-switches-phone-390.png", { maxDiffPixels: 20 });
     }
   });
+
 }
 
 test("on a desktop the Survivor table shows at least six weeks, and a week nobody played is plain felt", async ({ page }) => {

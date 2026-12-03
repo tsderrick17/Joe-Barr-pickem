@@ -191,7 +191,7 @@ export function ToteBoard({ view, onOpen, onSurvivor, onWeek, year, sent = false
   return (
     <div className="club-tote">
       <header>
-        <h3>PICK’EM</h3>
+        {/* No "PICK’EM" over the board (owner, 2026-12-03): the sheet is the Big Board, and its year and week say which board it is. */}
         {/* The year just left of the week (owner, 2026-11-29): any season, then any week of it. */}
         <span className="club-tote-when">
           {year ? <YearChoice pick={year} /> : null}
