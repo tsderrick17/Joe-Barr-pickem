@@ -4,6 +4,7 @@ import { useState } from "react";
 import { HapticFeelTest } from "@/components/haptic-feel-test";
 import { LabPadSkins } from "@/components/lab/lab-pad-skins";
 import { LabRace } from "@/components/lab/lab-race";
+import { LabSurvivorPractice } from "@/components/lab/lab-survivor-practice";
 import { LabSurvivorTable } from "@/components/lab/lab-survivor-table";
 import { WorkshopTabs } from "@/components/workshop-tabs";
 import LabGameStates from "@/components/lab-game-states";
@@ -57,6 +58,7 @@ export default function WorkshopLabPage() {
         </div>
         {lamp ? <p className="workshop-lab-intro lab-lamp-note">Lamp-lit shows in night mode: switch to night with the moon at the top.</p> : null}
         <div className={`lab-stage ${lamp ? "is-lamp" : ""}`}>
+          {choice === "practice" ? <LabSurvivorPractice /> : null}
           {choice === "states" ? <LabGameStates /> : null}
           {choice === "skins" ? <LabPadSkins /> : null}
           {choice === "survivor" ? <LabSurvivorTable /> : null}

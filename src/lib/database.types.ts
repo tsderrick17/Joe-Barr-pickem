@@ -2362,6 +2362,65 @@ export type Database = {
           },
         ]
       }
+      survivor_practice_picks: {
+        Row: {
+          created_at: string
+          game_id: string
+          id: string
+          player_id: string
+          scoring_period_id: string
+          team_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          game_id: string
+          id?: string
+          player_id: string
+          scoring_period_id: string
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          game_id?: string
+          id?: string
+          player_id?: string
+          scoring_period_id?: string
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survivor_practice_picks_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survivor_practice_picks_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survivor_practice_picks_scoring_period_id_fkey"
+            columns: ["scoring_period_id"]
+            isOneToOne: false
+            referencedRelation: "scoring_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survivor_practice_picks_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sync_runs: {
         Row: {
           completed_at: string | null
@@ -2930,6 +2989,15 @@ export type Database = {
             }
             Returns: undefined
           }
+      save_survivor_practice_pick: {
+        Args: {
+          target_game_id: string
+          target_period_id: string
+          target_player_id: string
+          target_team_id: string
+        }
+        Returns: undefined
+      }
       score_work_is_due: { Args: { evaluated_at?: string }; Returns: boolean }
       season_phase: { Args: { evaluated_at?: string }; Returns: string }
       settle_bowl_pool_missing_picks: {
