@@ -99,18 +99,18 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
     if (game.note) return game.note.toUpperCase();
     if (game.state === "missed") return "MISSED · COUNTS AS A LOSS";
     if (game.final) return "FINAL";
-    if (game.locked) return <span className="lab-board-status is-live">Live</span>;   // the red LIVE badge, as on the Slate
+    if (game.locked) return <span className="club-board-status is-live">Live</span>;   // the red LIVE badge, as on the Slate
     return game.time;
   };
   // Where it is played (city, state) rides on the same small line as the time, so a row never grows taller for it.
   const withPlace = (game: BowlTicketGame) => (game.place && !game.note && game.state !== "missed" ? <>{caption(game)} · {game.place}</> : caption(game));
 
   return (
-    <div className="lab-bigboard lab-window lab-bowl-ticket trace-gilt">
+    <div className="club-bigboard club-window club-bowl-ticket trace-gilt">
       {/* One compact block: the title over a single row of figures (to pick, picked, games left, all alike), the season dial beside both. */}
-      <header className="lab-bowl-head">
+      <header className="club-bowl-head">
         <h3>Bowl Pool</h3>
-        {outsider ? <p className="lab-bowl-outsider">{past ? "You sat this one out." : "You sat this one out. Follow along on the Sheet; the Bowl Pool opens again next December."}</p> : <dl className="lab-bowl-counts">
+        {outsider ? <p className="club-bowl-outsider">{past ? "You sat this one out." : "You sat this one out. Follow along on the Sheet; the Bowl Pool opens again next December."}</p> : <dl className="club-bowl-counts">
           {/* Your picks at a glance: how many are still to make (gold while any are) and how many are in. */}
           {view.owed ? <>
             <div className="is-owed"><dt>To pick</dt><dd>{view.owed}</dd></div>
@@ -121,24 +121,24 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
         <BowlGauge bare played={view.decided} total={view.total} />
       </header>
 
-      {outsider ? null : <div aria-label="Bowl Pool view" className="lab-chips lab-ticket-switch lab-ticket-action" role="group">
+      {outsider ? null : <div aria-label="Bowl Pool view" className="club-chips club-ticket-switch club-ticket-action" role="group">
         <button aria-pressed={tab === "picks"} onClick={() => { haptic("tick"); setTab("picks"); }} type="button">Picks</button>
         {/* With the sheet (the real Bowl Pool) the standings are its first column, so there is no separate Standings tab. */}
         {view.sheet ? <button aria-pressed={tab === "sheet"} onClick={() => { haptic("tick"); setTab("sheet"); }} type="button">Sheet</button> : <button aria-pressed={tab === "standings"} onClick={() => setTab("standings")} type="button">Standings</button>}
       </div>}
 
       {/* Everything under the heading scrolls as one, under the heading that stands still. */}
-      <div className="lab-window-scroll">
+      <div className="club-window-scroll">
       {tab === "picks" ? <>
-        <section aria-label="Bowl picks" className="lab-window-part">
-          {view.games.length === 0 ? <p className="lab-board-note">The bowl schedule is not set yet.</p> : null}
+        <section aria-label="Bowl picks" className="club-window-part">
+          {view.games.length === 0 ? <p className="club-board-note">The bowl schedule is not set yet.</p> : null}
           {days.map((day) => {
             // Each game day is its own card, headed by a gold tab for the weekday, the date beside it, and how many games that day has.
             const games = view.games.filter((game) => game.day === day);
             const [weekday, ...date] = day.split(" ");
             const dated = date.length > 0 && weekday !== "DATE";
             return (
-            <div className="lab-bowl-day" key={day}>
+            <div className="club-bowl-day" key={day}>
               <h4>{dated ? <><b>{weekday}</b><span>{date.join(" ")}</span></> : <span>{day}</span>}<small>{games.length} {games.length === 1 ? "GAME" : "GAMES"}</small></h4>
               <ol>
                 {games.map((game) => {
@@ -146,25 +146,25 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
                     const team = game.cells[index];
                     const picked = picks[game.id] === team.side;
                     return (
-                      <button aria-label={`${team.name} ${team.line}${team.score !== null ? `, final ${team.score}${team.covered ? ", covered" : ""}` : ""}`} aria-pressed={picked} className={`lab-board-cell ${picked ? "is-picked" : ""} ${game.locked ? "is-locked" : ""}`} disabled={game.locked} onClick={() => choose(game, team.side)} style={team.colors ? { "--team-primary": team.colors.primary, "--team-secondary": team.colors.secondary } as CSSProperties : undefined} type="button">
-                        <span className="lab-board-team">{team.name}</span>
-                        <span className="lab-board-line">{team.line}</span>
-                        {team.score !== null ? <span className={`lab-board-final ${team.covered ? "is-covered" : ""}`}><b>{team.score}</b><em>{team.covered ? "COVERED" : ""}</em></span> : null}
-                        <span aria-hidden="true" className="lab-board-trace" />
+                      <button aria-label={`${team.name} ${team.line}${team.score !== null ? `, final ${team.score}${team.covered ? ", covered" : ""}` : ""}`} aria-pressed={picked} className={`club-board-cell ${picked ? "is-picked" : ""} ${game.locked ? "is-locked" : ""}`} disabled={game.locked} onClick={() => choose(game, team.side)} style={team.colors ? { "--team-primary": team.colors.primary, "--team-secondary": team.colors.secondary } as CSSProperties : undefined} type="button">
+                        <span className="club-board-team">{team.name}</span>
+                        <span className="club-board-line">{team.line}</span>
+                        {team.score !== null ? <span className={`club-board-final ${team.covered ? "is-covered" : ""}`}><b>{team.score}</b><em>{team.covered ? "COVERED" : ""}</em></span> : null}
+                        <span aria-hidden="true" className="club-board-trace" />
                       </button>
                     );
                   };
                   return (
-                    <li className={`lab-bowl-game is-${game.state}`} key={game.id}>
-                      <span className="lab-bowl-name">
+                    <li className={`club-bowl-game is-${game.state}`} key={game.id}>
+                      <span className="club-bowl-name">
                         {flagStyle === "logo" && (game.logo || game.playoff) ? (game.logo ? <BowlLogoFlag cloth={game.cloth} hoist={game.hoist} logo={game.logo} state={game.state} /> : <BowlLogoFlag cloth="rgb(0 0 0)" hoist="rgb(200 158 62)" logo={CFP_LOGO} state={game.state} />) : <BowlFlag flag={game.flag} state={game.state} />}
-                        <span>{game.round === "Quarterfinal" || game.round === "Semifinal" ? <em className="lab-bowl-round">CFP {game.round}</em> : null}<b>{game.bowl}</b><small>{withPlace(game)}</small></span>
+                        <span>{game.round === "Quarterfinal" || game.round === "Semifinal" ? <em className="club-bowl-round">CFP {game.round}</em> : null}<b>{game.bowl}</b><small>{withPlace(game)}</small></span>
                       </span>
                       {cell(0)}
-                      <span aria-hidden="true" className="lab-board-at">vs</span>
+                      <span aria-hidden="true" className="club-board-at">vs</span>
                       {cell(1)}
                       {game.tiebreaker ? (
-                        <label className={`lab-bowl-guess${!guess && !view.tiebreakerLocked ? " is-empty" : ""}`}>
+                        <label className={`club-bowl-guess${!guess && !view.tiebreakerLocked ? " is-empty" : ""}`}>
                           <span><b>Tiebreaker</b> Your guess of the total points both teams score in the {game.bowl}. Closest wins.</span>
                           <input aria-label="Tiebreaker: total points in the title game" disabled={view.tiebreakerLocked} inputMode="numeric" maxLength={3} onChange={(event) => { setProblem(""); setGuess(event.target.value.replace(/\D/g, "")); }} placeholder="e.g. 48" value={guess} />
                         </label>
@@ -178,23 +178,23 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
           })}
         </section>
 
-        <section aria-label="Your bowl ticket" className="lab-window-ticket">
+        <section aria-label="Your bowl ticket" className="club-window-ticket">
           <dl>
             <div><dt>Picked</dt><dd>{pickedCount} of {view.total}</dd></div>
             <div><dt>Still to pick</dt><dd>{view.owed || "None"}</dd></div>
           </dl>
-          {problem ? <p className="lab-window-problem" role="alert">{problem}</p> : savedAt && !changed && !guess && titleGame && !view.tiebreakerLocked ? <p className="lab-window-problem" role="status">Picks saved. Don’t forget your tiebreaker above.</p> : null}
-          {onOptOut && view.entryOpen ? <button className="lab-bowl-optout" onClick={onOptOut} type="button">Opt out of the Bowl Pool</button> : null}
+          {problem ? <p className="club-window-problem" role="alert">{problem}</p> : savedAt && !changed && !guess && titleGame && !view.tiebreakerLocked ? <p className="club-window-problem" role="status">Picks saved. Don’t forget your tiebreaker above.</p> : null}
+          {onOptOut && view.entryOpen ? <button className="club-bowl-optout" onClick={onOptOut} type="button">Opt out of the Bowl Pool</button> : null}
         </section>
         {/* Save rides a bar pinned to the foot of the ticket while there is something to save, so it is never a scroll away. */}
         <SaveBar changes={changes} pinned={changed}>
-          <button className="lab-window-submit" disabled={!changed || sending} onClick={() => void save()} type="button">{sending ? "Saving…" : changed ? "Save picks" : savedAt ? `Saved at ${savedAt} ✓` : "Saved ✓"}</button>
+          <button className="club-window-submit" disabled={!changed || sending} onClick={() => void save()} type="button">{sending ? "Saving…" : changed ? "Save picks" : savedAt ? `Saved at ${savedAt} ✓` : "Saved ✓"}</button>
         </SaveBar>
       </> : tab === "sheet" && view.sheet ? <BowlSheet sheet={view.sheet} year={year} /> : (
-        <section aria-label="Bowl standings" className="lab-window-part">
+        <section aria-label="Bowl standings" className="club-window-part">
           <h4>STANDINGS<small>{view.decided ? `after ${view.decided} of ${view.total} bowls` : "no bowls played yet"}</small></h4>
-          {view.standings.length === 0 ? <p className="lab-board-note">No one has claimed a seat yet.</p> : null}
-          <ol className="lab-bowl-standings">
+          {view.standings.length === 0 ? <p className="club-board-note">No one has claimed a seat yet.</p> : null}
+          <ol className="club-bowl-standings">
             {view.standings.map((row) => (
               <li className={row.you ? "is-you" : ""} key={row.id}>
                 <span>{row.tied ? `T${row.place}` : row.place}</span>
@@ -221,8 +221,8 @@ function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPick }) {
   useLayoutEffect(() => {
     const node = scroller.current;
     if (!node || sheet.todayIndex < 1) return;
-    const column = node.querySelectorAll<HTMLElement>("thead th.lab-bowl-sheet-game")[sheet.todayIndex];
-    const held = node.querySelector<HTMLElement>("thead th.lab-bowl-sheet-game");
+    const column = node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-game")[sheet.todayIndex];
+    const held = node.querySelector<HTMLElement>("thead th.club-bowl-sheet-game");
     if (column && held) node.scrollLeft = column.offsetLeft - held.offsetLeft;
   }, [sheet.todayIndex]);
   // Up and down, the rows stop on a whole name the way a swipe stops on a whole bowl (owner, 2026-11-28): the stylesheet snaps the rows
@@ -232,7 +232,7 @@ function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPick }) {
     if (!node || !head) return;
     // The Sheet is only ever as tall as the header and a whole number of rows, so its foot never cuts a row in half (owner, 2026-11-28),
     // whatever the screen: it measures the room below it and keeps the rows that fit whole.
-    const area = node.closest<HTMLElement>(".lab-window-scroll");
+    const area = node.closest<HTMLElement>(".club-window-scroll");
     const fit = () => {
       const headHeight = head.getBoundingClientRect().height;
       node.style.setProperty("--sheet-head", `${Math.round(headHeight)}px`);
@@ -259,44 +259,44 @@ function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPick }) {
   const dayStart = new Set(days.map((day) => day.start));
   const cell = (value: BowlSheetCell, player: string, bowl: string) => {
     if (value.kind === "hidden") return <Lamp label={`${player}, ${bowl}: pick in, hidden until kickoff`} state="in" />;
-    if (value.kind === "pick") return <b aria-label={`${player}, ${bowl}: ${value.team}${value.result === "W" ? ", won" : value.result === "L" ? ", lost" : ""}`} className={`lab-bowl-sheet-pick is-${value.result ? value.result.toLowerCase() : "open"}`}>{value.team}</b>;
-    if (value.result === "L") return <b aria-label={`${player}, ${bowl}: no pick, a loss`} className="lab-bowl-sheet-pick is-l">—</b>;
-    if (value.missed) return <b aria-label={`${player}, ${bowl}: no pick`} className="lab-bowl-sheet-pick is-missed">—</b>;
+    if (value.kind === "pick") return <b aria-label={`${player}, ${bowl}: ${value.team}${value.result === "W" ? ", won" : value.result === "L" ? ", lost" : ""}`} className={`club-bowl-sheet-pick is-${value.result ? value.result.toLowerCase() : "open"}`}>{value.team}</b>;
+    if (value.result === "L") return <b aria-label={`${player}, ${bowl}: no pick, a loss`} className="club-bowl-sheet-pick is-l">—</b>;
+    if (value.missed) return <b aria-label={`${player}, ${bowl}: no pick`} className="club-bowl-sheet-pick is-missed">—</b>;
     return <Lamp label={`${player}, ${bowl}: no pick`} state="off" />;
   };
   return (
-    <section aria-label="Bowl sheet" className="lab-window-part lab-bowl-sheet">
-      <div aria-label="Bowl sheet, scrolls sideways" className="lab-bowl-sheet-scroll" ref={scroller} role="region" tabIndex={0}>
+    <section aria-label="Bowl sheet" className="club-window-part club-bowl-sheet">
+      <div aria-label="Bowl sheet, scrolls sideways" className="club-bowl-sheet-scroll" ref={scroller} role="region" tabIndex={0}>
         <table style={{ width: `calc(8.7rem + ${sheet.games.length} * 6.6rem + 6.2rem)` }}>
-          <colgroup><col className="lab-bowl-sheet-col-rec" /><col className="lab-bowl-sheet-col-name" />{sheet.games.map((game) => <col className="lab-bowl-sheet-col-game" key={game.id} />)}<col className="lab-bowl-sheet-col-tb" /></colgroup>
+          <colgroup><col className="club-bowl-sheet-col-rec" /><col className="club-bowl-sheet-col-name" />{sheet.games.map((game) => <col className="club-bowl-sheet-col-game" key={game.id} />)}<col className="club-bowl-sheet-col-tb" /></colgroup>
           <thead>
             {/* Three heading rows: each day over its bowls (as the classic Bowl Card clumps them), the bowl names (centred on one line with
                 each other however many lines each takes), then each bowl's schools and spreads. */}
             <tr>
               {/* With the year list, the corner over Wins and Player holds the year, centred (owner, 2026-11-29); Wins and Player drop to the last row. */}
-              {year ? <td className="lab-bowl-sheet-year" colSpan={2} rowSpan={2}><YearChoice pick={year} /></td> : <>
-                <th className="lab-bowl-sheet-rec" rowSpan={3} scope="col">Wins</th>
-                <th className="lab-bowl-sheet-name" rowSpan={3} scope="col">Player</th>
+              {year ? <td className="club-bowl-sheet-year" colSpan={2} rowSpan={2}><YearChoice pick={year} /></td> : <>
+                <th className="club-bowl-sheet-rec" rowSpan={3} scope="col">Wins</th>
+                <th className="club-bowl-sheet-name" rowSpan={3} scope="col">Player</th>
               </>}
-              {days.map((day) => <th className="lab-bowl-sheet-day is-day-start" colSpan={day.count} key={day.start} scope="colgroup"><span>{day.label}</span></th>)}
+              {days.map((day) => <th className="club-bowl-sheet-day is-day-start" colSpan={day.count} key={day.start} scope="colgroup"><span>{day.label}</span></th>)}
               {/* Last, as on the classic Bowl Card: each player's guess of the total points in the title game. */}
-              <th className="lab-bowl-sheet-tb" rowSpan={3} scope="col">Tiebreaker</th>
+              <th className="club-bowl-sheet-tb" rowSpan={3} scope="col">Tiebreaker</th>
             </tr>
             <tr>
-              {sheet.games.map((game, index) => <th className={`lab-bowl-sheet-game${dayStart.has(index) ? " is-day-start" : ""}`} key={game.id} scope="col">{game.name}</th>)}
+              {sheet.games.map((game, index) => <th className={`club-bowl-sheet-game${dayStart.has(index) ? " is-day-start" : ""}`} key={game.id} scope="col">{game.name}</th>)}
             </tr>
             <tr>
-              {year ? <><th className="lab-bowl-sheet-rec" scope="col">Wins</th><th className="lab-bowl-sheet-name" scope="col">Player</th></> : null}
-              {sheet.games.map((game, index) => <th className={`lab-bowl-sheet-lines${dayStart.has(index) ? " is-day-start" : ""}`} key={game.id}><span className="lab-bowl-sheet-matchup">{game.matchup.every((side) => side.team === "TBD") ? <span className="is-tbd">Teams TBD</span> : game.matchup.map((side, index) => <span key={index}><b>{side.team}</b> <i>{side.line}</i></span>)}</span></th>)}
+              {year ? <><th className="club-bowl-sheet-rec" scope="col">Wins</th><th className="club-bowl-sheet-name" scope="col">Player</th></> : null}
+              {sheet.games.map((game, index) => <th className={`club-bowl-sheet-lines${dayStart.has(index) ? " is-day-start" : ""}`} key={game.id}><span className="club-bowl-sheet-matchup">{game.matchup.every((side) => side.team === "TBD") ? <span className="is-tbd">Teams TBD</span> : game.matchup.map((side, index) => <span key={index}><b>{side.team}</b> <i>{side.line}</i></span>)}</span></th>)}
             </tr>
           </thead>
           <tbody>
             {sheet.rows.map((row, rowIndex) => (
               <tr className={row.you ? "is-you" : undefined} key={row.id}>
-                <td className="lab-bowl-sheet-rec"><BowlScoreTile landDelay={(rowIndex + 1) * 90} settled value={row.wins} /></td>
-                <th className="lab-bowl-sheet-name" scope="row"><PlayerTrophyName name={row.name} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></th>
+                <td className="club-bowl-sheet-rec"><BowlScoreTile landDelay={(rowIndex + 1) * 90} settled value={row.wins} /></td>
+                <th className="club-bowl-sheet-name" scope="row"><PlayerTrophyName name={row.name} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></th>
                 {row.cells.map((value, index) => <td className={dayStart.has(index) ? "is-day-start" : undefined} key={sheet.games[index].id}>{cell(value, row.name, sheet.games[index].name)}</td>)}
-                <td aria-label={`${row.name}, tiebreaker: ${row.tiebreaker ?? "none yet"}`} className="lab-bowl-sheet-tb">{row.tiebreaker ?? "—"}</td>
+                <td aria-label={`${row.name}, tiebreaker: ${row.tiebreaker ?? "none yet"}`} className="club-bowl-sheet-tb">{row.tiebreaker ?? "—"}</td>
               </tr>
             ))}
           </tbody>
@@ -313,11 +313,11 @@ function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPick }) {
 function BowlFlag({ flag, state, small = false }: { flag: string; state: BowlRowState; small?: boolean }) {
   const size = flag.length > 7 ? 11 : flag.length > 4 ? 13 : 16;
   return (
-    <span aria-hidden="true" className={`lab-bowl-flag is-${state} ${small ? "is-small" : ""}`}>
+    <span aria-hidden="true" className={`club-bowl-flag is-${state} ${small ? "is-small" : ""}`}>
       <svg focusable="false" viewBox="0 0 108 40">
-        <path className="lab-bowl-flag-cloth" d="M8 1L106 7.2V32.8L8 39Z" />
-        <rect className="lab-bowl-flag-hoist" height="40" rx="2" width="9" x="0" y="0" />
-        <text className="lab-bowl-flag-name" fontSize={small ? 22 : size} x={small ? 40 : 14} y="21" {...(flag.length > 7 ? { lengthAdjust: "spacingAndGlyphs", textLength: 66 } : {})}>{flag}</text>
+        <path className="club-bowl-flag-cloth" d="M8 1L106 7.2V32.8L8 39Z" />
+        <rect className="club-bowl-flag-hoist" height="40" rx="2" width="9" x="0" y="0" />
+        <text className="club-bowl-flag-name" fontSize={small ? 22 : size} x={small ? 40 : 14} y="21" {...(flag.length > 7 ? { lengthAdjust: "spacingAndGlyphs", textLength: 66 } : {})}>{flag}</text>
       </svg>
     </span>
   );
@@ -336,7 +336,7 @@ const BARE_LOGOS = new Set([CFP_LOGO, "las-vegas", "la"]);
 function BowlLogoFlag({ logo, cloth, hoist, state }: { logo: string; cloth: string | null; hoist: string | null; state: BowlRowState }) {
   const medal = `medal-${useId().replace(/:/g, "")}`;
   return (
-    <span aria-hidden="true" className={`lab-bowl-flag is-logo is-${state}`} style={{ "--flag-cloth": cloth ?? undefined, "--flag-hoist": hoist ?? undefined } as CSSProperties}>
+    <span aria-hidden="true" className={`club-bowl-flag is-logo is-${state}`} style={{ "--flag-cloth": cloth ?? undefined, "--flag-hoist": hoist ?? undefined } as CSSProperties}>
       <svg focusable="false" viewBox="0 0 136 56">
         <defs>
           {/* Felt catching the light: a little brighter up by the pole, falling off toward the fly and the lower edge. */}
@@ -352,13 +352,13 @@ function BowlLogoFlag({ logo, cloth, hoist, state }: { logo: string; cloth: stri
             <stop offset="1" stopColor="rgb(0 0 0)" stopOpacity=".3" />
           </linearGradient>
         </defs>
-        <path className="lab-bowl-flag-cloth" d="M10 1.5L135 11.6V44.4L10 54.5Z" strokeLinejoin="round" />
+        <path className="club-bowl-flag-cloth" d="M10 1.5L135 11.6V44.4L10 54.5Z" strokeLinejoin="round" />
         <path d="M10 1.5L135 11.6V44.4L10 54.5Z" fill={`url(#${medal}-felt)`} />
         {/* Stitched round the edge, just inside it. */}
-        <path className="lab-bowl-flag-stitch" d="M13 4.6L132 14.2V41.8L13 51.4Z" strokeLinejoin="round" />
-        <rect className="lab-bowl-flag-hoist" height="56" rx="3" width="10" x="1" y="0" />
+        <path className="club-bowl-flag-stitch" d="M13 4.6L132 14.2V41.8L13 51.4Z" strokeLinejoin="round" />
+        <rect className="club-bowl-flag-hoist" height="56" rx="3" width="10" x="1" y="0" />
         <rect fill={`url(#${medal}-pole)`} height="56" rx="3" width="10" x="1" y="0" />
-        {BARE_LOGOS.has(logo) ? null : <path className="lab-bowl-flag-patch" d="M17 7L128 16V40L17 49Z" strokeLinejoin="round" />}
+        {BARE_LOGOS.has(logo) ? null : <path className="club-bowl-flag-patch" d="M17 7L128 16V40L17 49Z" strokeLinejoin="round" />}
         {/* The logo struck like a silver medallion: a fine bright rim round its outline, a darker silver edge just below it for its
             thickness, and a soft shadow on the cloth. */}
         <filter colorInterpolationFilters="sRGB" height="140%" id={medal} width="140%" x="-20%" y="-20%">
@@ -408,7 +408,7 @@ function BowlGauge({ played, total, bare = false }: { played: number; total: num
   const along = (radius: number, side: number) => ({ x: 60 + radius * Math.cos(angle) - side * Math.sin(angle), y: 58 - radius * Math.sin(angle) - side * Math.cos(angle) });
   const needle = [along(30, 0), along(0, 1.7), along(-7, 1.1), along(-7, -1.1), along(0, -1.7)].map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(" ");
   return (
-    <figure aria-label={left ? `${left} of ${total} games left` : `All ${total} games played`} className={`lab-bowl-gauge${bare ? " is-bare" : ""}`} role="img">
+    <figure aria-label={left ? `${left} of ${total} games left` : `All ${total} games played`} className={`club-bowl-gauge${bare ? " is-bare" : ""}`} role="img">
       <svg aria-hidden="true" focusable="false" viewBox="0 0 120 66">
         <defs>
           <linearGradient id={`${id}-fill`} x1="0" x2="1" y1="0" y2="0">
@@ -421,31 +421,31 @@ function BowlGauge({ played, total, bare = false }: { played: number; total: num
           </radialGradient>
         </defs>
         {/* the dial's face: solid navy under the whole arc, so the cloth never shows through it (owner, 2026-11-29) */}
-        <path className="lab-bowl-gauge-face" d="M17 58A43 43 0 0 1 103 58Z" />
+        <path className="club-bowl-gauge-face" d="M17 58A43 43 0 0 1 103 58Z" />
         {/* the dial's bezel: a fine gold rim outside the track and a fainter one inside it */}
-        <path className="lab-bowl-gauge-bezel" d="M17 58A43 43 0 0 1 103 58" />
-        <path className="lab-bowl-gauge-bezel is-inner" d="M29 58A31 31 0 0 1 91 58" />
+        <path className="club-bowl-gauge-bezel" d="M17 58A43 43 0 0 1 103 58" />
+        <path className="club-bowl-gauge-bezel is-inner" d="M29 58A31 31 0 0 1 91 58" />
         {/* the scale: a tick every 1/24 of the season, longer at each quarter */}
         {Array.from({ length: 25 }, (_, index) => {
           const fraction = index / 24, major = index % 6 === 0;
           const outer = point(fraction, 41.5), inner = point(fraction, major ? 38.6 : 39.8);
-          return <line className={`lab-bowl-gauge-tick${fraction <= share ? " is-passed" : ""}${major ? " is-major" : ""}`} key={index} x1={outer.x.toFixed(2)} x2={inner.x.toFixed(2)} y1={outer.y.toFixed(2)} y2={inner.y.toFixed(2)} />;
+          return <line className={`club-bowl-gauge-tick${fraction <= share ? " is-passed" : ""}${major ? " is-major" : ""}`} key={index} x1={outer.x.toFixed(2)} x2={inner.x.toFixed(2)} y1={outer.y.toFixed(2)} y2={inner.y.toFixed(2)} />;
         })}
-        <path className="lab-bowl-gauge-track" d="M24 58A36 36 0 0 1 96 58" />
-        {share > 0 ? <path className="lab-bowl-gauge-fill" d={`M24 58A36 36 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`} stroke={`url(#${id}-fill)`} /> : null}
+        <path className="club-bowl-gauge-track" d="M24 58A36 36 0 0 1 96 58" />
+        {share > 0 ? <path className="club-bowl-gauge-fill" d={`M24 58A36 36 0 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`} stroke={`url(#${id}-fill)`} /> : null}
         {PHASES.map((phase) => {
           const at = point(phase, 50);
           const reached = share >= phase - 0.001 && (phase > 0 || share > 0);
           return (
-            <g className={`lab-bowl-moon${reached ? " is-reached" : ""}`} key={phase}>
-              <circle className="lab-bowl-moon-dark" cx={at.x} cy={at.y} r="5.4" />
-              {phase > 0 ? <path className="lab-bowl-moon-lit" d={moonLight(at.x, at.y, 5.4, phase)} /> : null}
+            <g className={`club-bowl-moon${reached ? " is-reached" : ""}`} key={phase}>
+              <circle className="club-bowl-moon-dark" cx={at.x} cy={at.y} r="5.4" />
+              {phase > 0 ? <path className="club-bowl-moon-lit" d={moonLight(at.x, at.y, 5.4, phase)} /> : null}
             </g>
           );
         })}
-        <polygon className="lab-bowl-gauge-needle" points={needle} />
-        <circle className="lab-bowl-gauge-hub" cx="60" cy="58" fill={`url(#${id}-hub)`} r="3.6" />
-        <circle className="lab-bowl-gauge-pin" cx="60" cy="58" r="1.2" />
+        <polygon className="club-bowl-gauge-needle" points={needle} />
+        <circle className="club-bowl-gauge-hub" cx="60" cy="58" fill={`url(#${id}-hub)`} r="3.6" />
+        <circle className="club-bowl-gauge-pin" cx="60" cy="58" r="1.2" />
       </svg>
       {bare ? null : <figcaption>{left ? <><BowlScoreTile label={`${left} left`} large settled value={left} /> {left === 1 ? "GAME" : "GAMES"} LEFT</> : "ALL PLAYED"}</figcaption>}
     </figure>

@@ -1,29 +1,29 @@
 @media (hover: hover) {
-  .lab-room-spot:hover .lab-room-tag { box-shadow: 0 0 0 3px rgba(255, 214, 120, .7), 0 6px 16px rgba(0, 0, 0, .45); }
+  .club-room-spot:hover .club-room-tag { box-shadow: 0 0 0 3px rgba(255, 214, 120, .7), 0 6px 16px rgba(0, 0, 0, .45); }
 }
 @media (min-width: 1024px) {
   .clubhouse-page .cw-sheet { margin: 96px auto 20px; max-height: calc(100dvh - 116px); max-width: 920px; }
   .clubhouse-page .cw-sheet-body { max-height: calc(100dvh - 116px); }
-  .clubhouse-page .lab-tote, .clubhouse-page .lab-bigboard { max-width: none; }
+  .clubhouse-page .club-tote, .clubhouse-page .club-bigboard { max-width: none; }
   /* The Big Board and Survivor read at a glance across a room: a narrower sheet, bigger type, taller rows. */
-  .clubhouse-page .cw-sheet:has(.lab-tote) { max-width: 760px; }
-  .clubhouse-page .lab-tote tbody th, .clubhouse-page .lab-tote tbody td { font-size: .98rem; height: 2.9rem; }
-  .clubhouse-page .lab-tote-slip { font-size: 1.25rem; }
-  .clubhouse-page .lab-tote-slip small { font-size: .98rem; }
-  .clubhouse-page .lab-tote thead th { font-size: .64rem; }
+  .clubhouse-page .cw-sheet:has(.club-tote) { max-width: 760px; }
+  .clubhouse-page .club-tote tbody th, .clubhouse-page .club-tote tbody td { font-size: .98rem; height: 2.9rem; }
+  .clubhouse-page .club-tote-slip { font-size: 1.25rem; }
+  .clubhouse-page .club-tote-slip small { font-size: .98rem; }
+  .clubhouse-page .club-tote thead th { font-size: .64rem; }
   /* The ticket's games stand two across. The Bowl ticket keeps one bowl a row (its days are short), in a narrower sheet. */
-  .clubhouse-page .cw-sheet:has(.lab-bowl-ticket) { max-width: 720px; }
-  .clubhouse-page .cw-sheet:has(.lab-wall-table) { max-width: 760px; }   /* the Trophy Room as wide as its trophies, so its scroll bar runs down its own edge */
-  .clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { column-gap: 18px; }
-  .clubhouse-page .cw-sheet-body > .lab-bigboard.lab-window > header { padding-inline: 80px; }   /* the ticket's heading as wide as the Big Board's (920 against 760), so the year and week sit exactly where the board has them */   /* two games a row here: each switch as wide as one game */
-  .clubhouse-page .lab-window-part > ol:not(.lab-bowl-standings) { column-gap: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* the Bowl Pool standings stay one list */
-  .clubhouse-page .lab-window-part > ol:not(.lab-bowl-standings) > li { align-content: start; grid-template-columns: 1fr 1fr; }   /* a game beside a taller one (a final) starts level with it, at the top */
-  .clubhouse-page .lab-window-part .lab-board-time { grid-column: 1 / -1; }
+  .clubhouse-page .cw-sheet:has(.club-bowl-ticket) { max-width: 720px; }
+  .clubhouse-page .cw-sheet:has(.club-wall-table) { max-width: 760px; }   /* the Trophy Room as wide as its trophies, so its scroll bar runs down its own edge */
+  .clubhouse-page .cw-sheet-body > .club-bigboard > .club-ticket-switches { column-gap: 18px; }
+  .clubhouse-page .cw-sheet-body > .club-bigboard.club-window > header { padding-inline: 80px; }   /* the ticket's heading as wide as the Big Board's (920 against 760), so the year and week sit exactly where the board has them */   /* two games a row here: each switch as wide as one game */
+  .clubhouse-page .club-window-part > ol:not(.club-bowl-standings) { column-gap: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* the Bowl Pool standings stay one list */
+  .clubhouse-page .club-window-part > ol:not(.club-bowl-standings) > li { align-content: start; grid-template-columns: 1fr 1fr; }   /* a game beside a taller one (a final) starts level with it, at the top */
+  .clubhouse-page .club-window-part .club-board-time { grid-column: 1 / -1; }
   /* The Trophy Room: the turning table and the plaques use the whole width, three plaques to a row. */
-  .clubhouse-page .lab-wall-table { margin-inline: auto; max-width: none; }
-  .clubhouse-page .lab-wall-table .trophy-display { margin-inline: auto; max-width: min(720px, calc(100dvh - 240px)); width: 100%; }
-  .clubhouse-page .lab-case-shelf { display: flex; flex-wrap: wrap; justify-content: center; margin-inline: auto; max-width: 48rem; width: 100%; }
-  .clubhouse-page .lab-case-shelf > .lab-plaque { flex: 0 1 15rem; }
+  .clubhouse-page .club-wall-table { margin-inline: auto; max-width: none; }
+  .clubhouse-page .club-wall-table .trophy-display { margin-inline: auto; max-width: min(720px, calc(100dvh - 240px)); width: 100%; }
+  .clubhouse-page .club-case-shelf { display: flex; flex-wrap: wrap; justify-content: center; margin-inline: auto; max-width: 48rem; width: 100%; }
+  .clubhouse-page .club-case-shelf > .club-plaque { flex: 0 1 15rem; }
 }
 
 /* ---- The board's switch: Big Board / Ticket / Survivor (or the Bowl Pool), always on top of the board as it scrolls ---- */
@@ -38,26 +38,26 @@
    title and gauge, the Constitution's title) stands still, and only the data scrolls under it: the games, the table, the bowls, the
    articles. The scroll bar starts at the top of the data, never beside a heading, and runs tight down the data's own edge, never out at
    the edge of the screen. The chat keeps its own scrolling. */
-.clubhouse-page .cw-sheet-body:has(> .lab-tote:not(.club-chat), > .lab-bigboard, > .lab-rules, > .lab-wall-table) { display: flex; flex-direction: column; overflow: hidden; }
-.clubhouse-page .cw-sheet-body > :is(.lab-tote:not(.club-chat), .lab-bigboard, .lab-rules) { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
+.clubhouse-page .cw-sheet-body:has(> .club-tote:not(.club-chat), > .club-bigboard, > .club-rules, > .club-wall-table) { display: flex; flex-direction: column; overflow: hidden; }
+.clubhouse-page .cw-sheet-body > :is(.club-tote:not(.club-chat), .club-bigboard, .club-rules) { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
 .clubhouse-page .cw-sheet-body > :is(.club-deck-tabs, .cw-handle, h2) { flex: none; }
 .clubhouse-page .cw-sheet-body > .club-deck-tabs { width: 100%; }
-.clubhouse-page .cw-sheet-body > :is(.lab-tote, .lab-bigboard, .lab-rules) > * { flex: none; }
-.clubhouse-page .cw-sheet-body > :is(.lab-tote, .lab-bigboard, .lab-rules) > :is(.lab-tote-data, .lab-survivor-scroll, .lab-window-scroll, .lab-rules-body),
-.clubhouse-page .cw-sheet-body > .lab-wall-table { align-content: start; flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 14px; scrollbar-color: rgba(201, 164, 95, .45) transparent; scrollbar-width: thin; }
-.lab-window-scroll { display: grid; gap: inherit; min-width: 0; }
+.clubhouse-page .cw-sheet-body > :is(.club-tote, .club-bigboard, .club-rules) > * { flex: none; }
+.clubhouse-page .cw-sheet-body > :is(.club-tote, .club-bigboard, .club-rules) > :is(.club-tote-data, .club-survivor-scroll, .club-window-scroll, .club-rules-body),
+.clubhouse-page .cw-sheet-body > .club-wall-table { align-content: start; flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 14px; scrollbar-color: rgba(201, 164, 95, .45) transparent; scrollbar-width: thin; }
+.club-window-scroll { display: grid; gap: inherit; min-width: 0; }
 /* On a phone the scrollbar floats over the page, so the Big Board keeps no gutter for it: its columns widen to sit as far from the
    board's right edge as from its left. */
 /* On a touch phone the scrollbar floats over the page: no gutter kept for it, so every sheet sits as far from its right edge as from its left. */
 @media (hover: none) and (pointer: coarse) {
-  .clubhouse-page .cw-sheet-body > :is(.lab-tote, .lab-bigboard, .lab-rules) > :is(.lab-tote-data, .lab-survivor-scroll, .lab-window-scroll, .lab-rules-body),
-  .clubhouse-page .cw-sheet-body > .lab-wall-table,
-  .clubhouse-page .cw-sheet-body > .lab-bigboard > .lab-ticket-switches { padding-right: 0; scrollbar-width: none; }   /* and with no gutter the
+  .clubhouse-page .cw-sheet-body > :is(.club-tote, .club-bigboard, .club-rules) > :is(.club-tote-data, .club-survivor-scroll, .club-window-scroll, .club-rules-body),
+  .clubhouse-page .cw-sheet-body > .club-wall-table,
+  .clubhouse-page .cw-sheet-body > .club-bigboard > .club-ticket-switches { padding-right: 0; scrollbar-width: none; }   /* and with no gutter the
      bar itself would lie over the right-hand text (owner, 2026-11-28: over a pick's line), so it is hidden; the sheet still scrolls under the finger */
-  .clubhouse-page .cw-sheet-body .lab-window-scroll .lab-savebar.is-pinned { margin-right: 0; }   /* no gutter to reach into: it stops at the edge */
+  .clubhouse-page .cw-sheet-body .club-window-scroll .club-savebar.is-pinned { margin-right: 0; }   /* no gutter to reach into: it stops at the edge */
 }
 /* The sheets scroll up and down only: nothing in them (the pinned Save bar reaches 4px past its edges) can slide them sideways (owner, 2026-11-28). Survivor keeps its own sideways scroll for the weeks. */
-.clubhouse-page .cw-sheet-body > :is(.lab-tote, .lab-bigboard, .lab-rules) > :is(.lab-tote-data, .lab-window-scroll, .lab-rules-body) { overflow-x: hidden; }
+.clubhouse-page .cw-sheet-body > :is(.club-tote, .club-bigboard, .club-rules) > :is(.club-tote-data, .club-window-scroll, .club-rules-body) { overflow-x: hidden; }
 
 /* ---- The clubhouse's pop-ups rise out of the ticket at the foot of the screen: quick, smooth, settling softly; no coloured band on top ---- */
 @keyframes club-rise { from { opacity: .4; transform: translateY(calc(100% + 40px)) scale(.97); } }
@@ -71,12 +71,12 @@
 /* On a phone the plaques stand side by side too, up to three a row: each a smaller plate, the pool's name over the champion's. */
 @media (max-width: 1023px) {
   /* three to a row, always: each plaque a third of the row (less the gaps), centred when a row has fewer */
-  .clubhouse-page .lab-case-shelf { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
-  .clubhouse-page .lab-case-shelf > .lab-plaque { flex: 0 1 calc((100% - 16px) / 3); max-width: 7.5rem; min-width: 0; }
-  .clubhouse-page .lab-plaque-season { font-size: .92rem; }
-  .clubhouse-page .lab-plaque dl div { display: grid; gap: 0; justify-items: center; text-align: center; }
-  .clubhouse-page .lab-plaque dt { font-size: .48rem; justify-content: center; }
-  .clubhouse-page .lab-plaque dt::after { display: none; }
-  .clubhouse-page .lab-plaque dd { font-size: .78rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .clubhouse-page .club-case-shelf { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+  .clubhouse-page .club-case-shelf > .club-plaque { flex: 0 1 calc((100% - 16px) / 3); max-width: 7.5rem; min-width: 0; }
+  .clubhouse-page .club-plaque-season { font-size: .92rem; }
+  .clubhouse-page .club-plaque dl div { display: grid; gap: 0; justify-items: center; text-align: center; }
+  .clubhouse-page .club-plaque dt { font-size: .48rem; justify-content: center; }
+  .clubhouse-page .club-plaque dt::after { display: none; }
+  .clubhouse-page .club-plaque dd { font-size: .78rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
 

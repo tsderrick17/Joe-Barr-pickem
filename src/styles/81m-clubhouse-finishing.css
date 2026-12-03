@@ -8,18 +8,18 @@
    with light type in day and night alike, with no light edge round it. */
 .clubhouse-page .trophy-display { border-radius: 8px; overflow: hidden; }
 /* The records follow the plaques closely: no page-sized space above the switch, and the table just under it. */
-.clubhouse-page .lab-wall-table > section[aria-labelledby="all-time"] { padding-top: 0; }
-.clubhouse-page .lab-wall-table > section:last-child { padding-bottom: 0; }   /* the scroll bar stops where the last table does (owner, 2026-11-28: it ran on past it) */
-.clubhouse-page .lab-wall-table .trophy-table-wrap { margin-top: 8px; }
+.clubhouse-page .club-wall-table > section[aria-labelledby="all-time"] { padding-top: 0; }
+.clubhouse-page .club-wall-table > section:last-child { padding-bottom: 0; }   /* the scroll bar stops where the last table does (owner, 2026-11-28: it ran on past it) */
+.clubhouse-page .club-wall-table .trophy-table-wrap { margin-top: 8px; }
 .clubhouse-page .trophy-table-wrap { --club-paper: #13221e; --club-paper-2: #182a25; --club-line: #2c453d; --club-ink: #efe6d2; --club-muted: #a8b4ab; border: 0; border-radius: 8px; color: var(--club-ink); }
 
 /* What the ticket's line colours mean, while any line can still move. */
-.lab-line-key { color: rgba(246, 242, 232, .82); font-size: .78rem; line-height: 1.35; margin: 0 0 2px; text-align: center; text-wrap: balance; }   /* two lines at most on a phone */
+.club-line-key { color: rgba(246, 242, 232, .82); font-size: .78rem; line-height: 1.35; margin: 0 0 2px; text-align: center; text-wrap: balance; }   /* two lines at most on a phone */
 /* one key a line, each colour beside its own words; the two lines start together (gold right above white), the pair centred */
-.lab-line-key.is-keyed { margin-inline: auto; text-align: left; width: fit-content; }
-.lab-line-key > span { display: block; }
-.lab-line-key b { color: rgb(246 242 232); font-weight: 700; }
-.lab-line-key b.is-gold { color: rgb(240 180 41); }
+.club-line-key.is-keyed { margin-inline: auto; text-align: left; width: fit-content; }
+.club-line-key > span { display: block; }
+.club-line-key b { color: rgb(246 242 232); font-weight: 700; }
+.club-line-key b.is-gold { color: rgb(240 180 41); }
 
 /* Asked before a ticket with picks not sent is put away: three plain choices, the first the one most want. */
 .club-unsent { background: rgb(18 40 30); border: 0; inset: 0; margin: auto; position: fixed; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(201, 164, 95, .7), 0 18px 40px rgba(0, 0, 0, .5); color: rgb(240 236 226); display: grid; gap: 10px; max-width: min(22rem, calc(100vw - 32px)); padding: 22px 20px 18px; text-align: center; }
@@ -48,48 +48,48 @@
 
 /* The pinned save bar (owner, 2026-11-25): pinned to the foot of the ticket's scrolling list while picks are waiting, the count of
    changes beside the button; it slides up when the first change is made. With nothing waiting it rests at the end of the list. */
-.lab-savebar { align-items: center; display: grid; gap: 10px; grid-template-columns: 1fr; }
-.lab-savebar.is-pinned { animation: savebar-up .28s cubic-bezier(.32, .72, 0, 1); background: linear-gradient(180deg, rgba(10, 12, 10, 0), rgb(10 12 10) 28%); bottom: 0; grid-template-columns: auto 1fr; margin-inline: -4px; padding: 14px 4px 8px; position: sticky; z-index: 3; }
-.lab-bowl-ticket .lab-savebar.is-pinned { background: linear-gradient(180deg, rgba(18, 28, 50, 0), rgb(18 28 50) 28%); }
+.club-savebar { align-items: center; display: grid; gap: 10px; grid-template-columns: 1fr; }
+.club-savebar.is-pinned { animation: savebar-up .28s cubic-bezier(.32, .72, 0, 1); background: linear-gradient(180deg, rgba(10, 12, 10, 0), rgb(10 12 10) 28%); bottom: 0; grid-template-columns: auto 1fr; margin-inline: -4px; padding: 14px 4px 8px; position: sticky; z-index: 3; }
+.club-bowl-ticket .club-savebar.is-pinned { background: linear-gradient(180deg, rgba(18, 28, 50, 0), rgb(18 28 50) 28%); }
 /* A full ticket asked to take one more team: which pick it replaces, pinned with the send button so it is in view (as the Slate asks). */
-.lab-ticket-swap { align-items: center; background: rgb(30 28 22); border: 1px solid rgba(240, 180, 41, .55); border-radius: 6px; color: rgb(246 242 232); display: grid; gap: 6px 10px; grid-column: 1 / -1; grid-template-columns: 1fr auto; padding: 8px 10px 10px; }
-.lab-ticket-swap > span { color: var(--cw-gold-lt); font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.lab-ticket-swap p { font-size: .9rem; font-weight: 700; grid-column: 1 / -1; margin: 0; }
-.lab-ticket-swap-cancel { background: none; border: 0; color: rgba(246, 242, 232, .8); cursor: pointer; font: inherit; font-size: .7rem; font-weight: 800; letter-spacing: .12em; min-height: 32px; padding: 0 2px; text-transform: uppercase; }
-.lab-ticket-swap-choices { display: grid; gap: 8px; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
-.lab-ticket-swap-choices button { background: var(--cw-gold); border: 0; border-radius: 999px; color: rgb(14 14 12); cursor: pointer; font: inherit; font-size: .9rem; font-weight: 800; letter-spacing: .06em; min-height: 42px; }
-.lab-ticket-swap :focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
-.lab-savebar-count { color: var(--cw-gold-lt); font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-.lab-bowl-ticket .lab-savebar-count { color: var(--bowl-gold-lt); }
+.club-ticket-swap { align-items: center; background: rgb(30 28 22); border: 1px solid rgba(240, 180, 41, .55); border-radius: 6px; color: rgb(246 242 232); display: grid; gap: 6px 10px; grid-column: 1 / -1; grid-template-columns: 1fr auto; padding: 8px 10px 10px; }
+.club-ticket-swap > span { color: var(--cw-gold-lt); font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.club-ticket-swap p { font-size: .9rem; font-weight: 700; grid-column: 1 / -1; margin: 0; }
+.club-ticket-swap-cancel { background: none; border: 0; color: rgba(246, 242, 232, .8); cursor: pointer; font: inherit; font-size: .7rem; font-weight: 800; letter-spacing: .12em; min-height: 32px; padding: 0 2px; text-transform: uppercase; }
+.club-ticket-swap-choices { display: grid; gap: 8px; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.club-ticket-swap-choices button { background: var(--cw-gold); border: 0; border-radius: 999px; color: rgb(14 14 12); cursor: pointer; font: inherit; font-size: .9rem; font-weight: 800; letter-spacing: .06em; min-height: 42px; }
+.club-ticket-swap :focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
+.club-savebar-count { color: var(--cw-gold-lt); font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.club-bowl-ticket .club-savebar-count { color: var(--bowl-gold-lt); }
 @keyframes savebar-up { from { opacity: 0; transform: translateY(16px); } }
-@media (prefers-reduced-motion: reduce) { .lab-savebar.is-pinned { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .club-savebar.is-pinned { animation: none; } }
 
 /* Accents (owner, 2026-11-27). Your row, the same on every board: a warm tint with a gold edge at its left. */
-.lab-tote tbody tr.is-you > * { background: rgb(27 25 19); }   /* your row, said quietly (owner, 2026-11-28: classier): a faint warm tint and a fine muted-gold edge */
-.lab-tote tbody tr.is-you > :first-child { box-shadow: inset 1.5px 0 0 rgba(201, 164, 95, .75); }
-.lab-survivor-scroll tr.is-you > .lab-survivor-status { box-shadow: -8px 0 0 rgb(18 40 30), inset 1.5px 0 0 rgba(201, 164, 95, .75); }
+.club-tote tbody tr.is-you > * { background: rgb(27 25 19); }   /* your row, said quietly (owner, 2026-11-28: classier): a faint warm tint and a fine muted-gold edge */
+.club-tote tbody tr.is-you > :first-child { box-shadow: inset 1.5px 0 0 rgba(201, 164, 95, .75); }
+.club-survivor-scroll tr.is-you > .club-survivor-status { box-shadow: -8px 0 0 rgb(18 40 30), inset 1.5px 0 0 rgba(201, 164, 95, .75); }
 /* Survivor: once a player is out, the weeks after are left blank, not empty boxes still to fill. */
-.lab-survivor-scroll tbody td.is-blank { background: transparent; border-color: transparent; box-shadow: none; }   /* nothing there: plain felt, no tile edges or lines (owner, 2026-11-28) */
+.club-survivor-scroll tbody td.is-blank { background: transparent; border-color: transparent; box-shadow: none; }   /* nothing there: plain felt, no tile edges or lines (owner, 2026-11-28) */
 /* Big Board lamps are small bulbs: lit (a pick is in, hidden until kickoff) with a soft warm glow; unlit, a dark socket. */
-.lab-tote .lab-tote-cover .lab-lamp { height: 1rem; width: 1rem; }
-.lab-tote .lab-tote-cover .lab-lamp.is-in { box-shadow: inset 0 0 0 1px rgba(40, 24, 4, .55), 0 0 6px 1px rgba(255, 176, 60, .45); }
-.lab-tote .lab-tote-cover .lab-lamp.is-off { background: rgb(14 14 12); border-color: rgb(4 5 4); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .07); }
-.lab-tote .lab-tote-cover .lab-lamp.is-survivor.is-in { filter: drop-shadow(0 0 4px rgba(255, 176, 60, .5)); }
+.club-tote .club-tote-cover .club-lamp { height: 1rem; width: 1rem; }
+.club-tote .club-tote-cover .club-lamp.is-in { box-shadow: inset 0 0 0 1px rgba(40, 24, 4, .55), 0 0 6px 1px rgba(255, 176, 60, .45); }
+.club-tote .club-tote-cover .club-lamp.is-off { background: rgb(14 14 12); border-color: rgb(4 5 4); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .07); }
+.club-tote .club-tote-cover .club-lamp.is-survivor.is-in { filter: drop-shadow(0 0 4px rgba(255, 176, 60, .5)); }
 /* Your PICK still owed on the board breathes: one soft gold glow (2.6 s), then 5 s at rest (owner, 2026-11-28). Reduced motion keeps it still. */
 @keyframes owed-breathe { 0%, 34%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 46, 0); } 17% { box-shadow: 0 0 0 5px rgba(255, 176, 46, .28); } }
-@media (prefers-reduced-motion: reduce) { .lab-tote-owed, .lab-tote-owed-ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .club-tote-owed, .club-tote-owed-ring { animation: none; } }
 /* The ticket: a pick that is sent is filled warm gold with a gold edge; right after Submit the gold sweeps in from the left. */
-.trace-gilt .lab-board-cell.is-sent { background: linear-gradient(180deg, rgb(226 192 120), rgb(196 156 82)); border-color: var(--cw-gold); box-shadow: inset 0 1px 0 rgba(255, 244, 214, .5); }
-.trace-gilt .lab-board-cell.is-sent .lab-board-line { color: rgb(30 22 8); text-shadow: none; }
-.trace-gilt .lab-board-cell.is-sent .lab-board-trace { display: none; }
-.trace-gilt .lab-board-cell.is-sent .lab-board-final { border-top-color: rgba(30, 22, 8, .3); color: rgb(30 22 8); }
-.trace-gilt .lab-board-cell.is-sent .lab-board-team { color: rgb(30 22 8); }
+.trace-gilt .club-board-cell.is-sent { background: linear-gradient(180deg, rgb(226 192 120), rgb(196 156 82)); border-color: var(--cw-gold); box-shadow: inset 0 1px 0 rgba(255, 244, 214, .5); }
+.trace-gilt .club-board-cell.is-sent .club-board-line { color: rgb(30 22 8); text-shadow: none; }
+.trace-gilt .club-board-cell.is-sent .club-board-trace { display: none; }
+.trace-gilt .club-board-cell.is-sent .club-board-final { border-top-color: rgba(30, 22, 8, .3); color: rgb(30 22 8); }
+.trace-gilt .club-board-cell.is-sent .club-board-team { color: rgb(30 22 8); }
 @keyframes gold-fill { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
-.trace-gilt.is-just-sent .lab-board-cell.is-sent { animation: gold-fill 520ms cubic-bezier(.3, .1, .2, 1) both; background: rgb(22 22 19) linear-gradient(180deg, rgb(226 192 120), rgb(196 156 82)) no-repeat left / 100% 100%; }
-@media (prefers-reduced-motion: reduce) { .trace-gilt.is-just-sent .lab-board-cell.is-sent { animation: none; } }
-.lab-board-final.is-covered b { text-decoration-color: rgb(95 211 154); }
+.trace-gilt.is-just-sent .club-board-cell.is-sent { animation: gold-fill 520ms cubic-bezier(.3, .1, .2, 1) both; background: rgb(22 22 19) linear-gradient(180deg, rgb(226 192 120), rgb(196 156 82)) no-repeat left / 100% 100%; }
+@media (prefers-reduced-motion: reduce) { .trace-gilt.is-just-sent .club-board-cell.is-sent { animation: none; } }
+.club-board-final.is-covered b { text-decoration-color: rgb(95 211 154); }
 /* The ticket's week bubble: the Big Board's, the same words, size and place (owner, 2026-11-27); your lamps on its left. */
-.lab-bigboard.lab-window header { align-items: center; }
-.lab-bigboard.lab-window header .lab-lamps { justify-content: flex-start; }
-.lab-bigboard.lab-window header .lab-tote-week span, .lab-bigboard.lab-window header .lab-ticket-week { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .66rem; font-weight: 800; letter-spacing: .14em; line-height: normal; }
-.lab-bigboard.lab-window header > .lab-tote-when { align-self: flex-start; margin: -4px -2px 0 0; }   /* lands on the Big Board's bubble to the pixel (a test holds it there) */
+.club-bigboard.club-window header { align-items: center; }
+.club-bigboard.club-window header .club-lamps { justify-content: flex-start; }
+.club-bigboard.club-window header .club-tote-week span, .club-bigboard.club-window header .club-ticket-week { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .66rem; font-weight: 800; letter-spacing: .14em; line-height: normal; }
+.club-bigboard.club-window header > .club-tote-when { align-self: flex-start; margin: -4px -2px 0 0; }   /* lands on the Big Board's bubble to the pixel (a test holds it there) */

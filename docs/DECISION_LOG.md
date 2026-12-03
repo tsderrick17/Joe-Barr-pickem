@@ -30,6 +30,13 @@ settings, loader) and `season-snapshot-motion.tsx` (glide, rail, drag, springing
 (309) from the drawn pieces in `pad-skin-art.tsx`. Two of the audit's four stay whole for now: the Slate page (`src/app/board/page.tsx`)
 is one component whose parts share its state, so splitting it is a restructure, not a move; and `weekly-recap.ts` is still matched as
 text by three tests. Each is split the next time it is changed for another reason.
+## 2026-12-03 - The clubhouse's class names are `club-`, not `lab-`
+
+Audit item 5 (owner, 2026-12-03). The clubhouse began as a Workshop Lab try-out and kept its `lab-` class names after it went live,
+which made it hard to tell a live piece from a try-out. The 155 class names the clubhouse draws are now `club-` (1,335 uses across
+styles, components and screenshot-test locators); the 40 used only by the Lab's try-outs (pad skins, horse race, Survivor table,
+game states, the Lab's own stage and shelf) and the Lab's animation names stay `lab-`. No name clashed with an existing `club-` one.
+Nothing on the site changes: the screenshots pass unchanged, without re-recording. AGENTS.md now states the convention.
 
 ## 2026-12-03 - Pull requests get their Linux screenshots and database types committed for them; the shared test database no longer blocks other branches
 

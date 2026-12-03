@@ -9,7 +9,7 @@ export function setSiteTheme(night) {
   const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   // The clubhouse room crossfades its own two pictures instead: the page's crossfade photographs the page, and the boards drawn in
   // perspective on the picture could show in the wrong place in that photograph.
-  const inRoom = Boolean(document.querySelector(".lab-room"));
+  const inRoom = Boolean(document.querySelector(".club-room"));
   if (typeof document.startViewTransition === "function" && !still && !inRoom) document.startViewTransition(apply); else apply();
   try { window.localStorage.setItem("pickem-theme", night ? "night" : "day"); } catch { /* storage blocked: it holds for this visit */ }
   window.dispatchEvent(new Event("pickem-theme-change"));

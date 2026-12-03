@@ -13,10 +13,10 @@ type Champions = { season: string } & Record<Pool, string>;
  */
 function Plaque({ year }: { year: Champions }) {
   return (
-    <article aria-label={`${year.season} champions`} className="lab-plaque">
-      <div className="lab-plaque-plate">
-        <p className="lab-plaque-season">{year.season}</p>
-        <span aria-hidden="true" className="lab-plaque-rule" />
+    <article aria-label={`${year.season} champions`} className="club-plaque">
+      <div className="club-plaque-plate">
+        <p className="club-plaque-season">{year.season}</p>
+        <span aria-hidden="true" className="club-plaque-rule" />
         <dl>
           {(["pickem", "survivor", "bowl"] as const).map((pool) => (
             <div key={pool}>
@@ -41,7 +41,7 @@ const names = (list: Array<{ name: string }> | null) => (list?.length ? list.map
 export function RealTrophyRoom({ trophies, players }: { trophies: RealSeason[]; players: RealPlayer[] }) {
   const seasons = [...trophies].sort((a, b) => b.seasonYear - a.seasonYear).map((year) => ({ season: String(year.seasonYear), pickem: names(year.pickem), survivor: names(year.survivor), bowl: names(year.bowl) }));
   return (
-    <div className="lab-room-stack lab-wall-table">
+    <div className="club-room-stack club-wall-table">
       <TrophyTurntable seasons={trophies} />
       <PlaquesShelf seasons={seasons} />
       <AllTimeTable heading="Records" players={players} />
@@ -52,10 +52,10 @@ export function RealTrophyRoom({ trophies, players }: { trophies: RealSeason[]; 
 /** The plaques, one for every season that has a champion, side by side. */
 function PlaquesShelf({ seasons }: { seasons: Champions[] }) {
   return (
-    <div className="lab-room-stack">
-      <div className="lab-case lab-wall">
-        <section aria-label="Plaques" className="lab-wall-part">
-          <div className="lab-case-shelf">
+    <div className="club-room-stack">
+      <div className="club-case club-wall">
+        <section aria-label="Plaques" className="club-wall-part">
+          <div className="club-case-shelf">
             {seasons.length ? seasons.map((year) => <Plaque key={year.season} year={year} />) : <p className="lab-wall-empty">No champions yet.</p>}
           </div>
         </section>

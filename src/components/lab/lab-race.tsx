@@ -103,7 +103,7 @@ export function LabRace() {
       <p aria-live="polite" className="lab-race-headline">{headline}</p>
       <div className="lab-race-controls">
         <button className="lab-race-run" disabled={running} onClick={run} type="button">{running ? "Running…" : "Run the race"}</button>
-        <div aria-label="Where we are" className="lab-chips" role="group">
+        <div aria-label="Where we are" className="club-chips" role="group">
           {LAB_RACE_MOMENTS.map((item) => <button aria-pressed={moment === item.frame} key={item.label} onClick={() => setNow(item.frame)} type="button">{item.label}</button>)}
         </div>
       </div>

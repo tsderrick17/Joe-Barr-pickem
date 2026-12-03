@@ -51,7 +51,7 @@ export default function WorkshopLabPage() {
       <WorkshopTabs current="lab" />
       {access === "allowed" ? <>
         <p className="workshop-lab-intro">Try-outs before they reach players. Nothing here changes the pool.</p>
-        <div aria-label="Try-outs" className="lab-chips lab-shelf" role="group">
+        <div aria-label="Try-outs" className="club-chips lab-shelf" role="group">
           {LAB_SHELF.map((item) => <button aria-pressed={choice === item.id} key={item.id} onClick={() => choose(item.id)} type="button">{item.name}</button>)}
           <button aria-pressed={lamp} className="lab-lamp-switch" onClick={toggleLamp} type="button">Lamp-lit</button>
         </div>

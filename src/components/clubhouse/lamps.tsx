@@ -7,7 +7,7 @@ import { teamLogoScale } from "@/lib/team-logo-scale.js";
  * made, never as empty, and never says which team. */
 export function HiddenPick({ survivor = false, label = "Pick in, hidden until kickoff" }: { survivor?: boolean; label?: string }) {
   return (
-    <span className="lab-tote-cover">
+    <span className="club-tote-cover">
       <Lamp label={label} state="in" survivor={survivor} />
     </span>
   );
@@ -16,7 +16,7 @@ export function HiddenPick({ survivor = false, label = "Pick in, hidden until ki
 /** No pick (yet): the same lamp in the same place, just not lit, so every row reads the same and a missing pick is plain to see. */
 export function NoPick({ survivor = false, label }: { survivor?: boolean; label: string }) {
   return (
-    <span className="lab-tote-cover">
+    <span className="club-tote-cover">
       <Lamp label={label} state="off" survivor={survivor} />
     </span>
   );
@@ -32,11 +32,11 @@ export function NoPick({ survivor = false, label }: { survivor?: boolean; label:
 export type LampState = "off" | "picked" | "in" | "won" | "lost";
 export const LAMP_SAYS: Record<LampState, string> = { off: "no pick", picked: "picked, not sent", in: "in", won: "won", lost: "lost" };
 export function Lamp({ state, survivor = false, label }: { state: LampState; survivor?: boolean; label?: string }) {
-  return <span aria-label={label ?? LAMP_SAYS[state]} className={`lab-lamp is-${state}${survivor ? " is-survivor" : ""}`} role="img" />;
+  return <span aria-label={label ?? LAMP_SAYS[state]} className={`club-lamp is-${state}${survivor ? " is-survivor" : ""}`} role="img" />;
 }
 export const lampFor = (result: string | null | undefined): LampState => (result === "W" ? "won" : result === "L" ? "lost" : "in");
 
 /** A team's logo, sized evenly whatever the artwork (see team-logo-scale). */
 export function Logo({ team, eager = false }: { team: string; eager?: boolean }) {
-  return <Image alt="" className="lab-room-logo" height={24} loading={eager ? "eager" : undefined} src={`/team-logos/${team}.png`} style={{ transform: `scale(${teamLogoScale(team)})` }} width={24} />;
+  return <Image alt="" className="club-room-logo" height={24} loading={eager ? "eager" : undefined} src={`/team-logos/${team}.png`} style={{ transform: `scale(${teamLogoScale(team)})` }} width={24} />;
 }

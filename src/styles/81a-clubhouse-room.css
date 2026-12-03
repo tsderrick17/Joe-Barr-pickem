@@ -1,114 +1,114 @@
 /* The room: one 3D picture of the clubhouse (its day or night picture, by the --room-* tokens), a tap spot over each thing in it, a
    few labels, the "Show labels" switch, then the plain list of rooms. A spot is never smaller than a thumb, whatever it sits over. */
-.lab-room { border-radius: 8px; box-shadow: 0 8px 18px rgba(37, 30, 18, .3); margin-inline: auto; max-width: 30rem; overflow: hidden; position: relative; width: 100%; }
+.club-room { border-radius: 8px; box-shadow: 0 8px 18px rgba(37, 30, 18, .3); margin-inline: auto; max-width: 30rem; overflow: hidden; position: relative; width: 100%; }
 /* Day and night are two pictures, one over the other; switching crossfades them in place (the page's own day/night crossfade is skipped
    in the room: it photographs the page, and the boards drawn in perspective on the picture could jump in that photograph). */
-.lab-room-picture { height: 100%; inset: 0; object-fit: cover; opacity: var(--room-day-opacity); position: absolute; transition: opacity .45s ease; width: 100%; }
-.lab-room-picture.is-night { opacity: var(--room-night-opacity); }
-@media (prefers-reduced-motion: reduce) { .lab-room-picture { transition: none; } }
+.club-room-picture { height: 100%; inset: 0; object-fit: cover; opacity: var(--room-day-opacity); position: absolute; transition: opacity .45s ease; width: 100%; }
+.club-room-picture.is-night { opacity: var(--room-night-opacity); }
+@media (prefers-reduced-motion: reduce) { .club-room-picture { transition: none; } }
 /* What the room shows by itself: the live boards, laid over the screens in the picture in perspective. */
-.lab-room-live { inset: 0; pointer-events: none; position: absolute; }
-.lab-room-screen { background: rgb(7 10 9); color: var(--cw-cream); font-family: "Courier New", monospace; font-weight: 700; left: 0; overflow: hidden; position: absolute; top: 0; transform-origin: 0 0; }
+.club-room-live { inset: 0; pointer-events: none; position: absolute; }
+.club-room-screen { background: rgb(7 10 9); color: var(--cw-cream); font-family: "Courier New", monospace; font-weight: 700; left: 0; overflow: hidden; position: absolute; top: 0; transform-origin: 0 0; }
 /* The chalkboard: a still chalk drawing straight on the slate in the picture (no screen behind it), a little dimmer when the room's
    lights are down. Nothing on it takes a tap: the board's spot opens the Season Snapshot. */
-.lab-room-screen.is-chalk { background: none; opacity: .92; pointer-events: none; }
-.lab-room-screen.is-chalk.is-night { opacity: .7; }
-.lab-room-screen.is-chalk svg { display: block; height: 100%; width: 100%; }
-.lab-room-screen.is-chalk path { fill: none; stroke: rgb(244 241 232); stroke-linecap: round; stroke-linejoin: round; }
-.lab-room-screen.is-chalk .chalk-axis { opacity: .55; stroke-width: 1.5; }
-.lab-room-screen.is-chalk .chalk-tick { opacity: .45; stroke-width: 1.3; }
-.lab-room-screen.is-chalk .chalk-guide { opacity: .16; stroke-dasharray: 2 5; stroke-width: 1; }
-.lab-room-screen.is-chalk .chalk-line { opacity: .74; stroke-width: 2; }
-.lab-room-screen.is-chalk .chalk-halo path { opacity: .07; stroke-width: 3.5; }   /* a faint bloom, not a glow (owner, 2026-11-28: "a bit less glowy") */
-.lab-room-screen.is-chalk .chalk-end { opacity: .85; stroke: none; }
-.lab-room-screen.is-chalk .chalk-dust { fill: rgb(244 241 232 / .07); }
+.club-room-screen.is-chalk { background: none; opacity: .92; pointer-events: none; }
+.club-room-screen.is-chalk.is-night { opacity: .7; }
+.club-room-screen.is-chalk svg { display: block; height: 100%; width: 100%; }
+.club-room-screen.is-chalk path { fill: none; stroke: rgb(244 241 232); stroke-linecap: round; stroke-linejoin: round; }
+.club-room-screen.is-chalk .chalk-axis { opacity: .55; stroke-width: 1.5; }
+.club-room-screen.is-chalk .chalk-tick { opacity: .45; stroke-width: 1.3; }
+.club-room-screen.is-chalk .chalk-guide { opacity: .16; stroke-dasharray: 2 5; stroke-width: 1; }
+.club-room-screen.is-chalk .chalk-line { opacity: .74; stroke-width: 2; }
+.club-room-screen.is-chalk .chalk-halo path { opacity: .07; stroke-width: 3.5; }   /* a faint bloom, not a glow (owner, 2026-11-28: "a bit less glowy") */
+.club-room-screen.is-chalk .chalk-end { opacity: .85; stroke: none; }
+.club-room-screen.is-chalk .chalk-dust { fill: rgb(244 241 232 / .07); }
 /* The room's two screens as one family of video board (owner, 2026-11-28): a gold band across the top, a thin gold bezel and a little glass; the
    leader on a gold slab; each page turning over a row at a time. No LED dots, no badges. */
-.lab-room-screen:is(.is-board, .is-spreads) { background: radial-gradient(120% 90% at 50% 0%, rgb(14 20 17), rgb(5 7 6) 70%); }   /* no drawn bezel: the TV in the picture has its own, and a line of ours never sat exactly on it (owner, 2026-11-28) */
-.lab-room-screen:is(.is-board, .is-spreads)::after { background: linear-gradient(165deg, rgba(255, 255, 255, .06), transparent 38%); content: ""; inset: 0; pointer-events: none; position: absolute; }
-.lab-room-screen.is-board header { align-items: center; background: linear-gradient(180deg, rgb(44 34 18), rgb(24 19 11)); border-bottom: 1px solid rgba(201, 164, 95, .7); box-sizing: border-box; display: flex; height: 30px; justify-content: space-between; line-height: 1; padding: 0 12px; }   /* a fixed height, so the rows below fit whatever the phone's fonts measure */
-.lab-room-screen.is-board header b { font-family: var(--font-serif); font-size: 20px; letter-spacing: .16em; }
-.lab-room-screen.is-board header > span { align-items: center; color: rgb(240 180 41); display: flex; font-size: 13px; gap: 8px; letter-spacing: .08em; white-space: nowrap; }
-.lab-room-dots { display: flex; gap: 4px; }
-.lab-room-dots i { background: rgba(255, 176, 46, .3); border-radius: 50%; height: 6px; width: 6px; }
-.lab-room-dots i.is-on { background: rgb(255 176 46); box-shadow: 0 0 4px rgb(255 176 46); }
-.lab-room-live-light { flex: none; margin-right: 5px; animation: room-live 1.6s ease-in-out infinite; background: rgb(225 60 50); border-radius: 50%; box-shadow: 0 0 5px rgb(225 60 50); height: 7px; width: 7px; }
+.club-room-screen:is(.is-board, .is-spreads) { background: radial-gradient(120% 90% at 50% 0%, rgb(14 20 17), rgb(5 7 6) 70%); }   /* no drawn bezel: the TV in the picture has its own, and a line of ours never sat exactly on it (owner, 2026-11-28) */
+.club-room-screen:is(.is-board, .is-spreads)::after { background: linear-gradient(165deg, rgba(255, 255, 255, .06), transparent 38%); content: ""; inset: 0; pointer-events: none; position: absolute; }
+.club-room-screen.is-board header { align-items: center; background: linear-gradient(180deg, rgb(44 34 18), rgb(24 19 11)); border-bottom: 1px solid rgba(201, 164, 95, .7); box-sizing: border-box; display: flex; height: 30px; justify-content: space-between; line-height: 1; padding: 0 12px; }   /* a fixed height, so the rows below fit whatever the phone's fonts measure */
+.club-room-screen.is-board header b { font-family: var(--font-serif); font-size: 20px; letter-spacing: .16em; }
+.club-room-screen.is-board header > span { align-items: center; color: rgb(240 180 41); display: flex; font-size: 13px; gap: 8px; letter-spacing: .08em; white-space: nowrap; }
+.club-room-dots { display: flex; gap: 4px; }
+.club-room-dots i { background: rgba(255, 176, 46, .3); border-radius: 50%; height: 6px; width: 6px; }
+.club-room-dots i.is-on { background: rgb(255 176 46); box-shadow: 0 0 4px rgb(255 176 46); }
+.club-room-live-light { flex: none; margin-right: 5px; animation: room-live 1.6s ease-in-out infinite; background: rgb(225 60 50); border-radius: 50%; box-shadow: 0 0 5px rgb(225 60 50); height: 7px; width: 7px; }
 @keyframes room-live { 50% { opacity: .35; } }
-.lab-room-screen.is-board ol { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.lab-roll { height: 131px; margin: 3px 8px 0; overflow: hidden; }   /* five rows and a little to spare, the board no taller than that (owner, 2026-11-29: no black under the last row) */
-.lab-room-screen.is-board li { align-items: center; animation: room-row-in .45s cubic-bezier(.3, .1, .2, 1) calc(var(--row, 0) * 60ms) both; background: rgba(255, 255, 255, .04); border-radius: 2px; display: grid; font-size: 21px; gap: 10px; grid-template-columns: 44px 1fr 40px auto; height: 24px; line-height: 1; padding: 0 10px; transform-origin: 50% 0; }   /* the rank column as wide as the LEAD tag, so every name starts in one line (owner, 2026-11-28) */
+.club-room-screen.is-board ol { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.club-roll { height: 131px; margin: 3px 8px 0; overflow: hidden; }   /* five rows and a little to spare, the board no taller than that (owner, 2026-11-29: no black under the last row) */
+.club-room-screen.is-board li { align-items: center; animation: room-row-in .45s cubic-bezier(.3, .1, .2, 1) calc(var(--row, 0) * 60ms) both; background: rgba(255, 255, 255, .04); border-radius: 2px; display: grid; font-size: 21px; gap: 10px; grid-template-columns: 44px 1fr 40px auto; height: 24px; line-height: 1; padding: 0 10px; transform-origin: 50% 0; }   /* the rank column as wide as the LEAD tag, so every name starts in one line (owner, 2026-11-28) */
 @keyframes room-row-in { from { opacity: 0; transform: rotateX(-80deg); } }
-@media (prefers-reduced-motion: reduce) { .lab-room-screen.is-board li, .lab-room-live-light { animation: none; } }
-.lab-room-screen.is-board li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* a long name trims rather than pushing the wins off the narrower board */
-.lab-room-screen.is-board li em { font-size: 14px; font-style: normal; letter-spacing: .02em; text-align: right; }
-.lab-room-screen.is-board li em.is-up { color: rgb(95 211 154); }
-.lab-room-screen.is-board li em.is-down { color: rgb(217 88 74); }
-.lab-room-screen.is-board li i { align-self: center; background: rgba(255, 176, 46, .12); border: 1px solid rgba(255, 176, 46, .45); border-radius: 2px; box-sizing: border-box; color: rgb(255 176 46); display: block; font-size: 14px; font-style: normal; height: 18px; justify-self: stretch; line-height: 16px; text-align: center; }
-.lab-room-screen.is-board li i small { font-size: 1.07em; }   /* the tie's T as tall as the number beside it (a Courier capital sits lower than its figures) */
-.lab-room-screen.is-board li b { color: rgb(255 176 46); text-shadow: 0 0 2px rgba(255, 150, 30, .55), 0 0 6px rgba(255, 140, 30, .18); }
-.lab-room-screen.is-spreads { display: flex; flex-direction: column; }
-.lab-room-screen.is-spreads .lab-ticker-view { flex: 1; margin: 5px 6px 1px; }   /* two rows of games, each with 4px under it */
-.lab-ticker-view { height: 100%; overflow: hidden; position: relative; }
+@media (prefers-reduced-motion: reduce) { .club-room-screen.is-board li, .club-room-live-light { animation: none; } }
+.club-room-screen.is-board li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* a long name trims rather than pushing the wins off the narrower board */
+.club-room-screen.is-board li em { font-size: 14px; font-style: normal; letter-spacing: .02em; text-align: right; }
+.club-room-screen.is-board li em.is-up { color: rgb(95 211 154); }
+.club-room-screen.is-board li em.is-down { color: rgb(217 88 74); }
+.club-room-screen.is-board li i { align-self: center; background: rgba(255, 176, 46, .12); border: 1px solid rgba(255, 176, 46, .45); border-radius: 2px; box-sizing: border-box; color: rgb(255 176 46); display: block; font-size: 14px; font-style: normal; height: 18px; justify-self: stretch; line-height: 16px; text-align: center; }
+.club-room-screen.is-board li i small { font-size: 1.07em; }   /* the tie's T as tall as the number beside it (a Courier capital sits lower than its figures) */
+.club-room-screen.is-board li b { color: rgb(255 176 46); text-shadow: 0 0 2px rgba(255, 150, 30, .55), 0 0 6px rgba(255, 140, 30, .18); }
+.club-room-screen.is-spreads { display: flex; flex-direction: column; }
+.club-room-screen.is-spreads .club-ticker-view { flex: 1; margin: 5px 6px 1px; }   /* two rows of games, each with 4px under it */
+.club-ticker-view { height: 100%; overflow: hidden; position: relative; }
 /* Two games a row; the strip is every row end to end and each step slides it up one row (the last row is the first again, then it snaps back). */
-.lab-ticker { height: calc(var(--rows) * 50%); left: 0; position: absolute; top: 0; transform: translateY(calc(var(--step) * -100% / var(--rows))); transition: transform .7s cubic-bezier(.45, 0, .2, 1); width: 100%; display: grid; grid-template-rows: repeat(var(--rows), 1fr); }
-.lab-ticker.is-snap { transition: none; }
-.lab-ticker.is-single { top: 25%; }   /* one row of games (two or fewer) stands in the middle */
-.lab-ticker > div { box-sizing: border-box; display: grid; gap: 10px; padding-bottom: 4px; grid-template-columns: 1fr 1fr; min-height: 0; overflow: hidden; }   /* a row never spills into the one below */
+.club-ticker { height: calc(var(--rows) * 50%); left: 0; position: absolute; top: 0; transform: translateY(calc(var(--step) * -100% / var(--rows))); transition: transform .7s cubic-bezier(.45, 0, .2, 1); width: 100%; display: grid; grid-template-rows: repeat(var(--rows), 1fr); }
+.club-ticker.is-snap { transition: none; }
+.club-ticker.is-single { top: 25%; }   /* one row of games (two or fewer) stands in the middle */
+.club-ticker > div { box-sizing: border-box; display: grid; gap: 10px; padding-bottom: 4px; grid-template-columns: 1fr 1fr; min-height: 0; overflow: hidden; }   /* a row never spills into the one below */
 /* A game on the ticker reads as it does on the ticket: the kickoff over the two teams, each a dark cell of logo, team and line. */
 /* One matchup, one card: the kickoff on top, the away team over the home team, each with its logo and line; your pick lit in gold. */
-.lab-room-screen.is-spreads p { box-sizing: border-box; height: 100%; overflow: hidden; background: rgba(255, 255, 255, .04); border: 1px solid rgba(201, 164, 95, .4); border-radius: 3px; display: grid; flex: none; grid-template-rows: 12px 1fr 1fr; margin: 0; min-width: 0; padding: 1px 8px 2px; }
-.lab-room-screen.is-spreads small { align-items: center; color: rgba(240, 180, 41, .8); display: flex; font-size: 10px; letter-spacing: .1em; line-height: 12px; }
-.lab-room-screen.is-spreads small span { text-box: trim-both cap alphabetic; }   /* the kickoff's box trimmed to its capitals, so the LIVE dot centres on the letters whatever the phone's font measures (owner, iPhone) */
-.lab-room-screen.is-spreads p > span { align-items: center; border-radius: 2px; display: grid; gap: 7px; grid-template-columns: 22px 1fr auto; line-height: 1; min-height: 0; overflow: hidden; padding: 0 4px; }   /* the line as tall as the type, so two rows of cards fit whatever the phone's fonts measure */
-.lab-room-screen.is-spreads .lab-room-logo { height: 20px; width: 20px; }
-.lab-room-screen.is-spreads p > span + span { border-top: 1px solid rgba(255, 255, 255, .1); }
-.lab-room-screen.is-spreads p b { font-size: 17px; letter-spacing: .1em; }
-.lab-room-screen.is-spreads p em { color: rgb(255 176 46); font-size: 17px; font-style: normal; text-shadow: 0 0 6px rgba(240, 180, 41, .5); }
-.lab-room-screen.is-spreads p > span.is-covered { background: linear-gradient(90deg, rgba(95, 211, 154, .2), transparent); }   /* the side that covered lights green (no tag) */
-.lab-room-screen.is-spreads p > span.is-covered em { color: rgb(95 211 154); text-shadow: 0 0 6px rgba(95, 211, 154, .45); }
+.club-room-screen.is-spreads p { box-sizing: border-box; height: 100%; overflow: hidden; background: rgba(255, 255, 255, .04); border: 1px solid rgba(201, 164, 95, .4); border-radius: 3px; display: grid; flex: none; grid-template-rows: 12px 1fr 1fr; margin: 0; min-width: 0; padding: 1px 8px 2px; }
+.club-room-screen.is-spreads small { align-items: center; color: rgba(240, 180, 41, .8); display: flex; font-size: 10px; letter-spacing: .1em; line-height: 12px; }
+.club-room-screen.is-spreads small span { text-box: trim-both cap alphabetic; }   /* the kickoff's box trimmed to its capitals, so the LIVE dot centres on the letters whatever the phone's font measures (owner, iPhone) */
+.club-room-screen.is-spreads p > span { align-items: center; border-radius: 2px; display: grid; gap: 7px; grid-template-columns: 22px 1fr auto; line-height: 1; min-height: 0; overflow: hidden; padding: 0 4px; }   /* the line as tall as the type, so two rows of cards fit whatever the phone's fonts measure */
+.club-room-screen.is-spreads .club-room-logo { height: 20px; width: 20px; }
+.club-room-screen.is-spreads p > span + span { border-top: 1px solid rgba(255, 255, 255, .1); }
+.club-room-screen.is-spreads p b { font-size: 17px; letter-spacing: .1em; }
+.club-room-screen.is-spreads p em { color: rgb(255 176 46); font-size: 17px; font-style: normal; text-shadow: 0 0 6px rgba(240, 180, 41, .5); }
+.club-room-screen.is-spreads p > span.is-covered { background: linear-gradient(90deg, rgba(95, 211, 154, .2), transparent); }   /* the side that covered lights green (no tag) */
+.club-room-screen.is-spreads p > span.is-covered em { color: rgb(95 211 154); text-shadow: 0 0 6px rgba(95, 211, 154, .45); }
 /* A game that is over keeps its spread on the card: small and quiet between the team and the score. */
 /* Three columns that line up down the card and across cards: the team, the spread in the middle, the score (with its check) at the right. */
-.lab-room-screen.is-spreads p > span.is-final { gap: 0; grid-template-columns: 38px 1fr 38px; white-space: nowrap; }
-.lab-room-screen.is-spreads p > span.is-final b { font-size: 17px; letter-spacing: .06em; }
-.lab-room-screen.is-spreads p > span.is-final i { text-align: center; }
-.lab-room-screen.is-spreads p > span.is-final em { font-size: 17px; position: relative; text-align: right; }
-.lab-room-screen.is-spreads p i { color: rgba(240, 236, 226, .78); font-size: 15px; font-style: normal; letter-spacing: .04em; }
+.club-room-screen.is-spreads p > span.is-final { gap: 0; grid-template-columns: 38px 1fr 38px; white-space: nowrap; }
+.club-room-screen.is-spreads p > span.is-final b { font-size: 17px; letter-spacing: .06em; }
+.club-room-screen.is-spreads p > span.is-final i { text-align: center; }
+.club-room-screen.is-spreads p > span.is-final em { font-size: 17px; position: relative; text-align: right; }
+.club-room-screen.is-spreads p i { color: rgba(240, 236, 226, .78); font-size: 15px; font-style: normal; letter-spacing: .04em; }
 /* The side that covered is the lit one: a gold cell and a glowing score; the other side's score is plain. */
-.lab-room-screen.is-spreads p > span.is-final:not(.is-covered) em { color: rgba(240, 236, 226, .8); text-shadow: none; }
-.lab-room-screen.is-spreads p > span.is-picked b { color: var(--cw-gold-lt); }
-.lab-room-screen.is-spreads p > span.is-picked b::after { color: var(--cw-gold); content: " ●"; font-size: 10px; vertical-align: 3px; }   /* your pick: a small gold dot */
-.lab-room-spot { background: transparent; border: 0; border-radius: 6px; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0; position: absolute; }
-.lab-room-spot:focus-visible { outline: 3px solid var(--cw-gold-lt); outline-offset: 2px; }
+.club-room-screen.is-spreads p > span.is-final:not(.is-covered) em { color: rgba(240, 236, 226, .8); text-shadow: none; }
+.club-room-screen.is-spreads p > span.is-picked b { color: var(--cw-gold-lt); }
+.club-room-screen.is-spreads p > span.is-picked b::after { color: var(--cw-gold); content: " ●"; font-size: 10px; vertical-align: 3px; }   /* your pick: a small gold dot */
+.club-room-spot { background: transparent; border: 0; border-radius: 6px; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0; position: absolute; }
+.club-room-spot:focus-visible { outline: 3px solid var(--cw-gold-lt); outline-offset: 2px; }
 /* A pick owed: the spreads screen glows round its edge (never over its face, where it would wash out the games). */
-.lab-room-screen.is-spreads.is-owed { animation: room-owed 2.4s ease-in-out infinite alternate; }
+.club-room-screen.is-spreads.is-owed { animation: room-owed 2.4s ease-in-out infinite alternate; }
 @keyframes room-owed { from { box-shadow: 0 0 8px 1px rgba(255, 176, 46, .3); } to { box-shadow: 0 0 18px 4px rgba(255, 176, 46, .65); } }
-.lab-room-tag { background: rgb(250 244 226); border: 2px solid rgb(176 134 52); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); color: rgb(22 44 32); font-size: .7rem; font-weight: 800; left: 50%; line-height: 1.25; padding: 5px 9px; position: absolute; z-index: 2; text-align: center; transform: translateX(-50%); white-space: nowrap; }
-.lab-room-tag.is-bowl-pool { background: rgb(20 36 76); border-color: rgb(226 182 70); color: rgb(246 218 140); }
-.lab-room-tag.is-bowl-pool i { background: rgb(226 182 70); color: rgb(14 28 62); }
-.lab-room-tag.is-above { bottom: calc(100% + 2px); }
-.lab-room-tag.is-below { top: calc(100% + 2px); }
+.club-room-tag { background: rgb(250 244 226); border: 2px solid rgb(176 134 52); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); color: rgb(22 44 32); font-size: .7rem; font-weight: 800; left: 50%; line-height: 1.25; padding: 5px 9px; position: absolute; z-index: 2; text-align: center; transform: translateX(-50%); white-space: nowrap; }
+.club-room-tag.is-bowl-pool { background: rgb(20 36 76); border-color: rgb(226 182 70); color: rgb(246 218 140); }
+.club-room-tag.is-bowl-pool i { background: rgb(226 182 70); color: rgb(14 28 62); }
+.club-room-tag.is-above { bottom: calc(100% + 2px); }
+.club-room-tag.is-below { top: calc(100% + 2px); }
 /* Survivor's plate with the Bowl Pool's right below it (bowl season while Survivor runs): one column, centred where Survivor's plate
    alone would sit, each plate its own button. */
-.lab-room-plates { align-items: center; display: flex; flex-direction: column; gap: 4px; position: absolute; transform: translate(-50%, -1.3rem); z-index: 1; }
-.lab-room-plates-item { background: none; border: 0; cursor: pointer; padding: 0; }
-.lab-room-plates-item .lab-room-tag { display: block; left: auto; position: relative; top: auto; transform: none; }
-.lab-room-plates-item:active .lab-room-tag { opacity: .85; }
+.club-room-plates { align-items: center; display: flex; flex-direction: column; gap: 4px; position: absolute; transform: translate(-50%, -1.3rem); z-index: 1; }
+.club-room-plates-item { background: none; border: 0; cursor: pointer; padding: 0; }
+.club-room-plates-item .club-room-tag { display: block; left: auto; position: relative; top: auto; transform: none; }
+.club-room-plates-item:active .club-room-tag { opacity: .85; }
 /* The poker table's plate (Survivor, then the Bowl Pool) sits up in the table's near rail, in the gap between the two chairs, not hanging under it. */
-.lab-room-spot.is-survivor .lab-room-tag { left: 27%; top: 32%; transform: translate(-50%, -50%); }
-.lab-room-tag b { align-items: center; display: inline-flex; gap: 4px; }
+.club-room-spot.is-survivor .club-room-tag { left: 27%; top: 32%; transform: translate(-50%, -50%); }
+.club-room-tag b { align-items: center; display: inline-flex; gap: 4px; }
 /* The tag's arrow: a drawn chevron, nudged left a hair so it sits optically centred in its disc (a "›" glyph sat low and right). */
-.lab-room-tag i { background: rgb(22 44 32); border-radius: 50%; color: rgb(255 230 160); display: inline-grid; flex: none; height: 1.25em; place-items: center; width: 1.25em; }
-.lab-room-tag i::before { border-right: 2px solid currentColor; border-top: 2px solid currentColor; content: ""; height: .36em; transform: translateX(-.06em) rotate(45deg); width: .36em; }
-.lab-room-spot:active .lab-room-tag { opacity: .85; }
-.lab-room-tag:not(.has-news) { border-radius: 999px; padding: 5px 10px; }
-.lab-room-tag small { display: block; font-size: .62rem; font-weight: 600; opacity: .85; }
-.lab-room-spot.is-constitution .lab-room-tag,
-.lab-room-spot.is-trophies .lab-room-tag { left: 0; transform: none; }
-.lab-room-spot.is-chat .lab-room-tag { left: auto; right: 0; transform: none; }
-.lab-room-tag.has-mail { border-bottom-left-radius: 0; border-left-width: 0; border-top-left-radius: 0; }
+.club-room-tag i { background: rgb(22 44 32); border-radius: 50%; color: rgb(255 230 160); display: inline-grid; flex: none; height: 1.25em; place-items: center; width: 1.25em; }
+.club-room-tag i::before { border-right: 2px solid currentColor; border-top: 2px solid currentColor; content: ""; height: .36em; transform: translateX(-.06em) rotate(45deg); width: .36em; }
+.club-room-spot:active .club-room-tag { opacity: .85; }
+.club-room-tag:not(.has-news) { border-radius: 999px; padding: 5px 10px; }
+.club-room-tag small { display: block; font-size: .62rem; font-weight: 600; opacity: .85; }
+.club-room-spot.is-constitution .club-room-tag,
+.club-room-spot.is-trophies .club-room-tag { left: 0; transform: none; }
+.club-room-spot.is-chat .club-room-tag { left: auto; right: 0; transform: none; }
+.club-room-tag.has-mail { border-bottom-left-radius: 0; border-left-width: 0; border-top-left-radius: 0; }
 /* "You've got mail": the pill's own shape carried on past its left end, in red, with the envelope in it. */
-.lab-room-mail { align-items: center; background: rgb(196 52 44); border: 2px solid rgb(176 134 52); border-radius: 999px 0 0 999px; border-right: 0; bottom: -2px; box-shadow: -2px 2px 8px rgba(0, 0, 0, .3); color: rgb(255 255 255); display: flex; font-size: .8rem; justify-content: center; line-height: 1; position: absolute; right: 100%; top: -2px; width: 40px; }
-.lab-room-mail svg { display: block; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); height: auto; margin-left: 4px; width: 24px; }
+.club-room-mail { align-items: center; background: rgb(196 52 44); border: 2px solid rgb(176 134 52); border-radius: 999px 0 0 999px; border-right: 0; bottom: -2px; box-shadow: -2px 2px 8px rgba(0, 0, 0, .3); color: rgb(255 255 255); display: flex; font-size: .8rem; justify-content: center; line-height: 1; position: absolute; right: 100%; top: -2px; width: 40px; }
+.club-room-mail svg { display: block; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); height: auto; margin-left: 4px; width: 24px; }
 @media (prefers-reduced-motion: reduce) {
-  .lab-room-screen.is-spreads.is-owed { animation: none; box-shadow: 0 0 14px 3px rgba(255, 176, 46, .5); }
+  .club-room-screen.is-spreads.is-owed { animation: none; box-shadow: 0 0 14px 3px rgba(255, 176, 46, .5); }
 }

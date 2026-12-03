@@ -60,4 +60,4 @@
    The Pad keeps today's columns (wins, player, two picks) and adds Survivor's chips in its own column. Green housing with a gold
    keyline, black panels, amber lamp numbers. Each pick panel is team, line, then a fixed lamp slot, so every W and L in a column
    shares one centre line. No font or size changes to the data. */
-.lab-tote { background: rgb(18 40 30); border-radius: 6px; box-shadow: inset 0 0 0 4px rgb(10 26 18), inset 0 0 0 5px rgba(201, 164, 95, .5), 0 8px 18px rgba(0, 0, 0, .35); color: rgb(240 236 226); margin: 0 auto; max-width: 560px; padding: 12px 10px 10px; width: 100%; }
+.club-tote { background: rgb(18 40 30); border-radius: 6px; box-shadow: inset 0 0 0 4px rgb(10 26 18), inset 0 0 0 5px rgba(201, 164, 95, .5), 0 8px 18px rgba(0, 0, 0, .35); color: rgb(240 236 226); margin: 0 auto; max-width: 560px; padding: 12px 10px 10px; width: 100%; }

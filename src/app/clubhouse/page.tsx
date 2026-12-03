@@ -249,8 +249,8 @@ export default function ClubhousePage() {
             {popup("rules") ? <Sheet bare onClose={() => leave("rules")} open title="Constitution"><Constitution /></Sheet> : null}
       {popup("notifications") ? <Sheet bare onClose={() => leave("notifications")} open title="Notifications"><ClubNotifications /></Sheet> : null}
       {classic ? <section aria-label="Standings" className="clubhouse-pane" style={{ top: frame.top, ["--site-nav-height" as string]: `${frame.bar}px` }}>
-        <header className="lab-room-bar" ref={bar}>
-          <button className="lab-room-back" onClick={close} type="button"><span aria-hidden="true">‹</span> Back to Clubhouse</button>
+        <header className="club-room-bar" ref={bar}>
+          <button className="club-room-back" onClick={close} type="button"><span aria-hidden="true">‹</span> Back to Clubhouse</button>
           <h3>{classic === "slate" ? "The Slate" : TITLE[classic]}</h3>
         </header>
         {(() => { const Page = PAGES[classic]; return <Page />; })()}
