@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -38,7 +39,7 @@ test("isolated last-resort final: graded through the normal path, audited, and r
 
   try {
     const token = `verified-final-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const season = await one(client, "insert into public.seasons(year, state) values ($1, 'regular_season') returning id", [8000 + Math.floor(Math.random() * 900)]);
+    const season = await one(client, "insert into public.seasons(year, state) values ($1, 'regular_season') returning id", [await freshYear(client, 8000, 900)]);
     const period = await one(client, `
       insert into public.scoring_periods(season_id, display_name, period_type, max_picks, status, display_order)
       values ($1, 'Verified final week', 'regular', 3, 'active', 1) returning id

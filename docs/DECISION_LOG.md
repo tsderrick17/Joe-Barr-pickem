@@ -28,6 +28,15 @@ green felt: the Showroom/Lab tabs and the Lab's try-out chips are brass switches
 a brass bezel. The pieces on the shelves and in the try-outs keep the look players see. The Lab's Feel test, a tool rather than a piece, is on
 the desk too (plates for its buttons, a brass-dashed pull box). The other try-outs were made for the page they will live on, so each sits
 on that page's paper in a brass frame, as the Showroom's pieces do. Every Commissioner page is now on the desk.
+## 2026-12-03 - Three flaky checks made steady
+
+- Database checks: each integration test picked its season year at random and now and then hit a year an earlier run had left behind
+  (`seasons_year_key`). `freshYear` in `test/integration/test-supabase.mjs` now picks a year the test database does not already have
+  (and its neighbour, where a test makes two seasons); integration files run one at a time, so the year is still free when it is used.
+- Screenshots: waiting for "every image loaded" could hang a whole minute on one stalled image request. `imagesLoaded`
+  (`test/visual/images-loaded.ts`) waits, asks again for any image still loading, and if one never finishes fails naming it.
+- The pop-up closing test reopened the rule book by changing only the #hash and reloading, which could race the closed sheet taking #rules
+  off the address. It now waits for that, leaves the page and loads it fresh.
 
 ## 2026-12-02 - The clubhouse's new-message envelope is real
 

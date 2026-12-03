@@ -4,6 +4,7 @@ import {
   createIsolatedClients,
   isolatedTestConfig,
   testToken,
+  freshYear,
 } from "./test-supabase.mjs";
 
 const config = isolatedTestConfig();
@@ -20,7 +21,7 @@ test("isolated database enforces atomic ATS and Survivor grading", { skip: !conf
   try {
     const { data: season, error: seasonError } = await admin
       .from("seasons")
-      .insert({ year: 3600 + Math.floor(Math.random() * 400), state: "regular_season" })
+      .insert({ year: await freshYear(admin, 3600, 400), state: "regular_season" })
       .select("id")
       .single();
     assert.equal(seasonError, null, seasonError?.message);

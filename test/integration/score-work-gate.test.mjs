@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FIRST_SCORE_CHECK_DELAY_MINUTES } from "../../src/lib/score-window.js";
-import { createIsolatedClients, isolatedTestConfig, testToken } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
 
 const config = isolatedTestConfig();
 const skip = !config && "Set the isolated PICKEM_TEST_SUPABASE_* variables to run database integration tests.";
@@ -56,7 +56,7 @@ test("the score gate calls a game due exactly when the JavaScript rules say, and
     const dispatch = await admin.from("automation_dispatch_state").upsert({ job_name: "scores", last_dispatched_at: iso(firstCheck - 10 * 60_000), next_due_at: null }, { onConflict: "job_name" });
     assert.equal(dispatch.error, null, dispatch.error?.message);
 
-    const { data: season, error: seasonError } = await admin.from("seasons").insert({ year: 3000 + Math.floor(Math.random() * 300), state: "preseason" }).select("id").single();
+    const { data: season, error: seasonError } = await admin.from("seasons").insert({ year: await freshYear(admin, 3000, 300), state: "preseason" }).select("id").single();
     assert.equal(seasonError, null, seasonError?.message);
     seasonId = season.id;
     const { data: period, error: periodError } = await admin.from("scoring_periods").insert({ season_id: seasonId, display_name: "Gate week", period_type: "regular", max_picks: 2, status: "active", display_order: 1 }).select("id").single();
