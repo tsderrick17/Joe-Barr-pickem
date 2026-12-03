@@ -21,6 +21,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - The clubhouse's new-message envelope is real
+
+The red envelope on the clubhouse's Chat sign was drawn but never switched on. It now shows while someone else has posted in the pool chat
+since the player last had the chat open (`players.chat_seen_at`, new; existing players start caught up), and comes off as soon as the chat is
+opened. Only a chat actually on screen counts as read, so the clubhouse reading the chat ahead in the background never clears it. The check rides
+along with the Standings read (`newChat`), one small indexed query run alongside the others, so the page makes no new request and waits no longer; the Standings read's request budget goes from 15 to 16 (19 to 20 in a playoff round).
+
 ## 2026-12-02 - The constitution, cut to five short articles
 
 The owner rewrote the constitution in their own words: Pick'em is three articles (your picks, the lines, winning), Survivor one, the Bowl

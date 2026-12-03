@@ -184,3 +184,9 @@ test("the Bowl Pool plate asks for a seat while seats are open, then counts the 
   assert.equal(bowlPlateNews({ optedIn: true, games: [game], ownPicks: [{ game_id: "g1", selected_team_id: "h" }] }, "p1", now), null);
   assert.equal(bowlPlateNews(null, "p1", now), null);
 });
+
+test("the Chat sign's envelope is up only when the Standings read says a new message is waiting", () => {
+  assert.equal(clubhouseFeed({ home: home({ newChat: true }), board: board() }).feed.mail, true);
+  assert.equal(clubhouseFeed({ home: home({ newChat: false }), board: board() }).feed.mail, false);
+  assert.equal(clubhouseFeed({ home: home(), board: board() }).feed.mail, false);
+});

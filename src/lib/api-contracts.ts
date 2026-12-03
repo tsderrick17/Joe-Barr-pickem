@@ -102,6 +102,8 @@ export type StandingsResponse = {
   showSurvivorStandings: boolean;
   showBowlCard: boolean;
   showPoolChat: boolean;
+  /** A chat message from someone else since this player last had the chat open (the clubhouse envelope). */
+  newChat?: boolean;
   hidePickemEliminatedRows: boolean;
   hideSurvivorEliminatedRows: boolean;
   isPlayoff: boolean;

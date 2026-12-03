@@ -1353,6 +1353,7 @@ export type Database = {
           push_weekly_recap_enabled: boolean
           show_bowl_card: boolean
           show_pool_action: boolean
+          chat_seen_at: string
           show_pool_chat: boolean
           show_survivor_standings: boolean
         }
@@ -1402,6 +1403,7 @@ export type Database = {
           push_weekly_recap_enabled?: boolean
           show_bowl_card?: boolean
           show_pool_action?: boolean
+          chat_seen_at?: string
           show_pool_chat?: boolean
           show_survivor_standings?: boolean
         }
@@ -1451,6 +1453,7 @@ export type Database = {
           push_weekly_recap_enabled?: boolean
           show_bowl_card?: boolean
           show_pool_action?: boolean
+          chat_seen_at?: string
           show_pool_chat?: boolean
           show_survivor_standings?: boolean
         }

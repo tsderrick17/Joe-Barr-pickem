@@ -1,6 +1,6 @@
 // A small in-memory stand-in for the PostgREST client, enough to run the real route handlers against fictional
 // tables and count what they cost: how many requests, how many rows come back, and how many bytes. It supports
-// the builder methods the player routes use (select with a plain column list, eq, neq, lt, in, is, not, order, range,
+// the builder methods the player routes use (select with a plain column list, eq, neq, lt, gt, in, is, not, order, range,
 // limit, maybeSingle, single, and writes that only count) and fails loudly on anything else, so a route that
 // starts using something new cannot slip past the measurement unnoticed. One embedded select is understood: an inner
 // join to the table a row points at (`scoring_periods!inner(season_id)` on a row with `scoring_period_id`), filtered
@@ -50,6 +50,7 @@ export function createFakeDatabase(tables, { rpc = {} } = {}) {
       eq(column, value) { state.filters.push((row) => read(row, column) === value); return builder; },
       neq(column, value) { state.filters.push((row) => read(row, column) !== value); return builder; },
       lt(column, value) { state.filters.push((row) => read(row, column) < value); return builder; },
+      gt(column, value) { state.filters.push((row) => read(row, column) > value); return builder; },
       in(column, values) { const set = new Set(values); state.filters.push((row) => set.has(row[column])); return builder; },
       is(column, value) { state.filters.push((row) => (value === null ? row[column] == null : row[column] === value)); return builder; },
       not(column, operator, value) {

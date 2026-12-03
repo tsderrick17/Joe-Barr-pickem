@@ -104,7 +104,9 @@ export default function ClubhousePage() {
     return () => { window.removeEventListener("popstate", sync); window.removeEventListener("hashchange", sync); };
   }, [askingRef, setAsking, unsentRef]);
 
-  const closeChat = useCallback(() => { setChatOpen(false); if (window.location.hash === "#chat") window.history.replaceState(null, "", "/clubhouse"); }, []);
+  // The room read on screen when the chat was last closed: the envelope stays off until the next read (which already knows the chat was read).
+  const [readAtClose, setReadAtClose] = useState<object | null>(null);
+  const closeChat = useCallback(() => { setChatOpen(false); setReadAtClose(room); if (window.location.hash === "#chat") window.history.replaceState(null, "", "/clubhouse"); }, [room]);
   // Which side your ticket opens on: Pick'em, or Survivor when the Survivor table's Pick button opened it (only for that one opening).
   const [ticketStart, setTicketStart] = useState<"pickem" | "survivor">("pickem");
   const show = useCallback((next: Pane, start: "pickem" | "survivor" = "pickem") => {
@@ -189,6 +191,11 @@ export default function ClubhousePage() {
     const plate = bowlPlateNews(bowlRead, room.home.viewerPlayerId ?? null, now);
     return { ...room.feed, games: mergeTicker(room.feed.games, bowlTickerGames(bowlRead, now), now), ...(plate ? { news: { ...room.feed.news, [room.feed.survivorActive ? "bowl" : "survivor"]: plate } } : {}) };
   }, [room, bowlRead]);
+  const shownFeed = useMemo(() => {
+    const feed = roomFeed ?? room?.feed;
+    if (!feed || !room || !feed.mail) return feed;
+    return chatOpen || room === readAtClose ? { ...feed, mail: false } : feed;
+  }, [roomFeed, room, chatOpen, readAtClose]);
   // The Trophy Room and the chat too, once the room is up.
   const roomUp = Boolean(room);
   // The chat and the Trophy Room are read ahead once the room has settled (not while it is still loading), so each opens already full;
@@ -207,8 +214,8 @@ export default function ClubhousePage() {
   if (!room) return <FootballLoadingScreen background="bg-(color:--themed-bg-18) text-(color:--themed-text-18)" />;
   return (
     <main aria-label="Clubhouse" className={`clubhouse-page${blinks ? ` is-blink-${blinks % 2}` : ""}`} ref={main}>
-      <RoomScene feed={roomFeed ?? room.feed} full hrefFor={(spot) => (spot === "chat" || spot === "bottles" ? "#chat" : paneOfSpot(spot) ? `#${paneOfSpot(spot)}` : null)} onSpot={(spot) => { if (spot === "chat" || spot === "bottles") setChatOpen(true); else if (paneOfSpot(spot)) show(paneOfSpot(spot)!); }} />
-      <Sheet bare onClose={closeChat} open={chatOpen} title="Pool chat"><ClubChat onHide={closeChat} /></Sheet>
+      <RoomScene feed={shownFeed ?? room.feed} full hrefFor={(spot) => (spot === "chat" || spot === "bottles" ? "#chat" : paneOfSpot(spot) ? `#${paneOfSpot(spot)}` : null)} onSpot={(spot) => { if (spot === "chat" || spot === "bottles") setChatOpen(true); else if (paneOfSpot(spot)) show(paneOfSpot(spot)!); }} />
+      <Sheet bare onClose={closeChat} open={chatOpen} title="Pool chat"><ClubChat onHide={closeChat} open={chatOpen} /></Sheet>
       {room.ticket ? <RoomTicket onOpen={() => show("slate")} onTuck={tuckTicket} tucked={ticketTucked} savedAt={savedAt && savedAt.weekId === view?.weekId ? savedAt.time : null} ticket={room.ticket} week={room.feed.week} /> : null}
       {deck ? <Sheet bare closeSignal={deckClose} guard={holdDeck} onClose={() => { unsentRef.current = null; leave(...DECK); }} open title={TITLE[deck]}>
         {tabs.length > 1 ? <DeckTabs current={deck} onChoose={(next) => guarded(() => show(next as Pane))} tabs={tabs} /> : null}
