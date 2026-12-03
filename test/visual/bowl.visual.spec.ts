@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { imagesLoaded } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
 import { bowlResponse } from "./standings-fixtures.mjs";
@@ -47,7 +48,7 @@ for (const [scenario, { build, now, click }] of Object.entries(SCENARIOS)) {
       await page.evaluate(() => document.fonts.ready);
       // Lazy images below the fold load only when scrolled near; make them all load now.
       await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
-      await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+      await imagesLoaded(page);
       await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))));
       await settleNetwork(page);
       await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
@@ -123,7 +124,7 @@ for (const [state, picks, theme, width, open] of HOW_STATES) {
     await expect(page.locator(".bowl-pool-page h2").first()).toBeVisible({ timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
-    await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+    await imagesLoaded(page);
     await settleNetwork(page);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     const toggle = page.getByRole("button", { name: "How it works" });

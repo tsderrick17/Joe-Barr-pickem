@@ -37,3 +37,27 @@ export function createIsolatedClients(config) {
 export function testToken() {
   return `integration-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
+
+/**
+ * A season year in [from, from + span) that no season (or Bowl Pool season) in the test database already has, nor its neighbours in
+ * `alsoFree` (e.g. [-1] when the year before is created too). Picking at random alone collided now and then with a row an earlier run left
+ * behind (seasons_year_key); integration files run one at a time, so a year read free here is still free when the test inserts it.
+ * `db` is a pg client (inside or outside a transaction) or the service-role Supabase client.
+ */
+export async function freshYear(db, from, span, { table = "seasons", alsoFree = [] } = {}) {
+  const column = table === "bowl_pool_seasons" ? "season_year" : "year";
+  const low = from + Math.min(0, ...alsoFree), high = from + span + Math.max(0, ...alsoFree);
+  let years;
+  if (typeof db.query === "function") {
+    years = (await db.query(`select ${column} as year from public.${table} where ${column} >= $1 and ${column} < $2`, [low, high])).rows.map((row) => row.year);
+  } else {
+    const { data, error } = await db.from(table).select(column).gte(column, low).lt(column, high);
+    if (error) throw new Error(`The used ${table} years could not be read: ${error.message}`);
+    years = (data ?? []).map((row) => row[column]);
+  }
+  const used = new Set(years.map(Number));
+  const free = [];
+  for (let year = from; year < from + span; year += 1) if (![0, ...alsoFree].some((offset) => used.has(year + offset))) free.push(year);
+  if (!free.length) throw new Error(`Every ${table} year from ${from} to ${from + span - 1} is taken in the test database; clear old test seasons.`);
+  return free[Math.floor(Math.random() * free.length)];
+}

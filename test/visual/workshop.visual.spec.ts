@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { imagesLoaded } from "./images-loaded";
 import { signIn } from "./session";
 
 // The Workshop: every custom piece once, packed into one board, inside the Commissioner area. Its settings stay hidden until a piece's tune button is tapped.
@@ -23,7 +24,7 @@ async function openBoard(page: Page, { theme = "day", size = SIZES["desktop-1280
 async function holdStill(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; } .football-loader-sheet { animation: none !important; transform: none !important; }" });
-  await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+  await imagesLoaded(page);
   await page.waitForFunction(() => [...document.querySelectorAll(".bowl-score-tile")].every((tile) => tile.getAttribute("data-settled") === "true"), undefined, { timeout: 15_000 });
   await expect(page.locator(".cw-shell[data-status=ready]")).toBeAttached({ timeout: 30_000 });
   await page.waitForTimeout(400);

@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -62,7 +63,7 @@ test("isolated Bowl Pool season: entries, locks, grading, disruptions, receipts,
     const season = await one(client, `
       insert into public.bowl_pool_seasons (season_year, player_visible_at)
       values ($1, $2) returning id
-    `, [5000 + Math.floor(Math.random() * 4000), at(-24 * HOUR)]);
+    `, [await freshYear(client, 5000, 4000, { table: "bowl_pool_seasons" }), at(-24 * HOUR)]);
 
     const teams = [];
     for (let index = 0; index < 8; index += 1) {
@@ -224,7 +225,7 @@ test("isolated Bowl Pool tiebreaker: closest guess wins a tie, a missing guess l
     async function crownFor(guesses) {
       await client.query("savepoint scenario");
       const season = await one(client, "insert into public.bowl_pool_seasons (season_year, player_visible_at) values ($1, $2) returning id",
-        [5000 + Math.floor(Math.random() * 4000), at(-24 * HOUR)]);
+        [await freshYear(client, 5000, 4000, { table: "bowl_pool_seasons" }), at(-24 * HOUR)]);
       const t1 = (await one(client, "insert into public.bowl_pool_teams (provider_team_id, display_name, short_name) values ($1, $1, 'X') returning id", [`${token}-${season.id}-x`])).id;
       const t2 = (await one(client, "insert into public.bowl_pool_teams (provider_team_id, display_name, short_name) values ($1, $1, 'Y') returning id", [`${token}-${season.id}-y`])).id;
       const game = (await one(client, `

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig, testToken } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
 
 const config = isolatedTestConfig();
 
@@ -11,7 +11,7 @@ test("activate_scoring_period_atomically opens only the right period, once", { s
   let teamIds = [];
 
   try {
-    const { data: season, error: seasonError } = await admin.from("seasons").insert({ year: 3000 + Math.floor(Math.random() * 300), state: "preseason" }).select("id").single();
+    const { data: season, error: seasonError } = await admin.from("seasons").insert({ year: await freshYear(admin, 3000, 300), state: "preseason" }).select("id").single();
     assert.equal(seasonError, null, seasonError?.message);
     seasonId = season.id;
 

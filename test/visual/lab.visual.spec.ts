@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { imagesLoaded } from "./images-loaded";
 import { signIn } from "./session";
 
 // The Workshop Lab's try-outs, with sample data only. Each try-out's states get a picture.
@@ -20,7 +21,7 @@ async function openLab(page: Page, tryOut: string, { theme = "day", size = SIZES
 async function holdStill(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; } .cw-dial { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
-  await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+  await imagesLoaded(page);
   await page.waitForTimeout(300);
 }
 

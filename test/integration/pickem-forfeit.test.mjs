@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig, testToken } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
 
 const config = isolatedTestConfig();
 const skip = !config && "Set the isolated PICKEM_TEST_SUPABASE_* variables to run database integration tests.";
 
 /** A season in the playoffs: one Wild Card round with two games, one about to start and one a day away. */
 async function playoffSeason(admin, token, { roundStatus = "active" } = {}) {
-  const year = 8000 + Math.floor(Math.random() * 900);
+  const year = await freshYear(admin, 8000, 900);
   const { data: season, error: seasonError } = await admin.from("seasons").insert({ year, state: "playoffs" }).select("id").single();
   assert.equal(seasonError, null, seasonError?.message);
   const { data: period, error: periodError } = await admin

@@ -198,7 +198,14 @@ test("a pop-up has no X: sliding it down, tapping its handle or the space above 
   });
   const sliding = async () => { await expect(sheet).toHaveCount(0); return page.evaluate(() => (window as unknown as { slid: unknown }).slid); };
   // A fresh load each time: going to the same page with only a new #hash is not a real load, and could race the sheet just put away.
-  const reopen = async () => { await page.goto("/clubhouse#rules"); await page.reload(); await expect(sheet).toBeVisible({ timeout: 30_000 }); };
+  // The closed sheet first takes #rules off the address (after its slide), so that is waited for; then the page is left and loaded fresh,
+  // since a same-page #hash change, or a reload racing the sheet's own address change, could land on /clubhouse with no sheet.
+  const reopen = async () => {
+    await expect(page).toHaveURL(/\/clubhouse$/);
+    await page.goto("about:blank");
+    await page.goto("/clubhouse#rules");
+    await expect(sheet).toBeVisible({ timeout: 30_000 });
+  };
   // The handle.
   await watch();
   await handle.evaluate((button) => (button as HTMLButtonElement).click());

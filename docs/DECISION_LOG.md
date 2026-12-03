@@ -21,6 +21,16 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Three flaky checks made steady
+
+- Database checks: each integration test picked its season year at random and now and then hit a year an earlier run had left behind
+  (`seasons_year_key`). `freshYear` in `test/integration/test-supabase.mjs` now picks a year the test database does not already have
+  (and its neighbour, where a test makes two seasons); integration files run one at a time, so the year is still free when it is used.
+- Screenshots: waiting for "every image loaded" could hang a whole minute on one stalled image request. `imagesLoaded`
+  (`test/visual/images-loaded.ts`) waits, asks again for any image still loading, and if one never finishes fails naming it.
+- The pop-up closing test reopened the rule book by changing only the #hash and reloading, which could race the closed sheet taking #rules
+  off the address. It now waits for that, leaves the page and loads it fresh.
+
 ## 2026-12-02 - The clubhouse's new-message envelope is real
 
 The red envelope on the clubhouse's Chat sign was drawn but never switched on. It now shows while someone else has posted in the pool chat

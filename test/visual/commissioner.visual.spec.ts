@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { imagesLoaded } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
 import { BOWL_OPENING_PREVIEW, commissionerApi, NOW, PLAYERS, REMINDERS, TROPHY_ROOM } from "./commissioner-fixtures.mjs";
@@ -38,7 +39,7 @@ async function settle(page: Page, ready: string, path = "/admin") {
   await expect(page.locator(ready).first()).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
-  await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+  await imagesLoaded(page);
   await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))));
   await settleNetwork(page);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
@@ -69,7 +70,7 @@ for (const view of PAGES) {
         if (view.id === "gameday" || view.id === "season") await page.addStyleTag({ content: ".cw-section { display: none !important; }" });
         await page.waitForTimeout(600);
         await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
-        await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+        await imagesLoaded(page);
         await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))));
         await settleNetwork(page);
         await expect(page).toHaveScreenshot(`commissioner-${view.id}-${state}-${theme}-${label}.png`, { fullPage: true });
@@ -94,7 +95,7 @@ for (const [name, path, ready] of [["players", "/admin/players", "h1, h2"], ["re
       if (path.startsWith("/admin")) await expect(page.locator(".cw-shell[data-status=ready]")).toBeAttached({ timeout: 30_000 });
       await page.waitForTimeout(1600);   // the dial settles
       await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
-      await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+      await imagesLoaded(page);
       await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))));
       await settleNetwork(page);
       await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });

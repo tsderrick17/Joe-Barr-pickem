@@ -1,5 +1,6 @@
 // Your ticket: picking, sending, the line key, Survivor chips, forfeits and the pinned Submit.
 import { expect, test } from "@playwright/test";
+import { imagesLoaded } from "./images-loaded";
 import { homeResponse } from "./standings-fixtures.mjs";
 import { SIZES, WEEK_TOTALS, sent, type BoardRead, openClubhouse, openPastSeason } from "./clubhouse-helpers";
 
@@ -450,7 +451,7 @@ for (const [label, home, scenario, keep] of [
     const ticket = page.locator(".clubhouse-page .lab-room-ticket");
     await expect(ticket).toBeVisible({ timeout: 30_000 });
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
-    await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+    await imagesLoaded(page);
     if (label === "race-over") await expect(ticket.locator(".slip-status")).toContainText("Race over");
     const box = (await ticket.boundingBox())!;
     expect(Math.abs(box.y + box.height - 844)).toBeLessThanOrEqual(1);   // flush with the foot of the screen, however tall
@@ -465,7 +466,7 @@ for (const [label, size] of [["phone-375x667", { width: 375, height: 667 }], ["p
     test(`the ticket covers no name plate in the room, ${when} at ${label}`, async ({ page }) => {
       await openClubhouse(page, { size, ...(home ? { homeExtra: homeResponse(home) } : {}), scenarios: [scenario] });
       await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
-      await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+      await imagesLoaded(page);
       const ticket = (await page.locator(".clubhouse-page .lab-room-ticket").boundingBox())!;
       const plates = await page.locator(".lab-room-tag").evaluateAll((tags) => tags.map((tag) => { const box = tag.getBoundingClientRect(); return { name: tag.textContent, left: box.left, right: box.right, top: box.top, bottom: box.bottom }; }));
       for (const plate of plates) {

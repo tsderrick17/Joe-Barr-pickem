@@ -1,3 +1,4 @@
+import { freshYear } from "./test-supabase.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
@@ -19,7 +20,7 @@ async function divisionalMorning(client, token, { lastGameFinal = true } = {}) {
   const one = async (sql, values) => (await client.query(sql, values)).rows[0];
   // Fixture rows are written straight in, past the pick-window and lifecycle guards, inside a transaction that is rolled back.
   await client.query("set local session_replication_role = replica");
-  const season = await one("insert into public.seasons(year, state) values ($1, 'playoffs') returning id", [7000 + Math.floor(Math.random() * 900)]);
+  const season = await one("insert into public.seasons(year, state) values ($1, 'playoffs') returning id", [await freshYear(client, 7000, 900)]);
   const period = (name, type, order, status, maxPicks) => one(
     "insert into public.scoring_periods(season_id, display_name, period_type, display_order, status, max_picks) values ($1, $2, $3, $4, $5, $6) returning id",
     [season.id, name, type, order, status, maxPicks],
