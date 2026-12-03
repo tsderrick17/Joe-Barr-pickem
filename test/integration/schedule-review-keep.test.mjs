@@ -57,7 +57,9 @@ test("isolated schedule reviews: Keep as is settles a locked game's new time, th
     assert.deepEqual(kept, { resolution: "kept", resolved_by: commissioner.id });
     assert.equal((await one("select count(*)::int as n from public.audit_logs where action = 'schedule_change_kept' and entity_id = $1", [lockedId])).n, 1);
     assert.equal((await one("select kickoff_at from public.games where id = $1", [lockedId])).kickoff_at.toISOString(), savedKickoff);
+    await client.query("savepoint refusal");
     await assert.rejects(client.query("select public.keep_schedule_as_is($1, $2)", [review.id, commissioner.id]), /already settled/);
+    await client.query("rollback to savepoint refusal");
 
     // The same schedule again, even once the game has gone final: nothing asks.
     assert.equal((await reconcile(3)).review_games, 0);
