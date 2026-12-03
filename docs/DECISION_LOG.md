@@ -22,6 +22,15 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - The Season Snapshot and the pad skins split into smaller files
+
+Audit item 6 (owner, 2026-12-03, "smart and efficient"). Pure moves, nothing on the site changes (the screenshots pass unchanged):
+`season-snapshot.tsx` (730 lines) is now the chart and view (475), `season-snapshot-data.ts` (shapes, colour order, remembered
+settings, loader) and `season-snapshot-motion.tsx` (glide, rail, drag, springing axis); `pad-skins.tsx` (712) puts the skins together
+(309) from the drawn pieces in `pad-skin-art.tsx`. Two of the audit's four stay whole for now: the Slate page (`src/app/board/page.tsx`)
+is one component whose parts share its state, so splitting it is a restructure, not a move; and `weekly-recap.ts` is still matched as
+text by three tests. Each is split the next time it is changed for another reason.
+
 ## 2026-12-03 - Pull requests get their Linux screenshots and database types committed for them; the shared test database no longer blocks other branches
 
 Audit items 1 and 2 (owner, 2026-12-03, "let's tackle those first 4"). Three pieces, all in GitHub Actions:
