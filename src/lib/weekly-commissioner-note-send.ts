@@ -2,6 +2,8 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { composeWeeklyNote, noteSlot, weekAhead, type WeekFacts } from "@/lib/weekly-commissioner-note.js";
 import { noteCommissioners } from "@/lib/watchdog-notify";
 import { bowlWindowIsOpen, currentSeasonPhase } from "@/lib/season-phase";
+import { loadAccountCapacity } from "@/lib/account-capacity";
+import { overLimit } from "@/lib/free-limit-warnings.js";
 
 /**
  * Gathers the week that ended at this Tuesday's slot and sends the Commissioner's note. Every read is on its own: one that fails is said in the
@@ -60,7 +62,9 @@ export async function gatherWeekFacts(now: Date, creditsLeft: number | null): Pr
     if (reads.every((read) => !read.error)) next = weekAhead(rows.map((row, index) => ({ name: row.display_name, status: row.status, games: (reads[index].data ?? []).length, firstKickoff: reads[index].data?.[0]?.kickoff_at ? kickoffWords(reads[index].data![0].kickoff_at) : null })));
   }
 
-  return { lines, games: gameFacts, picks, recap: recapFacts, incidents, warnings: warnings.error ? null : warnings.count ?? 0, credits: creditsLeft, next };
+  const limits = await loadAccountCapacity(now).then((accounts) => overLimit(accounts).map(({ service, metric, percent }) => ({ service, metric, percent }))).catch(() => null);
+
+  return { lines, games: gameFacts, picks, recap: recapFacts, incidents, warnings: warnings.error ? null : warnings.count ?? 0, credits: creditsLeft, next, limits };
 }
 
 /** Whether the note has anything to report: the season is on, or the Bowl Pool is running. Off-season Tuesdays stay quiet. */

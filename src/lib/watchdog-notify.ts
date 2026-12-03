@@ -72,7 +72,14 @@ export async function notifyCommissioners(signal: WatchdogSignal) {
  * The Commissioner's Tuesday note (autopilot): the week's verdict and one line per part, by email, and the short version on their phone. Sent like
  * an alert (either way getting through counts as sent), but it is a report, not an alarm: "Pick'em weekly note" rather than "action needed".
  */
-export async function noteCommissioners(note: { verdict: string; lines: string[]; pushBody: string }) {
+/** `kind` names the message (the weekly note by default, or the free-limit warning): its subject tag, footer and phone tag. */
+const NOTE_KINDS = {
+  weekly: { subject: "Pick'em weekly note", footer: "Sent every Tuesday morning in season. A real problem never waits for it: the watchdog tells you at once.", tag: "weekly-note", mailTag: "pickem-weekly-note" },
+  limits: { subject: "Pick'em free limits", footer: "Sent once a month for an account past 80% of its free limit. Nothing paid is ever turned on.", tag: "free-limits", mailTag: "pickem-free-limits" },
+} as const;
+
+export async function noteCommissioners(note: { verdict: string; lines: string[]; pushBody: string; kind?: keyof typeof NOTE_KINDS }) {
+  const kind = NOTE_KINDS[note.kind ?? "weekly"];
   const { data: commissioners, error } = await supabaseAdmin.from("players").select("id, notification_email").eq("active", true).eq("is_commissioner", true);
   if (error) throw new Error("Commissioner note recipients could not be loaded.");
   const emails = [...new Set((commissioners ?? []).map((player) => player.notification_email).filter(Boolean))] as string[];
@@ -90,10 +97,10 @@ export async function noteCommissioners(note: { verdict: string; lines: string[]
       body: JSON.stringify({
         sender: { name: "Joe Barr Pick'em", email: sender },
         to: emails.map((address) => ({ email: address })),
-        subject: `[Pick'em weekly note] ${note.verdict}`,
-        htmlContent: `<main style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h1 style="font-size:20px">${escapeHtml(note.verdict)}</h1><ul style="list-style:none;padding:0">${items}</ul><p><a href="https://pickemjb.vercel.app/admin">Open the Commissioner Desk</a></p><p style="color:#57534e;font-size:12px">Sent every Tuesday morning in season. A real problem never waits for it: the watchdog tells you at once.</p></main>`,
+        subject: `[${kind.subject}] ${note.verdict}`,
+        htmlContent: `<main style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h1 style="font-size:20px">${escapeHtml(note.verdict)}</h1><ul style="list-style:none;padding:0">${items}</ul><p><a href="https://pickemjb.vercel.app/admin">Open the Commissioner Desk</a></p><p style="color:#57534e;font-size:12px">${escapeHtml(kind.footer)}</p></main>`,
         textContent: `${note.verdict}\n\n${note.lines.join("\n")}\n\nCommissioner Desk: https://pickemjb.vercel.app/admin`,
-        tags: ["pickem-weekly-note"],
+        tags: [kind.mailTag],
       }),
       signal: AbortSignal.timeout(15_000),
     });
@@ -104,7 +111,7 @@ export async function noteCommissioners(note: { verdict: string; lines: string[]
     title: `Pick'em: ${note.verdict}`,
     body: note.pushBody.length > PHONE_BODY_LIMIT ? `${note.pushBody.slice(0, PHONE_BODY_LIMIT - 1)}…` : note.pushBody,
     url: "/admin",
-    tag: "weekly-note",
+    tag: kind.tag,
   });
   const [mail, push] = await Promise.allSettled([email, phone]);
   const phoneSent = push.status === "fulfilled" && push.value.sent > 0;
