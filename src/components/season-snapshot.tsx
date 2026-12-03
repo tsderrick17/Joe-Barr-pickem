@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
-import { SNAPSHOT_ALL_UP_TO, snapshotAxis, snapshotKeyColumns, snapshotPreset, snapshotRailStop, snapshotRibbons, snapshotRibbonPath, snapshotRoundGroups, snapshotRoundLines, snapshotStackOrder, snapshotStretch, snapshotWeekLines, snapshotWindowRange, snapshotX } from "@/lib/season-snapshot-chart.js";
+import { SNAPSHOT_ALL_UP_TO, snapshotAxis, snapshotKeyColumns, snapshotNearestLine, snapshotPreset, snapshotRailStop, snapshotRibbons, snapshotRibbonPath, snapshotRoundGroups, snapshotRoundLines, snapshotStackOrder, snapshotStretch, snapshotWeekLines, snapshotWindowRange, snapshotX } from "@/lib/season-snapshot-chart.js";
 
 type SnapshotPreset = "top5" | "me-top5" | "all" | "none";
 type Player = { id: string; firstName: string; wins: number; eliminated?: boolean };
@@ -399,18 +399,37 @@ function SnapshotChart({
   const firstWeek = scrolls ? Math.floor(edges.from) : 0;
   // The lines are drawn once for the axis they are heading to, and only stretched while the axis glides there (owner, 2026-11-30:
   // redrawing every line on every frame made the 6 Wk scrolling stutter). At rest the stretch is none, so they sit exactly as drawn.
-  const lines = useMemo(() => {
+  // The ribbons in the order they are painted (bottom lane first): drawn below, and the map a tap is read against.
+  const ribbons = useMemo(() => {
     const xAt = (weekIndex: number) => snapshotX(weekIndex, weekCount, plotWidth, PLOT_LEFT, right);
     const yAt = (wins: number) => PLOT_TOP + plotHeight * (1 - (wins - target.low) / (target.ceiling - target.low));
     const rank = new Map(stacked.map((player, index) => [player.id, index]));
     return snapshotRibbons(weeks, stacked, baseline, xAt, yAt, 3, firstWeek)
-      .sort((a, b) => (rank.get(b.playerId) ?? 0) - (rank.get(a.playerId) ?? 0))
-      .map((ribbon) => <g className={`season-snapshot-ribbon ${hoverId && hoverId !== ribbon.playerId ? "is-dim" : ""}`} key={`${ribbon.weekIndex}:${ribbon.playerId}`} onMouseEnter={() => onHover(ribbon.playerId)} onMouseLeave={() => onHover(null)}>
+      .sort((a, b) => (rank.get(b.playerId) ?? 0) - (rank.get(a.playerId) ?? 0));
+  }, [weeks, stacked, baseline, weekCount, plotWidth, right, plotHeight, target.low, target.ceiling, firstWeek]);
+  const lines = useMemo(() => {
+    return ribbons
+      .map((ribbon) => <g className={`season-snapshot-ribbon ${hoverId && hoverId !== ribbon.playerId ? "is-dim" : ""}`} key={`${ribbon.weekIndex}:${ribbon.playerId}`} onPointerEnter={(event) => { if (event.pointerType === "mouse") onHover(ribbon.playerId); }} onPointerLeave={(event) => { if (event.pointerType === "mouse") onHover(null); }}>
         <path d={snapshotRibbonPath(ribbon.points, 0, 1, chalk)} fill={colors.get(ribbon.playerId)} />
         <path d={snapshotRibbonPath(ribbon.points, 0, 0.22, chalk)} fill="white" fillOpacity="0.32" />
         <path d={snapshotRibbonPath(ribbon.points, 0.78, 1, chalk)} fill="#102030" fillOpacity="0.3" />
       </g>);
-  }, [weeks, stacked, baseline, weekCount, plotWidth, right, plotHeight, target.low, target.ceiling, firstWeek, hoverId, onHover, colors, chalk]);
+  }, [ribbons, hoverId, onHover, colors, chalk]);
+  // A finger picks the line nearest where it taps (within a fingertip), not only one it lands exactly on: tapping the same line again, or
+  // open chart, lets it go (owner, 2026-12-02). A press that moves (scrolling the 6 Wk view) is not a tap. The mouse keeps hovering.
+  const press = useRef<{ x: number; y: number } | null>(null);
+  // Read in the capture phase on the scroller, so the 6 Wk view's drag (which holds the finger on the scroller) cannot keep it from us.
+  const plotRef = useRef<SVGSVGElement>(null);
+  const pressLine = (event: ReactPointerEvent<HTMLDivElement>) => { press.current = event.pointerType === "mouse" ? null : { x: event.clientX, y: event.clientY }; };
+  const tapLine = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = press.current;
+    press.current = null;
+    const plot = plotRef.current;
+    if (event.pointerType === "mouse" || !start || !plot || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10 || startDots.length) return;
+    const box = plot.getBoundingClientRect();
+    const id = snapshotNearestLine(ribbons, event.clientX - box.left, event.clientY - box.top);
+    onHover(id && id !== hoverId ? id : null);
+  };
   const stretch = (target.ceiling - target.low) / (ceiling - low);
   const shift = (PLOT_TOP + plotHeight) * (1 - stretch) - ((target.low - low) * plotHeight) / (ceiling - low);
   const lineTransform = Math.abs(stretch - 1) < 1e-6 && Math.abs(shift) < 1e-3 ? undefined : `matrix(1 0 0 ${stretch} 0 ${shift})`;
@@ -434,9 +453,9 @@ function SnapshotChart({
         </g>
         <text className="season-snapshot-axis-label" textAnchor="middle" transform={`translate(12 ${PLOT_TOP + plotHeight / 2}) rotate(-90)`}>Wins</text>
       </svg>
-      <div aria-label={`${title}: cumulative wins by week`} className={`season-snapshot-plot-scroll ${scrolls ? "is-windowed" : ""}`} onScroll={scrolls ? onScroll : undefined} ref={scrollRef} role="group" tabIndex={scrolls ? 0 : undefined} {...drag}>
+      <div aria-label={`${title}: cumulative wins by week`} className={`season-snapshot-plot-scroll ${scrolls ? "is-windowed" : ""}`} onScroll={scrolls ? onScroll : undefined} onPointerDownCapture={pressLine} onPointerUpCapture={tapLine} ref={scrollRef} role="group" tabIndex={scrolls ? 0 : undefined} {...drag}>
         <div className="season-snapshot-plot-track" style={{ width: plotWidth }}>
-          <svg aria-label={`${title}, cumulative wins by week`} height={height} role="img" viewBox={`0 0 ${plotWidth} ${height}`} width={plotWidth}>
+          <svg aria-label={`${title}, cumulative wins by week`} height={height} ref={plotRef} role="img" viewBox={`0 0 ${plotWidth} ${height}`} width={plotWidth}>
             {/* Grid and lines stay above the week numbers, even mid-glide. */}
             <clipPath id={`${clip}-plot`}><rect height={height - bottom + 2} width={plotWidth} x={0} y={0} /></clipPath>
             {scrolls ? <>
@@ -459,7 +478,7 @@ function SnapshotChart({
             <g clipPath={scrolls ? `url(#${clip}-window)` : undefined}><g className="season-snapshot-lines" clipPath={`url(#${clip}-plot)`}>
               <g transform={lineTransform}>{lines}</g>
             </g></g>
-            {startDots.map(({ player, cx, cy }) => <g className={`season-snapshot-ribbon season-snapshot-start ${hoverId && hoverId !== player.id ? "is-dim" : ""}`} key={player.id} onMouseEnter={() => onHover(player.id)} onMouseLeave={() => onHover(null)}>
+            {startDots.map(({ player, cx, cy }) => <g className={`season-snapshot-ribbon season-snapshot-start ${hoverId && hoverId !== player.id ? "is-dim" : ""}`} key={player.id} onPointerEnter={(event) => { if (event.pointerType === "mouse") onHover(player.id); }} onPointerLeave={(event) => { if (event.pointerType === "mouse") onHover(null); }}>
               <circle cx={cx} cy={cy} fill={colors.get(player.id)} r={START_DOT} stroke="#fffdf7" strokeWidth="1.5" />
             </g>)}
           </svg>

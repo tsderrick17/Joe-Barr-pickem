@@ -21,6 +21,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - A tap picks the nearest Season Snapshot line
+
+Owner (2026-12-02): on the clubhouse snapshot on a phone it took dozens of taps to hit one line. A tap now picks the line passing
+nearest the finger, within 24px (`snapshotNearestLine`), the top one where lines share a path; tapping it again, or open chart, lets it
+go. A press that moves (scrolling 6 Wk) is not a tap. The mouse still highlights by hovering, and touch no longer fakes a hover.
+
 ## 2026-12-02 - Autopilot 6: new logos arrive as a pull request ready to merge
 
 Owner (2026-12-02, "the automatic logos would be great!"): the yearly logo refresh now records the Linux baselines on its branch, opens

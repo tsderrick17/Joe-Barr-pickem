@@ -483,3 +483,28 @@ test("the sun and the moon sit in the exact middle of the day and night button",
     await toggle.click();
   }
 });
+
+test.describe("the chalkboard on a touch phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("a tap near a line (not on it) picks that line, and a second tap there lets it go, in All and 6 Wk (owner, 2026-12-02)", async ({ page }) => {
+    await openClubhouse(page, { homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
+    await page.getByRole("button", { name: "Season Snapshot", exact: true }).click({ timeout: 30_000 });
+    const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
+    for (const range of ["All", "6 Wk"]) {
+      await sheet.getByRole("button", { name: range, exact: true }).click();
+      const ribbons = sheet.locator(".season-snapshot-lines .season-snapshot-ribbon");
+      await expect(ribbons.first()).toBeVisible();
+      await page.waitForTimeout(600);   // the axis settles
+      // The segment highest on the chart, a few pixels below its middle: near it, not on its 3px line.
+      const spot = await ribbons.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect())
+        .filter((box) => box.width > 8 && box.left >= 0 && box.right <= window.innerWidth)
+        .sort((a, b) => a.top - b.top)[0]).then((box) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 + 7 }));
+      await page.touchscreen.tap(spot.x, spot.y);
+      await expect(sheet.locator(".season-snapshot-lines .season-snapshot-ribbon:not(.is-dim)").first(), `${range}: one line is picked`).toBeVisible();
+      await expect(sheet.locator(".season-snapshot-lines .season-snapshot-ribbon.is-dim").first(), `${range}: the rest step back`).toBeVisible();
+      await page.touchscreen.tap(spot.x, spot.y);
+      await expect(sheet.locator(".season-snapshot-lines .season-snapshot-ribbon.is-dim"), `${range}: tapped again, it lets go`).toHaveCount(0);
+    }
+  });
+});

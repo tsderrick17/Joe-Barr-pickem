@@ -335,3 +335,28 @@ export function snapshotPreset(preset, ranked, viewerId, totals) {
   if (preset === "me-top5" && viewerId && ranked.includes(viewerId)) top.add(viewerId);
   return top;
 }
+
+/** How far from a line a finger can land and still pick it (px): about a fingertip (owner, 2026-12-02: hitting a 3px line took dozens of taps). */
+export const SNAPSHOT_TAP_REACH = 24;
+
+/**
+ * The line a tap is for: the one passing nearest the tapped point, measured straight up or down at the tapped spot (where the line is at
+ * that x), within reach. Lines drawn later sit on top, so on a tie the later one wins, as the eye would pick it. Null when none is near.
+ * @param {Array<{ playerId: string, points: Array<{ x: number, top: number, bottom: number }> }>} ribbons in the order they are drawn
+ * @param {number} px @param {number} py @param {number} [reach]
+ * @returns {string | null}
+ */
+export function snapshotNearestLine(ribbons, px, py, reach = SNAPSHOT_TAP_REACH) {
+  let best = null, bestDistance = reach;
+  for (const ribbon of ribbons) {
+    const [a, b] = ribbon.points;
+    const span = b.x - a.x;
+    // A tap just past either end of a segment still counts for it (the first and last weeks, and a tap between two segments' ends).
+    if (px < Math.min(a.x, b.x) - reach / 2 || px > Math.max(a.x, b.x) + reach / 2) continue;
+    const t = span === 0 ? 0 : Math.min(1, Math.max(0, (px - a.x) / span));
+    const middle = (a.top + a.bottom) / 2 + t * ((b.top + b.bottom) / 2 - (a.top + a.bottom) / 2);
+    const distance = Math.hypot(Math.abs(py - middle), Math.max(0, Math.min(a.x, b.x) - px, px - Math.max(a.x, b.x)));
+    if (distance <= bestDistance) { best = ribbon.playerId; bestDistance = distance; }
+  }
+  return best;
+}
