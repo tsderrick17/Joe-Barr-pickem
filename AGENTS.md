@@ -95,7 +95,8 @@ rule, preserve user data, and update stale documentation in the same change.
 3. Add or update a regression test for every rule or bug fix.
    Never assert the text of the stylesheet or a component's markup: add or extend a
    screenshot state instead (see `docs/VIEW_STATES.md`). Prefer a test that runs the
-   code over one that matches its source.
+   code over one that matches its source. Class names: the clubhouse uses `club-`,
+   the Workshop Lab's try-outs `lab-`; a Lab piece that goes live is renamed to `club-`.
 4. If behavior, timing, operations, or a pool rule changes, update
    `docs/PROJECT_REFERENCE.md`, the relevant runbook, and
    `docs/DECISION_LOG.md` in the same pull request.

@@ -35,26 +35,26 @@ function PlayoffFace({ view, open }: { view: BoardView; open: (() => void) | nul
   const name = (team: string) => view.names[team] ?? team;
   return (
     <table className="is-playoff">
-      <colgroup><col className="lab-tote-col-wins" /><col />{view.games.map((game) => <col className="lab-tote-col-game" key={game.id} />)}</colgroup>
-      <thead><tr><th scope="col">W</th><th scope="col">PLAYER</th>{view.games.map((game) => <th className="lab-tote-game" key={game.id} scope="col"><span>{game.away}</span><span>{game.home}</span></th>)}</tr></thead>
+      <colgroup><col className="club-tote-col-wins" /><col />{view.games.map((game) => <col className="club-tote-col-game" key={game.id} />)}</colgroup>
+      <thead><tr><th scope="col">W</th><th scope="col">PLAYER</th>{view.games.map((game) => <th className="club-tote-game" key={game.id} scope="col"><span>{game.away}</span><span>{game.home}</span></th>)}</tr></thead>
       <tbody>
         {view.rows.map((row) => {
           const tap = row.you ? open : null;
-          const cell = (label: string, body: ReactNode) => tap ? <button aria-label={label} className="lab-tote-mine" onClick={tap} type="button">{body}</button> : body;
+          const cell = (label: string, body: ReactNode) => tap ? <button aria-label={label} className="club-tote-mine" onClick={tap} type="button">{body}</button> : body;
           const standing = row.forfeited ? "FORFEITED" : row.out ? "OUT" : row.back === 0 ? "LEADS" : row.back ? `${row.back} BACK` : "";
           return (
             <tr className={`${row.you ? "is-you" : ""}${row.out || row.forfeited ? " is-out" : ""}`} key={row.id}>
-              <td className="lab-tote-wins">{row.wins}</td>
-              <th className="lab-tote-name" scope="row"><span className="lab-tote-player"><PlayerTrophyName name={row.name.toUpperCase()} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></span>{standing ? <small>{standing}</small> : null}</th>
+              <td className="club-tote-wins">{row.wins}</td>
+              <th className="club-tote-name" scope="row"><span className="club-tote-player"><PlayerTrophyName name={row.name.toUpperCase()} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></span>{standing ? <small>{standing}</small> : null}</th>
               {view.games.map((game, index) => {
                 const slat = row.slats[index];
                 const matchup = `${name(game.away)} at ${name(game.home)}`;
                 return (
-                  <td className="lab-tote-surv" key={game.id}>
-                    {slat === null ? (row.you && !game.kickedOff && !row.out && !row.forfeited ? cell(`${matchup}: not picked. Open your ticket`, <span className="lab-tote-owed-ring">PICK</span>) : <NoPick label={`${matchup}: no pick`} />)
+                  <td className="club-tote-surv" key={game.id}>
+                    {slat === null ? (row.you && !game.kickedOff && !row.out && !row.forfeited ? cell(`${matchup}: not picked. Open your ticket`, <span className="club-tote-owed-ring">PICK</span>) : <NoPick label={`${matchup}: no pick`} />)
                       : slat.hidden || !slat.team ? <HiddenPick />
                       : cell(`${matchup}: ${name(slat.team)} ${slat.line ?? ""}${slat.result === "W" ? ", won" : slat.result === "L" ? ", lost" : ""}${row.you ? ". Open your ticket" : ""}`, (
-                        <span className={`lab-tote-logo ${slat.result ? `is-${slat.result.toLowerCase()}` : ""}`} role="img" aria-label={name(slat.team)}><Logo team={slat.team} /></span>
+                        <span className={`club-tote-logo ${slat.result ? `is-${slat.result.toLowerCase()}` : ""}`} role="img" aria-label={name(slat.team)}><Logo team={slat.team} /></span>
                       ))}
                   </td>
                 );
@@ -81,24 +81,24 @@ function WeekFace({ view, open }: { view: BoardView; open: (() => void) | null }
   if (view.playoff) return <PlayoffFace open={open} view={view} />;
   return (
     <table className={view.columns > view.maxPicks ? "has-extra" : undefined}>
-      <colgroup><col className="lab-tote-col-wins" /><col />{Array.from({ length: view.columns }, (_, index) => <col className="lab-tote-col-pick" key={index} />)}{view.showSurvivor ? <col className="lab-tote-col-surv" /> : null}</colgroup>
+      <colgroup><col className="club-tote-col-wins" /><col />{Array.from({ length: view.columns }, (_, index) => <col className="club-tote-col-pick" key={index} />)}{view.showSurvivor ? <col className="club-tote-col-surv" /> : null}</colgroup>
       <thead><tr><th scope="col">W</th><th scope="col">PLAYER</th>{Array.from({ length: view.columns }, (_, index) => <th key={index} scope="col">PICK {index + 1}</th>)}{view.showSurvivor ? <th scope="col"><span aria-hidden="true">SURV</span><span className="sr-only">Survivor</span></th> : null}</tr></thead>
       <tbody>
         {view.rows.map((row) => {
           // Your own row is your ticket as it stands, and is the way in to change it.
           const tap = row.you ? open : null;
-          const cell = (label: string, body: ReactNode) => tap ? <button aria-label={label} className="lab-tote-mine" onClick={tap} type="button">{body}</button> : body;
+          const cell = (label: string, body: ReactNode) => tap ? <button aria-label={label} className="club-tote-mine" onClick={tap} type="button">{body}</button> : body;
           const survivor = row.survivor;
           return (
             <tr className={row.you ? "is-you" : ""} key={row.id}>
-              <td className="lab-tote-wins">{row.wins}</td>
-              <th className="lab-tote-name" scope="row"><PlayerTrophyName name={row.name.toUpperCase()} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></th>
+              <td className="club-tote-wins">{row.wins}</td>
+              <th className="club-tote-name" scope="row"><PlayerTrophyName name={row.name.toUpperCase()} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></th>
               {row.slats.map((slat, index) => (
                 <td className="lab-tote-pick" key={index}>
                   {slat === null ? (index >= row.slots ? null   // a Pick column only some players have (an extra pick): nothing for those who do not
-                    : row.you ? cell(`Pick ${index + 1}: ${index >= view.maxPicks ? "extra pick, if you want it. " : "not picked. "}Open your ticket`, <span className="lab-tote-owed">PICK</span>) : <NoPick label={`Pick ${index + 1}: none yet`} />)
+                    : row.you ? cell(`Pick ${index + 1}: ${index >= view.maxPicks ? "extra pick, if you want it. " : "not picked. "}Open your ticket`, <span className="club-tote-owed">PICK</span>) : <NoPick label={`Pick ${index + 1}: none yet`} />)
                     : slat.hidden ? <HiddenPick /> : cell(`Pick ${index + 1}: ${slat.team} ${slat.line}. Open your ticket`, (
-                      <span className={`lab-tote-slip ${slat.result ? `is-${slat.result.toLowerCase()}` : ""}`}>
+                      <span className={`club-tote-slip ${slat.result ? `is-${slat.result.toLowerCase()}` : ""}`}>
                         <b>{slat.team}</b>
                         <small>{slat.line}</small>
                         <span className="sr-only">{slat.result === "W" ? "win" : slat.result === "L" ? "loss" : "not final"}</span>
@@ -107,14 +107,14 @@ function WeekFace({ view, open }: { view: BoardView; open: (() => void) | null }
                 </td>
               ))}
               {view.showSurvivor ? (
-                <td className="lab-tote-surv">
-                  {view.champion ? (row.id === view.championId ? <span className="lab-tote-won">WON</span> : <span className="lab-tote-out">OUT</span>)
-                    : survivor.kind === "out" ? <span className="lab-tote-out">OUT</span>
+                <td className="club-tote-surv">
+                  {view.champion ? (row.id === view.championId ? <span className="club-tote-won">WON</span> : <span className="club-tote-out">OUT</span>)
+                    : survivor.kind === "out" ? <span className="club-tote-out">OUT</span>
                     : survivor.kind === "hidden" ? <HiddenPick label="Survivor pick in, hidden until kickoff" survivor />
-                    : survivor.kind === "owed" ? cell("Survivor: not picked. Open your ticket", <span className="lab-tote-owed">PICK</span>)
+                    : survivor.kind === "owed" ? cell("Survivor: not picked. Open your ticket", <span className="club-tote-owed">PICK</span>)
                     : survivor.kind === "none" ? <NoPick label="Survivor: none yet" survivor />
                     : cell(`Survivor: ${name(survivor.team)}${row.you ? ". Open your ticket" : ""}`, (
-                      <span aria-label={`${name(survivor.team)}${survivor.result === "W" ? ", Survivor win" : survivor.result === "L" ? ", Survivor loss" : ""}`} className={`lab-tote-logo ${survivor.result ? `is-${survivor.result.toLowerCase()}` : ""}`} role="img"><Logo team={survivor.team} /></span>
+                      <span aria-label={`${name(survivor.team)}${survivor.result === "W" ? ", Survivor win" : survivor.result === "L" ? ", Survivor loss" : ""}`} className={`club-tote-logo ${survivor.result ? `is-${survivor.result.toLowerCase()}` : ""}`} role="img"><Logo team={survivor.team} /></span>
                     ))}
                 </td>
               ) : null}
@@ -142,7 +142,7 @@ function owedCount(view: BoardView) {
  */
 export function WeekChoice({ view, onWeek, text }: { view: BoardView; onWeek: (weekId: string) => void; text: ReactNode }) {
   return (
-    <label className="lab-tote-week">
+    <label className="club-tote-week">
       <span>{text} <i aria-hidden="true">▾</i></span>
       <select aria-label="Change week" onChange={(event) => { haptic("tick"); onWeek(event.target.value); }} value={view.weekId ?? ""}>
         {view.weeks.map((week) => <option key={week.id} value={week.id}>{week.name}{week.status === "complete" ? " — Final" : ""}</option>)}
@@ -171,7 +171,7 @@ export type YearPick = { year: number; years: number[]; onYear: (year: number) =
  */
 export function YearChoice({ pick, className = "" }: { pick: YearPick; className?: string }) {
   return (
-    <label className={`lab-tote-week lab-tote-year${className ? ` ${className}` : ""}`}>
+    <label className={`club-tote-week lab-tote-year${className ? ` ${className}` : ""}`}>
       <span>{pick.year} <i aria-hidden="true">▾</i></span>
       <select aria-label="Change season" onChange={(event) => { haptic("tick"); pick.onYear(Number(event.target.value)); }} value={pick.year}>
         {pick.years.map((year) => <option key={year} value={year}>{year}</option>)}
@@ -189,35 +189,35 @@ export function ToteBoard({ view, onOpen, onSurvivor, onWeek, year, sent = false
   const extraLeft = owed ? 0 : Math.max(0, view.pickLimit - Math.max(view.maxPicks, view.mine.picks.length));
   const weekText = weekWords(view);
   return (
-    <div className="lab-tote">
+    <div className="club-tote">
       <header>
         <h3>PICK’EM</h3>
         {/* The year just left of the week (owner, 2026-11-29): any season, then any week of it. */}
-        <span className="lab-tote-when">
+        <span className="club-tote-when">
           {year ? <YearChoice pick={year} /> : null}
-          <span className="lab-tote-slot">{onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span>{weekText}</span>}</span>
+          <span className="club-tote-slot">{onWeek && view.weeks.length > 1 ? <WeekChoice onWeek={onWeek} text={weekText} view={view} /> : <span>{weekText}</span>}</span>
         </span>
       </header>
       {onSurvivor ? (
-        <div className="lab-tote-links">
+        <div className="club-tote-links">
           <span aria-current="page">Big Board</span>
           <button onClick={() => { haptic("tick"); onSurvivor(); }} type="button">Survivor</button>
         </div>
       ) : null}
-      {view.playoff ? <p className="lab-tote-race">{raceLine(view)}</p> : null}
-      <div className="lab-tote-data"><WeekFace open={view.canPick ? onOpen : null} view={view} /></div>
+      {view.playoff ? <p className="club-tote-race">{raceLine(view)}</p> : null}
+      <div className="club-tote-data"><WeekFace open={view.canPick ? onOpen : null} view={view} /></div>
       {view.canPick ? (
-        <button className={`lab-tote-ticket${owed || extraLeft ? " is-owed" : ""}`} onClick={() => { haptic("tick"); onOpen?.(); }} type="button">
+        <button className={`club-tote-ticket${owed || extraLeft ? " is-owed" : ""}`} onClick={() => { haptic("tick"); onOpen?.(); }} type="button">
           {/* Set like the heading of your ticket in the room: a small word over what is left to do, and (once saved) when, on the right. */}
-          <span className="lab-tote-ticket-body">
-            <span className="lab-tote-ticket-title">
+          <span className="club-tote-ticket-body">
+            <span className="club-tote-ticket-title">
               <i>Your ticket</i>
               <b>{owed ? <><em>{owed}</em> {owed === 1 ? "PICK TO MAKE" : "PICKS TO MAKE"}</> : extraLeft ? <><em>{extraLeft}</em> {extraLeft === 1 ? "EXTRA PICK" : "EXTRA PICKS"}</> : savedAt ? "PICKS SAVED" : sent ? "SUBMITTED" : "ALL PICKS IN"}</b>
             </span>
-            {!owed && savedAt ? <span className="lab-tote-ticket-note"><i>Saved</i>{savedAt}</span> : null}
-            {!owed && !savedAt ? <span className="lab-tote-ticket-note"><i>Change</i>until kickoff</span> : null}
+            {!owed && savedAt ? <span className="club-tote-ticket-note"><i>Saved</i>{savedAt}</span> : null}
+            {!owed && !savedAt ? <span className="club-tote-ticket-note"><i>Change</i>until kickoff</span> : null}
           </span>
-          <span aria-hidden="true" className="lab-tote-ticket-stub">{owed || extraLeft ? "PICK" : "VIEW"}<i /></span>
+          <span aria-hidden="true" className="club-tote-ticket-stub">{owed || extraLeft ? "PICK" : "VIEW"}<i /></span>
         </button>
       ) : null}
     </div>

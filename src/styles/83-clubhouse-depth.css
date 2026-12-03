@@ -19,20 +19,20 @@
 
 /* ---- 3 · The Big Board as a real board: a frame lit along its top and shaded at its foot (no rivets), and every panel sunk into
    it (dark along its top edge, a glint of light along its foot). No split-flap seam: split flaps are the Bowl Pool's alone. */
-.clubhouse-page .lab-tote:not(.lab-survivor-tote, .club-chat) {
+.clubhouse-page .club-tote:not(.club-survivor-tote, .club-chat) {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 30%, transparent 85%, rgba(0, 0, 0, .2)),
     rgb(18 40 30);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -2px 0 rgba(0, 0, 0, .4), inset 0 0 0 4px rgb(10 26 18), inset 0 0 0 5px rgba(201, 164, 95, .5), var(--depth-drop);
 }
-.clubhouse-page .lab-tote:not(.lab-survivor-tote, .club-chat) tbody :is(th, td) { box-shadow: inset 0 2px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .07); }
-.clubhouse-page .lab-tote:not(.lab-survivor-tote, .club-chat) tbody tr.is-you > :first-child { box-shadow: inset 1.5px 0 0 rgba(201, 164, 95, .75), inset 0 2px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .07); }
+.clubhouse-page .club-tote:not(.club-survivor-tote, .club-chat) tbody :is(th, td) { box-shadow: inset 0 2px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .07); }
+.clubhouse-page .club-tote:not(.club-survivor-tote, .club-chat) tbody tr.is-you > :first-child { box-shadow: inset 1.5px 0 0 rgba(201, 164, 95, .75), inset 0 2px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .07); }
 /* the ticket sheet on the same lamp */
-.clubhouse-page .lab-bigboard.is-tote { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(201, 164, 95, .5), var(--depth-drop); }
+.clubhouse-page .club-bigboard.is-tote { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(201, 164, 95, .5), var(--depth-drop); }
 
 /* ---- 4 · Survivor on felt: a soft nap that darkens toward the rail, and the rail itself in wood. The team logos stay as they were (owner,
    2026-11-28: the poker chips read too big). */
-.clubhouse-page .lab-survivor-tote {
+.clubhouse-page .club-survivor-tote {
   background-color: rgb(18 40 30);
   background-blend-mode: soft-light, normal;
   background-image: var(--depth-nap), radial-gradient(120% 110% at 50% 40%, rgb(21 46 34), rgb(15 34 25) 85%);
@@ -40,22 +40,22 @@
 }
 
 /* ---- 5 · The Bowl Pool: a faint linen weave in the navy, gold leaf on its title, and every pennant standing off the card. */
-.clubhouse-page .lab-bigboard.lab-bowl-ticket {
+.clubhouse-page .club-bigboard.club-bowl-ticket {
   background-color: rgb(18 28 50);
   background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 3px), radial-gradient(120% 80% at 30% 0%, rgb(22 34 60), rgb(15 24 44));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(179, 139, 77, .6), var(--depth-drop);
 }
-.clubhouse-page .lab-bowl-ticket .lab-bowl-day {   /* each game day its own cloth: smooth, a shade lighter, with a soft speckle and lit along its top,
+.clubhouse-page .club-bowl-ticket .club-bowl-day {   /* each game day its own cloth: smooth, a shade lighter, with a soft speckle and lit along its top,
    so it goes with the ticket's linen weave without repeating it (owner, 2026-11-28: complement, not identical) */
   background-blend-mode: normal, soft-light, normal;
   background-color: rgb(25 37 66);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .045), transparent 45%, rgba(0, 0, 0, .12)), var(--depth-nap), linear-gradient(rgb(25 37 66), rgb(25 37 66));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 2px 6px rgba(0, 0, 0, .35);
 }
-.clubhouse-page .lab-bowl-head > h3 { -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(180deg, rgb(255 241 201) 0%, rgb(226 191 120) 45%, rgb(168 128 62) 55%, rgb(230 200 134) 100%); color: transparent; }
-.clubhouse-page .lab-bowl-flag svg { filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .5)); }
+.clubhouse-page .club-bowl-head > h3 { -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(180deg, rgb(255 241 201) 0%, rgb(226 191 120) 45%, rgb(168 128 62) 55%, rgb(230 200 134) 100%); color: transparent; }
+.clubhouse-page .club-bowl-flag svg { filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .5)); }
 /* 7 · its rule, engraved: the gold line with a dark cut under it */
-.clubhouse-page .lab-bowl-ticket .lab-bowl-head { box-shadow: 0 1px 0 rgba(0, 0, 0, .55); }
+.clubhouse-page .club-bowl-ticket .club-bowl-head { box-shadow: 0 1px 0 rgba(0, 0, 0, .55); }
 
 /* ---- 6 · The chalkboard: the slate set in a real walnut frame, its four rails mitred at the corners (the grain runs along each rail, lit
    on top and shaded at the foot), a dark lip where frame meets slate, a faint eraser swipe, and the tray along its foot with two sticks
@@ -110,7 +110,7 @@
 
 /* ---- 2 · Cotton paper: the ticket, Notifications and the rule book (never the brass plaques). */
 .clubhouse-page .club-notify-card { background: var(--depth-cotton), var(--ticket-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), var(--depth-drop); }
-.clubhouse-page .lab-rules { background: var(--depth-cotton), var(--club-paper); box-shadow: inset 0 0 0 4px var(--club-paper), inset 0 0 0 5px var(--club-gold), var(--depth-drop); }
+.clubhouse-page .club-rules { background: var(--depth-cotton), var(--club-paper); box-shadow: inset 0 0 0 4px var(--club-paper), inset 0 0 0 5px var(--club-gold), var(--depth-drop); }
 
 /* ---- 8 · The ticket: cotton paper, the edge of each round cut shaded where the card was punched (a half circle at the card's edge),
    no crease (owner, 2026-11-28: dropped). A phone's ticket is cut only along its top. */
@@ -130,16 +130,16 @@
 
 /* ---- 9 · The rule book: headings pressed into the paper (a shadow along the top of each letter, light along its foot), no drop capitals.
    7 · its rules engraved the same way. */
-.clubhouse-page :is(.lab-rules header h4, .lab-rules header p, .lab-rules-part h5, .lab-rules-article h6) { text-shadow: 0 1px 0 var(--depth-press-light), 0 -1px 0 var(--depth-press-dark); }
-.clubhouse-page .lab-rules header { box-shadow: 0 1px 0 var(--depth-press-light); }
-.clubhouse-page .lab-rules-article { box-shadow: inset 0 1px 0 var(--depth-press-light); }
+.clubhouse-page :is(.club-rules header h4, .club-rules header p, .club-rules-part h5, .club-rules-article h6) { text-shadow: 0 1px 0 var(--depth-press-light), 0 -1px 0 var(--depth-press-dark); }
+.clubhouse-page .club-rules header { box-shadow: 0 1px 0 var(--depth-press-light); }
+.clubhouse-page .club-rules-article { box-shadow: inset 0 1px 0 var(--depth-press-light); }
 
 /* ---- 10 · Lit glass: the LIVE badge is a little lit sign, bright along its top and glowing faintly. */
-.clubhouse-page .lab-board-status.is-live { background: linear-gradient(180deg, rgb(222 78 66), rgb(190 40 34) 55%, rgb(160 30 24)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 8px rgba(224, 80, 60, .4); }
+.clubhouse-page .club-board-status.is-live { background: linear-gradient(180deg, rgb(222 78 66), rgb(190 40 34) 55%, rgb(160 30 24)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 8px rgba(224, 80, 60, .4); }
 
 /* ---- Survivor on the ticket (owner, 2026-11-28): the same green felt as the Survivor table, and each team the pool's own poker chip,
    tossed when you pick it; a used team's chip is greyed, as on the Slate. The cell's own box and gold fill give way to the chip. */
-.clubhouse-page .lab-window-part.is-felt {
+.clubhouse-page .club-window-part.is-felt {
   background-blend-mode: soft-light, normal;
   background-color: rgb(18 40 30);
   background-image: var(--depth-nap), radial-gradient(120% 110% at 50% 40%, rgb(21 46 34), rgb(15 34 25) 85%);
@@ -147,10 +147,10 @@
   box-shadow: inset 0 0 0 3px rgb(59 42 24), inset 0 0 0 4px rgb(30 21 11), inset 0 0 0 5px rgba(201, 164, 95, .5), inset 0 0 30px rgba(0, 0, 0, .35);
   padding: 8px 12px 4px;
 }
-.lab-window-part.is-felt li { border-bottom-color: rgba(240, 236, 226, .1); }
-.lab-window-part.is-felt .lab-board-cell.is-survivor { background: transparent; border-color: transparent; grid-template-columns: 1fr; justify-items: center; padding: 4px 0 2px; row-gap: 3px; text-align: center; }
-.lab-window-part.is-felt .lab-board-cell.is-survivor .lab-board-trace { display: none; }
-.lab-window-part.is-felt .lab-board-cell.is-survivor .lab-board-team { color: rgb(240 236 226); font-size: .8rem; justify-content: center; letter-spacing: .1em; }
-.lab-window-part.is-felt .lab-board-cell.is-survivor.is-picked .lab-board-team { color: var(--cw-gold-lt); }
-.lab-window-part.is-felt .lab-board-used { min-height: .8em; text-align: center; }
-.lab-board-chip { display: block; height: 3.4rem; width: 3.4rem; }
+.club-window-part.is-felt li { border-bottom-color: rgba(240, 236, 226, .1); }
+.club-window-part.is-felt .club-board-cell.is-survivor { background: transparent; border-color: transparent; grid-template-columns: 1fr; justify-items: center; padding: 4px 0 2px; row-gap: 3px; text-align: center; }
+.club-window-part.is-felt .club-board-cell.is-survivor .club-board-trace { display: none; }
+.club-window-part.is-felt .club-board-cell.is-survivor .club-board-team { color: rgb(240 236 226); font-size: .8rem; justify-content: center; letter-spacing: .1em; }
+.club-window-part.is-felt .club-board-cell.is-survivor.is-picked .club-board-team { color: var(--cw-gold-lt); }
+.club-window-part.is-felt .club-board-used { min-height: .8em; text-align: center; }
+.club-board-chip { display: block; height: 3.4rem; width: 3.4rem; }

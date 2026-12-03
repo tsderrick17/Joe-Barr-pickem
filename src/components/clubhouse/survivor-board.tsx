@@ -51,31 +51,31 @@ export default function SurvivorToteBoard({ home, onBoard, onPick, year }: { hom
     return () => { watch.disconnect(); node.removeEventListener("pointerdown", hold); node.removeEventListener("wheel", hold); node.removeEventListener("keydown", hold); };
   }, [WEEKS]);
   return (
-    <div className="lab-tote lab-survivor-tote">
+    <div className="club-tote club-survivor-tote">
       <header>
         <h3>SURVIVOR</h3>
         {/* The table is the whole season, so it names the season, not a week (owner, 2026-11-29), in the same place as the Big Board's year:
             the place where the Big Board has its week holds Make pick, or stays empty. */}
-        <span className={year ? "lab-tote-when" : "lab-survivor-when"}>
+        <span className={year ? "club-tote-when" : "club-survivor-when"}>
           {year ? <YearChoice pick={year} /> : <span>{String(home.week ?? "").toUpperCase()}</span>}
           {/* Your Survivor pick is made on your ticket: this opens it on Survivor. */}
-          {(() => { const pick = onPick ? <button className="lab-survivor-pick" onClick={() => { haptic("tick"); onPick(); }} type="button">Make pick <span aria-hidden="true">›</span></button> : null; return year ? <span className="lab-tote-slot">{pick}</span> : pick; })()}
+          {(() => { const pick = onPick ? <button className="club-survivor-pick" onClick={() => { haptic("tick"); onPick(); }} type="button">Make pick <span aria-hidden="true">›</span></button> : null; return year ? <span className="club-tote-slot">{pick}</span> : pick; })()}
         </span>
       </header>
       {onBoard ? (
-        <div className="lab-tote-links">
+        <div className="club-tote-links">
           <button onClick={() => { haptic("tick"); onBoard(); }} type="button">Big Board</button>
           <span aria-current="page">Survivor</span>
         </div>
       ) : null}
-      {!home.survivorAvailable ? <p className="lab-survivor-note">Survivor is not running right now.</p> : (
-        <div aria-label="Survivor Table, scrolls sideways" className="lab-survivor-scroll" ref={scroller} role="region" tabIndex={0}>
+      {!home.survivorAvailable ? <p className="club-survivor-note">Survivor is not running right now.</p> : (
+        <div aria-label="Survivor Table, scrolls sideways" className="club-survivor-scroll" ref={scroller} role="region" tabIndex={0}>
           <table style={{ minWidth: `${8.2 + WEEKS * 2.6}rem` }}>
-            <colgroup><col className="lab-survivor-col-status" /><col className="lab-survivor-col-name" />{Array.from({ length: WEEKS }, (_, index) => <col className="lab-survivor-col-week" key={index} />)}</colgroup>
+            <colgroup><col className="club-survivor-col-status" /><col className="club-survivor-col-name" />{Array.from({ length: WEEKS }, (_, index) => <col className="club-survivor-col-week" key={index} />)}</colgroup>
             <thead>
               <tr>
-                <th className="lab-survivor-status" scope="col"><span className="sr-only">Status</span></th>
-                <th className="lab-survivor-name" scope="col">PLAYER</th>
+                <th className="club-survivor-status" scope="col"><span className="sr-only">Status</span></th>
+                <th className="club-survivor-name" scope="col">PLAYER</th>
                 {Array.from({ length: WEEKS }, (_, index) => <th key={index} scope="col">{index + 1}</th>)}
               </tr>
             </thead>
@@ -85,15 +85,15 @@ export default function SurvivorToteBoard({ home, onBoard, onPick, year }: { hom
                 const out = !champion && row.status !== "active";
                 return (
                   <tr className={`${row.playerId === home.viewerPlayerId ? "is-you" : ""}${out ? " is-out" : ""}`} key={row.id}>
-                    <td className="lab-survivor-status">{champion ? <span className="lab-tote-won">WON</span> : out ? <span className="lab-tote-out">OUT</span> : <span className="lab-tote-in">IN</span>}</td>
-                    <th className="lab-tote-name lab-survivor-name" scope="row"><PlayerTrophyName name={row.firstName.toUpperCase()} showTrophy={Boolean(row.holdsSurvivorTrophy)} titles={row.trophies} /></th>
+                    <td className="club-survivor-status">{champion ? <span className="club-tote-won">WON</span> : out ? <span className="club-tote-out">OUT</span> : <span className="club-tote-in">IN</span>}</td>
+                    <th className="club-tote-name club-survivor-name" scope="row"><PlayerTrophyName name={row.firstName.toUpperCase()} showTrophy={Boolean(row.holdsSurvivorTrophy)} titles={row.trophies} /></th>
                     {Array.from({ length: WEEKS }, (_, index) => {
                       const pick = row.picks[index];
                       const result = pick ? mark(pick.resultMark) : null;
                       return (
                         <td className={!pick && (out || index >= played) ? "is-blank" : undefined} key={index}>
                           {pick?.abbreviation
-                            ? <span aria-label={`${pick.label ?? pick.abbreviation}${result === "W" ? ", win" : result === "L" ? ", loss" : ""}`} className={`lab-tote-logo${result ? ` is-${result.toLowerCase()}` : ""}`} role="img"><Logo team={pick.abbreviation} /></span>
+                            ? <span aria-label={`${pick.label ?? pick.abbreviation}${result === "W" ? ", win" : result === "L" ? ", loss" : ""}`} className={`club-tote-logo${result ? ` is-${result.toLowerCase()}` : ""}`} role="img"><Logo team={pick.abbreviation} /></span>
                             : pick?.isHidden ? <HiddenPick label="Selection submitted and hidden until kickoff" survivor /> : null}
                         </td>
                       );

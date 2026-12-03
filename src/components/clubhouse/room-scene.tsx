@@ -106,7 +106,7 @@ function onto(w: number, h: number, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]: Po
 function Screen({ corners, box, w, h, className, children }: { corners: Point[] | undefined; box: { width: number; height: number } | null; w: number; h: number; className: string; children: ReactNode }) {
   if (!corners || !box) return null;
   const transform = onto(w, h, corners.map(([x, y]) => [x * box.width, y * box.height] as Point));
-  return <div className={`lab-room-screen ${className}`} style={{ height: h, transform, width: w }}>{children}</div>;
+  return <div className={`club-room-screen ${className}`} style={{ height: h, transform, width: w }}>{children}</div>;
 }
 
 /**
@@ -163,14 +163,14 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
   // Two rows or fewer (four games or fewer) stand still; none at all leaves the board dark.
   const gameRows = rowCount === 0 ? [] : Array.from({ length: rowCount <= 2 ? rowCount : rowCount + 2 }, (_, row) => (games.length === 1 ? [games[0]] : [0, 1].map((side) => games[(2 * (row % rowCount) + side) % games.length])));
   return (
-    <div aria-hidden="true" className="lab-room-live">
+    <div aria-hidden="true" className="club-room-live">
       <Screen box={frame} className={`is-chalk${night ? " is-night" : ""}`} corners={picture.screens?.chalkboard} h={152} w={240}><ChalkSketch /></Screen>
       <Screen box={frame} className="is-board" corners={picture.screens?.board} h={196} w={267}>
         {/* One family of video board (owner, 2026-11-28): a gold band across the top (the board's name, the week, a dot a page), the
             leader on a gold slab, each page turning over a row at a time. */}
-        <header><b>PICK’EM</b><span>{feed.week.toUpperCase()}<span className="lab-room-dots">{Array.from({ length: pages }, (_, at) => <i className={at === page ? "is-on" : undefined} key={at} />)}</span><span className="sr-only">{page + 1}/{pages}</span></span></header>
-        {leaders.length ? <p className="lab-room-leader"><i>{leaders.length === 1 ? "LEAD" : "TIED"}</i><span>{leaders.length === 1 ? leaders[0].name : `${leaders.length}-WAY TIE`}</span><b>{leaders[0].wins}</b></p> : null}
-        <div className="lab-roll">
+        <header><b>PICK’EM</b><span>{feed.week.toUpperCase()}<span className="club-room-dots">{Array.from({ length: pages }, (_, at) => <i className={at === page ? "is-on" : undefined} key={at} />)}</span><span className="sr-only">{page + 1}/{pages}</span></span></header>
+        {leaders.length ? <p className="club-room-leader"><i>{leaders.length === 1 ? "LEAD" : "TIED"}</i><span>{leaders.length === 1 ? leaders[0].name : `${leaders.length}-WAY TIE`}</span><b>{leaders[0].wins}</b></p> : null}
+        <div className="club-roll">
           <ol data-page={page + 1} key={page}>
             {standings.map((row, index) => (
               <li key={`${row.name}-${index}`} style={{ ["--row" as string]: index }}>
@@ -181,8 +181,8 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
         </div>
       </Screen>
       <Screen box={frame} className={`is-spreads${feed.owed ? " is-owed" : ""}`} corners={picture.screens?.spreads} h={SPREADS_H} w={360}>
-        <div className="lab-ticker-view">
-          <div className={`lab-ticker${step === 0 ? " is-snap" : ""}${rowCount === 1 ? " is-single" : ""}`} onTransitionEnd={() => setStep((at) => (at >= rowCount ? 0 : at))} style={{ ["--rows" as string]: gameRows.length, ["--step" as string]: step }}>
+        <div className="club-ticker-view">
+          <div className={`club-ticker${step === 0 ? " is-snap" : ""}${rowCount === 1 ? " is-single" : ""}`} onTransitionEnd={() => setStep((at) => (at >= rowCount ? 0 : at))} style={{ ["--rows" as string]: gameRows.length, ["--step" as string]: step }}>
             {gameRows.map((row, index) => (
               <div key={index}>
                 {row.map((game) => {
@@ -202,7 +202,7 @@ function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { 
                   };
                   const when = game.final ? `FINAL · ${game.kickoff.split(" ")[0].toUpperCase()}` : game.kickoff.toUpperCase();
                   const live = game.at !== undefined && game.at <= now && !game.final;
-                  return <p className={game.bowl ? "is-bowl" : undefined} key={`${game.id}-${index}`}><small>{live ? <i aria-hidden="true" className="lab-room-live-light" /> : null}<span>{game.bowl ? `${game.bowl} · ${when}` : when}</span></small>{side("away")}{side("home")}</p>;
+                  return <p className={game.bowl ? "is-bowl" : undefined} key={`${game.id}-${index}`}><small>{live ? <i aria-hidden="true" className="club-room-live-light" /> : null}<span>{game.bowl ? `${game.bowl} · ${when}` : when}</span></small>{side("away")}{side("home")}</p>;
                 })}
               </div>
             ))}
@@ -326,9 +326,9 @@ export function RoomScene({ feed, onSpot, hrefFor, full = false }: { feed: RoomF
     return () => watch.disconnect();
   }, []);
   const scene = (
-    <nav aria-label="Clubhouse rooms" className={`lab-room${wide ? " is-wide" : ""}${full ? " is-full" : ""}`} ref={room} style={{ aspectRatio: `${picture.width} / ${picture.height}`, ["--room-aspect" as string]: picture.width / picture.height }}>
-      {!night || settled ? <Image alt="The clubhouse: a bright lounge with glass doors onto a pool patio" className="lab-room-picture is-day" fetchPriority={night ? "low" : "high"} height={picture.height * 2} loading="eager" priority={!night} src={`/lab/clubhouse/room-day${key}.webp`} unoptimized width={picture.width * 2} /> : null}
-      {night || settled ? <Image alt="The clubhouse at night, the pool lit outside" className="lab-room-picture is-night" fetchPriority={night ? "high" : "low"} height={picture.height * 2} loading="eager" priority={night} src={`/lab/clubhouse/room-night${key}.webp`} unoptimized width={picture.width * 2} /> : null}
+    <nav aria-label="Clubhouse rooms" className={`club-room${wide ? " is-wide" : ""}${full ? " is-full" : ""}`} ref={room} style={{ aspectRatio: `${picture.width} / ${picture.height}`, ["--room-aspect" as string]: picture.width / picture.height }}>
+      {!night || settled ? <Image alt="The clubhouse: a bright lounge with glass doors onto a pool patio" className="club-room-picture is-day" fetchPriority={night ? "low" : "high"} height={picture.height * 2} loading="eager" priority={!night} src={`/lab/clubhouse/room-day${key}.webp`} unoptimized width={picture.width * 2} /> : null}
+      {night || settled ? <Image alt="The clubhouse at night, the pool lit outside" className="club-room-picture is-night" fetchPriority={night ? "high" : "low"} height={picture.height * 2} loading="eager" priority={night} src={`/lab/clubhouse/room-night${key}.webp`} unoptimized width={picture.width * 2} /> : null}
       <RoomNews feed={feed} frame={frame} night={night} picture={picture} />
       {spots.map(({ spot, room: next, name, tag, label, at: tall, wideAt, fullAt, ticket }) => {
         const free = wide ? wideAt ?? tall : full ? fullAt ?? tall : tall;
@@ -345,9 +345,9 @@ export function RoomScene({ feed, onSpot, hrefFor, full = false }: { feed: RoomF
           if (spot === "trophies" || spot === "constitution") plateStyle = { left: Math.max(0, crop - at.x * frame.width) };
         }
         const plate = label === "none" ? null : (
-          <span className={`lab-room-tag is-${label}${taken && spot === "survivor" ? " is-bowl-pool" : ""}${news[spot] ? " has-news" : ""}${spot === "chat" && feed.mail ? " has-mail" : ""}`} style={plateStyle}>
+          <span className={`club-room-tag is-${label}${taken && spot === "survivor" ? " is-bowl-pool" : ""}${news[spot] ? " has-news" : ""}${spot === "chat" && feed.mail ? " has-mail" : ""}`} style={plateStyle}>
             <b aria-hidden="true">{tag ?? name}<i /></b>{news[spot] ? <small aria-hidden="true">{news[spot]}</small> : null}
-            {spot === "chat" && feed.mail ? <span aria-label="New message" className="lab-room-mail" role="img">
+            {spot === "chat" && feed.mail ? <span aria-label="New message" className="club-room-mail" role="img">
               {/* A drawn envelope (a typed ✉ was small and looked different on every phone): cream paper and the flap folded down. */}
               <svg aria-hidden="true" viewBox="0 0 24 17"><rect fill="rgb(252 247 236)" height="15" rx="2" stroke="rgb(120 30 26)" strokeWidth="1" width="22" x="1" y="1" /><path d="M1.8 15.2 9.6 8.6M22.2 15.2 14.4 8.6" fill="none" stroke="rgb(205 190 165)" strokeLinecap="round" strokeWidth="1" /><path d="M1.6 1.8 12 10.2 22.4 1.8" fill="rgb(238 228 208)" stroke="rgb(120 30 26)" strokeLinejoin="round" strokeWidth="1" /></svg>
             </span> : null}
@@ -356,21 +356,21 @@ export function RoomScene({ feed, onSpot, hrefFor, full = false }: { feed: RoomF
         if (spot === "survivor" && both && at && !free) {
           const stackStyle = { left: `${(at.x + at.w * .27) * 100}%`, top: `${(at.y + at.h * .32) * 100}%` } as CSSProperties;
           const bowlPlate = (
-            <span className={`lab-room-tag is-bowl-pool${news.bowl ? " has-news" : ""}`}>
+            <span className={`club-room-tag is-bowl-pool${news.bowl ? " has-news" : ""}`}>
               <b aria-hidden="true">Bowl Pool<i /></b>{news.bowl ? <small aria-hidden="true">{news.bowl}</small> : null}
             </span>
           );
           return (
-            <div className="lab-room-plates" key={spot} style={stackStyle}>
-              <button aria-label={name} className="lab-room-plates-item is-survivor" onClick={() => { haptic("tick"); onSpot?.(spot, next, ticket); }} type="button">{plate}</button>
-              <button aria-label="Bowl Pool" className="lab-room-plates-item is-bowl" onClick={() => { haptic("tick"); onSpot?.("bowl", "bowl", ticket); }} type="button">{bowlPlate}</button>
+            <div className="club-room-plates" key={spot} style={stackStyle}>
+              <button aria-label={name} className="club-room-plates-item is-survivor" onClick={() => { haptic("tick"); onSpot?.(spot, next, ticket); }} type="button">{plate}</button>
+              <button aria-label="Bowl Pool" className="club-room-plates-item is-bowl" onClick={() => { haptic("tick"); onSpot?.("bowl", "bowl", ticket); }} type="button">{bowlPlate}</button>
             </div>
           );
         }
         const href = hrefFor?.(spot) ?? null;
         // A button that stands by itself in the picture, not over a thing in it; or placed by its corner over the thing, with no
         // transform (a transform would trap each label under the spots drawn after it).
-        const className = free ? `lab-room-bubble is-${spot}` : `lab-room-spot is-${spot}${spot === "sportsbook" && feed.owed ? " is-owed" : ""}`;
+        const className = free ? `club-room-bubble is-${spot}` : `club-room-spot is-${spot}${spot === "sportsbook" && feed.owed ? " is-owed" : ""}`;
         const style = (free ? { left: `${free.x * 100}%`, top: `${free.y * 100}%` } : { left: `${at.x * 100}%`, top: `${at.y * 100}%`, width: `${at.w * 100}%`, height: `${at.h * 100}%` }) as CSSProperties;
         // A "#name" is not a page: it is a button that asks the screen to open that thing over the room (the chat).
         if (href && !href.startsWith("#")) return <Link aria-label={name} className={className} href={href} key={spot} onClick={() => haptic("tick")} style={style}>{plate}</Link>;
@@ -378,7 +378,7 @@ export function RoomScene({ feed, onSpot, hrefFor, full = false }: { feed: RoomF
       })}
       {/* The lamps (the real clubhouse): tap one and the lights go down for night, or up for day, the same switch as the header's. */}
       {hrefFor ? LAMPS[wide ? "wide" : full ? "full" : "tall"].map((lamp) => (
-        <button aria-label={`Turn the lights ${night ? "up (day)" : "down (night)"}: the ${lamp.name}`} className="lab-room-lamp" key={lamp.name} onClick={() => { haptic("tick"); toggleSiteTheme(); }} style={{ left: `${lamp.x * 100}%`, top: `${lamp.y * 100}%` }} type="button" />
+        <button aria-label={`Turn the lights ${night ? "up (day)" : "down (night)"}: the ${lamp.name}`} className="club-room-lamp" key={lamp.name} onClick={() => { haptic("tick"); toggleSiteTheme(); }} style={{ left: `${lamp.x * 100}%`, top: `${lamp.y * 100}%` }} type="button" />
       )) : null}
     </nav>
   );
@@ -401,5 +401,5 @@ function RoomStage({ children }: { children: ReactNode }) {
     window.addEventListener("resize", measure);
     return () => { watch.disconnect(); window.removeEventListener("resize", measure); };
   }, []);
-  return <div className="lab-room-stage" ref={stage}>{children}</div>;
+  return <div className="club-room-stage" ref={stage}>{children}</div>;
 }

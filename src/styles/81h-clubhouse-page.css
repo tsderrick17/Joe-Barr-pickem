@@ -1,10 +1,10 @@
 /* Desktop: the wide picture of the room, as wide as the page allows; the labels grow a little with it. */
-.lab-room.is-wide { max-width: 68rem; }
-.lab-room.is-wide .lab-room-tag { font-size: .85rem; padding: 7px 12px; }
-.lab-room.is-wide .lab-room-tag small { font-size: .74rem; }
+.club-room.is-wide { max-width: 68rem; }
+.club-room.is-wide .club-room-tag { font-size: .85rem; padding: 7px 12px; }
+.club-room.is-wide .club-room-tag small { font-size: .74rem; }
 /* On a desktop the lobby has room for the ticket under the picture, so it never sits on the room itself. */
-.lab-clubhouse:has(.lab-room.is-wide) .lab-room-ticket { margin-top: 14px; position: relative; }
-.lab-room.is-wide .lab-room-spot.is-survivor .lab-room-tag { bottom: 70%; left: 50%; top: auto; transform: translateX(-50%); }
+.lab-clubhouse:has(.club-room.is-wide) .club-room-ticket { margin-top: 14px; position: relative; }
+.club-room.is-wide .club-room-spot.is-survivor .club-room-tag { bottom: 70%; left: 50%; top: auto; transform: translateX(-50%); }
 /* The lamp is a small glass lens in a dark bezel: a soft highlight at its top left whatever its colour, so lit and unlit read as the
    same object, and the lit ones glow. */
 
@@ -12,23 +12,23 @@
    sides (or top and bottom) like a photo, never stretched, so every spot stays on its thing. The ticket rides at the foot of the screen. */
 .clubhouse-page { background: var(--club-page); display: grid; }
 .clubhouse-page.is-rules { gap: 16px; margin-inline: auto; max-width: 46rem; padding: 0 16px 32px; width: 100%; }
-.lab-room-stage { align-items: center; display: flex; height: calc(100dvh - var(--stage-top, var(--site-nav-height, 0px))); justify-content: center; overflow: hidden; position: relative; }
-.lab-room.is-full { border-radius: 0; box-shadow: none; flex: none; max-width: none; width: max(100%, calc((100dvh - var(--stage-top, var(--site-nav-height, 0px))) * var(--room-aspect))); }
-a.lab-room-back { align-items: center; display: inline-flex; gap: 6px; text-decoration: none; }
-a.lab-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: fit-content; }
+.club-room-stage { align-items: center; display: flex; height: calc(100dvh - var(--stage-top, var(--site-nav-height, 0px))); justify-content: center; overflow: hidden; position: relative; }
+.club-room.is-full { border-radius: 0; box-shadow: none; flex: none; max-width: none; width: max(100%, calc((100dvh - var(--stage-top, var(--site-nav-height, 0px))) * var(--room-aspect))); }
+a.club-room-back { align-items: center; display: inline-flex; gap: 6px; text-decoration: none; }
+a.club-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: fit-content; }
 /* A real page opened over the room: it fills the screen under the site's bar and scrolls on its own, with the way back pinned on top. */
 .clubhouse-pane { background: var(--club-page); bottom: 0; left: 0; overflow-y: auto; position: fixed; right: 0; z-index: 30; }
-.clubhouse-pane > .lab-room-bar { padding-inline: 16px; top: 0; }
+.clubhouse-pane > .club-room-bar { padding-inline: 16px; top: 0; }
 
 /* ---- Bowl ticket (Lab): the Window's layout in the Bowl Pool's navy and old gold ----
    Every bowl flies a pennant: gold while you owe its pick, navy once picked, grey when it kicked off without one. The header's gauge
    shows how much of bowl season is played. */
-.lab-bigboard.lab-bowl-ticket { gap: 6px; --bowl-ink: rgb(240 232 214); --bowl-gold-lt: rgb(222 192 136); background: rgb(18 28 50); border-color: rgb(12 19 36); box-shadow: inset 0 0 0 1px rgba(179, 139, 77, .6), 0 8px 18px rgba(0, 0, 0, .35); color: var(--bowl-gold-lt); font-family: var(--font-graduate), Georgia, serif; }
-.lab-bowl-ticket .lab-bowl-head { align-items: center; border-bottom: 1px solid rgba(179, 139, 77, .5); column-gap: 10px; display: grid; grid-template-areas: "title dial" "counts dial"; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 6px; row-gap: 3px; }
-.lab-bowl-ticket .lab-bowl-head > h3 { grid-area: title; }
-.lab-bowl-ticket .lab-bowl-head > :is(.lab-bowl-counts, .lab-bowl-outsider) { grid-area: counts; }
-.lab-bowl-outsider { color: var(--bowl-ink); font: italic .82rem/1.35 Georgia, serif; margin: 0; opacity: .85; }   /* a player who sat the year out, in place of the counts */
-.lab-bowl-ticket .lab-bowl-head > .lab-bowl-gauge { grid-area: dial; }
+.club-bigboard.club-bowl-ticket { gap: 6px; --bowl-ink: rgb(240 232 214); --bowl-gold-lt: rgb(222 192 136); background: rgb(18 28 50); border-color: rgb(12 19 36); box-shadow: inset 0 0 0 1px rgba(179, 139, 77, .6), 0 8px 18px rgba(0, 0, 0, .35); color: var(--bowl-gold-lt); font-family: var(--font-graduate), Georgia, serif; }
+.club-bowl-ticket .club-bowl-head { align-items: center; border-bottom: 1px solid rgba(179, 139, 77, .5); column-gap: 10px; display: grid; grid-template-areas: "title dial" "counts dial"; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 6px; row-gap: 3px; }
+.club-bowl-ticket .club-bowl-head > h3 { grid-area: title; }
+.club-bowl-ticket .club-bowl-head > :is(.club-bowl-counts, .club-bowl-outsider) { grid-area: counts; }
+.club-bowl-outsider { color: var(--bowl-ink); font: italic .82rem/1.35 Georgia, serif; margin: 0; opacity: .85; }   /* a player who sat the year out, in place of the counts */
+.club-bowl-ticket .club-bowl-head > .club-bowl-gauge { grid-area: dial; }
 /* the dial with no caption, no glow of its own, so the figures and the dial read as one block */
-.lab-bowl-gauge.is-bare { align-self: start; background: none; display: block; margin-top: 3px; padding: 0; width: 108px; }   /* as tall as the words beside it: its top moon level with the title's capitals, its hub level with the foot of the figures' labels */
-.lab-bowl-head > h3 { color: var(--bowl-ink); font-size: 1.15rem; letter-spacing: .14em; text-shadow: none; text-transform: uppercase; }
+.club-bowl-gauge.is-bare { align-self: start; background: none; display: block; margin-top: 3px; padding: 0; width: 108px; }   /* as tall as the words beside it: its top moon level with the title's capitals, its hub level with the foot of the figures' labels */
+.club-bowl-head > h3 { color: var(--bowl-ink); font-size: 1.15rem; letter-spacing: .14em; text-shadow: none; text-transform: uppercase; }

@@ -35,10 +35,10 @@ export function LabPadSkins() {
   return (
     <section aria-label="Pick'em Pad skins try-out" className="lab-skins-room">
       <div className="lab-skins-controls">
-        <div aria-label="Skin" className="lab-chips" role="group">
+        <div aria-label="Skin" className="club-chips" role="group">
           {SKINS.map(([key, label]) => <button aria-pressed={skin === key} key={key} onClick={() => setSkin(key)} type="button">{label}</button>)}
         </div>
-        <div aria-label="Moment" className="lab-chips" role="group">
+        <div aria-label="Moment" className="club-chips" role="group">
           {LAB_MOMENTS.map((item) => <button aria-pressed={moment === item.id} key={item.id} onClick={() => setMoment(item.id)} type="button">{item.label}</button>)}
         </div>
       </div>
