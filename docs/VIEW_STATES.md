@@ -31,6 +31,7 @@ fictional names, a frozen clock, and every `/api/*` call answered from fixtures.
 | Playoff round open | `playoff-upcoming` |
 | Playoff round, six picks | `playoff-six-picks` |
 | Playoff games live | `playoff-live` |
+| Later playoff rounds (dress rehearsal): Divisional with two of four picked, Conference Championships with one of two, the Super Bowl before and during its one game; the week list holds the finished rounds ("Conference Championships — Final") and still fits a 360 phone beside the All games / Pool action switch (behaviour test in `playoff-rehearsal.visual.spec.ts`) | `playoff-divisional-upcoming`, `playoff-conference-upcoming`, `playoff-superbowl-upcoming`, `playoff-superbowl-live` |
 | Off-season: no receipt and no banner, read-only, no how-to copy | `off-season` |
 | Eliminated from the playoff race mid-playoffs: no banner and no receipt (a read-only Slate) | `playoff-eliminated` |
 | Season list (more than one season): a past season shows that season's Pick'em, Survivor and Bowl Card; a reload is this season; one season shows no list (behavior tests) | `standings.visual.spec.ts` |
@@ -53,6 +54,7 @@ fictional names, a frozen clock, and every `/api/*` call answered from fixtures.
 | Survivor has a champion and the viewer is that champion (entry still active): Pick'em-only ticket owing two selections, not three (behavior test and screenshot) | `regular-complete-champion` |
 | Wild Card, six picks | `playoff-wildcard` |
 | Divisional, four picks | `playoff-divisional` |
+| Conference Championships, two picks; Super Bowl, one pick | `playoff-conference`, `playoff-superbowl` |
 | Off-season: no ticket and no banner (the Pick'em Pad as it is), every table whole (hidden choices suspended), no hide or "− OUT" buttons | `off-season` |
 | Viewer eliminated from the playoff race mid-playoffs: no ticket and no banner (OUT on their row says it) | `playoff-viewer-out` |
 | Viewer forfeited the playoffs: banner instead of the ticket, FORFEITED stamp on their row (every playoff state also shows one other player's stamp) | `playoff-viewer-forfeited` |
@@ -191,6 +193,12 @@ Shot as the chat element alone, at phone 390 and desktop 1280, day and night. Fo
 | Haptics where players tap (no screenshots: nothing visible changes); behavior tests: the Notifications page has no switch to turn vibration off on any device, its choices buzz on Android and carry the tick layer on an iPhone (tick boxes are the phone's own switch), a phone that turned the old switch off still buzzes and ticks, and the Slate gives its feels on Android (pick, take back, Submit, success, failed save), one tick per tap on an iPhone (the pick and the save still happen), and a wrong PIN warns | `haptics-rollout.visual.spec.ts` |
 | "Add to Home Screen" for every player on a phone: the slim navy and gold banner under the header of every page (`iphone-safari` collapsed and with the steps open; steps open for `iphone-chrome`, `iphone-facebook` (sent to Safari, Copy link), `android-chrome` and `android-samsung`; `android-prompt` with one-tap Install; phone 360 and 390, plus the Safari steps at night) and the card on Notifications (`iphone-safari`, `iphone-chrome`, `iphone-facebook`, `android-prompt`, `android-chrome`, `android-installed` (a Chrome tab on a phone that has the app), `installed`; phone 360 and 390, plus Safari at night); on a Chromebook (desktop 1280) the banner and card with one-click Install and with the steps open. The browser is scripted as each phone and browser. Behavior tests: every phone and browser is recognised; a full Chromium finds the app installable (and proves it notices a page that is not); a computer sees neither; the installed app and a phone known to have it see no banner; Firefox on Android remembers the app was opened before, and Chrome's own answer wins; the banner still shows if Android never answers whether the app is installed; Show me how opens the steps and leaves the ✕ as the only button; Android turns from steps into one-tap Install when the browser offers it, asks once, and hides once installed; Copy link; Not now (14 days) survives a reload (`home-screen.visual.spec.ts`) | every page (banner), `/profile` (card) |
 | `/survivor` | redirects to `/board#slate-matchups`; no screen of its own |
+
+## Playoff dress rehearsal (the clubhouse through every round) — `playoff-rehearsal.visual.spec.ts`
+
+| State | Screenshot |
+| --- | --- |
+| Divisional, Conference Championships and Super Bowl before kickoff: the Big Board (a column a game, everyone else's picks a lamp, out and forfeited rows empty), the ticket (a row a game, no Survivor, Forfeit at its foot) and the ticket strip at the foot of the room. Behaviour tests for all four rounds, Wild Card included: the counts, no Survivor on the ticket, and nothing wider than a 360 phone in the room, the Big Board, the ticket, the classic Slate and Standings | `playoff-rehearsal-{bigboard,ticket,strip}-{divisional,conference,super-bowl}-phone-390` |
 
 ## Email images — `test/email-artwork-baseline.test.mjs`
 
