@@ -21,6 +21,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-02 - The chalkboard sheet no longer slides sideways
+
+Owner (2026-12-02, iPhone screenshot): the Season Snapshot chalkboard in the clubhouse could be dragged left and right. The chalk tray
+under the board was centred with a 50% margin and a -50% shift, so its untransformed box reached about 200px past the sheet's right edge
+and made the sheet scroll sideways. It is now centred by its margin alone (same place on screen), and that sheet never scrolls sideways.
+A behaviour test checks All and 6 Wk at phone width.
+
 ## 2026-12-02 - Autopilot 5: score corrections as a one-tap decision
 
 Owner (2026-12-02, "do autopilot things"): inventory item 5, "spot a changed final from the provider and put a one-tap apply correction in

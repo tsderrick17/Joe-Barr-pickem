@@ -358,6 +358,21 @@ test("tapping the chalkboard's legend opens the list of every name to tick and t
   await expect(sheet).toBeVisible();
 });
 
+test("the chalkboard sheet never slides sideways on a phone, in All or 6 Wk (owner, 2026-12-02)", async ({ page }) => {
+  await openClubhouse(page, { homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
+  await page.getByRole("button", { name: "Season Snapshot", exact: true }).click({ timeout: 30_000 });
+  const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
+  await expect(sheet.locator(".club-chalk-tray")).toBeVisible();
+  const body = sheet.locator(".cw-sheet-body");
+  for (const range of ["All", "6 Wk"]) {
+    await sheet.getByRole("button", { name: range, exact: true }).click();
+    const [client, scroll] = await body.evaluate((node) => [node.clientWidth, node.scrollWidth]);
+    expect(scroll, `${range}: nothing reaches past the sheet`).toBeLessThanOrEqual(client + 6);
+    await body.evaluate((node) => { node.scrollLeft = 200; });
+    expect(await body.evaluate((node) => node.scrollLeft), `${range}: a sideways swipe has nowhere to go`).toBeLessThanOrEqual(6);
+  }
+});
+
 test("the way into the clubhouse is a neon OPEN sign: lit in the clubhouse, dark on the classic site", async ({ page }) => {
   await openClubhouse(page);
   const sign = page.locator(".view-switch:visible");
