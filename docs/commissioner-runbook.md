@@ -74,6 +74,11 @@ allowance; it comes at most once a month per account. Open **Free limits** to se
 ever turned on: ease the use (for odds credits the score checking already slows by itself from 440 used), or wait for
 the allowance to reset at the start of its period.
 
+A **Week 1 readiness** note (email and phone, "[Pick'em Week 1 readiness]") comes a week before Week 1's first line
+lock. "Ready for Week 1" needs nothing. A line marked **!** needs fixing; open **Season** for the full checklist. If
+anything was marked, the note comes once more the day before the lock. The one check it cannot do is a real player
+signing in and saving a pick: ask one player to do that before the first kickoff.
+
 Use this page only after the [SOP index](SOP_INDEX.md) identifies an abnormal
 condition. Scheduled automation is the normal operator. Recovery controls must
 retain the same authentication, execution lease, provider allowance,
