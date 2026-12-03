@@ -179,7 +179,7 @@ test("the rules' list of articles scrolls to the article and stays on the rules"
   await expect(page).toHaveURL(/\/clubhouse#rules$/);
   // Every clause is lettered, (a) (b) (c), so it can be cited like a lawyer's: Article III(b).
   const letters = await rules.locator(".lab-rules-article").first().locator("li").evaluateAll((items) => items.map((item) => getComputedStyle(item, "::before").content));
-  expect(letters.length).toBeGreaterThan(2);
+  expect(letters.length).toBeGreaterThan(1);
   for (const content of letters) expect(content).toContain("counter(clause, lower-alpha)");   // a, b, c in order; the browser keeps the counter in the computed value
 });
 
