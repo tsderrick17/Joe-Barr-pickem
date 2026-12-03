@@ -21,6 +21,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Commissioner control desk 10: the Workshop
+
+The last Commissioner page joins the control desk (owner, 2026-12-03: "finishing up the control desk"). The Showroom and the Lab sit on the
+green felt: the Showroom/Lab tabs and the Lab's try-out chips are brass switches, the settings bar is a plate, and the shelves are a felt tray in
+a brass bezel. The pieces on the shelves and in the try-outs keep the look players see. The Lab's Feel test, a tool rather than a piece, is on
+the desk too (plates for its buttons, a brass-dashed pull box). Every Commissioner page is now on the desk.
+
 ## 2026-12-02 - The clubhouse's new-message envelope is real
 
 The red envelope on the clubhouse's Chat sign was drawn but never switched on. It now shows while someone else has posted in the pool chat
