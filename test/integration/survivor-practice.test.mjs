@@ -20,7 +20,7 @@ test("isolated Survivor practice: Survivor's rules (each team once a season, loc
     const season = await one("insert into public.seasons(year, state) values ($1, 'regular_season') returning id", [await freshYear(client, 7000, 1000)]);
     const start = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
     const period = async (name, type, order) => (await one(`insert into public.scoring_periods(season_id, display_name, period_type, max_picks, status, display_order, starts_at, ends_at)
-      values ($1, $2, $3, 2, 'active', $4, $5, $6) returning id`, [season.id, name, type, order, start, new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000)])).id;
+      values ($1, $2, $3, 2, $4, $5, $6, $7) returning id`, [season.id, name, type, order === 1 ? 'active' : 'upcoming', order, start, new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000)])).id;
     const weekOne = await period("Practice week 1", "regular", 1);
     const weekTwo = await period("Practice week 2", "regular", 2);
     const playoff = await period("Practice playoff", "playoff", 19);
