@@ -2,18 +2,18 @@ import { dateFormat } from "./date-format.js";
 import { FINAL_OVERDUE_HOURS, finalIsOverdue } from "./final-overdue.js";
 
 /** How long before kickoff a game must have both teams. Playoff rounds wait on earlier rounds, so until then a team-less playoff game is expected. */
-export const BOWL_TEAMS_DUE_HOURS = 36;
+const BOWL_TEAMS_DUE_HOURS = 36;
 
 /**
  * How long after a game's line lock time it may still have no official line (autopilot, owner 2026-12-02). The hourly Bowl sync makes ESPN's
  * preliminary line official at the lock; an hour later, a game still without one means ESPN never posted it, and the Commissioner is told while
  * there is still time before kickoff to set it under Bowl Pool → Lines to set (not, as before, only once the game had started).
  */
-export const BOWL_LOCK_GRACE_MINUTES = 60;
+const BOWL_LOCK_GRACE_MINUTES = 60;
 
 const dayOf = (iso) => dateFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).format(new Date(iso));
 /** A game as a person names it: "Rose Bowl (Jan 1)". */
-export function bowlGameLabel(game) {
+function bowlGameLabel(game) {
   return game.bowl_name ? `${game.bowl_name} (${dayOf(game.kickoff_at)})` : `The Bowl Pool game on ${dayOf(game.kickoff_at)}`;
 }
 
@@ -22,7 +22,7 @@ export function bowlGameLabel(game) {
  * A College Football Playoff game after the first round waits for the earlier rounds to finish, so it needs its teams only close to kickoff
  * (or once it should have started).
  */
-export function bowlGameNeedsTeams(game, now) {
+function bowlGameNeedsTeams(game, now) {
   if (!game.is_cfp) return true;
   if (!["scheduled", "live"].includes(game.status)) return false;
   return new Date(game.kickoff_at).getTime() - now.getTime() <= BOWL_TEAMS_DUE_HOURS * 3_600_000;

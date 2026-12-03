@@ -14,7 +14,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const kickoffWords = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-export async function gatherWeekFacts(now: Date, creditsLeft: number | null): Promise<WeekFacts> {
+async function gatherWeekFacts(now: Date, creditsLeft: number | null): Promise<WeekFacts> {
   const slot = noteSlot(now);
   const from = new Date(slot.getTime() - 7 * DAY).toISOString();
   const until = slot.toISOString();

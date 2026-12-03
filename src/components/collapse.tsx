@@ -4,8 +4,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } fro
 
 // Window blinds: the bottom edge travels at an even, gentle pace and eases in
 // and out at the ends. Content never fades or squashes; it is uncovered.
-export const BLIND_MS = 420;
-export const BLIND_EASING = "cubic-bezier(.65, 0, .35, 1)";
+const BLIND_MS = 420;
+const BLIND_EASING = "cubic-bezier(.65, 0, .35, 1)";
 
 function canSlide(node: HTMLElement | null | undefined): node is HTMLElement {
   return !!node && typeof node.animate === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;

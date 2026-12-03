@@ -13,7 +13,7 @@ export type { SeasonPhase };
  */
 
 /** The season row for the Eastern season year of the moment being asked about, if there is one. */
-export type SeasonFacts = { state: string; superBowlStatus: string | null } | null;
+type SeasonFacts = { state: string; superBowlStatus: string | null } | null;
 
 export function seasonPhaseAt(season: SeasonFacts): SeasonPhase {
   return season?.state === "complete" && season.superBowlStatus === "complete" ? "off_season" : "in_season";

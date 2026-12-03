@@ -6,10 +6,10 @@ import { countPickemWins } from "@/lib/standings";
 // the database: it is where a pick is shown to, or kept from, each viewer (a player's own
 // pick is always visible to them; everyone else's only once the game has kicked off).
 
-export type PadPickRow = { player_id: string; game_id: string; selected_team_id: string; scoring_period_id: string; submitted_at: string; result: string };
-export type PadGameRow = { id: string; kickoff_at: string };
-export type PadPreliminaryLine = { game_id: string; favorite_team_id: string | null; spread: number | string; captured_at: string };
-export type PadLockedLine = { game_id: string; favorite_team_id: string | null; locked_spread: number | string };
+type PadPickRow = { player_id: string; game_id: string; selected_team_id: string; scoring_period_id: string; submitted_at: string; result: string };
+type PadGameRow = { id: string; kickoff_at: string };
+type PadPreliminaryLine = { game_id: string; favorite_team_id: string | null; spread: number | string; captured_at: string };
+type PadLockedLine = { game_id: string; favorite_team_id: string | null; locked_spread: number | string };
 
 export function signedSpread(selectedTeamId: string, favoriteTeamId: string | null, spread: number | string) {
   const value = Number(spread);

@@ -106,7 +106,7 @@ function nameScore(ours, theirs) {
  * @param {OwnGame[]} games
  * @returns {Map<string, EspnEvent>} our game id -> ESPN event
  */
-export function matchBowlGames(candidates, games) {
+function matchBowlGames(candidates, games) {
   const pairs = [];
   for (const game of games) {
     const ours = bowlNameWords(game.bowl_name);

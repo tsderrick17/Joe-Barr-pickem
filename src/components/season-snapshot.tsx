@@ -639,7 +639,7 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
 }
 
 /** The Bowl Pool's chart, a point a bowl day (see `bowlSnapshot`), and its players, for the clubhouse chalkboard's Bowl side. */
-export type BowlChart = { weeks: Week[]; players: Player[] };
+type BowlChart = { weeks: Week[]; players: Player[] };
 
 /**
  * The back of the Pick'em Pad, and the clubhouse chalkboard's full chart. Loads the first time it is turned over (or opened).

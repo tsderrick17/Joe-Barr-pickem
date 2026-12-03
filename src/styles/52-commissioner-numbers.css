@@ -1,7 +1,7 @@
 /* The numbers pages (Pool stats, Odds credits, Free limits): headline tiles, chart cards and tables with the bar inside the row.
    Two series colours, green and cognac (checked for colour-blind readers; the second is always dashed or labelled too), a hairline grid,
    and red only for limit lines. Text is never in a series colour. Colours are tokens with night values in 00-tokens.css. */
-.dash-page > * + *, .dash-section > * + * { margin-top: 12px; }
+.dash-page > * + * { margin-top: 12px; }
 .dash-card { background: var(--club-paper); border: 1px solid var(--club-line); border-radius: 14px; box-shadow: inset 0 1px 0 var(--dash-hi), 0 1px 2px var(--dash-shade); padding: 16px; }
 .dash-tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .dash-tile { background: var(--club-paper); border: 1px solid var(--club-line); border-radius: 14px; box-shadow: inset 0 1px 0 var(--dash-hi), 0 1px 2px var(--dash-shade); overflow: hidden; padding: 12px 14px; position: relative; }
@@ -19,12 +19,6 @@
 .dash-arrow.is-down { border-bottom: 0; border-top: 6px solid var(--dash-s1); }
 .dash-arrow.is-bad.is-up { border-bottom-color: var(--dash-s2); }
 .dash-arrow.is-bad.is-down { border-top-color: var(--dash-s2); }
-.dash-meter { background: color-mix(in srgb, var(--dash-c) 16%, transparent); border-radius: 3px; height: 6px; margin-top: 8px; position: relative; }
-.dash-meter.is-s2 { --dash-c: var(--dash-s2); }
-.dash-meter.is-warn { --dash-c: var(--club-warn); }
-.dash-meter.is-bad { --dash-c: var(--club-alert); }
-.dash-meter u { background: var(--dash-c); border-radius: 3px; bottom: 0; left: 0; position: absolute; top: 0; }
-.dash-meter s { background: var(--club-ink); border-radius: 1px; bottom: -4px; margin-left: -1px; position: absolute; top: -4px; width: 2px; }
 
 /* Card heads: a title, maybe one short line, and a number or a switch on the right */
 .dash-head { align-items: start; display: grid; gap: 4px 12px; grid-template-columns: minmax(0, 1fr) auto; margin-bottom: 10px; }
@@ -74,7 +68,7 @@
 .dash-tip i { background: var(--dash-c); border-radius: 2px; flex: none; height: 8px; width: 8px; }
 .dash-tip em { font-style: normal; font-variant-numeric: tabular-nums; font-weight: 700; margin-left: auto; padding-left: 14px; }
 .dash-tip small { display: block; font-size: 11px; margin-top: 2px; opacity: .75; }
-.dash-empty, .dash-foot { color: var(--club-muted); font-size: 13px; margin: 8px 0 0; }
+.dash-empty { color: var(--club-muted); font-size: 13px; margin: 8px 0 0; }
 .dash-error { color: var(--club-alert); font-weight: 600; }
 .dash-loading { animation: dash-wait 1.4s ease-in-out infinite; background: var(--club-paper-2); border-radius: 14px; height: 320px; }
 @keyframes dash-wait { 50% { opacity: .55; } }
@@ -89,19 +83,6 @@
   .dash-table th, .dash-table td { padding: 9px 3px; }
   .dash-big b { font-size: 22px; }
 }
-
-/* Free limits: one row per account, and database space as one split bar */
-.dash-limit { align-items: baseline; border-top: 1px solid var(--club-line); display: grid; gap: 2px 12px; grid-template-columns: 1fr auto; padding: 14px 4px; }
-.dash-limit:first-of-type { border-top: 0; }
-.dash-limit > b { font-size: 15px; }
-.dash-limit > a { font-size: 15px; font-weight: 700; text-decoration: underline; text-decoration-color: var(--club-line); text-underline-offset: 3px; }
-.dash-limit > .dash-pc { font-family: var(--font-serif); font-size: 22px; font-variant-numeric: tabular-nums lining-nums; font-weight: 600; text-align: right; }
-.dash-limit > .dash-meter { grid-column: 1 / -1; height: 8px; }
-.dash-limit > small { color: var(--club-muted); font-size: 12px; }
-.dash-limit > small + small { text-align: right; }
-.dash-split { border-radius: 4px; display: flex; gap: 2px; height: 14px; margin: 6px 0 10px; overflow: hidden; }
-.dash-split u { background: var(--dash-s1); display: block; height: 100%; }
-.dash-swatch { background: var(--dash-s1); border-radius: 2px; display: inline-block; height: 9px; margin-right: 8px; width: 9px; }
 
 /* Pool stats: a row of names to choose whose numbers, and two tables side by side on a wide screen */
 .dash-chips { display: flex; gap: 6px; mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); overflow-x: auto; padding: 0 30px 6px 0; scrollbar-width: none; }
@@ -129,9 +110,5 @@
 /* The heavier line keeps the row the same height (one pixel less padding), so side-by-side tables stay level row for row. */
 .dash-table tr.dash-break > * { border-top: 2px solid var(--club-line); padding-top: 8px; }
 .dash-table .pool-sort { color: inherit; cursor: pointer; font: inherit; letter-spacing: inherit; margin-block: -9px; min-height: 32px; text-transform: inherit; }
-.dash-limit-note { grid-column: 1 / -1; }
-.dash-refresh { border: 1px solid var(--club-line); border-radius: 999px; cursor: pointer; flex: none; font-size: 13px; font-weight: 700; min-height: 40px; padding: 0 14px; }
-.dash-refresh:disabled { opacity: .5; }
-.dash-foot a { text-decoration: underline; text-underline-offset: 2px; }
 .pool-table-wrap { overflow-x: auto; }
 

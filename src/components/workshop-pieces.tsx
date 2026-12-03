@@ -18,7 +18,7 @@ import { ChoiceChips } from "@/components/commissioner/choice-chips";
  * Nothing here reads or writes pool data.
  */
 
-export type Knob = { key: string; label: string; min: number; max: number; step: number; unit: string; live: number };
+type Knob = { key: string; label: string; min: number; max: number; step: number; unit: string; live: number };
 
 /** Every piece on the board, in the order they are listed below. */
 const PIECE_IDS = ["chip", "submit", "highlight", "pennant", "tile", "football", "stamp", "crest", "pull", "banner"];
@@ -71,9 +71,9 @@ export const KNOBS: Record<string, Knob[]> = {
     { key: "--crest-rule-delay", label: "Delay", min: 0, max: 1000, step: 10, unit: "ms", live: 1000 },
   ],
 };
-export type Values = Record<string, number>;
+type Values = Record<string, number>;
 const ALL_KNOBS = Object.values(KNOBS).flat();
-export const cssValue = (knob: Knob, value: number) => `${value}${knob.unit === "x" ? "" : knob.unit}`;
+const cssValue = (knob: Knob, value: number) => `${value}${knob.unit === "x" ? "" : knob.unit}`;
 /** The CSS variables of one piece, for its stage's style. */
 const cssVars = (group: string, values: Values) => Object.fromEntries(KNOBS[group].filter((knob) => knob.key.startsWith("--")).map((knob) => [knob.key, cssValue(knob, values[knob.key])])) as CSSProperties;
 
@@ -96,7 +96,7 @@ const PENNANT_TEAMS = {
   TEX: { full_name: "Texas Longhorns", short_name: "Texas", abbreviation: "TEX", primary_color: "bf5700", secondary_color: "ffffff" },
 } as const;
 /** The loading football has 108 frames in one turn. Paused, a frame is picked by hand; playing, it runs as it does for players. */
-export const FOOTBALL_FRAMES = 108;
+const FOOTBALL_FRAMES = 108;
 
 const CHIP_STATES = [["available", "Available"], ["picked", "Picked"], ["official", "Official"], ["unavailable", "Unavailable"]] as const;
 const CHIP_SIZES = [["summary", "Small"], ["slate", "Slate"], ["ticket", "Ticket"]] as const;
@@ -110,7 +110,7 @@ const EASE_TARGETS = {
   pennant: { label: "Bowl Pool megaphone", variable: "--megaphone-raise-ease", live: "cubic-bezier(.18, .8, .2, 1)" },
   crest: { label: "Bowl crest", variable: "--crest-rule-ease", live: "cubic-bezier(.22, .61, .36, 1)" },
 } as const;
-export type EaseTarget = keyof typeof EASE_TARGETS;
+type EaseTarget = keyof typeof EASE_TARGETS;
 const easeTargets = Object.keys(EASE_TARGETS) as EaseTarget[];
 export const liveEase = (): Record<EaseTarget, EaseKey> => ({ highlight: "live", pennant: "live", crest: "live" });
 /** The CSS variable for a chosen easing; nothing at all while it is the live one, so the page's own curve is used. */

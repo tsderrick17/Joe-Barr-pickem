@@ -141,3 +141,19 @@ for (const [state, picks, theme, width, open] of HOW_STATES) {
     await expect(page).toHaveScreenshot(`bowl-how-${state}-${theme}-${width}.png`, { fullPage: true });
   });
 }
+
+// The Commissioner can pick a bowl before its teams are known; that pick is saved by side and comes back on the game when the page opens.
+test("a Commissioner's saved pick on a game without teams comes back on that game", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await signIn(page, "day");
+  const card = bowlResponse({ optedIn: true, entryOpen: true, gameOverrides: { 0: { away_team_id: null, home_team_id: null, awayTeam: null, homeTeam: null, line: null } } });
+  await page.route("**/api/**", (route) => route.fulfill({ status: 204, body: "" }));
+  await page.route("**/api/bowl-pool**", (route) => route.fulfill({ json: { ...card, isCommissioner: true, ownPreviewSelections: [{ game_id: "bowl-0", side: "underdog" }] } }));
+  await page.route("**/api/profile**", (route) => route.fulfill({ json: { firstName: "Tyler", isCommissioner: true, showPoolChat: false } }));
+  await page.route("**/api/pool-chat**", (route) => route.fulfill({ json: { messages: [] } }));
+  await page.route("https://placeholder.invalid/**", (route) => route.abort());
+  await page.clock.install({ time: new Date(NOW) });
+  await page.goto("/bowl-pool");
+  await expect(page.getByRole("button", { name: "Select underdog team", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
+  await expect(page.getByRole("button", { name: "Select favorite team", exact: true })).toHaveAttribute("aria-pressed", "false");
+});

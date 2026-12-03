@@ -2,7 +2,7 @@ import { assessCriticalWorkerHeartbeats, describeCriticalWorkerProblem } from "@
 import { FIRST_SCORE_CHECK_DELAY_MINUTES } from "@/lib/score-window";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-export type CriticalWorkerProblem = {
+type CriticalWorkerProblem = {
   jobName: "line_locks" | "scores" | "reminders";
   reason: "missing" | "invalid" | "failed" | "stale";
 };

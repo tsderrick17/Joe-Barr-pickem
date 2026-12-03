@@ -27,7 +27,7 @@ export function seasonSnapshotReleased(periods, releaseWeekSettled = false) {
 /** The Eastern game days of the playoff rounds that have started, in order: [{ periodId, key, weekday, games }]. A game belongs to
  * the Eastern calendar day it kicks off on (the day the pool freezes playoff eligibility on), so a Saturday night game that ends
  * after midnight is still Saturday's; a cancelled game is no game day. `games` is every game's id, kickoff and status. */
-export function playoffGameDays(periods, games) {
+function playoffGameDays(periods, games) {
   const rounds = periods
     .filter((period) => period.period_type === "playoff" && isOpen(period))
     .sort((a, b) => a.display_order - b.display_order);

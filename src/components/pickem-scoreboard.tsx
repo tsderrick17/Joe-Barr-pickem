@@ -6,7 +6,7 @@ import { scorepadAbbreviation } from "@/lib/scorepad-abbreviations";
 import SeasonSnapshot, { snapshotRefreshKey as refreshKeyOf } from "@/components/season-snapshot";
 import { PadSkinFoot, PadSkinHidden, PadSkinTop, type PadSkin } from "@/components/pad-skins";
 
-export type PickemScoreboardPick = {
+type PickemScoreboardPick = {
   label: string | null;
   abbreviation?: string | null;
   isHidden: boolean;

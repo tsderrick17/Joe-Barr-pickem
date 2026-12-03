@@ -4,7 +4,7 @@ import { sendDueReminders } from "@/lib/reminder-worker";
 import { syncFinalScores } from "@/lib/sync-final-scores";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
 
-export type CriticalWorkerRecovery = {
+type CriticalWorkerRecovery = {
   job: "line_locks" | "scores" | "reminders";
   outcome: "recovered" | "already-running" | "failed";
 };

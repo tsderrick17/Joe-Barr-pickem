@@ -76,7 +76,7 @@ export function bowlSavedPicks(payload) {
  * The title game when the season has not named it yet: the game called the National Championship, or else the last playoff game.
  * @param {any[]} games
  */
-export function titleGameId(games) {
+function titleGameId(games) {
   const named = games.find((game) => /national championship/i.test(game.bowl_name ?? ""));
   if (named) return named.id;
   const playoff = games.filter((game) => game.is_cfp).sort((a, b) => Date.parse(b.kickoff_at ?? "") - Date.parse(a.kickoff_at ?? ""));

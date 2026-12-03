@@ -10,7 +10,7 @@ export type SpokeState = "ok" | "warn" | "bad" | "idle";
 export const STATE_WORDS: Record<SpokeState, string> = { ok: "all good", warn: "look soon", bad: "needs you now", idle: "nothing to report" };
 
 /** The mark on a medallion: the count when there is one, "!" for amber or red with no count, nothing otherwise. Never colour alone. */
-export function pipText(state: SpokeState, count: number) {
+function pipText(state: SpokeState, count: number) {
   if (count > 0) return String(count);
   return state === "warn" || state === "bad" ? "!" : "";
 }

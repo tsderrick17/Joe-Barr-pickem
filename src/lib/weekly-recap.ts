@@ -37,7 +37,7 @@ export type PlayoffDayRecapSnapshot = {
 };
 
 /** A Survivor pick whose game has kicked off: the player's name and the team, with W or L once graded. */
-export type RevealSurvivorPick = { name: string; pick: string };
+type RevealSurvivorPick = { name: string; pick: string };
 
 export type SundayRevealSnapshot = {
   kind: "sunday_reveal";

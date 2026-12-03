@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from "rea
 import { Lamp, Logo, type LampState } from "@/components/clubhouse/lamps";
 
 /** One place on your ticket (see src/lib/clubhouse-ticket.js, where every state is decided). */
-export type TicketPlace = { team?: string; line?: string; label: string; note: string; state: LampState | "missed"; survivor?: boolean };
+type TicketPlace = { team?: string; line?: string; label: string; note: string; state: LampState | "missed"; survivor?: boolean };
 /** What the ticket shows, as `roomTicket` works it out. */
 export type RoomTicketData = { places: TicketPlace[]; status: { label: string; text: string } | null; action: "PICK" | "VIEW"; stub: string };
 

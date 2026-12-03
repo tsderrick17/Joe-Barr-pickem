@@ -7,7 +7,7 @@ type FeedGame = { providerEventId: string; venue?: Venue | null; neutral?: boole
 const ESPN_SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary";
 
 /** ESPN's record of where a game is played, as a place abroad, or null (at home, unknown, or ESPN unreachable). */
-export async function espnGameVenue(espnId: string, fetcher: typeof fetch = fetch): Promise<Venue | null | undefined> {
+async function espnGameVenue(espnId: string, fetcher: typeof fetch = fetch): Promise<Venue | null | undefined> {
   try {
     const response = await fetcher(`${ESPN_SUMMARY}?${new URLSearchParams({ event: espnId })}`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
     if (!response.ok) return undefined;

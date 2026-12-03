@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-export type ReminderHealth = {
+type ReminderHealth = {
   overdueScheduled: number;
   /** Titles of the overdue messages, so an alert can say which ones. */
   overdueTitles?: string[];

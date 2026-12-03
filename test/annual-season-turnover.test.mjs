@@ -3,12 +3,10 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { evaluateWatchdogSignals } from "../src/lib/watchdog-rules.js";
 
-test("annual turnover is certified, retry-safe, and preserves official history (SQL contract, and the Commissioner panel's certificate wording)", async () => {
-  // The two application steps (ensure the boundary, then the certified cleanup) and the status reader run for real in season-rollover-behavior.test.mjs.
-  const [migration, panel] = await Promise.all([
-    readFile(new URL("../supabase/migrations/20260820010000_add_certified_annual_turnover.sql", import.meta.url), "utf8"),
-    readFile(new URL("../src/components/season-bootstrap-status.tsx", import.meta.url), "utf8"),
-  ]);
+test("annual turnover is certified, retry-safe, and preserves official history (SQL contract)", async () => {
+  // The two application steps (ensure the boundary, then the certified cleanup) and the status reader run for real in season-rollover-behavior.test.mjs;
+  // the Commissioner panel's certificate is checked on the Season page in test/visual/commissioner.visual.spec.ts.
+  const migration = await readFile(new URL("../supabase/migrations/20260820010000_add_certified_annual_turnover.sql", import.meta.url), "utf8");
 
   assert.match(migration, /create table if not exists public\.season_turnover_runs/i);
   assert.match(migration, /pg_advisory_xact_lock/);
@@ -24,9 +22,6 @@ test("annual turnover is certified, retry-safe, and preserves official history (
   assert.doesNotMatch(migration, /delete from public\.(picks|survivor_picks|game_lines|email_reminder_deliveries|push_reminder_deliveries)/i);
   assert.match(migration, /season_turnover_completed/);
   assert.match(migration, /existing_run\.status = 'completed'/);
-
-  assert.match(panel, /season turnover is certified/i);
-  assert.match(panel, /Official games, lines, picks, championships, and message receipts were preserved/);
 });
 
 test("watchdog raises one actionable alert when annual turnover is blocked", () => {
