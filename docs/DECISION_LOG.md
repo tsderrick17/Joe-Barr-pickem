@@ -29,6 +29,23 @@ Owner (on an iPhone): "when I pull down on the ticket it separated from the mini
 - **Cause:** a press sank the ticket 1px while the tab stayed put, and a pull did nothing, so the two read as separate pieces.
 - **Now:** the dock (tab and ticket) is one piece. A press sinks both together. A pull moves both with the finger: down past 36px and let go tucks the ticket away; up on a tucked ticket opens it. The phone ticks once as the pull passes that point, and anything shorter settles back. The other way gives a little and springs back. A pull never opens your ticket; a tap still does. The dock takes the gesture itself (`touch-action: none`), and its logos cannot be dragged off as pictures.
 - **Test:** `clubhouse-ticket.visual.spec.ts`, "pulling the ticket moves it and its arrow tab as one".
+## 2026-12-03 - Playoff dress rehearsal: every round, every screen, the recap wording
+
+Owner: "dress rehearsal would be wonderful." Every screen, email and push was walked through the four playoff rounds (6, 4, 2 and 1 games), and the full-season drill was run on the isolated database.
+
+- **Pictures kept:** sample data for the Divisional, Conference Championships and Super Bowl rounds (`slate-fixtures.mjs`, `standings-fixtures.mjs`), so the Slate, Standings and clubhouse suites show them from now on; `playoff-rehearsal.visual.spec.ts` checks every round at 360.
+- **Fixed, the classic Slate from the Super Bowl on:** the week list grew to fit its longest name ("Conference Championships — Final") and pushed the All games / Pool action switch off a phone, so the page scrolled sideways. The list now gives way on a phone; the switch stays in full.
+- **Fixed, the playoff recap's wording (email and push):** it said "The completed playoff round is final… Good luck in the next round." It goes out after every game day, so after Wild Card Saturday the round is not final, and after the Super Bowl there is no next round. It now reads "Today's playoff games are final, and the updated Pick'em race is ready to look over." The champion's congratulations and the day's eliminations stay as added lines. A wording the Commissioner saved in Messages still wins over this default.
+- **Checked, no change:** playoff recap and reveal pictures at their real sizes (a day has at most three games; a reveal is one game), the playoff Slate email at 6/4/2/1 games, the clubhouse Big Board, ticket and strip in every round.
+## 2026-12-03 - The Commissioner's Survivor practice ticket
+
+Owner: "I 100% want dummy survivor tickets each week acting as though i was still alive in the pool. just the ticket is fine. i just need to test it."
+
+- **Where:** the Workshop Lab, last on the shelf (`?try=practice`); it never opens by itself, so the Lab's default try-out is unchanged.
+- **What:** the real clubhouse ticket (`TicketForm` with a new `survivorOnly` switch: the Survivor half alone, every game shown, no Pick'em lines or switches) over this week's real games, read the clubhouse's way (`/api/home`, `/api/board`).
+- **Rules:** Survivor's own, enforced in the database by `save_survivor_practice_pick`: a regular week, a team in one of that week's games, not yet kicked off; the week's earlier practice team can change only before it kicks off; each team once a season. Graded on screen by the real `gradeSurvivorPick` (straight up, a tie is a loss); a loss never puts the practice player out.
+- **Kept apart:** a separate table, `survivor_practice_picks`, read by nothing but the Commissioner-only `/api/admin/survivor-practice`. No Survivor entry or pick is made, and the standings, Survivor table, emails, pushes and other players never see it (the isolated test checks no Survivor pick appears).
+- **Recovery:** dropping the table and function removes the practice entirely; the pool never depended on it.
 
 ## 2026-12-03 - Past weeks (/archive) and the rehearsal (/preview) are removed; the classic pages stay after Aug 1
 

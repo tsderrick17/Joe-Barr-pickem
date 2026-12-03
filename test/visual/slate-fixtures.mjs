@@ -44,6 +44,20 @@ const WILD_CARD = [
   ["MIN", "SF", "SF", 2.5, "2027-01-12T01:15:00Z"],
 ];
 
+// The later rounds (playoff dress rehearsal, owner 2026-12-03): four games, then two, then the one, on their real days and Eastern times.
+const DIVISIONAL = [
+  ["BUF", "KC", "KC", 2.5, "2027-01-16T21:30:00Z"],
+  ["LAR", "PHI", "PHI", 3, "2027-01-17T01:15:00Z"],
+  ["BAL", "DET", "DET", 1.5, "2027-01-17T20:00:00Z"],
+  ["SF", "SEA", "SEA", 2.5, "2027-01-17T23:30:00Z"],
+];
+const CONFERENCE = [
+  ["BAL", "KC", "KC", 1.5, "2027-01-24T20:00:00Z"],
+  ["SEA", "PHI", "PHI", 3.5, "2027-01-24T23:30:00Z"],
+];
+const SUPER_BOWL = [["KC", "PHI", "PHI", 1.5, "2027-02-14T23:30:00Z"]];
+const ROUNDS = [WILD_CARD, DIVISIONAL, CONFERENCE, SUPER_BOWL];
+
 const PICKERS = ["Tyler", "Mike", "Dana", "Chris", "Pat", "Sam"];
 
 function weeks(activeId) {
@@ -55,8 +69,9 @@ function weeks(activeId) {
     id: `playoff-${index + 1}`, display_name: name, display_order: 19 + index, status: "upcoming", period_type: "playoff", max_picks: max,
   }));
   const all = [...regular, ...playoff];
-  if (activeId === "playoff-1") {
-    for (const period of all) period.status = period.id === "playoff-1" ? "active" : period.period_type === "regular" ? "complete" : "upcoming";
+  if (activeId.startsWith("playoff-")) {
+    const active = all.findIndex((period) => period.id === activeId);
+    for (const [index, period] of all.entries()) period.status = index < active ? "complete" : index === active ? "active" : "upcoming";
   }
   return all;
 }
@@ -129,13 +144,19 @@ export const SCENARIOS = {
   "playoff-live": { now: "2027-01-10T19:00:00Z", phase: "live", picks: [["g0", "buf"], ["g1", "gb"], ["g2", "kc"]], survivor: "off", playoff: true },
   // Wild Card Sunday afternoon: two picks sealed (Saturday's final, Sunday's live game), two still open, two still to make.
   "playoff-mixed-locks": { now: "2027-01-10T19:00:00Z", phase: "live", picks: [["g0", "buf"], ["g2", "kc"], ["g3", "lar"], ["g4", "bal"]], survivor: "off", playoff: true },
+  // The later rounds (dress rehearsal): Divisional with two of four picked, Conference with one of two, the Super Bowl before and during the game.
+  "playoff-divisional-upcoming": { now: "2027-01-15T16:00:00Z", phase: "upcoming", picks: [["g0", "kc"], ["g2", "det"]], survivor: "off", playoff: true, round: 2 },
+  "playoff-conference-upcoming": { now: "2027-01-22T16:00:00Z", phase: "upcoming", picks: [["g0", "kc"]], survivor: "off", playoff: true, round: 3 },
+  "playoff-superbowl-upcoming": { now: "2027-02-10T16:00:00Z", phase: "upcoming", picks: [], survivor: "off", playoff: true, round: 4 },
+  "playoff-superbowl-live": { now: "2027-02-15T00:30:00Z", phase: "live", picks: [["g0", "phi"]], survivor: "off", playoff: true, round: 4 },
 };
 
 export function boardResponse(name) {
   const scenario = SCENARIOS[name];
   if (!scenario) throw new Error(`Unknown Slate scenario: ${name}`);
   const now = Date.parse(scenario.now);
-  const schedule = scenario.playoff ? WILD_CARD : WEEK_FIVE;
+  const round = scenario.round ?? 1;
+  const schedule = scenario.playoff ? ROUNDS[round - 1] : WEEK_FIVE;
   const games = schedule.map((row, index) => game(row, index, { now, phase: scenario.phase }));
   const survivorPick = scenario.survivor === "picked" ? { game_id: "g8", selected_team_id: "buf" } : null;
   return {
@@ -155,6 +176,6 @@ export function boardResponse(name) {
     },
     showPoolAction: false,
     ...(scenario.offSeason ? { seasonPhase: "off_season" } : {}),
-    bootstrap: { weeks: weeks(scenario.playoff ? "playoff-1" : "week-5"), nextWeekAvailableAt: null },
+    bootstrap: { weeks: weeks(scenario.playoff ? `playoff-${round}` : "week-5"), nextWeekAvailableAt: null },
   };
 }
