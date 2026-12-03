@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { easternKickoffIso } from "@/lib/bowl-commissioner-input.js";
 import { dateFormat } from "@/lib/date-format.js";
+import { describeBowlChange } from "@/lib/bowl-schedule-change.js";
 import { ChoiceChips } from "@/components/commissioner/choice-chips";
 import { Line, Plate, State, Switch, Titled } from "@/components/commissioner/desk-kit";
 
 type BowlExceptionGame = { id: string; bowlName: string; kickoffAt: string; status: string; awayTeam: string; homeTeam: string };
-type BowlScheduleChange = { id: string; game_id: string; old_kickoff_at: string | null; new_kickoff_at: string | null; reason: string | null; detected_at: string };
+type BowlScheduleChange = { id: string; game_id: string; old_kickoff_at: string | null; new_kickoff_at: string | null; reason: string | null; detected_at: string; bowlName?: string | null; oldAway?: string | null; newAway?: string | null; oldHome?: string | null; newHome?: string | null };
 
 export default function BowlPoolExceptions() {
   const [recordableGames, setRecordableGames] = useState<BowlExceptionGame[]>([]);
@@ -81,13 +82,12 @@ export default function BowlPoolExceptions() {
   // On the control desk (owner, 2026-12-02): ESPN's schedule changes to review, the bowls already marked (a postponed one takes its new date
   // and time here), then record a disruption: choose the game, throw one of three switches. Every confirmation keeps its full words.
   const statusWord = (status: string) => (status === "no_contest" ? "No contest" : status.charAt(0).toUpperCase() + status.slice(1));
-  const changed = (change: BowlScheduleChange) => change.reason ?? `${dateFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }).format(new Date(change.old_kickoff_at ?? change.detected_at))} → ${dateFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }).format(new Date(change.new_kickoff_at ?? change.detected_at))}`;
   return <Plate info="Record a verified Bowl postponement, cancellation or no contest. Postponed games keep their picks; cancelled and no-contest picks are voided and audited. When a postponed game gets its new date, set it here." label="Bowl Pool exceptions" title="Fix a bowl">
     <div id="bowl-pool-exceptions">
       {error ? <p className="cd-error" role="alert">{error}</p> : null}
       {message ? <p className="cd-note" role="status">{message}</p> : null}
       <ul className="cd-list">
-        {scheduleChanges.map((change) => <Line key={change.id} right={<Switch disabled={busy} onClick={() => void reviewChange(change)}>Mark reviewed</Switch>} sub="Schedule change from ESPN" title={changed(change)} tone="warn" />)}
+        {scheduleChanges.map((change) => { const card = describeBowlChange(change); return <Line key={change.id} right={<Switch disabled={busy} onClick={() => void reviewChange(change)}>Mark reviewed</Switch>} sub={card.sub} title={card.title} tone="warn" />; })}
         {exceptions.map((game) => <Line key={game.id} right={<State tone="warn">{statusWord(game.status)}</State>} sub={`${game.awayTeam} at ${game.homeTeam}`} title={game.bowlName} tone="warn" />)}
         {!scheduleChanges.length && !exceptions.length ? <Line right={<State tone="ok">Clear</State>} title="No bowl exceptions" /> : null}
       </ul>

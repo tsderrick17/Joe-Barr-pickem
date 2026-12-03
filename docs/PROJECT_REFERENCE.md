@@ -468,6 +468,9 @@ measure database requests or end-to-end route time.
 - A scheduled Bowl game with no official line an hour after its line lock time (`BOWL_LOCK_GRACE_MINUTES`; the hourly sync makes ESPN's
   preliminary line official at the lock, so by then ESPN never posted one) raises its own alert before kickoff ("lock" issue, "A Bowl Pool game
   passed its line lock with no line"), so the Commissioner can set it under Bowl Pool → Lines to set; at kickoff it becomes the started-without-a-line alert.
+- Bowl schedule changes (`audit_bowl_schedule_change`, migration `20261203010000`) are logged for review only when the kickoff moves or a team that
+  was already set is replaced; ESPN filling in a Team TBD is expected and not logged. The Fix a bowl card (`describeBowlChange` in
+  `src/lib/bowl-schedule-change.js`) names the bowl and says what moved: the old and new kickoff, or "Now A at B" with what it was.
 
 - The Commissioner's Bowl Pool page can Reschedule a postponed game (new Eastern date and time, `/api/admin/bowl-pool/exceptions`) and set a missing
   line (`/api/admin/bowl-pool/lines`, `bowlManualLineProblem`): a game with teams and no line row, whose line locks within 24 hours or that is final,
