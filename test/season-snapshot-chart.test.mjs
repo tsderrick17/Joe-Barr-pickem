@@ -53,3 +53,15 @@ test("Top 5 takes in everyone tied with fifth, and Me + Top 5 does the same", ()
   assert.deepEqual([...snapshotPreset("top5", ranked, null, { ...totals, f: 10, g: 10 })], ["a", "b", "c", "d", "e"]);
   assert.equal(snapshotPreset("top5", ranked, null).size, 5, "without totals: the first five");
 });
+
+test("a tap picks the line nearest the finger within a fingertip, the top one on a tie, and none when the chart is open there", async () => {
+  const { snapshotNearestLine, SNAPSHOT_TAP_REACH } = await import("../src/lib/season-snapshot-chart.js");
+  const seg = (playerId, x0, y0, x1, y1) => ({ playerId, points: [{ x: x0, top: y0 - 1.5, bottom: y0 + 1.5 }, { x: x1, top: y1 - 1.5, bottom: y1 + 1.5 }] });
+  const ribbons = [seg("low", 0, 200, 100, 180), seg("high", 0, 100, 100, 60), seg("twin-under", 100, 60, 200, 40), seg("twin-over", 100, 60, 200, 40)];
+  assert.equal(snapshotNearestLine(ribbons, 50, 85), "high", "5px off the middle of a line still picks it");
+  assert.equal(snapshotNearestLine(ribbons, 50, 175), "low", "the nearer of two lines");
+  assert.equal(snapshotNearestLine(ribbons, 50, 140), null, "open chart, more than a fingertip from both");
+  assert.equal(snapshotNearestLine(ribbons, 150, 52), "twin-over", "lines on one path: the one drawn on top");
+  assert.equal(snapshotNearestLine(ribbons, 205, 40), "twin-over", "just past the last week still counts");
+  assert.equal(snapshotNearestLine(ribbons, 50, 80 + SNAPSHOT_TAP_REACH + 1), null);
+});
