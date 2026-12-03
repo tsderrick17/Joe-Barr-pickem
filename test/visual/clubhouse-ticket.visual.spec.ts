@@ -146,6 +146,56 @@ test("a finished game on the ticket shows each side's final score and who covere
   await expect(page).toHaveScreenshot("clubhouse-ticket-live-pickers-phone-390.png", { maxDiffPixels: 40 });
 });
 
+// The ticket and its arrow tab are one piece (owner, 2026-12-03: pulled down, they "act disconnected"): pressed, both sink together;
+// pulled, both follow the finger; pulled down far enough the ticket tucks away, pulled up it opens again, and a pull never opens your ticket.
+test("pulling the ticket moves it and its arrow tab as one: down tucks it away, up opens it, a short pull settles back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openClubhouse(page);
+  const ticket = page.locator(".clubhouse-page .club-room-ticket");
+  const tab = page.locator(".club-ticket-tab");
+  await expect(ticket).toBeVisible({ timeout: 30_000 });
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  const seam = async () => { const [a, b] = await Promise.all([tab.boundingBox(), ticket.boundingBox()]); return Math.round((b!.y - (a!.y + a!.height)) * 10) / 10; };
+  expect(await seam(), "the tab sits on the ticket").toBeLessThanOrEqual(0);
+  const start = (await ticket.boundingBox())!;
+  const x = start.x + start.width * 0.4;
+  const y = start.y + start.height * 0.5;
+  // Pressed: both sink together, no seam opens.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  expect(await seam(), "pressed, no seam under the tab").toBeLessThanOrEqual(0);
+  // Pulled down part way: both follow the finger.
+  await page.mouse.move(x, y + 20, { steps: 4 });
+  const mid = (await ticket.boundingBox())!;
+  expect(mid.y - start.y).toBeGreaterThan(15);
+  expect(await seam(), "pulled, still one piece").toBeLessThanOrEqual(0);
+  // Let go short of the mark: it settles back, open, and the pull did not open your ticket.
+  await page.mouse.up();
+  await expect(ticket.locator(".slip")).not.toHaveClass(/is-tucked/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(Math.abs((await ticket.boundingBox())!.y - start.y)).toBeLessThanOrEqual(1);
+  // Pulled down past the mark: tucked away.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 70, { steps: 6 });
+  await page.mouse.up();
+  await expect(ticket.locator(".slip")).toHaveClass(/is-tucked/);
+  await expect(tab).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Pulled up: open again.
+  const low = (await ticket.boundingBox())!;
+  await page.mouse.move(x, low.y + low.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x, low.y + low.height / 2 - 70, { steps: 6 });
+  await page.mouse.up();
+  await expect(ticket.locator(".slip")).not.toHaveClass(/is-tucked/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await seam()).toBeLessThanOrEqual(0);
+  // A plain tap still opens your ticket.
+  await ticket.click();
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+});
+
 for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280", SIZES["desktop-1280"]]] as const) {
   test(`the arrow above the ticket tucks it to about half its height and opens it again, and the ticket itself still opens your ticket, at ${label}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });   // the fold plays instantly, so the sizes below are the settled ones

@@ -2,7 +2,7 @@
 
 import { haptic } from "@/lib/haptics-client";
 import Link from "next/link";
-import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { Lamp, Logo, type LampState } from "@/components/clubhouse/lamps";
 
 /** One place on your ticket (see src/lib/clubhouse-ticket.js, where every state is decided). */
@@ -28,6 +28,7 @@ export function RoomTicket({ ticket, week, savedAt = null, onOpen, href, tucked 
   // in place, and the heading fades as it goes (see `useTicketFold`).
   const slip = useRef<HTMLSpanElement>(null);
   const fold = useTicketFold(slip, tucked);
+  const drag = useTicketDrag(tucked, (next) => { fold(); onTuck?.(next); });
   const { places } = ticket;
   // The heading's right side mirrors its left: a small word over what it says.
   // Nothing while picks are owed (the stub counts them); otherwise the week in a few words, or Saved with the time for a while after a save.
@@ -65,13 +66,77 @@ export function RoomTicket({ ticket, week, savedAt = null, onOpen, href, tucked 
   const ticketButton = href ? <Link className="club-room-ticket" href={href} onClick={() => haptic("tick")}>{inside}</Link> : <button className="club-room-ticket" onClick={() => { haptic("tick"); onOpen?.(); }} type="button">{inside}</button>;
   if (!onTuck) return ticketButton;
   return (
-    <div className={`club-ticket-dock${tucked ? " is-tucked" : ""}`} data-no-pull-refresh="">
+    <div className={`club-ticket-dock${tucked ? " is-tucked" : ""}`} data-no-pull-refresh="" {...drag}>
       <button aria-expanded={!tucked} aria-label={tucked ? "Open up your ticket" : "Tuck your ticket away"} className="club-ticket-tab" onClick={() => { fold(); onTuck(!tucked); }} type="button">
         <svg aria-hidden="true" className="club-ticket-arrow" fill="none" height="10" viewBox="0 0 12 8" width="12"><path d="M1.5 1.75 6 6.25l4.5-4.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></svg>
       </button>
       {ticketButton}
     </div>
   );
+}
+
+/** How far a pull has to go before letting go tucks the ticket away (or opens it up again). */
+const PULL = 36;
+
+/**
+ * Pulling the ticket (owner, 2026-12-03: pulled down, the ticket and its arrow tab "act disconnected"): the tab and the ticket are one
+ * piece that follows the finger. Pull it down past PULL and let go to tuck it away; pull a tucked ticket up to open it again. The
+ * phone ticks once as the pull passes the point where letting go will do it. Short of that, it settles back where it was. The other
+ * way it gives a little and springs back. A pull is never a tap: the ticket does not open your ticket after one.
+ */
+function useTicketDrag(tucked: boolean, onPull: (tucked: boolean) => void) {
+  const pull = useRef<{ id: number; y: number; moving: boolean; armed: boolean } | null>(null);
+  const swallowClick = useRef(false);
+  const place = (node: HTMLElement, offset: number, settle: boolean) => {
+    node.style.transition = settle ? "translate .42s cubic-bezier(.32, .72, 0, 1)" : "none";
+    node.style.translate = offset ? `0 ${offset}px` : "";
+  };
+  // The way it goes (down to tuck, up to open) follows the finger; the other way gives a third as much, at most 14px.
+  const follow = (dy: number) => {
+    const along = tucked ? -dy : dy;
+    return along >= 0 ? dy : Math.sign(dy) * Math.min(14, Math.abs(dy) / 3);
+  };
+  return {
+    onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+      if (!event.isPrimary || event.button !== 0) return;
+      pull.current = { id: event.pointerId, y: event.clientY, moving: false, armed: false };
+    },
+    onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+      const now = pull.current;
+      if (!now || now.id !== event.pointerId) return;
+      const dy = event.clientY - now.y;
+      if (!now.moving) {
+        if (Math.abs(dy) < 6) return;
+        now.moving = true;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        event.currentTarget.classList.add("is-pulling");
+      }
+      const armed = (tucked ? -dy : dy) >= PULL;
+      if (armed !== now.armed) { now.armed = armed; if (armed) haptic("tick"); }
+      place(event.currentTarget, follow(dy), false);
+    },
+    onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+      const now = pull.current;
+      pull.current = null;
+      if (!now || now.id !== event.pointerId || !now.moving) return;
+      swallowClick.current = true;
+      event.currentTarget.classList.remove("is-pulling");
+      place(event.currentTarget, 0, true);
+      if (now.armed) onPull(!tucked);
+    },
+    onPointerCancel(event: ReactPointerEvent<HTMLDivElement>) {
+      if (pull.current?.moving) { event.currentTarget.classList.remove("is-pulling"); place(event.currentTarget, 0, true); }
+      pull.current = null;
+    },
+    // A logo is a picture: pressed and moved, the browser would start dragging it and the pull would stop.
+    onDragStart(event: ReactMouseEvent<HTMLDivElement>) { event.preventDefault(); },
+    onClickCapture(event: ReactMouseEvent<HTMLDivElement>) {
+      if (!swallowClick.current) return;
+      swallowClick.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+  };
 }
 
 /** The fold's timing: one smooth deceleration, no overshoot (the curve iOS uses for its sheets). The arrow turns on the same curve. */
