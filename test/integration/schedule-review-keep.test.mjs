@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import pg from "pg";
+import { freshYear } from "./test-supabase.mjs";
 
 // Runs on every isolated workflow run (same gate as the weekly rehearsal).
 const enabled = process.env.PICKEM_WEEKLY_REHEARSAL === "true"
@@ -16,9 +17,7 @@ test("isolated schedule reviews: Keep as is settles a locked game's new time, th
   try {
     const one = async (sql, values = []) => (await client.query(sql, values)).rows[0];
     const token = `keep-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const used = new Set((await client.query("select year from public.seasons where year between 7000 and 7999")).rows.map((row) => row.year));
-    const free = Array.from({ length: 1000 }, (_, index) => 7000 + index).filter((year) => !used.has(year));
-    const season = await one("insert into public.seasons(year, state) values ($1, 'regular_season') returning id", [free[Math.floor(Math.random() * free.length)]]);
+    const season = await one("insert into public.seasons(year, state) values ($1, 'regular_season') returning id", [await freshYear(client, 7000, 1000)]);
     const start = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
     const period = await one(`insert into public.scoring_periods(season_id, display_name, period_type, max_picks, status, display_order, starts_at, ends_at)
       values ($1, 'Keep week', 'regular', 2, 'active', 1, $2, $3) returning id`, [season.id, start, new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000)]);
