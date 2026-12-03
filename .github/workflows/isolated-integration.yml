@@ -148,6 +148,8 @@ jobs:
         # this checkout does not, an empty file with that version is put in this run's copy only (never committed), so the push applies just
         # this branch's own pending migrations. Reverting the other branch's history instead would make it re-run a non-repeatable migration.
         run: |
+          # After the isolated set-up, which writes its own bootstrap and compatibility migration files.
+          node scripts/prepare-isolated-schema.mjs
           applied="$(psql "$PICKEM_TEST_DATABASE_URL" -tAc "select version from supabase_migrations.schema_migrations order by version;")"
           for version in $applied; do
             if ! ls supabase/migrations/"${version}"_*.sql >/dev/null 2>&1; then
@@ -158,7 +160,6 @@ jobs:
           done
       - name: Apply pending isolated migrations
         run: |
-          node scripts/prepare-isolated-schema.mjs
           supabase db push --db-url "$PICKEM_TEST_DATABASE_URL" --include-all
       - name: Restore the Supabase CLI's container images
         # `supabase gen types` pulls a container from a public registry that caps anonymous downloads per runner address,
