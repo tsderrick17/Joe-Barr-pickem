@@ -459,6 +459,9 @@ measure database requests or end-to-end route time.
   where ESPN stops saying it clears it), through `record_bowl_game_cancelled_by_espn`: the same cancellation as the Commissioner's button (picks voided,
   history, results, audit with no actor) plus an open `bowl_pool_schedule_changes` row whose `reason` says so. `STATUS_POSTPONED` stays with the
   Commissioner. A game scheduled or live six hours after kickoff reads "Final score pending" for players (`bowlGameNote`) and raises the overdue-final alert.
+- A scheduled Bowl game with no official line an hour after its line lock time (`BOWL_LOCK_GRACE_MINUTES`; the hourly sync makes ESPN's
+  preliminary line official at the lock, so by then ESPN never posted one) raises its own alert before kickoff ("lock" issue, "A Bowl Pool game
+  passed its line lock with no line"), so the Commissioner can set it under Bowl Pool → Lines to set; at kickoff it becomes the started-without-a-line alert.
 
 - The Commissioner's Bowl Pool page can Reschedule a postponed game (new Eastern date and time, `/api/admin/bowl-pool/exceptions`) and set a missing
   line (`/api/admin/bowl-pool/lines`, `bowlManualLineProblem`): a game with teams and no line row, whose line locks within 24 hours or that is final,

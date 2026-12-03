@@ -3,6 +3,7 @@ import { assessBowlPoolIntegrity as assess, countMissingBowlTeamSlots as countMi
 export type BowlIntegrityGame = {
   id: string;
   kickoff_at: string;
+  line_lock_at?: string | null;
   order_index: number;
   status: string;
   away_team_id: string | null;
@@ -11,7 +12,7 @@ export type BowlIntegrityGame = {
   is_cfp?: boolean | null;
 };
 
-export type BowlIntegrityIssue = { kind: "structure" | "teams" | "line" | "final"; message: string };
+export type BowlIntegrityIssue = { kind: "structure" | "teams" | "line" | "lock" | "final"; message: string };
 
 export type BowlIntegrityLine = { game_id: string };
 

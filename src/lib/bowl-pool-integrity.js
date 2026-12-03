@@ -4,6 +4,13 @@ import { FINAL_OVERDUE_HOURS, finalIsOverdue } from "./final-overdue.js";
 /** How long before kickoff a game must have both teams. Playoff rounds wait on earlier rounds, so until then a team-less playoff game is expected. */
 export const BOWL_TEAMS_DUE_HOURS = 36;
 
+/**
+ * How long after a game's line lock time it may still have no official line (autopilot, owner 2026-12-02). The hourly Bowl sync makes ESPN's
+ * preliminary line official at the lock; an hour later, a game still without one means ESPN never posted it, and the Commissioner is told while
+ * there is still time before kickoff to set it under Bowl Pool → Lines to set (not, as before, only once the game had started).
+ */
+export const BOWL_LOCK_GRACE_MINUTES = 60;
+
 const dayOf = (iso) => dateFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).format(new Date(iso));
 /** A game as a person names it: "Rose Bowl (Jan 1)". */
 export function bowlGameLabel(game) {
@@ -62,6 +69,9 @@ export function assessBowlPoolIntegrity(games, lines, now = new Date()) {
   const lineIds = new Set(lines.map((line) => line.game_id));
   const missingLines = games.filter((game) => ["scheduled", "live"].includes(game.status) && new Date(game.kickoff_at).getTime() <= now.getTime() && !lineIds.has(game.id));
   if (missingLines.length) add("line", `${missingLines.map(bowlGameLabel).join(", ")} ${missingLines.length === 1 ? "has" : "have"} started without a locked line.`);
+  const lockMissed = games.filter((game) => game.status === "scheduled" && game.line_lock_at && !lineIds.has(game.id)
+    && now.getTime() >= new Date(game.line_lock_at).getTime() + BOWL_LOCK_GRACE_MINUTES * 60_000 && now.getTime() < new Date(game.kickoff_at).getTime());
+  if (lockMissed.length) add("lock", `${lockMissed.map(bowlGameLabel).join(", ")} ${lockMissed.length === 1 ? "has" : "have"} passed the line lock with no line. Set ${lockMissed.length === 1 ? "it" : "them"} under Bowl Pool → Lines to set before kickoff.`);
   const overdueFinals = games.filter((game) => finalIsOverdue(game, now));
   if (overdueFinals.length) add("final", `${overdueFinals.map(bowlGameLabel).join(", ")} ${overdueFinals.length === 1 ? "has" : "have"} no final score yet, more than ${FINAL_OVERDUE_HOURS} hours after kickoff.`);
   const validStatuses = new Set(["scheduled", "live", "final", "postponed", "cancelled", "no_contest"]);
