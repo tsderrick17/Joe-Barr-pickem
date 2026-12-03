@@ -336,6 +336,8 @@ test("on a small phone the year and the longest week still fit, on the Big Board
 test("Survivor on the ticket is the green felt with every team as its poker chip: a used team greyed, and a tap tosses the chip and picks it", async ({ page }) => {
   await openClubhouse(page, { scenarios: ["upcoming-unpicked"], at: "/clubhouse#slate" });
   const ticket = page.getByRole("dialog", { name: "Your ticket" });
+  await expect(ticket.getByRole("group", { name: "What to pick" })).toBeVisible({ timeout: 30_000 });
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });   // still before the taps: the switch's knob and the chip toss land at once
   await ticket.getByRole("group", { name: "What to pick" }).getByRole("button", { name: /^Survivor/ }).click({ timeout: 30_000 });
   const felt = ticket.locator(".club-window-part.is-felt");
   await expect(felt).toBeVisible();
@@ -345,7 +347,6 @@ test("Survivor on the ticket is the green felt with every team as its poker chip
   const open = felt.locator(".club-board-cell.is-survivor:not([disabled])").first();
   await open.click();
   await expect(open).toHaveAttribute("aria-pressed", "true");
-  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("clubhouse-ticket-survivor-felt-phone-390.png", { maxDiffPixels: 60 });
 });
