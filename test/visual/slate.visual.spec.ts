@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { imagesLoaded } from "./images-loaded";
+import { imagesLoaded, scrollThrough } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
 import { boardResponse, SCENARIOS } from "./slate-fixtures.mjs";
@@ -32,10 +32,7 @@ async function captureSlate(page: Page, scenario: string, width: number, theme: 
   await page.evaluate(() => document.fonts.ready);
   // Lazy images below the fold load only when scrolled near; touch the
   // whole page, then wait until every image has finished.
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((resolve) => setTimeout(resolve, 30)); }
-    window.scrollTo(0, 0);
-  });
+  await scrollThrough(page);
   // Lazy images below the fold load only when scrolled near; make them all load now.
   await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
   await imagesLoaded(page);

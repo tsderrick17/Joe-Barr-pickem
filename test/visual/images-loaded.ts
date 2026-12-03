@@ -21,3 +21,17 @@ export async function imagesLoaded(page: Page) {
     throw new Error(`These images never finished loading: ${pending.join(", ")}`);
   }
 }
+
+/**
+ * Scrolls the whole page once, top to bottom and back, so images that load only near the screen start loading. The pauses are the test's own
+ * (a page whose clock the test has installed runs its timers on that clock, and a wait inside the page could stall on a busy runner), and the
+ * walk stops after 200 steps whatever the page does.
+ */
+export async function scrollThrough(page: Page) {
+  for (let y = 0, step = 0; step < 200; y += 600, step += 1) {
+    const height = await page.evaluate((top) => { window.scrollTo(0, top); return document.body.scrollHeight; }, y);
+    if (y >= height) break;
+    await page.waitForTimeout(30);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
