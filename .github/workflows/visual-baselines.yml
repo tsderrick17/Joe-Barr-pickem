@@ -1,10 +1,15 @@
 name: Record Linux visual baselines
 
-# Manual only. Run on a branch after an intended visual change, download the
-# artifact, and commit the files it contains. It never pushes anything itself.
+# Manual only. Run on a branch after an intended visual change. The pictures are recorded with read-only access; then, unless `commit` is
+# off, a separate job with write access puts them on that same branch as one commit and starts the branch's checks again (a push by the
+# workflow's own token starts no checks by itself). It never writes to main. With `commit` off, download the artifact and commit it by hand.
 on:
   workflow_dispatch:
     inputs:
+      commit:
+        description: "Commit the recorded pictures to this branch and run its checks again"
+        type: boolean
+        default: true
       prune:
         description: "Record every picture afresh and leave out any no test uses (after removing or renaming tests). Commit the artifact in place of test/visual/*-snapshots."
         type: boolean
@@ -43,3 +48,43 @@ jobs:
             test/visual/**/*-linux.png
             test/email-artwork-baselines/linux/
           retention-days: 7
+
+  commit:
+    needs: record
+    if: ${{ inputs.commit && github.ref_name != 'main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: linux-baselines
+          path: recorded
+      - name: Commit the pictures to the branch
+        id: commit
+        env:
+          PRUNE: ${{ inputs.prune }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$PRUNE" = "true" ]; then find test/visual -name "*-linux.png" -delete; fi
+          if [ -d recorded/visual ]; then cp -r recorded/visual/. test/visual/; fi
+          if [ -d recorded/email-artwork-baselines ]; then cp -r recorded/email-artwork-baselines/. test/email-artwork-baselines/; fi
+          rm -rf recorded
+          git add test/visual test/email-artwork-baselines
+          if git diff --cached --quiet; then echo "No picture changed."; echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "Linux screenshots, recorded by the visual-baselines workflow"
+          git push origin HEAD:${{ github.ref_name }}
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Run the branch's checks again
+        if: ${{ steps.commit.outputs.pushed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run quality.yml --ref "${{ github.ref_name }}"
+          gh workflow run isolated-integration.yml --ref "${{ github.ref_name }}"

@@ -141,6 +141,21 @@ jobs:
           else
             echo "No superseded CFP migration history found."
           fi
+      - name: Stand in for migrations another branch left in the shared database
+        id: standin
+        # The isolated database is shared: an open pull request's new migration stays recorded there, and `supabase db push` then refuses
+        # every other branch ("Remote migration versions not found in local migrations directory"). For each version the database has and
+        # this checkout does not, an empty file with that version is put in this run's copy only (never committed), so the push applies just
+        # this branch's own pending migrations. Reverting the other branch's history instead would make it re-run a non-repeatable migration.
+        run: |
+          applied="$(psql "$PICKEM_TEST_DATABASE_URL" -tAc "select version from supabase_migrations.schema_migrations order by version;")"
+          for version in $applied; do
+            if ! ls supabase/migrations/"${version}"_*.sql >/dev/null 2>&1; then
+              echo "-- Applied by another branch in the shared isolated database; stands in for it in this run only." > "supabase/migrations/${version}_other_branch.sql"
+              echo "Stood in for ${version}, applied by another branch."
+              echo "used=true" >> "$GITHUB_OUTPUT"
+            fi
+          done
       - name: Apply pending isolated migrations
         run: |
           node scripts/prepare-isolated-schema.mjs
@@ -167,6 +182,7 @@ jobs:
           path: src/lib/database.types.ts
           retention-days: 7
       - name: Check database types match the schema
+        id: types
         # A migration is the only thing that changes the schema, so a pull request checks the types when it
         # touches migrations or the types file; the weekly run and a manual run always check. The shared
         # isolated database can briefly hold another branch's migration, so an unrelated pull request is not
@@ -178,7 +194,19 @@ jobs:
             # The checkout is the pull request merged into its base; its first parent is the base.
             if git diff --name-only HEAD^1 HEAD | grep -Eq '^(supabase/migrations/|src/lib/database\.types\.ts)'; then check=true; fi
           fi
+          if [ "${{ steps.standin.outputs.used }}" = "true" ]; then
+            # The database also holds another branch's schema, so its types would not be this branch's; the check runs again on main.
+            echo "::notice::Database type check skipped: the shared database holds another open branch's migration."; check=false
+          fi
           if [ "$check" = "true" ] && [ -f src/lib/database.types.ts ]; then npm run db:types:check; else echo "Database type check not needed for this change."; fi
+      - name: Keep the regenerated database types for the branch
+        # A pull request whose types file does not match its migrations gets the regenerated file committed to its branch (commit-types).
+        if: ${{ failure() && steps.types.outcome == 'failure' && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: database-types-fix
+          path: src/lib/database.types.ts.generated
+          retention-days: 3
       - name: Keep the Supabase CLI's container images for the next run
         if: ${{ steps.supabase-images.outputs.cache-hit != 'true' }}
         id: keep-images
@@ -227,3 +255,40 @@ jobs:
           path: artifacts/season-certification.json
           if-no-files-found: warn
           retention-days: 30
+
+  # The database types, regenerated from the migrations, put on the pull request's branch when the branch's copy was stale. Its own job so the
+  # write access never meets the pull request's code: it only copies the generated file the check above kept. Then the branch's checks run again.
+  commit-types:
+    needs: database-lifecycle
+    if: ${{ always() && needs.database-lifecycle.result == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - uses: actions/download-artifact@v7
+        id: download
+        continue-on-error: true
+        with:
+          name: database-types-fix
+          path: generated
+      - name: Commit the regenerated types to the branch
+        if: ${{ steps.download.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          cp generated/database.types.ts.generated src/lib/database.types.ts
+          rm -rf generated
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/database.types.ts
+          if git diff --cached --quiet; then echo "The branch already has these types."; exit 0; fi
+          git commit -m "Database types regenerated from the migrations"
+          git push origin "HEAD:${BRANCH}"
+          gh workflow run quality.yml --ref "$BRANCH"
+          gh workflow run isolated-integration.yml --ref "$BRANCH"
