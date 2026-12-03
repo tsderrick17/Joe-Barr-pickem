@@ -21,6 +21,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Autopilot: NFL schedule changes get Keep as is
+
+The last open autopilot item (owner, 2026-12-03: "finishing up ... automation"). An NFL schedule change the importer may not make by itself
+was only a count on Health with no way to settle it, so one the Commissioner had already judged stayed red. Game day now lists each in words
+with **Keep as is**: the saved game stands, it is audited, and the importer does not reopen it for the same provider schedule (a game going final
+is not a change; a different provider value asks again). Approve was left out on purpose: moving a game between weeks or changing a locked
+game is already done by Fix a game's audited tools, and the rule that the importer never does it silently stays.
 ## 2026-12-03 - Three flaky checks made steady
 
 - Database checks: each integration test picked its season year at random and now and then hit a year an earlier run had left behind

@@ -174,6 +174,17 @@ a postponed, cancelled, or no-contest game. There is no ESPN fallback by design
 (owner decision D5, 2026-10-31): a typed, verified, audited final is the only
 last resort.
 
+## NFL schedule change waiting on you
+
+**Game day → Schedule changes** appears only when the NFL schedule changed a game the pool never changes by itself: a new time after its line
+locked, a move to another week, or different teams. Each card says what changed in plain words.
+
+1. Check it yourself (NFL.com schedule).
+2. If the pool's game is right, tap **Keep as is**: the game stays as saved, it is recorded, and the same schedule change never asks again
+   (a different change will).
+3. If the change is real, make it with **Fix a game** (postponed game, move to its new week). The card closes by itself once the schedule
+   and the saved game agree.
+
 ## Provider score disagrees with the saved final
 
 When ESPN changes a final the pool already graded, you get a **[Pick'em score correction]** email and push, and
