@@ -9,7 +9,7 @@ import { activityDetails, recordPlayerActivity } from "@/lib/player-activity";
 type PlayerRow = Database["public"]["Tables"]["players"]["Row"];
 type BasicPlayer = Pick<PlayerRow, "id" | "active" | "is_commissioner">;
 export type NamedPlayer = Pick<PlayerRow, "id" | "first_name" | "active" | "is_commissioner">;
-type HomePlayer = BasicPlayer & Pick<PlayerRow, "show_survivor_standings" | "show_bowl_card" | "show_pool_chat" | "hide_pickem_eliminated_rows" | "hide_survivor_eliminated_rows">;
+type HomePlayer = BasicPlayer & Pick<PlayerRow, "chat_seen_at" | "show_survivor_standings" | "show_bowl_card" | "show_pool_chat" | "hide_pickem_eliminated_rows" | "hide_survivor_eliminated_rows">;
 /** Everything the Notifications page and the display choices read and write. */
 export type PreferencesPlayer = NamedPlayer & Pick<PlayerRow, "notification_email" | "email_notifications_enabled" | "email_weekly_enabled" | "email_final_lines_enabled" | "email_sunday_final_lines_enabled" | "email_early_lock_enabled" | "email_pick_due_enabled" | "email_pick_due_sunday_early_enabled" | "email_pick_due_sunday_afternoon_enabled" | "email_pick_due_primetime_enabled" | "email_weekly_recap_enabled" | "email_playoff_day_recap_enabled" | "email_playoff_public_reveal_enabled" | "email_ats_due_enabled" | "email_survivor_due_enabled" | "email_sunday_early_reveal_enabled" | "email_sunday_late_reveal_enabled" | "email_featured_window_reveal_enabled" | "email_custom_enabled" | "show_survivor_standings" | "show_bowl_card" | "show_pool_action" | "show_pool_chat" | "hide_pickem_eliminated_rows" | "hide_survivor_eliminated_rows" | "clubhouse_access">;
 
@@ -64,7 +64,7 @@ export async function authenticateActivePlayer(
       const { supabaseAdmin } = await import("@/lib/supabase-admin");
       const players = () => supabaseAdmin.from("players");
       if (options.profile === "home") return retrySafeRead(() => players()
-        .select("id, active, is_commissioner, show_survivor_standings, show_bowl_card, show_pool_chat, hide_pickem_eliminated_rows, hide_survivor_eliminated_rows")
+        .select("id, active, is_commissioner, chat_seen_at, show_survivor_standings, show_bowl_card, show_pool_chat, hide_pickem_eliminated_rows, hide_survivor_eliminated_rows")
         .eq("auth_user_id", userId)
         .maybeSingle());
       if (options.profile === "named") return retrySafeRead(() => players()

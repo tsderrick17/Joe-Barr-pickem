@@ -200,7 +200,7 @@ export function clubhouseFeed({ home, board, before = null }) {
         ...(survivorRows.length ? { survivor: `${stillIn} of ${survivorRows.length} still in${meInSurvivor ? ` · ${meInSurvivor.status === "eliminated" ? "You’re out" : "You’re in"}` : ""}` } : {}),
       },
       owed: owedCount > 0,
-      mail: false,
+      mail: Boolean(home.newChat),
       bowl: bowlSeason(home.serverTime ?? board.serverTime ?? new Date().toISOString()),
       survivorOver,
       survivorShown: survivorStillShown(home, now),

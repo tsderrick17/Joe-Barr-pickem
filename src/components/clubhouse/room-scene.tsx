@@ -347,7 +347,10 @@ export function RoomScene({ feed, onSpot, hrefFor, full = false }: { feed: RoomF
         const plate = label === "none" ? null : (
           <span className={`lab-room-tag is-${label}${taken && spot === "survivor" ? " is-bowl-pool" : ""}${news[spot] ? " has-news" : ""}${spot === "chat" && feed.mail ? " has-mail" : ""}`} style={plateStyle}>
             <b aria-hidden="true">{tag ?? name}<i /></b>{news[spot] ? <small aria-hidden="true">{news[spot]}</small> : null}
-            {spot === "chat" && feed.mail ? <span aria-label="New message" className="lab-room-mail" role="img">✉</span> : null}
+            {spot === "chat" && feed.mail ? <span aria-label="New message" className="lab-room-mail" role="img">
+              {/* A drawn envelope (a typed ✉ was small and looked different on every phone): cream paper and the flap folded down. */}
+              <svg aria-hidden="true" viewBox="0 0 24 17"><rect fill="rgb(252 247 236)" height="15" rx="2" stroke="rgb(120 30 26)" strokeWidth="1" width="22" x="1" y="1" /><path d="M1.8 15.2 9.6 8.6M22.2 15.2 14.4 8.6" fill="none" stroke="rgb(205 190 165)" strokeLinecap="round" strokeWidth="1" /><path d="M1.6 1.8 12 10.2 22.4 1.8" fill="rgb(238 228 208)" stroke="rgb(120 30 26)" strokeLinejoin="round" strokeWidth="1" /></svg>
+            </span> : null}
           </span>
         );
         if (spot === "survivor" && both && at && !free) {

@@ -150,6 +150,11 @@ export async function GET(request: NextRequest) {
     players = everyone.filter((player) => played.has(player.id));
   }
 
+  // The clubhouse's new-message envelope: a chat message from someone else since this player last had the chat open (this season only).
+  const newChatRead = pastSeason ? Promise.resolve(false) : Promise.resolve(supabaseAdmin.from("pool_chat_messages").select("id")
+    .eq("season_id", season.id).is("deleted_at", null).neq("player_id", viewer.id).gt("created_at", viewer.chat_seen_at)
+    .limit(1).maybeSingle()).then(({ data, error }) => !error && Boolean(data), () => false);
+
   const playoffWeek = currentWeek.period_type === "playoff";
   const forfeitsRead = playoffWeek
     ? loadForfeitedPlayerIds(season.id).then((ids) => ({ ok: true as const, ids }), () => ({ ok: false as const }))
@@ -512,6 +517,7 @@ export async function GET(request: NextRequest) {
     showSurvivorStandings: viewer.show_survivor_standings,
     showBowlCard: viewer.show_bowl_card,
     showPoolChat: viewer.show_pool_chat,
+    newChat: await newChatRead,
     hidePickemEliminatedRows: viewer.hide_pickem_eliminated_rows,
     hideSurvivorEliminatedRows: viewer.hide_survivor_eliminated_rows,
     isPlayoff: currentWeek.period_type === "playoff",

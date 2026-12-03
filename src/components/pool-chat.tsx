@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { dateFormat } from "@/lib/date-format.js";
 import { HapticTap } from "@/components/haptic-tap";
@@ -45,9 +45,11 @@ function messageDateTime(value: string) {
   }).format(timestamp);
 }
 
-type Props = { onHide?: () => void; initialMessages?: Message[] | null };
+/** `open`: the chat is on screen (the dock always is; the clubhouse's sheet only while it is up). Only an open chat's reads count as read. */
+type Props = { onHide?: () => void; initialMessages?: Message[] | null; open?: boolean };
 
-export default function PoolChat({ onHide, initialMessages = null }: Props) {
+export default function PoolChat({ onHide, initialMessages = null, open = true }: Props) {
+  const openRef = useRef(open);
   // Messages read ahead (the clubhouse does) open the chat already full; it still reads them again at once.
   const [messages, setMessages] = useState<Message[]>(initialMessages ?? []);
   const [draft, setDraft] = useState("");
@@ -60,7 +62,7 @@ export default function PoolChat({ onHide, initialMessages = null }: Props) {
   const loadMessages = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
     try {
-      const response = await fetchWithSession("/api/pool-chat");
+      const response = await fetchWithSession(openRef.current ? "/api/pool-chat?seen=1" : "/api/pool-chat");
       const data = await response.json() as { error?: string; messages?: Message[] };
       if (!response.ok) throw new Error(data.error ?? "Pool chat could not be loaded.");
       setMessages(data.messages ?? []);
@@ -72,6 +74,15 @@ export default function PoolChat({ onHide, initialMessages = null }: Props) {
       if (!quiet) setLoading(false);
     }
   }, []);
+
+  // Opening the chat reads it again at once, and that read marks it read (the clubhouse's envelope comes off).
+  useEffect(() => {
+    const opened = open && !openRef.current;
+    openRef.current = open;
+    if (!opened) return;
+    const read = window.setTimeout(() => void loadMessages(true), 0);
+    return () => window.clearTimeout(read);
+  }, [open, loadMessages]);
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => void loadMessages(Boolean(initialMessages)), 0);

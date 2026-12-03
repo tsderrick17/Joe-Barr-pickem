@@ -158,11 +158,11 @@ export async function prefetchPoolChat() {
 }
 
 /** The pool chat in the clubhouse: the chat itself, in the Big Board's green-and-gold housing. */
-export function ClubChat({ onHide }: { onHide: () => void }) {
+export function ClubChat({ onHide, open }: { onHide: () => void; open: boolean }) {
   return (
     <div className="lab-tote club-chat">
       <header><h3>POOL CHAT</h3></header>
-      <PoolChat initialMessages={lastChatRead} onHide={onHide} />
+      <PoolChat initialMessages={lastChatRead} onHide={onHide} open={open} />
     </div>
   );
 }

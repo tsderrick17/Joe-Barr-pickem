@@ -508,3 +508,30 @@ test.describe("the chalkboard on a touch phone", () => {
     }
   });
 });
+
+for (const label of ["phone-390", "desktop-1280"] as const) {
+  test(`a new chat message puts the envelope on the Chat sign, and opening the chat takes it off, at ${label}`, async ({ page }) => {
+    await openClubhouse(page, { size: SIZES[label], homeExtra: { newChat: true } });
+    const reads: string[] = [];
+    await page.route("**/api/pool-chat**", (route) => { reads.push(route.request().url()); return route.fulfill({ json: { messages: [{ id: "m1", body: "Who has the Bills?", createdAt: "2026-11-29T18:00:00Z", isDeleted: false, isModerator: false, playerName: "Connor", canDelete: false }] } }); });
+    const room = page.getByRole("navigation", { name: "Clubhouse rooms" });
+    await expect(room).toBeVisible({ timeout: 30_000 });
+    const envelope = room.getByRole("img", { name: "New message" });
+    await expect(envelope).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+    // The sign with its envelope, which hangs off the sign's left edge, and a little of the room around both.
+    const box = (await room.locator(".lab-room-tag.has-mail").boundingBox())!;
+    const clip = { x: Math.max(0, box.x - 48), y: Math.max(0, box.y - 12), width: box.width + 60, height: box.height + 24 };
+    await expect(page).toHaveScreenshot(`clubhouse-chat-envelope-${label}.png`, { clip, maxDiffPixels: 20 });
+    // Only an open chat's read marks it read: the background reads never say seen.
+    expect(reads.some((url) => url.includes("seen=1"))).toBe(false);
+    await room.getByRole("button", { name: "Pool chat", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Pool chat" })).toBeVisible();
+    await expect.poll(() => reads.some((url) => url.includes("seen=1"))).toBe(true);
+    await expect(envelope).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Pool chat" })).toBeHidden();
+    await expect(envelope).toHaveCount(0);
+  });
+}

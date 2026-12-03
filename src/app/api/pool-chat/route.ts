@@ -72,6 +72,8 @@ export async function GET(request: NextRequest) {
 
   const result = await loadMessages(season.id, player);
   if (result.error) return NextResponse.json({ error: "The Rail could not be loaded yet." }, { status: 503 });
+  // Read on screen: the clubhouse's new-message envelope comes off. A failed write only leaves the envelope up until the next read.
+  if (request.nextUrl.searchParams.get("seen") === "1") await supabaseAdmin.from("players").update({ chat_seen_at: new Date().toISOString() }).eq("id", player.id);
   return NextResponse.json({ messages: result.messages });
 }
 

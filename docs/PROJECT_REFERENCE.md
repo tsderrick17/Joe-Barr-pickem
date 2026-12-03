@@ -385,6 +385,9 @@ measure database requests or end-to-end route time.
   If the setting cannot be read it reads as closed. It reads and writes only through the classic pages' routes, so it can never show a player more than those pages do.
   Its chalkboard is a still chalk drawing that opens the Season Snapshot (and, once 10 bowls are final, the Bowl Pool's day-by-day chart, `src/lib/chalkboard.js`) and opens the
   full chart; it shows the Season Snapshot only to those the Standings show it to (the Commissioner, everyone once Week 6 settles).
+  Its Chat sign wears a red envelope while a chat message from someone else (this season, not deleted) is newer than the player's
+  `players.chat_seen_at`, which `/api/home` reports as `newChat`. Only a chat on screen marks it read (`/api/pool-chat?seen=1`: the classic
+  pages' chat dock, or the clubhouse's chat sheet while it is open, never the clubhouse's reads ahead); opening the sheet takes the envelope off at once.
 - The Commissioner area (`/admin`, Commissioner only): the Wheel, ten spokes each with its own address (`SPOKES` in `src/lib/commissioner-wheel.js`):
   `/admin/gameday`, `/admin/health`, `/admin/reminders` (Messages), `/admin/players`, `/admin/bowl-pool`, `/admin/season`, `/admin/stats`,
   `/admin/odds`, `/admin/limits` and `/admin/workshop` (the Workshop showroom) and `/admin/workshop/lab` (the Workshop's Lab, the same spoke: Showroom and Lab tabs at the top of both; Commissioner-only try-outs on a shelf of chips (`?try=`, remembered on the device): the Clubhouse, the Survivor table (with a Lamp-lit night switch), the Horse race and the haptics Feel test, which moved there from Notifications; sample data in `src/lib/lab-samples.js`; nothing in the Lab reads or changes pool data). One read of `/api/admin/operations-map` for the whole area colours the rings and fills
