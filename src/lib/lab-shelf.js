@@ -1,6 +1,6 @@
 /**
  * The Workshop Lab's shelf: the try-outs, newest first. The first one opens when nothing else is asked for.
- * @typedef {"states" | "skins" | "survivor" | "race" | "feel"} LabTryOut
+ * @typedef {"practice" | "states" | "skins" | "survivor" | "race" | "feel"} LabTryOut
  */
 
 /** @type {Array<{ id: LabTryOut, name: string }>} */
@@ -10,6 +10,8 @@ export const LAB_SHELF = [
   { id: "survivor", name: "Survivor" },
   { id: "race", name: "Horse race" },
   { id: "feel", name: "Feel test" },
+  // A working tool rather than a try-out, so it sits at the end and never opens by itself.
+  { id: "practice", name: "Survivor practice" },
 ];
 
 /**

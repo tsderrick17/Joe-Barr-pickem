@@ -24,11 +24,12 @@ function coverNote(result: BoardView["games"][number]["results"][string]) {
 /**
  * `onDirty` hears, every time it changes, whether the ticket holds picks not sent yet: a way to send them (it answers whether they were
  * saved), or null once nothing is waiting. The clubhouse uses it to ask before the ticket is put away with picks still on it.
+ * `survivorOnly` shows the Survivor half alone (the Commissioner's Survivor practice in the Workshop Lab): no Pick'em lines, lamps or switches, and every game shown.
  */
-export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, year, startOn = "pickem", footer = null, onDirty }: { view: BoardView; onSubmit: (ticket: Ticket) => void | string | Promise<void | string>; poolAction?: boolean; onPoolAction?: (on: boolean) => void; onWeek?: (weekId: string) => void; year?: YearPick; startOn?: "pickem" | "survivor"; footer?: ReactNode; onDirty?: (send: (() => Promise<boolean>) | null) => void }) {
+export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, year, startOn = "pickem", footer = null, onDirty, survivorOnly = false }: { view: BoardView; onSubmit: (ticket: Ticket) => void | string | Promise<void | string>; poolAction?: boolean; onPoolAction?: (on: boolean) => void; onWeek?: (weekId: string) => void; year?: YearPick; startOn?: "pickem" | "survivor"; footer?: ReactNode; onDirty?: (send: (() => Promise<boolean>) | null) => void; survivorOnly?: boolean }) {
   // The Slate's All games / Pool action: Pool action leaves out a game that has kicked off with nobody's pick in it. Saved the Slate's way when `onPoolAction` is given.
   const [localAction, setLocalAction] = useState(view.poolAction);
-  const actionOnly = poolAction ?? localAction;
+  const actionOnly = !survivorOnly && (poolAction ?? localAction);
   const chooseAction = (on: boolean) => { setLocalAction(on); onPoolAction?.(on); };
   const shownGames = actionOnly ? view.games.filter((game) => game.action) : view.games;
   const [picks, setPicks] = useState(view.mine.picks);
@@ -44,7 +45,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
   const survivor = view.survivor;
   const pickingSurvivor = survivor.playing;
   // The ticket opens on Pick'em, or on Survivor when the Survivor table's Pick button brought the player here.
-  const [mode, setMode] = useState<"pickem" | "survivor">(startOn === "survivor" && pickingSurvivor ? "survivor" : "pickem");
+  const [mode, setMode] = useState<"pickem" | "survivor">(survivorOnly || (startOn === "survivor" && pickingSurvivor) ? "survivor" : "pickem");
   const name = (team: string) => view.names[team] ?? team;
   const weekText = weekWords(view);   // as the Big Board words it
   // Most picks you may make: the week's, plus any extra the Commissioner gave you (optional, so only the week's own count moves you on).
@@ -74,7 +75,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
   // A playoff round names each line by its game (a pick for every game); a regular week by Pick 1 and Pick 2.
   const lines = view.playoff
     ? view.games.map((game) => { const team = picks.find((pick) => pick === game.away || pick === game.home); return { label: `${game.away} @ ${game.home}`, value: team ? `${team} ${lineOf(view, team)}` : null }; })
-    : [...Array.from({ length: cap }, (_, index) => ({ label: `Pick ${index + 1}`, value: ordered[index] ? `${ordered[index]} ${lineOf(view, ordered[index])}` : null })), ...(pickingSurvivor ? [{ label: "Survivor", value: chip ? name(chip) : null }] : [])];
+    : [...(survivorOnly ? [] : Array.from({ length: cap }, (_, index) => ({ label: `Pick ${index + 1}`, value: ordered[index] ? `${ordered[index]} ${lineOf(view, ordered[index])}` : null }))), ...(pickingSurvivor ? [{ label: "Survivor", value: chip ? name(chip) : null }] : [])];
   // A lamp for every pick, in the ticket's own order: dark until picked, a ring while it is only on the ticket, lit once sent, then
   // green or red when its game is decided.
   const lampOf = (team: string | undefined, sentTeams: Array<string | null>, graded: (team: string) => string | null): LampState =>
@@ -82,14 +83,14 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
   const atsNow = (team: string) => gameOf(view, team).results[team].ats;
   const winNow = (team: string) => gameOf(view, team).results[team].su;
   const lamps: Array<{ label: string; state: LampState; survivor?: boolean }> = [
-    ...Array.from({ length: cap }, (_, index) => ({ label: `Pick ${index + 1}`, state: lampOf(ordered[index], view.mine.picks, atsNow) })),
+    ...(survivorOnly ? [] : Array.from({ length: cap }, (_, index) => ({ label: `Pick ${index + 1}`, state: lampOf(ordered[index], view.mine.picks, atsNow) }))),
     ...(pickingSurvivor ? [{ label: "Survivor", state: lampOf(chip ?? undefined, [view.mine.survivor], winNow), survivor: true }] : []),
   ];
-  const hasSent = view.mine.picks.length > 0 || Boolean(view.mine.survivor);
-  const changed = ordered.join() !== inOrder(view, view.mine.picks).join() || (pickingSurvivor && chip !== view.mine.survivor);
+  const hasSent = (!survivorOnly && view.mine.picks.length > 0) || Boolean(view.mine.survivor);
+  const changed = (!survivorOnly && ordered.join() !== inOrder(view, view.mine.picks).join()) || (pickingSurvivor && chip !== view.mine.survivor);
   // How many picks differ from the ticket as sent: a swap is one change, as is a Survivor team.
   const sentPicks = inOrder(view, view.mine.picks);
-  const changes = Math.max(ordered.filter((team) => !sentPicks.includes(team)).length, sentPicks.filter((team) => !ordered.includes(team)).length) + (pickingSurvivor && chip !== view.mine.survivor ? 1 : 0);
+  const changes = (survivorOnly ? 0 : Math.max(ordered.filter((team) => !sentPicks.includes(team)).length, sentPicks.filter((team) => !ordered.includes(team)).length)) + (pickingSurvivor && chip !== view.mine.survivor ? 1 : 0);
 
   async function send(): Promise<boolean> {
     setSending(true);
@@ -125,7 +126,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
 
       {/* The two switches share one row, each as wide as the game column under it: All games / Pool action over the left one, Pick'em /
           Survivor (while Survivor is still yours to pick) over the right one. */}
-      <div className="club-ticket-switches">
+      {survivorOnly ? null : <div className="club-ticket-switches">
         <div aria-label="Games shown" className="club-chips club-ticket-switch club-ticket-action" role="group">
           <button aria-pressed={!actionOnly} onClick={() => { haptic("tick"); chooseAction(false); }} type="button">All games</button>
           <button aria-pressed={actionOnly} onClick={() => { haptic("tick"); chooseAction(true); }} type="button">Pool action</button>
@@ -136,7 +137,7 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
             <button aria-label={`Survivor: pick 1, ${survivor.left} teams left`} aria-pressed={mode === "survivor"} onClick={() => { haptic("tick"); setMode("survivor"); }} title={`Pick 1 · ${survivor.left} teams left`} type="button">Survivor</button>
           </div>
         ) : null}
-      </div>
+      </div>}
       {survivor.out && !view.champion ? <p className="club-window-out">You’re out of Survivor{survivor.outWeek ? ` (lost in week ${survivor.outWeek})` : ""}. The pool goes on: follow it at the Survivor table.</p> : null}
 
       {/* The games, the ticket and its send button scroll as one, under the heading that stands still. */}

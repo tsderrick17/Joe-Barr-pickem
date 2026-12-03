@@ -22,6 +22,16 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - The Commissioner's Survivor practice ticket
+
+Owner: "I 100% want dummy survivor tickets each week acting as though i was still alive in the pool. just the ticket is fine. i just need to test it."
+
+- **Where:** the Workshop Lab, last on the shelf (`?try=practice`); it never opens by itself, so the Lab's default try-out is unchanged.
+- **What:** the real clubhouse ticket (`TicketForm` with a new `survivorOnly` switch: the Survivor half alone, every game shown, no Pick'em lines or switches) over this week's real games, read the clubhouse's way (`/api/home`, `/api/board`).
+- **Rules:** Survivor's own, enforced in the database by `save_survivor_practice_pick`: a regular week, a team in one of that week's games, not yet kicked off; the week's earlier practice team can change only before it kicks off; each team once a season. Graded on screen by the real `gradeSurvivorPick` (straight up, a tie is a loss); a loss never puts the practice player out.
+- **Kept apart:** a separate table, `survivor_practice_picks`, read by nothing but the Commissioner-only `/api/admin/survivor-practice`. No Survivor entry or pick is made, and the standings, Survivor table, emails, pushes and other players never see it (the isolated test checks no Survivor pick appears).
+- **Recovery:** dropping the table and function removes the practice entirely; the pool never depended on it.
+
 ## 2026-12-03 - Past weeks (/archive) and the rehearsal (/preview) are removed; the classic pages stay after Aug 1
 
 Audit items 7 and 8 (owner, 2026-12-03). The classic Standings, Slate and Bowl pages stay after the clubhouse opens to every player on
