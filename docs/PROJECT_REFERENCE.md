@@ -684,9 +684,15 @@ may enrich spreads but cannot override canonical schedule assignments.
   playoff round); `/api/board` sends the viewer's own `extraPicks`. Weekly records: with more than two picks a week is a sweep only when every
   pick won (and a donut only when none did). The integrity rehearsal counts a player's extras in their limit. Extras are for regular weeks only.
 - A verified score correction uses the audited atomic correction function. It
-  preserves void rows, regrades affected picks, and records league impact. It
-  has no Commissioner screen (owner decision 2026-11-01: rare enough to run by
-  hand); a wrong final is corrected by running the function against the game.
+  preserves void rows, regrades affected picks, and records league impact.
+  Autopilot 5 (owner, 2026-12-02; replaces the 2026-11-01 "no screen" decision): on the watchdog's 30-minute ESPN look
+  (`checkScoreCorrections`, `src/lib/score-correction-autopilot.ts`) finals from the last four days are compared with ESPN's. A different final
+  is a `score_correction_reviews` row (`note_score_correction_seen`); once ESPN has said the same new score on two looks 10+ minutes apart the
+  Commissioner is emailed and pushed once with old vs new and every pick it would flip (`correctionChanges`, `src/lib/score-corrections.js`).
+  Game day → Score corrections shows it only while one waits: **Apply** (`apply_score_correction_review`, refused if the saved score changed
+  since, then the audited correction) or **Keep as is** (`keep_score_as_is`, audited; the same ESPN score never asks again). ESPN going back to
+  the saved score withdraws it. Nothing is ever corrected without the tap. The Tuesday note lists waiting decisions (score corrections, Bowl
+  changes, NFL schedule reviews).
 - A game still not final more than three days after kickoff (past the score
   provider's window) can be finalized by hand: Game Exceptions → "Enter a
   verified final" calls `record_verified_final`, which requires a verification

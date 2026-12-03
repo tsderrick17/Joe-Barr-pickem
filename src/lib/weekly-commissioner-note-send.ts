@@ -64,7 +64,16 @@ export async function gatherWeekFacts(now: Date, creditsLeft: number | null): Pr
 
   const limits = await loadAccountCapacity(now).then((accounts) => overLimit(accounts).map(({ service, metric, percent }) => ({ service, metric, percent }))).catch(() => null);
 
-  return { lines, games: gameFacts, picks, recap: recapFacts, incidents, warnings: warnings.error ? null : warnings.count ?? 0, credits: creditsLeft, next, limits };
+  const [corrections, bowlChanges, scheduleReviews] = await Promise.all([
+    supabaseAdmin.from("score_correction_reviews").select("id", { count: "exact", head: true }).is("resolved_at", null),
+    supabaseAdmin.from("bowl_pool_schedule_changes").select("id", { count: "exact", head: true }).is("reviewed_at", null),
+    supabaseAdmin.from("schedule_change_reviews").select("id", { count: "exact", head: true }).is("resolved_at", null),
+  ]);
+  const decisions = corrections.error || bowlChanges.error || scheduleReviews.error
+    ? null
+    : { corrections: corrections.count ?? 0, bowlChanges: bowlChanges.count ?? 0, scheduleReviews: scheduleReviews.count ?? 0 };
+
+  return { lines, games: gameFacts, picks, recap: recapFacts, incidents, warnings: warnings.error ? null : warnings.count ?? 0, credits: creditsLeft, next, limits, decisions };
 }
 
 /** Whether the note has anything to report: the season is on, or the Bowl Pool is running. Off-season Tuesdays stay quiet. */

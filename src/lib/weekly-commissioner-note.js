@@ -50,6 +50,7 @@ export function weeklyNoteDue({ now, lastSentAt, active }) {
  *   credits: number | null,
  *   next: { name: string, games: number, firstKickoff: string | null } | null,
  *   limits?: Array<{ service: string, metric: string, percent: number }> | null,
+ *   decisions?: { corrections: number, bowlChanges: number, scheduleReviews: number } | null,
  * }} WeekFacts
  */
 
@@ -112,6 +113,16 @@ export function composeWeeklyNote(facts) {
   if (facts.limits === null) add("unknown", "Free limits could not be read.");
   else if (facts.limits && !facts.limits.length) add("ok", "Every free limit is under 80%.");
   else if (facts.limits) for (const account of facts.limits) add("look", `${account.service} ${account.metric.toLowerCase()} at ${account.percent}% of the free limit.`);
+
+  // Decisions waiting on the Commissioner (autopilot 5): each kind named with where to settle it; left out when the note was built without them.
+  if (facts.decisions === null) add("unknown", "Decisions waiting for you could not be read.");
+  else if (facts.decisions) {
+    const { corrections, bowlChanges, scheduleReviews } = facts.decisions;
+    if (corrections) add("look", `${plural(corrections, "score correction")} from ESPN waiting: Apply or Keep as is on Game day.`);
+    if (bowlChanges) add("look", `${plural(bowlChanges, "Bowl change")} waiting under Bowl Pool → Fix a bowl.`);
+    if (scheduleReviews) add("look", `${plural(scheduleReviews, "NFL schedule change")} held for your review.`);
+    if (!corrections && !bowlChanges && !scheduleReviews) add("ok", "Nothing is waiting for your decision.");
+  }
 
   const looks = rows.filter((row) => row.mark === "look").length;
   const unknowns = rows.filter((row) => row.mark === "unknown").length;

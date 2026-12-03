@@ -15,6 +15,7 @@ import { composeLimitWarning, freeLimitsDue, newWarnings } from "@/lib/free-limi
 import { loadAccountCapacity } from "@/lib/account-capacity";
 import { sendWeeklyCommissionerNote, weeklyNoteActive } from "@/lib/weekly-commissioner-note-send";
 import { checkNflDisruptions } from "@/lib/nfl-disruption-autopilot";
+import { checkScoreCorrections } from "@/lib/score-correction-autopilot";
 import { composeOpeningReadiness, firstLockAt, openingCheckDue, openingRunDue, openingSeason } from "@/lib/opening-readiness.js";
 import { loadOpeningWeekChecklist } from "@/lib/opening-week-load";
 import type { Json } from "@/lib/database.types";
@@ -308,7 +309,12 @@ async function maybeCheckNflDisruptions(now: Date) {
     const checkedAt = (last.data?.details as { nflDisruptions?: { checkedAt?: string } } | null)?.nflDisruptions?.checkedAt;
     if (last.error || (checkedAt && now.getTime() - Date.parse(checkedAt) < 30 * 60 * 1000)) return null;
     const result = await checkNflDisruptions(now);
-    return { checkedAt: now.toISOString(), ...result };
+    // Autopilot 5: the same 30-minute look compares the last few days' finals with ESPN's; a failure there never hides the disruptions.
+    const corrections = await checkScoreCorrections(now).catch(async (error) => {
+      await noteOperationalWarning("watchdog", "ESPN's finals could not be compared with the saved ones.", { reason: error instanceof Error ? error.message : String(error) });
+      return { failed: true };
+    });
+    return { checkedAt: now.toISOString(), ...result, corrections };
   } catch (error) {
     await noteOperationalWarning("watchdog", "ESPN could not be read for postponed or cancelled NFL games.", { reason: error instanceof Error ? error.message : String(error) });
     return { checkedAt: now.toISOString(), failed: true };
