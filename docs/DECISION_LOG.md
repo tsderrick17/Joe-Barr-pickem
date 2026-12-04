@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Type-checking, third batch: the operations code
+
+- Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email and backup-score helpers, 27 files in all.
+- Type notes only. Before the Bowl Pool opens on Dec 7, no bowl or reminder rule changes; two spots that TypeScript could not follow get an equivalent form (`if (key && url)` in the read cache, where `key` already implies `url`; a cast on `reminderReadiness.detail`).
+- The watchdog's configuration checks carry an optional `detail`, which the alert already printed; its type now says so.
+
 ## 2026-12-04 - Bowl game days get a morning nudge
 
 - The owner asked whether a missed bowl pick should default to the favorite. It stays a loss: against the spread, favorites cover about half the time, so a player who never picked would finish mid-pack and could beat players who picked every game. Instead, one more reminder layer (owner: "One extra daily reminder layer for bowls would be excellent").

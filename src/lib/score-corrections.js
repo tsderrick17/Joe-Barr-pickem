@@ -10,6 +10,7 @@ import { gradeSurvivorPick } from "./survivor-grading.js";
 /** How many days back a saved final is still compared with ESPN's. */
 export const CORRECTION_WINDOW_DAYS = 4;
 
+/** @param {unknown} value */
 const score = (value) => {
   if (typeof value === "number" && Number.isInteger(value) && value >= 0) return value;
   if (typeof value === "string" && /^\d+$/.test(value)) return Number(value);
@@ -18,16 +19,17 @@ const score = (value) => {
 
 /**
  * ESPN's finished games with their final scores (pool abbreviations). A game ESPN has not finished, or without both scores, is left out.
- * @param {any} body @returns {Array<{ away: string, home: string, kickoffAt: string, awayScore: number, homeScore: number }>}
+ * @param {any} body
+ * @returns {Array<{ away: string, home: string, kickoffAt: string, awayScore: number, homeScore: number }>}
  */
 export function parseEspnFinals(body) {
   const events = Array.isArray(body?.events) ? body.events : [];
-  return events.flatMap((event) => {
+  return events.flatMap((/** @type {any} */ event) => {
     const competition = event?.competitions?.[0];
     const status = competition?.status?.type ?? event?.status?.type;
     if (!status?.completed || !/^STATUS_FINAL/.test(status?.name ?? "")) return [];
     const teams = competition?.competitors ?? [];
-    const away = teams.find((team) => team?.homeAway === "away"), home = teams.find((team) => team?.homeAway === "home");
+    const away = teams.find((/** @type {any} */ team) => team?.homeAway === "away"), home = teams.find((/** @type {any} */ team) => team?.homeAway === "home");
     const kickoffAt = competition?.date ?? event?.date;
     const awayScore = score(away?.score), homeScore = score(home?.score);
     if (!away?.team?.abbreviation || !home?.team?.abbreviation || !kickoffAt || Number.isNaN(Date.parse(kickoffAt)) || awayScore === null || homeScore === null) return [];
@@ -35,7 +37,12 @@ export function parseEspnFinals(body) {
   });
 }
 
-/** ESPN's final for one of the pool's games: same two teams, kickoff within a day. */
+/**
+ * ESPN's final for one of the pool's games: same two teams, kickoff within a day.
+ * @template {{ away: string, home: string, kickoffAt: string }} T
+ * @param {T[]} finals
+ * @param {{ away: string | undefined, home: string | undefined, kickoffAt: string }} game
+ */
 export function findEspnFinal(finals, game) {
   return finals.find((event) => event.away === game.away && event.home === game.home && Math.abs(Date.parse(event.kickoffAt) - Date.parse(game.kickoffAt)) <= 24 * 60 * 60 * 1000) ?? null;
 }
@@ -50,6 +57,7 @@ const GRADED = new Set(["win", "loss", "pending"]);
  *   picks: Array<{ player: string, selectedTeamId: string, result: string | null }>, survivorPicks: Array<{ player: string, selectedTeamId: string, result: string | null }> }} input
  */
 export function correctionChanges({ awayTeamId, homeTeamId, favoriteTeamId, lockedSpread, awayScore, homeScore, picks, survivorPicks }) {
+  /** @type {Array<{ player: string, pool: string, from: string, to: string }>} */
   const changes = [];
   for (const pick of picks) {
     if (!GRADED.has(pick.result ?? "pending")) continue;

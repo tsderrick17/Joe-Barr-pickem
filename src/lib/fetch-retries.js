@@ -5,10 +5,13 @@
  */
 
 /** How a request that never got an answer failed, in words: it timed out, or the network refused it (with the system's own code). */
+/**
+ * @param {unknown} error
+ */
 export function unreachableReason(error) {
   const name = error instanceof Error ? error.name : "";
   if (name === "TimeoutError" || name === "AbortError") return "it timed out after 10 seconds";
-  const code = error instanceof Error ? error.cause?.code : undefined;
+  const code = error instanceof Error ? /** @type {{ code?: string } | undefined} */ (error.cause)?.code : undefined;
   return code ? `the connection failed (${code})` : "the connection failed";
 }
 

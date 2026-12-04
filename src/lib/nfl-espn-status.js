@@ -5,11 +5,24 @@ import { getWeekStartKey } from "./schedule-time.js";
  * without ESPN; the watchdog reads the scoreboard and acts on what they decide.
  */
 
-/** ESPN's abbreviations where they differ from the pool's. */
+/**
+ * @typedef {{ away: string, home: string, kickoffAt: string, status: string }} EspnGame
+ */
+
+/**
+ * ESPN's abbreviations where they differ from the pool's.
+ * @type {Record<string, string>}
+ */
 const ESPN_TO_POOL = { WSH: "WAS" };
+/**
+ * @param {string} espn
+ */
 export const poolAbbreviation = (espn) => ESPN_TO_POOL[espn] ?? espn;
 
-/** ESPN's status names, as the pool reads them. Anything else is not a disruption. */
+/**
+ * ESPN's status names, as the pool reads them. Anything else is not a disruption.
+ * @type {Record<string, string>}
+ */
 const STATUS = {
   STATUS_POSTPONED: "postponed",
   STATUS_CANCELED: "cancelled",
@@ -32,11 +45,11 @@ const STATUS = {
  */
 export function parseScoreboard(body) {
   const events = Array.isArray(body?.events) ? body.events : [];
-  return events.flatMap((event) => {
+  return events.flatMap((/** @type {any} */ event) => {
     const competition = event?.competitions?.[0];
     const teams = competition?.competitors ?? [];
-    const away = teams.find((team) => team?.homeAway === "away")?.team?.abbreviation;
-    const home = teams.find((team) => team?.homeAway === "home")?.team?.abbreviation;
+    const away = teams.find((/** @type {any} */ team) => team?.homeAway === "away")?.team?.abbreviation;
+    const home = teams.find((/** @type {any} */ team) => team?.homeAway === "home")?.team?.abbreviation;
     const kickoffAt = competition?.date ?? event?.date;
     const name = competition?.status?.type?.name ?? event?.status?.type?.name;
     if (!away || !home || !kickoffAt || !name || Number.isNaN(Date.parse(kickoffAt))) return [];
@@ -44,9 +57,13 @@ export function parseScoreboard(body) {
   });
 }
 
-/** ESPN's game for one of the pool's: the same two teams, within ten days of its kickoff (a postponement can move it that far). */
+/**
+ * ESPN's game for one of the pool's: the same two teams, within ten days of its kickoff (a postponement can move it that far).
+ * @param {EspnGame[]} events
+ * @param {{ away: string, home: string, kickoffAt: string }} game
+ */
 export function findEspnGame(events, game) {
-  const near = (event) => Math.abs(Date.parse(event.kickoffAt) - Date.parse(game.kickoffAt)) <= 10 * 24 * 60 * 60 * 1000;
+  const near = (/** @type {EspnGame} */ event) => Math.abs(Date.parse(event.kickoffAt) - Date.parse(game.kickoffAt)) <= 10 * 24 * 60 * 60 * 1000;
   return events.find((event) => event.away === game.away && event.home === game.home && near(event)) ?? null;
 }
 
@@ -66,7 +83,7 @@ export const CONFIRM_AFTER_MS = 10 * 60 * 1000;
  */
 export function decideDisruption({ game, espn, seen, now }) {
   if (!espn || game.status === "final" || game.status === "cancelled" || game.status === "no_contest") return null;
-  const confirmed = (what) => Boolean(seen && seen.status === what.status && seen.kickoffAt === what.kickoffAt && now.getTime() - Date.parse(seen.at) >= CONFIRM_AFTER_MS);
+  const confirmed = (/** @type {{ status: string, kickoffAt: string }} */ what) => Boolean(seen && seen.status === what.status && seen.kickoffAt === what.kickoffAt && now.getTime() - Date.parse(seen.at) >= CONFIRM_AFTER_MS);
   const observation = { status: espn.status, kickoffAt: espn.kickoffAt };
 
   if ((espn.status === "postponed" || espn.status === "cancelled") && game.status !== espn.status) {
@@ -80,11 +97,18 @@ export function decideDisruption({ game, espn, seen, now }) {
   return null;
 }
 
+/**
+ * @param {{ status: string, kickoffAt: string } | null} seen
+ * @param {{ status: string, kickoffAt: string }} observation
+ */
 const sameAsSeen = (seen, observation) => Boolean(seen && seen.status === observation.status && seen.kickoffAt === observation.kickoffAt);
 
-/** The ESPN scoreboard's date range (YYYYMMDD-YYYYMMDD) covering the given kickoffs, a day either side. */
+/**
+ * The ESPN scoreboard's date range (YYYYMMDD-YYYYMMDD) covering the given kickoffs, a day either side.
+ * @param {string[]} kickoffs
+ */
 export function scoreboardRange(kickoffs) {
   const times = kickoffs.map((value) => Date.parse(value)).filter(Number.isFinite);
-  const day = (time) => new Date(time).toISOString().slice(0, 10).replaceAll("-", "");
+  const day = (/** @type {number} */ time) => new Date(time).toISOString().slice(0, 10).replaceAll("-", "");
   return `${day(Math.min(...times) - 24 * 60 * 60 * 1000)}-${day(Math.max(...times) + 24 * 60 * 60 * 1000)}`;
 }

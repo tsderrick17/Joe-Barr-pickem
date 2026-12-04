@@ -2,6 +2,8 @@
  * Builds the schedule fields that are safe to upsert. Status is deliberately
  * omitted so a daily schedule refresh cannot overwrite a final, postponed, or
  * cancelled game.
+ * @param {{ externalGameId: string, scoringPeriodId: string, awayTeamId: string | undefined, homeTeamId: string | undefined, kickoffAt: string, lineLockAt: string,
+ *   isInternational: boolean, oddsEventId?: string }} game
  */
 export function buildScheduleGame({
   externalGameId,

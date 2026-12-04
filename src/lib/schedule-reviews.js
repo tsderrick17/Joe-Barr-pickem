@@ -4,7 +4,10 @@
  */
 const KICKOFF = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-/** A kickoff as Game day shows it: "Sun, Dec 6, 1:00 PM ET"; a missing one reads "no time". */
+/**
+ * A kickoff as Game day shows it: "Sun, Dec 6, 1:00 PM ET"; a missing one reads "no time".
+ * @param {string | null | undefined} iso
+ */
 export function kickoffWords(iso) {
   const at = Date.parse(iso ?? "");
   return Number.isFinite(at) ? `${KICKOFF.format(new Date(at))} ET` : "no time";
@@ -18,8 +21,8 @@ export function kickoffWords(iso) {
  */
 export function describeScheduleReview(review, teams, weeks) {
   const saved = review.saved_snapshot ?? {}, provider = review.provider_snapshot ?? {};
-  const pair = (snap) => `${teams.get(snap.away_team_id) ?? "?"} at ${teams.get(snap.home_team_id) ?? "?"}`;
-  const week = (snap) => weeks.get(snap.scoring_period_id) ?? "another week";
+  const pair = (/** @type {Record<string, any>} */ snap) => `${teams.get(snap.away_team_id) ?? "?"} at ${teams.get(snap.home_team_id) ?? "?"}`;
+  const week = (/** @type {Record<string, any>} */ snap) => weeks.get(snap.scoring_period_id) ?? "another week";
   const matchup = pair(saved);
   if (review.review_type === "team_identity_change") {
     return { matchup, week: week(saved), title: "Teams changed", change: `The schedule now lists ${pair(provider)}; saved as ${matchup}.` };

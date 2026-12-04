@@ -69,6 +69,7 @@ export function weekAhead(weeks) {
   return toOpen ? { name: toOpen.name, games: 0, firstKickoff: null } : null;
 }
 
+/** @param {number} count @param {string} one @param {string} [many] */
 const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
 /**
@@ -78,7 +79,7 @@ const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one :
 export function composeWeeklyNote(facts) {
   /** @type {Array<{ mark: "ok" | "look" | "unknown", text: string }>} */
   const rows = [];
-  const add = (mark, text) => rows.push({ mark, text });
+  const add = (/** @type {"ok" | "look" | "unknown"} */ mark, /** @type {string} */ text) => rows.push({ mark, text });
 
   if (!facts.lines) add("unknown", "Line locks could not be read.");
   else if (facts.lines.due === 0) add("ok", "No lines were due this week.");
