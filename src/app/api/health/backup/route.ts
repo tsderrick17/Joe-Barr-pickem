@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { assessBackupWorkflowRun } from "@/lib/backup-heartbeat.js";
 import { HEALTH_CDN_SECONDS, healthProbeCacheControl } from "@/lib/health-cache";
+import { noteProbeFailure } from "@/lib/health-probe-limit";
 
 export const dynamic = "force-dynamic";
+// A probe stops itself after 20 seconds (health-probe-limit.ts); this is the backstop if anything still hangs.
+export const maxDuration = 25;
 export const revalidate = 0;
 
 /** Public and opaque: GitHub credentials and workflow details remain server-only. */
@@ -49,6 +52,7 @@ export async function GET() {
       name: error instanceof Error ? error.name : "UnknownError",
       message: error instanceof Error ? error.message : String(error),
     });
+    await noteProbeFailure("Health check (encrypted backup)", error);
     return NextResponse.json(
       { status: "unavailable", checkedAt: checkedAt.toISOString() },
       { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } },
