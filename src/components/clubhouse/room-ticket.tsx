@@ -77,6 +77,8 @@ export function RoomTicket({ ticket, week, savedAt = null, onOpen, href, tucked 
 
 /** How far a pull has to go before letting go tucks the ticket away (or opens it up again). */
 const PULL = 36;
+/** How far the ticket follows the finger before it starts to hold back: twice the pull, so the mark is passed well before it. */
+const REACH = 72;
 
 /**
  * Pulling the ticket (owner, 2026-12-03: pulled down, the ticket and its arrow tab "act disconnected"): the tab and the ticket are one
@@ -91,10 +93,13 @@ function useTicketDrag(tucked: boolean, onPull: (tucked: boolean) => void) {
     node.style.transition = settle ? "translate .42s cubic-bezier(.32, .72, 0, 1)" : "none";
     node.style.translate = offset ? `0 ${offset}px` : "";
   };
-  // The way it goes (down to tuck, up to open) follows the finger; the other way gives a third as much, at most 14px.
+  // The way it goes (down to tuck, up to open) follows the finger up to REACH, then gives a quarter as much, at most 20px more, so it never
+  // leaves the screen however far the finger goes (owner, 2026-12-03: it could be dragged clear off the bottom). The other way gives a third
+  // as much, at most 14px.
   const follow = (dy: number) => {
     const along = tucked ? -dy : dy;
-    return along >= 0 ? dy : Math.sign(dy) * Math.min(14, Math.abs(dy) / 3);
+    if (along < 0) return Math.sign(dy) * Math.min(14, Math.abs(dy) / 3);
+    return Math.sign(dy) * (along <= REACH ? along : REACH + Math.min(20, (along - REACH) / 4));
   };
   return {
     onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
