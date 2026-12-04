@@ -227,3 +227,48 @@ test("Lab Game states changes the board and the ticket together, and steps throu
   await expect(states.getByRole("button", { name: "Next state" })).toBeDisabled();
   await expect(states).toContainText("9 of 9");
 });
+
+// Elimination: reach bars on the Big Board's felt. Three game days get a picture (everyone alive, the first players out, the pool
+// decided), phone and desktop by day, phone at night; the line and the reaches are checked as the days go by.
+const ELIMINATION_SHOTS: Array<[string, number]> = [["wild-card-sat", 0], ["wild-card-mon", 2], ["decided", 6]];
+for (const [shot, steps] of ELIMINATION_SHOTS) {
+  for (const [theme, label] of [["day", "phone-390"], ["day", "desktop-1280"], ["night", "phone-390"]] as const) {
+    test(`Lab Elimination, ${shot}, ${theme} at ${label}`, async ({ page }) => {
+      await openLab(page, "elimination", { theme, size: SIZES[label] });
+      for (let step = 0; step < steps; step++) await page.getByRole("button", { name: "Later game day" }).click();
+      await holdStill(page);
+      await expect(page.locator(".lab-elim-room")).toHaveScreenshot(`lab-elimination-${shot}-${theme}-${label}.png`, { maxDiffPixels: 12 });
+    });
+  }
+}
+
+test("Lab Elimination: the leader's bar ends on the line, every reach still in it gets to the line, and the out have no reach", async ({ page }) => {
+  await openLab(page, "elimination", { size: { width: 360, height: 740 } });
+  const earlier = page.getByRole("button", { name: "Earlier game day" });
+  const later = page.getByRole("button", { name: "Later game day" });
+  await expect(earlier).toBeDisabled();
+  const rows = page.locator(".lab-elim-bars > li");
+  for (const [day, outs] of [["Wild Card Sat", 0], ["Wild Card Sun", 0], ["Wild Card Mon", 2], ["Divisional Sat", 3], ["Divisional Sun", 6], ["Conference Sun", 8], ["Decided", 9]] as const) {
+    await expect(page.getByRole("group", { name: "Game day" }).locator("strong")).toHaveText(day);
+    await expect(rows).toHaveCount(10);
+    await expect(page.locator(".lab-elim-bars > li.is-out")).toHaveCount(outs);
+    await expect(page.locator(".lab-elim-bars > li.is-out .lab-elim-reach")).toHaveCount(0);
+    const { line, leader, reaches, right } = await page.locator(".lab-elim").evaluate((board) => {
+      const box = (node: Element | null) => node!.getBoundingClientRect();
+      const mark = getComputedStyle(board.querySelector(".lab-elim-bars .lab-elim-track")!, "::after");
+      const track = box(board.querySelector(".lab-elim-bars .lab-elim-track"));
+      return {
+        line: track.left + parseFloat(mark.left),
+        leader: box(board.querySelector(".lab-elim-bars > li .lab-elim-fill")).right,
+        reaches: [...board.querySelectorAll(".lab-elim-bars > li:not(.is-out) .lab-elim-reach")].map((node) => box(node).right),
+        right: track.right,
+      };
+    });
+    expect(Math.abs(leader - line)).toBeLessThanOrEqual(1);
+    for (const reach of reaches) { expect(reach).toBeGreaterThanOrEqual(line - 1); expect(reach).toBeLessThanOrEqual(right); }
+    if (day !== "Decided") await later.click();
+  }
+  await expect(later).toBeDisabled();
+  await expect(page.locator(".lab-elim-head")).toContainText("Earl wins");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
