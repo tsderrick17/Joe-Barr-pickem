@@ -22,6 +22,10 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - OPERATIONS.md is an index plus six procedure files
+
+- Like the project reference, `docs/OPERATIONS.md` (52 KB, still titled with the pool's old "Lead Pipe Locks" name) is now a short index and `docs/operations/` holds the procedures by task: backups and smoke, accounts and keys, score checking, the season and playoffs, the watchdog and releases, the Bowl Pool. Text moved verbatim; the SOP index, the Commissioner runbook, AGENTS.md and the bowl-logos comment link straight to the file (and section) they mean. The docs test reads the index and the six files together.
+
 ## 2026-12-04 - Type-checking, third batch: the operations code
 
 - Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email, integrity and backup-score helpers, 28 files in all. With the first two batches, that is every file in src/lib, so the list is now `src/lib/**/*.js`: a new file is checked from its first commit.

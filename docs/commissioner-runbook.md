@@ -296,7 +296,7 @@ Use a backup only for genuine disaster recovery, not an ordinary late score.
 Pause writes, preserve the current audit evidence, and restore into an isolated
 project first. Verify the restored application before considering any
 production recovery. Detailed retention and backup behavior lives in
-[OPERATIONS.md](OPERATIONS.md).
+[operations/backups-and-smoke.md](operations/backups-and-smoke.md).
 
 ## Grading control center
 

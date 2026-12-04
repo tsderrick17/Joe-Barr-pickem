@@ -55,7 +55,9 @@ test("operator-facing documentation agrees on recap timing and monitor contracts
 test("current operating docs follow the latest score schedule and Bowl provider", async () => {
   const [reference, operations, schedule, bowlSync] = await Promise.all([
     readFile(path.join(root, "docs", "PROJECT_REFERENCE.md"), "utf8"),
-    readFile(path.join(root, "docs", "OPERATIONS.md"), "utf8"),
+    // OPERATIONS.md is an index; the procedures are in docs/operations/.
+    Promise.all(["OPERATIONS.md", ...(await readdir(path.join(root, "docs", "operations"))).filter((name) => name.endsWith(".md")).sort().map((name) => `operations/${name}`)]
+      .map((name) => readFile(path.join(root, "docs", name), "utf8"))).then((parts) => parts.join("\n")),
     readFile(path.join(root, "supabase", "migrations", "20261102120000_score_polling_five_minutes.sql"), "utf8"),
     readFile(path.join(root, "src", "lib", "sync-bowl-pool.ts"), "utf8"),
   ]);

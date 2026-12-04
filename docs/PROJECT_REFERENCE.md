@@ -805,7 +805,7 @@ may enrich spreads but cannot override canonical schedule assignments.
   (`LOW_BALANCE_USED_CREDITS`). Then the worker runs a Lean or Minimal list of times instead (`score-polling-tier.js`,
   decided every run from the month's usage and what the rest of the month needs: the remaining line requests plus a cushion, and each
   schedule's forecast for the game days left), and pauses automatic checks only when the balance would not cover the lines. A reading from an earlier month,
-  or none, means Normal. The manual button always works. See "Low-balance score checking" in OPERATIONS.md. Every paid response can
+  or none, means Normal. The manual button always works. See "Low-balance score checking" in docs/operations/score-checking.md. Every paid response can
   settle all due completed games it contains. The Bowl dispatcher checks every
   15 minutes but calls the app only when its seasonal schedule says work is due.
 - Provider response headers feed a 30-day Commissioner efficiency summary of

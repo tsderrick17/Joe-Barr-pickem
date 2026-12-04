@@ -6,7 +6,7 @@
  *
  * Checked against the playoff names before the bowls': a quarterfinal or semifinal is named for the bowl that hosts it.
  *
- * Updated every December, once the schedule is imported (see docs/OPERATIONS.md, "Bowl logos"): a bowl that is new or renamed gets its logo
+ * Updated every December, once the schedule is imported (see docs/operations/bowl-pool.md, "Bowl logos"): a bowl that is new or renamed gets its logo
  * (its full-size original in assets/bowl-logos/, fitted by scripts/fit-bowl-logos.mjs) and a row here; its cloth and hoist are picked from the logo's own colours.
  */
 export const BOWL_PENNANTS = [
