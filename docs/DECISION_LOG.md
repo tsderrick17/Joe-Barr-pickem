@@ -22,6 +22,14 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Last season's bowls replayed through the Bowl worker and the database's grading
+
+Owner (2026-12-03): "very worried about bowl game grading". The 2025 Bowl Pool was scored by hand, so this season is the first real one through the automatic path (ESPN's scoreboard, a game final only on ESPN's final status, then `grade_bowl_pool_final_picks`).
+
+- ESPN's answer for the whole 2025 postseason is kept as a fixture (`test/fixtures/espn-bowls-2025.json`, public scores only): 53 games, 46 of them pool games (every FBS bowl and Playoff game; the FCS playoff and the Celebration Bowl are left out), two pool games in overtime ("Final/OT", "Final/4OT"; ESPN still calls them final).
+- `test/bowl-replay-2025.test.mjs` hands that answer to the real worker (`syncBowlPool`) with the 46 games waiting: all 46 are saved final with ESPN's score for each side, never swapped, and grading follows in the same run.
+- `test/integration/bowl-pool-replay-2025.test.mjs` replays the season on the isolated database: the 46 games with their real teams, made-up half-point lines (a few pick'ems), four players picking every game a different way, the real scores saved as the worker saves them; every grade and result receipt matches the spread worked out in the test, grading twice changes nothing, and the champion is the player with the most wins (the championship-total tiebreaker applied).
+
 ## 2026-12-03 - Lamp-lit clubhouse pop-ups; the send button counts the picks still owed
 
 Owner (2026-12-03): "A for the lamp. Make the submitted change."
