@@ -22,6 +22,15 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Tests run the code instead of reading it, first slice: Sentry, email rules, the watchdog, health checks
+
+- Seven test files that checked how source code was written now run the code and check what it does. Text checks: 443 in 58 files before, 390 in 51 after (the running count is kept in the cleanup tracker).
+- `test/sentry-setup.test.mjs` loads the real browser, server, edge and build Sentry setups with a recording stand-in for Sentry: 5% of traces, recording only around an error, every event through the privacy filter, every data category off, the recorder loaded only once the page is idle, the build dropping the unused recorder parts. Replaces `sentry-observability` and `sentry-privacy`.
+- `test/email-rules.test.mjs` runs the automatic email plan (only missing emails inserted, never an upsert, a race is a quiet no-op), renders every artwork email (one versioned image address per message and kind, full width up to 560 px), delivers through a scripted Brevo (PickemJB as sender, the Notifications footer) and reads the profile's sender address.
+- `test/watchdog-run.test.mjs` runs the real watchdog with each thing it calls recorded: its run and pulse before any diagnostic, a fresh health read after a recovery, the daily configuration check's results handed to the alerts, the Week 1 note recorded before it is sent.
+- `test/health-and-preflight-wiring.test.mjs` runs `/api/health` (both keys, in parallel, opaque on failure), `/api/health/automation` (200 or 503, nothing about the run) and the opening-week checklist (the live launch preflight runs once; a failure is reported).
+- Each new test was checked by breaking the real code on purpose (19 breakages, all caught). Workflow and script wiring (`isolated-integration.yml`, `season-drill.mjs`, `package.json`) stays a configuration-text check, moved into `isolated-workflow-config.test.mjs`.
+
 ## 2026-12-04 - Commissioner runbook's Game day and Odds credits match the pages; View states sorted by area
 
 - The runbook's "Grading control center" described the Commissioner Desk's old cards (Today tab, Participant impact, Release readiness, Provider efficiency, Period comparison, Game inspector, Copy snapshot, Explore slider, Month to date / Daily spend), none of which exist now. It now walks Game day top to bottom (the map, This week, Games, At a glance, Score corrections, Schedule changes, Fix a game, Checks and manual runs), says where the log went (Health: Workers, Lately, Incidents), gives the dashboard's real refresh (every minute when live, an issue is open or a kickoff is within 15 minutes, otherwise every 15 minutes), and describes the three Odds credits charts as they are. "Fix something" becomes **Fix a game**, the name on screen.

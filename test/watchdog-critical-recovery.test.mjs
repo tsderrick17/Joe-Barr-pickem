@@ -1,7 +1,6 @@
 import "./helpers/typescript-renderer.mjs";
 import { registerHooks } from "node:module";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test, { mock } from "node:test";
 
 // The real recovery step with the three workers and the lease scripted: which work the watchdog may restart, in what
@@ -76,8 +75,3 @@ test("a worker that fails is reported failed and does not stop the next one", as
 
 // The recheck after recovery lives in the long watchdog run, which needs the whole operations stack to execute: kept
 // as a rule check.
-test("rule: the watchdog rechecks health after recovering, so a recovery is never reported as success unproven", async () => {
-  const source = await readFile(new URL("../src/lib/automation-watchdog.ts", import.meta.url), "utf8");
-  assert.match(source, /recoverCriticalWorkerWork\(/);
-  assert.match(source, /await checkAutomationHealth\(new Date\(\)\)/);
-});
