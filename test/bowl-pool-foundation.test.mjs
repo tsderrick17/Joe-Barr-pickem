@@ -63,12 +63,7 @@ test("Bowl standings never show the same label for both teams in one game", () =
   ), ["TEX", "TAMU"]);
 });
 
-test("Bowl line capture promotes a provisional spread when live odds are unavailable", async () => {
-  const source = await readFile(new URL("../src/lib/sync-bowl-pool.ts", import.meta.url), "utf8");
-  assert.match(source, /filter\(\(line\) => line\.locked_at\)/);
-  assert.match(source, /lockProvisional/);
-  assert.match(source, /\.is\("locked_at", null\)/);
-});
+// A preliminary line becoming official on game day, once, runs in bowl-line-lock-sync.test.mjs.
 
 test("Bowl standings list only active entries", () => {
   const entries = [
@@ -85,11 +80,9 @@ test("bowl selections compare by game/value, not insertion order", () => {
   assert.equal(bowlSelectionsEqual({ first: "favorite" }, { first: "underdog" }), false);
 });
 
-test("Bowl readiness treats preseason TBD teams as setup while preserving order checks", async () => {
-  const route = await readFile(new URL("../src/app/api/admin/bowl-pool-readiness/route.ts", import.meta.url), "utf8");
+// The readiness page treating teams not yet known as setup before the first bowl runs in bowl-readiness-route.test.mjs.
+test("the Bowl schedule repair numbers games in kickoff order", async () => {
   const migration = await readFile(new URL("../supabase/migrations/20260911010000_repair_bowl_pool_order.sql", import.meta.url), "utf8");
-  assert.match(route, /beforeFirstKickoff/);
-  assert.match(route, /problem\.includes\("missing a team"\)/);
   assert.match(migration, /row_number\(\) over \(partition by season_id order by kickoff_at, id\)/i);
 });
 

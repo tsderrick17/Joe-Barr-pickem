@@ -35,9 +35,7 @@ import { bowlRecapCopy } from "../src/lib/bowl-recap-copy.js";
     assert.doesNotMatch(sql, /and entry\.championship_total_guess is not null/);
     assert.match(sql, /or \(select min\(difference\) from leaders\) is null/);
     assert.match(sql, /grant execute on function public\.refresh_bowl_pool_champion\(uuid, timestamptz\) to service_role;/);
-    const route = await readFile(new URL("../src/app/api/bowl-pool/route.ts", import.meta.url), "utf8");
-    // The Bowl Card sorts with the tested shared order, not its own copy.
-    assert.match(route, /\.sort\(\(a, b\) => compareBowlPoolStandings\(a, b, finalCombinedPoints\)\)/);
+    // The Bowl Card using this order is run in test/bowl-pool-route-picks.test.mjs.
   });
 
   test("clearing a Bowl pick never writes a history row that points at the deleted pick", async () => {
@@ -81,22 +79,12 @@ import { bowlRecapCopy } from "../src/lib/bowl-recap-copy.js";
   const root = path.resolve(import.meta.dirname, "..");
   const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
-  test("Bowl email delivery snapshots the recap and sends reminders only to active unpicked entries", () => {
-    const source = read("src/lib/email-reminders.ts");
-    assert.match(source, /ensureBowlDailyRecapSnapshot/);
-    assert.match(source, /from\("bowl_pool_entries"\)/);
-    assert.match(source, /\.eq\("status", "active"\)/);
-    assert.match(source, /from\("bowl_pool_picks"\)/);
-    assert.match(source, /email_notifications_enabled/);
-    assert.match(source, /kind: "bowl"/);
-    assert.match(source, /ensureBowlLineLockSnapshot/);
-  });
+  // Who Bowl emails go to, and the recap and lines pictures frozen before sending, are run in test/bowl-email-delivery.test.mjs.
 
-  // The route itself runs in test/sync-bowl-scores-route.test.mjs; the scheduler in test/automatic-bowl-emails.test.mjs.
+  // The route itself runs in test/sync-bowl-scores-route.test.mjs; the scheduler in test/automatic-bowl-emails.test.mjs; the NFL worker
+  // never loading the Bowl sync in test/score-workers-separate.test.mjs.
   test("Bowl score automation has its own fifteen-minute endpoint", () => {
-    const nflRoute = read("src/app/api/cron/sync-scores/route.ts");
     const migration = read("supabase/migrations/20260928020000_reduce_automation_dispatch_work.sql");
-    assert.doesNotMatch(nflRoute, /syncBowlPool/);
     assert.match(migration, /refresh-bowl-pool-every-fifteen-minutes/);
     assert.match(migration, /public\.dispatch_bowl_sync_if_due\(\)/);
     assert.match(migration, /min_interval := interval '15 minutes'/);
@@ -140,17 +128,12 @@ import { bowlRecapCopy } from "../src/lib/bowl-recap-copy.js";
 
 // bowl-placeholder-drafts
 {
-  // The Bowl page putting a saved placeholder pick back on its game is checked in test/visual/bowl.visual.spec.ts.
-  const [route, migration] = await Promise.all([
-    readFile(new URL("../src/app/api/bowl-pool/route.ts", import.meta.url), "utf8"),
-    readFile(new URL("../supabase/migrations/20260913030000_persist_bowl_placeholder_drafts.sql", import.meta.url), "utf8"),
-  ]);
+  // The Bowl page putting a saved placeholder pick back on its game is checked in test/visual/bowl.visual.spec.ts; the route keeping
+  // those picks apart from team picks is run in test/bowl-pool-route-picks.test.mjs.
+  const migration = await readFile(new URL("../supabase/migrations/20260913030000_persist_bowl_placeholder_drafts.sql", import.meta.url), "utf8");
 
-  test("commissioner placeholder Bowl picks persist separately from gradeable team picks", () => {
+  test("commissioner placeholder Bowl picks have their own column", () => {
     assert.match(migration, /add column if not exists preview_selections jsonb/);
-    assert.match(route, /player\.is_commissioner && !game\.away_team_id && !game\.home_team_id/);
-    assert.match(route, /update\(\{ preview_selections: previewSelections \}\)/);
-    assert.match(route, /ownPreviewSelections:/);
   });
 }
 
@@ -220,15 +203,6 @@ import { bowlRecapCopy } from "../src/lib/bowl-recap-copy.js";
   test("schedule importer rejects duplicate keys and malformed dates", () => {
     assert.throws(() => parseBowlPoolScheduleCsv("order,bowl_name,kickoff_at,game_key\n1,Rose Bowl,nope,x\n1,Peach Bowl,2026-12-30T00:00:00Z,x"), /invalid kickoff_at|Duplicate game_key/);
     assert.equal(normalizeBowlDisplayName("  Rose   Bowl "), "Rose Bowl");
-  });
-}
-
-// bowl-private-scoreboard-markers
-{
-  const route = await readFile(new URL("../src/app/api/bowl-pool/route.ts", import.meta.url), "utf8");
-
-  test("Bowl standings expose pre-kickoff markers only to the commissioner or picking player", () => {
-    assert.match(route, /new Date\(game\.kickoff_at\) > now && \(player\.is_commissioner \|\| entry\?\.player_id === player\.id\)/);
   });
 }
 

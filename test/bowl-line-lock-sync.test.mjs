@@ -15,10 +15,12 @@ const respond = (table, calls) => {
   if (table === "bowl_pool_games") return { data: [GAME], error: null };
   if (table === "bowl_pool_game_lines") {
     if (!names.includes("update")) return { data: [...lines.values()], error: null };
-    // An update guarded by `.is("locked_at", null)` changes only an unlocked line, and says which rows it changed, as the real table does.
+    // An update guarded by `.is("locked_at", null)` changes only an unlocked line; an unguarded one overwrites whatever is there. Either way it
+    // says which rows it changed, as the real table does.
     const gameId = calls.find(([name, args]) => name === "eq" && args[0] === "game_id")[1][1];
+    const guarded = calls.some(([name, args]) => name === "is" && args[0] === "locked_at" && args[1] === null);
     const current = lines.get(gameId);
-    if (!current || current.locked_at !== null) return { data: [], error: null };
+    if (!current || (guarded && current.locked_at !== null)) return { data: [], error: null };
     lines.set(gameId, { ...current, ...calls.find(([name]) => name === "update")[1][0] });
     return { data: [{ game_id: gameId }], error: null };
   }
@@ -66,13 +68,16 @@ test("a game with no line yet is left for the schedule pull or the Commissioner,
   lines = new Map();
   assert.deepEqual(await sync("2026-12-15T13:05:00Z"), { scheduleGames: 0, linesLocked: 0 });
   assert.equal(lineUpdates().length, 0);
-  // The line locked between the read and the update (another run, or a Commissioner entry): the guarded update changes nothing, so no history row is added.
-  lines = new Map([["game-1", { ...PRELIMINARY }]]);
+  // The line locked between the read and the update (another run, or a Commissioner entry): the run read it unlocked, but the guarded update
+  // finds it locked and changes nothing, so the first lock time stands and no history row is added.
+  const lockedMeanwhile = { ...PRELIMINARY, locked_at: "2026-12-15T13:04:00.000Z" };
+  lines = new Map([["game-1", lockedMeanwhile]]);
   database = recordingDatabase((table, calls) => {
-    if (table === "bowl_pool_game_lines" && calls.some(([name]) => name === "update")) return { data: [], error: null };
+    if (table === "bowl_pool_game_lines" && !calls.some(([name]) => name === "update")) return { data: [{ ...PRELIMINARY }], error: null };
     return respond(table, calls);
   });
   bowlLineLockFixture.database = database;
   assert.deepEqual(await syncScheduleAndLines(new Date("2026-12-15T13:05:00Z")), { scheduleGames: 0, linesLocked: 0 });
   assert.deepEqual(historyRows(), []);
+  assert.equal(lines.get("game-1").locked_at, "2026-12-15T13:04:00.000Z", "the other lock stands");
 });

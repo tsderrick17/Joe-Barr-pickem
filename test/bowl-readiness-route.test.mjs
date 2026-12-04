@@ -5,12 +5,13 @@ import test from "node:test";
 import { recordingDatabase } from "./helpers/recording-database.mjs";
 
 // The Commissioner's Bowl readiness page, run for real over a scripted database: its "cron health" tile must read the Bowl worker (bowl_scores),
-// not the NFL jobs, and games out of kickoff order must show as a warning without turning the integrity tile red.
+// not the NFL jobs, games out of kickoff order must show as a warning without turning the integrity tile red, and a game whose teams are not
+// known yet is normal setup before the first kickoff but a problem after it.
 const day = (days) => new Date(Date.now() + days * 86_400_000).toISOString();
 const game = (id, days, order) => ({ id, kickoff_at: day(days), order_index: order, status: "scheduled", away_team_id: "a", home_team_id: "b", bowl_name: id, is_cfp: false });
-let games; let heartbeats; let database;
+let games; let heartbeats; let database; let firstKickoff = null;
 const respond = (table) => {
-  if (table === "bowl_pool_seasons") return { data: { id: "season-1", season_year: 2026, player_visible_at: day(-3), first_kickoff_at: null }, error: null };
+  if (table === "bowl_pool_seasons") return { data: { id: "season-1", season_year: 2026, player_visible_at: day(-3), first_kickoff_at: firstKickoff }, error: null };
   if (table === "bowl_pool_games") return { data: games, error: null };
   if (table === "bowl_pool_game_lines") return { data: games.map((item) => ({ game_id: item.id, source: "ESPN", locked_at: null })), error: null };
   if (table === "automation_worker_heartbeats") return { data: heartbeats, error: null };
@@ -50,4 +51,17 @@ test("games out of kickoff order are a warning on the integrity tile, not a fail
   games = [game("one", 11, 1), game("two", 10, 2)];
   const swapped = await read();
   assert.deepEqual({ healthy: swapped.integrity.healthy, warnings: swapped.integrity.warnings, problems: swapped.integrity.problems }, { healthy: true, warnings: ["Bowl Pool games are not in chronological order."], problems: [] });
+});
+
+test("a game whose teams are not known yet is normal before the first bowl, and a problem once the bowls have started", async () => {
+  heartbeats = [{ job_name: "bowl_scores", last_status: "success" }];
+  games = [game("one", 10, 1), { ...game("two", 11, 2), away_team_id: null, home_team_id: null }];
+  firstKickoff = day(5);
+  const setup = await read();
+  assert.deepEqual({ healthy: setup.integrity.healthy, problems: setup.integrity.problems }, { healthy: true, problems: [] });
+  firstKickoff = day(-1);
+  const started = await read();
+  assert.equal(started.integrity.healthy, false);
+  assert.ok(started.integrity.problems.some((problem) => problem.includes("missing a team")), started.integrity.problems.join(" | "));
+  firstKickoff = null;
 });
