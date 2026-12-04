@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - The two largest files are split, unchanged
+
+- Part of revisiting the put-off cleanup. The Slate page (`src/app/board/page.tsx`, 703 lines) keeps its state and its taps; its reads, clock and kickoff refresh move to `use-slate-board.ts`, Submit to `use-slate-save.ts`, and the day-by-day game list to `components/slate-day-list.tsx`. The page is now 396 lines.
+- `weekly-recap.ts` (700 lines) keeps the weekly and playoff-day recaps; the Slate emails' snapshots move to `slate-snapshots.ts`, the reveal receipts to `reveal-snapshots.ts`, and the two Eastern time labels they share to `email-time-labels.ts`.
+- The code moves as it was: same reads, same order, same answers. The only edits are the imports, `dispatch` named in two effects' lists (it never changes, so they run as before), and two source-reading tests pointed at the file their code now lives in.
+
 ## 2026-12-04 - Plain-JavaScript code gets type-checked, charts and stats first
 
 - The owner asked to revisit the cleanup work that had been put off. The largest item: 135 plain-JavaScript files in src/lib, and only 22 of them type-checked (`tsconfig.policy.json`). Checking all of them showed 971 errors in 75 files, nearly all missing type notes. They are brought under the check in three batches: charts and stats (this change), the clubhouse and Lab, then operations. Once all are in, the list becomes `src/lib/**/*.js`, so every new file is checked from the start.
