@@ -50,3 +50,20 @@ export function practiceResult(game, teamId) {
   const grade = gradeSurvivorPick({ selectedTeamId: teamId, awayTeamId: game.away_team_id, homeTeamId: game.home_team_id, awayScore: game.away_score, homeScore: game.home_score });
   return grade === "win" ? "W" : grade === "loss" ? "L" : null;
 }
+
+/**
+ * The real Big Board with the practice pick in the Commissioner's own Survivor cell, so the Survivor column can be watched through a week
+ * (owner, 2026-12-04): PICK while a team is still to choose, the team's logo once chosen, lit green or red when its game is final (straight
+ * up, as Survivor grades it). Everyone else's row is the pool's own. Nothing here is saved or shown to anyone else.
+ * @param {import("./board-view.js").BoardView} real the real board view of this week
+ * @param {import("./board-view.js").BoardView} practice the same week as practiceView made it
+ * @returns {import("./board-view.js").BoardView}
+ */
+export function practiceBoard(real, practice) {
+  const team = practice.mine.survivor;
+  const game = team ? practice.games.find((item) => item.away === team || item.home === team) : null;
+  const open = practice.canPick && Object.values(practice.survivor.teams).some((item) => item.free);
+  /** @type {import("./board-view.js").SurvivorCell} */
+  const cell = team ? { kind: "pick", team, result: game?.results[team]?.su ?? null } : open ? { kind: "owed" } : { kind: "none" };
+  return { ...real, showSurvivor: true, rows: real.rows.map((row) => (row.you ? { ...row, survivor: cell } : row)) };
+}

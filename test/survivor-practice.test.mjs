@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { practiceResult, practiceView } from "../src/lib/survivor-practice.js";
+import { practiceBoard, practiceResult, practiceView } from "../src/lib/survivor-practice.js";
 
 const game = (id, away, home, kickedOff = false, extra = {}) => ({ id, away, home, kickedOff, ...extra });
 const view = {
@@ -46,3 +46,29 @@ test("practice picks are graded by Survivor's own rule once final: straight up, 
   assert.equal(practiceResult(final(20, 20), "pit"), "L");
   assert.equal(practiceResult({ ...final(24, 17), status: "live" }, "pit"), null);
 });
+
+test("the practice Big Board puts the practice team in your own Survivor cell: PICK while one is owed, the logo, then lit won or lost", () => {
+  const results = (su) => ({ PIT: { su }, CLE: { su: su === "W" ? "L" : su === "L" ? "W" : null } });
+  const real = {
+    ...view, showSurvivor: false,
+    games: [{ ...view.games[0], results: results(null) }, ...view.games.slice(1)],
+    rows: [{ id: "me", you: true, survivor: { kind: "out" } }, { id: "gary", you: false, survivor: { kind: "hidden" } }],
+  };
+  const cellOf = (board) => board.rows.find((row) => row.you).survivor;
+  // No practice team yet, and a game still to play: owed. The column shows even though the pool has you out.
+  const none = practiceBoard(real, practiceView(real, []));
+  assert.deepEqual(cellOf(none), { kind: "owed" });
+  assert.equal(none.showSurvivor, true);
+  assert.deepEqual(none.rows[1].survivor, { kind: "hidden" }, "everyone else's cell is the pool's own");
+  // A team chosen: its logo, unlit until its game is final, then won or lost straight up.
+  const picked = [{ weekId: "w5", week: "Week 5", teamId: "pit", team: "PIT", result: null }];
+  assert.deepEqual(cellOf(practiceBoard(real, practiceView(real, picked))), { kind: "pick", team: "PIT", result: null });
+  for (const su of ["W", "L"]) {
+    const graded = { ...real, games: [{ ...real.games[0], results: results(su) }, ...real.games.slice(1)] };
+    assert.deepEqual(cellOf(practiceBoard(graded, practiceView(graded, picked))), { kind: "pick", team: "PIT", result: su });
+  }
+  // Every game under way and no team chosen: nothing left to pick, so no PICK.
+  const started = { ...real, games: real.games.map((game) => ({ ...game, kickedOff: true, postponed: false })) };
+  assert.deepEqual(cellOf(practiceBoard(started, practiceView(started, []))), { kind: "none" });
+});
+
