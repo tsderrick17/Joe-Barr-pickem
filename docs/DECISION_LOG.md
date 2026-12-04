@@ -22,6 +22,10 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - The Survivor practice ticket gets the Big Board under it
+
+- The owner is out of this season's Survivor, so the real Big Board shows them OUT and they cannot see the Survivor column go through a week. Under the practice ticket (Workshop -> Lab -> Survivor practice) is now this week's real Big Board with the practice team in their own Survivor cell: PICK while a team is owed, the team's logo before kickoff and while live, lit green or red once its game is final (straight up). Everyone else's row is the pool's own; nothing is saved or shown to anyone else (`practiceBoard`, src/lib/survivor-practice.js).
+- Checked in five states (no pick, before kickoff, live, won, lost) with a picture each and the cell checked in each; the rule in test/survivor-practice.test.mjs. The board is given the Lab stage's padding back so it is as wide as in the clubhouse (a six-letter name like CONNOR was clipped in the narrower Lab frame).
 ## 2026-12-04 - Bowl game days get a morning nudge
 
 - The owner asked whether a missed bowl pick should default to the favorite. It stays a loss: against the spread, favorites cover about half the time, so a player who never picked would finish mid-pack and could beat players who picked every game. Instead, one more reminder layer (owner: "One extra daily reminder layer for bowls would be excellent").
