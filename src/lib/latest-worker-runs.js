@@ -1,5 +1,11 @@
-/** Return the newest recorded invocation for each worker, regardless of input order. */
+/**
+ * Return the newest recorded invocation for each worker, regardless of input order.
+ * @template {{ job_type: string, started_at: string }} T
+ * @param {T[] | null | undefined} runs
+ * @returns {T[]}
+ */
 export function latestWorkerRuns(runs) {
+  /** @type {Map<string, T>} */
   const latest = new Map();
   for (const run of runs ?? []) {
     const current = latest.get(run.job_type);

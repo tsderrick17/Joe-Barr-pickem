@@ -1,11 +1,28 @@
 import { dateFormat } from "./date-format.js";
 
+/**
+ * @typedef {{ id: string, status: string, display_name: string, period_type?: string | null, max_picks?: number | null, starts_at?: string | null }} ReadinessPeriod
+ * @typedef {{ scoring_period_id: string, status: string, kickoff_at?: string | null, line_lock_at?: string | null, away_team_id?: string | null, home_team_id?: string | null, gameweek_key?: string | null }} ReadinessGame
+ * @typedef {{ status: string, processing_started_at?: string | null }} ReadinessReminder
+ * @typedef {{ id: string, label: string, detail: string, state: string }} ReadinessCheck
+ */
+
 const SETTLED_GAME_STATUSES = new Set(["final", "postponed", "cancelled", "no_contest"]);
 
+/**
+ * @param {string} id
+ * @param {string} label
+ * @param {string} detail
+ * @param {string} [state]
+ * @returns {ReadinessCheck}
+ */
 function check(id, label, detail, state = "pass") {
   return { id, label, detail, state };
 }
 
+/**
+ * @param {string} value
+ */
 function gameweekKey(value) {
   const parts = dateFormat("en-US", {
     timeZone: "America/New_York",
@@ -13,7 +30,7 @@ function gameweekKey(value) {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(new Date(value));
-  const number = (type) => Number(parts.find((part) => part.type === type)?.value);
+  const number = (/** @type {string} */ type) => Number(parts.find((part) => part.type === type)?.value);
   const day = new Date(Date.UTC(number("year"), number("month") - 1, number("day")));
   day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() - 2 + 7) % 7));
   return day.toISOString().slice(0, 10);
@@ -22,8 +39,10 @@ function gameweekKey(value) {
 /**
  * A read-only, data-shape audit for the season's operational prerequisites.
  * It intentionally does not make schedule, pick, or reminder changes.
+ * @param {{ seasonState: string, periods: ReadinessPeriod[], games: ReadinessGame[], reminders: ReadinessReminder[], emailDeliveryFailures?: number, now?: Date }} input
  */
 export function assessSeasonReadiness({ seasonState, periods, games, reminders, emailDeliveryFailures = 0, now = new Date() }) {
+  /** @type {ReadinessCheck[]} */
   const checks = [];
   const activePeriods = periods.filter((period) => period.status === "active");
   const completedPeriods = periods.filter((period) => period.status === "complete");

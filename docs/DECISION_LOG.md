@@ -27,6 +27,21 @@ and add a row above. (It is read at the start of every change, so short is cheap
 - Part of revisiting the put-off cleanup. The Slate page (`src/app/board/page.tsx`, 703 lines) keeps its state and its taps; its reads, clock and kickoff refresh move to `use-slate-board.ts`, Submit to `use-slate-save.ts`, and the day-by-day game list to `components/slate-day-list.tsx`. The page is now 396 lines.
 - `weekly-recap.ts` (700 lines) keeps the weekly and playoff-day recaps; the Slate emails' snapshots move to `slate-snapshots.ts`, the reveal receipts to `reveal-snapshots.ts`, and the two Eastern time labels they share to `email-time-labels.ts`.
 - The code moves as it was: same reads, same order, same answers. The only edits are the imports, `dispatch` named in two effects' lists (it never changes, so they run as before), and two source-reading tests pointed at the file their code now lives in.
+## 2026-12-04 - The clubhouse's Bowl read is typed; no `any` is left in src
+
+- The clubhouse Bowl ticket and the room kept the Bowl Pool's read as `any` (five escapes in `components/clubhouse/popups.tsx` and `app/clubhouse/page.tsx`), because it had no TypeScript contract. `bowl-ticket-view.js` now names that read (`BowlRead`, from the type-checking batches), so they use it. Type notes only: nothing runs differently.
+## 2026-12-04 - Type-checking, third batch: the operations code
+
+- Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email, integrity and backup-score helpers, 28 files in all. With the first two batches, that is every file in src/lib, so the list is now `src/lib/**/*.js`: a new file is checked from its first commit.
+- Type notes only. Before the Bowl Pool opens on Dec 7, no bowl or reminder rule changes; two spots that TypeScript could not follow get an equivalent form (`if (key && url)` in the read cache, where `key` already implies `url`; a cast on `reminderReadiness.detail`).
+- The watchdog's configuration checks carry an optional `detail`, which the alert already printed; its type now says so.
+
+## 2026-12-04 - Type-checking, second batch: the clubhouse, Big Board and Lab
+
+- Second of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json` (see the first, charts and stats). This one: the Big Board and both tickets (`board-view`, `clubhouse-ticket`, `bowl-ticket-view`), the room's feed, the chalkboard's Bowl chart, the Commissioner's wheel, the Workshop board and the Lab's samples, 30 files in all.
+- JSDoc notes only, plus guards that return what the code already returned. The Bowl Pool's read has no TypeScript contract, so `bowl-ticket-view.js` names the parts of it the clubhouse uses (`BowlRead`) and the chalkboard and room feed share that.
+- `team-logo-scale.js` is generated: its note is added in `scripts/measure-team-logos.mjs`, so a re-run keeps it.
+- A doc comment for the room's Bowl ticker had drifted above the plate's function; it is back on `bowlTickerGames`.
 
 ## 2026-12-04 - Plain-JavaScript code gets type-checked, charts and stats first
 

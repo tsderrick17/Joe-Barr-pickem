@@ -22,16 +22,23 @@ import { coverMargin, kickoffLabel, lineFor } from "./game-lines.js";
  *  (Saved, with the time, takes the corner for a while after a save; the page adds it.)
  *
  * Where a player stands is never on the ticket: that is the Big Board's to say.
+ *
+ * @typedef {import("./api-contracts").SlateGame} SlateGame
+ * @typedef {{ gameId: string, teamId: string }} MyPick
+ * @typedef {{ team?: string, line?: string, label: string, note: string, state: "off" | "missed" | "in" | "won" | "lost", survivor?: boolean }} TicketPlace
+ * @param {{ home: import("./api-contracts").StandingsResponse, board: import("./api-contracts").SlateResponse }} reads
  */
 export function roomTicket({ home, board }) {
   const games = [...(board.games ?? [])].sort((a, b) => Date.parse(a.kickoffAt ?? "") - Date.parse(b.kickoffAt ?? ""));
   if (!games.length) return null;
   const byId = new Map(games.map((game) => [game.id, game]));
+  /** A game known to be in the week (every id looked up here came from it). */
+  const gameOf = (/** @type {string} */ id) => /** @type {SlateGame} */ (byId.get(id));
   const now = Date.parse(board.serverTime ?? home.serverTime ?? new Date().toISOString());
-  const upcoming = (game) => Boolean(game) && game.status === "scheduled" && Date.parse(game.kickoffAt) > now;
+  const upcoming = (/** @type {SlateGame | undefined} */ game) => Boolean(game) && game !== undefined && game.status === "scheduled" && Date.parse(game.kickoffAt) > now;
   const playoff = Boolean(home.isPlayoff);
   const picks = (board.myPicks ?? []).filter((pick) => byId.has(pick.gameId));
-  const pickIn = (game) => picks.find((pick) => pick.gameId === game.id);
+  const pickIn = (/** @type {SlateGame} */ game) => picks.find((pick) => pick.gameId === game.id);
   const survivor = board.survivor;
   const inSurvivor = !playoff && Boolean(survivor?.available && survivor.status === "active");
   const forfeited = Boolean(board.pickem?.forfeit?.forfeited);
@@ -40,19 +47,23 @@ export function roomTicket({ home, board }) {
   const anyUpcoming = games.some(upcoming);
   const canPick = !raceOver && !weekFinal && anyUpcoming;
 
+  /** @type {(game: SlateGame, teamId: string) => "away" | "home"} */
   const side = (game, teamId) => (teamId === game.awayTeamId ? "away" : "home");
+  /** @type {(game: SlateGame, teamId: string) => string} */
   const abbreviation = (game, teamId) => (side(game, teamId) === "away" ? game.awayTeamAbbreviation : game.homeTeamAbbreviation);
+  /** @type {(game: SlateGame, teamId: string) => { own: number, other: number } | null} */
   const scores = (game, teamId) => {
     const own = side(game, teamId) === "away" ? game.awayScore : game.homeScore;
     const other = side(game, teamId) === "away" ? game.homeScore : game.awayScore;
     return own === null || own === undefined || other === null || other === undefined ? null : { own, other };
   };
-  const shortKickoff = (game) => kickoffLabel(game.kickoffAt).replace(/ (AM|PM)$/, "");
-  const before = (game) => (game.status === "live" ? "Live" : game.status === "scheduled" ? shortKickoff(game) : game.status === "final" ? "Final" : capitalized(game.status));
+  const shortKickoff = (/** @type {SlateGame} */ game) => kickoffLabel(game.kickoffAt).replace(/ (AM|PM)$/, "");
+  const before = (/** @type {SlateGame} */ game) => (game.status === "live" ? "Live" : game.status === "scheduled" ? shortKickoff(game) : game.status === "final" ? "Final" : capitalized(game.status));
 
   // A Pick'em pick: graded against the spread (a push is a loss, and says so).
+  /** @type {(pick: MyPick) => TicketPlace} */
   const pickemPlace = (pick) => {
-    const game = byId.get(pick.gameId);
+    const game = gameOf(pick.gameId);
     const result = side(game, pick.teamId) === "away" ? game.awayResult : game.homeResult;
     const score = scores(game, pick.teamId);
     const line = lineFor(game, pick.teamId);
@@ -63,23 +74,27 @@ export function roomTicket({ home, board }) {
     return { team: abbreviation(game, pick.teamId), line: line === "—" ? "" : line, label: "", note, state };
   };
   // Survivor's pick: straight up, a tie a loss.
+  /** @type {() => TicketPlace} */
   const survivorPlace = () => {
-    const game = survivor.pick ? byId.get(survivor.pick.game_id) : null;
-    if (!game) return { label: "Survivor", note: canPick ? "Open" : "No pick", state: canPick ? "off" : "missed", survivor: true };
-    const score = game.status === "final" ? scores(game, survivor.pick.selected_team_id) : null;
+    const pick = survivor.pick;
+    const game = pick ? byId.get(pick.game_id) : null;
+    if (!game || !pick) return { label: "Survivor", note: canPick ? "Open" : "No pick", state: canPick ? "off" : "missed", survivor: true };
+    const score = game.status === "final" ? scores(game, pick.selected_team_id) : null;
     const state = !score ? "in" : score.own > score.other ? "won" : "lost";
     const note = !score ? before(game) : score.own === score.other ? "Tie · loss" : `${state === "won" ? "Won" : "Lost"} ${score.own}–${score.other}`;
-    return { team: abbreviation(game, survivor.pick.selected_team_id), label: "Survivor", note, state, survivor: true };
+    return { team: abbreviation(game, pick.selected_team_id), label: "Survivor", note, state, survivor: true };
   };
+  /** @type {(label: string, open: boolean) => TicketPlace} */
   const empty = (label, open) => ({ label, note: open ? "Open" : "No pick", state: open ? "off" : "missed" });
 
+  /** @type {TicketPlace[]} */
   let places;
   if (playoff) {
     // A place a game: picked, or open until its own game kicks off.
-    places = games.map((game) => (pickIn(game) ? pickemPlace(pickIn(game)) : empty(`${game.awayTeamAbbreviation} @ ${game.homeTeamAbbreviation}`, canPick && upcoming(game))));
+    places = games.map((game) => { const pick = pickIn(game); return pick ? pickemPlace(pick) : empty(`${game.awayTeamAbbreviation} @ ${game.homeTeamAbbreviation}`, canPick && upcoming(game)); });
   } else {
     const wanted = Math.max(home.maxPicks ?? 0, picks.length);
-    const picked = [...picks].sort((a, b) => Date.parse(byId.get(a.gameId).kickoffAt) - Date.parse(byId.get(b.gameId).kickoffAt));
+    const picked = [...picks].sort((a, b) => Date.parse(gameOf(a.gameId).kickoffAt) - Date.parse(gameOf(b.gameId).kickoffAt));
     // A regular week's picks can go on any game still to kick off, so a place stays open while any game does.
     places = [
       ...picked.map(pickemPlace),
@@ -113,4 +128,4 @@ export function roomTicket({ home, board }) {
   };
 }
 
-const capitalized = (text) => (text ? text[0].toUpperCase() + text.slice(1) : "");
+const capitalized = (/** @type {string} */ text) => (text ? text[0].toUpperCase() + text.slice(1) : "");

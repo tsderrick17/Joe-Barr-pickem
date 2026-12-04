@@ -16,7 +16,7 @@ import type { BoardView } from "@/lib/board-view.js";
 import { haptic } from "@/lib/haptics-client";
 import { buildSlateSubmission } from "@/lib/slate-submission.js";
 import { bowlPoolLaunchAt } from "@/lib/bowl-pool.js";
-import { bowlTeamForSide, bowlTicketView, type BowlSide } from "@/lib/bowl-ticket-view.js";
+import { bowlTeamForSide, bowlTicketView, type BowlRead, type BowlSide } from "@/lib/bowl-ticket-view.js";
 import { dateFormat } from "@/lib/date-format.js";
 import { currentSeasonYear } from "@/lib/season";
 
@@ -198,11 +198,9 @@ export function TrophyPopup() {
  */
 // The last Bowl Pool read, kept while the clubhouse is open: the room reads it ahead (prefetchBowlPool) so the ticket opens already full,
 // sliding up whole instead of opening on a line of "Loading" and snapping to its height. It is read again every time the ticket opens.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Bowl Pool's read, as the classic page takes it
-let lastBowlRead: any = null;
+let lastBowlRead: BowlRead = null;
 // It also feeds the room's ticker its bowls, so it hands the read back.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Bowl Pool's read, as the classic page takes it
-export async function prefetchBowlPool(): Promise<any> {
+export async function prefetchBowlPool(): Promise<BowlRead> {
   try {
     const response = await fetchWithSession("/api/bowl-pool", { cache: "no-store" });
     if (response.ok) lastBowlRead = await response.json();
@@ -215,8 +213,7 @@ export function BowlPopup({ viewerPlayerId, onDirty, year }: { viewerPlayerId: s
   // (The page gives each year its own BowlPopup, so a new year starts clean.)
   const pastYear = year && year.year < currentSeasonYear() ? year.year : null;
   const [savedAt, setSavedAt] = useState("");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Bowl Pool's read, as the classic page takes it
-  const [payload, setPayload] = useState<any>(pastYear ? null : lastBowlRead);
+  const [payload, setPayload] = useState<BowlRead>(pastYear ? null : lastBowlRead);
   const [reads, setReads] = useState(0);
   // Saving reads the pool again and redraws the ticket; where you were on it is kept, so Save leaves you where you are (owner, 2026-11-28)
   // instead of back at the top.
@@ -283,8 +280,7 @@ export function BowlPopup({ viewerPlayerId, onDirty, year }: { viewerPlayerId: s
 
   async function save(picks: Record<string, BowlSide>, guess: string): Promise<string | void> {
     const now = Date.now();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a game of the Bowl Pool's read
-    const selections = (payload?.games ?? []).flatMap((game: any) => {
+    const selections = (payload?.games ?? []).flatMap((game) => {
       const side = picks[game.id];
       const open = game.kickoff_at && now < Date.parse(game.kickoff_at) && !["postponed", "cancelled", "no_contest"].includes(game.status ?? "");
       return side && open ? [{ gameId: game.id, teamId: bowlTeamForSide(game, side).id ?? "", side }] : [];

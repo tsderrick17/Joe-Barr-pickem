@@ -1,6 +1,7 @@
 /**
  * Day and night for the whole site, as the header's switch sets it: the page's data-theme, remembered on this device, and an event so
  * every other switch on screen (the header's) shows the same. The clubhouse's lamps flip it too.
+ * @param {boolean} night
  */
 export function setSiteTheme(night) {
   const apply = () => { document.documentElement.dataset.theme = night ? "night" : "day"; };

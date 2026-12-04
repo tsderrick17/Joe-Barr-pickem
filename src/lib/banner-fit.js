@@ -10,7 +10,7 @@
 export function fitBanners({ count, width, max, min, gapRatio }) {
   if (count <= 0) return { size: max, gap: max * gapRatio, lines: [] };
   if (width <= 0) return { size: max, gap: max * gapRatio, lines: [count] };
-  const filling = (n) => width / (n + (n - 1) * gapRatio);   // the width at which n banners and their gaps exactly fill the row
+  const filling = (/** @type {number} */ n) => width / (n + (n - 1) * gapRatio);   // the width at which n banners and their gaps exactly fill the row
   const oneRow = Math.min(max, filling(count));
   if (oneRow >= min) return { size: oneRow, gap: oneRow * gapRatio, lines: [count] };
   const most = Math.max(1, Math.floor((width + min * gapRatio) / (min * (1 + gapRatio))));   // how many fit in a row at the small size

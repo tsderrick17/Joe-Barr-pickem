@@ -7,6 +7,9 @@ import { LAB_SLATE, LAB_STANDINGS, labAtsResult, labLineFor } from "./lab-sample
 export const LAB_VIEWER = "Walt";
 
 /** The six Wild Card games, for a playoff week's six picks: favourite first, the line on the favourite, the final. */
+/** @typedef {import("./lab-samples.js").LabSlateGame} LabSlateGame */
+
+/** @type {LabSlateGame[]} */
 const LAB_WILDCARD = [
   { id: "w1", away: "LAC", home: "HOU", favourite: "HOU", line: -2.5, kickoff: "Sat 4:30 PM", final: { LAC: 12, HOU: 32 } },
   { id: "w2", away: "PIT", home: "BAL", favourite: "BAL", line: -9.5, kickoff: "Sat 8:00 PM", final: { PIT: 14, BAL: 28 } },
@@ -27,10 +30,12 @@ export const LAB_MOMENTS = [
 ];
 
 /** Each player's picks: two of the four regular games, and six Wild Card picks (one side of every game). */
+/** @type {Record<string, string[]>} */
 const REGULAR_PICKS = {
   Earl: ["PIT", "IND"], Walt: ["PIT", "LAR"], Dottie: ["IND", "SF"], Rosie: ["CLE", "PHI"], June: ["IND", "DEN"],
   Lou: ["PIT", "PHI"], Marge: ["WAS", "SF"], Hank: ["CLE", "LAR"], Bev: ["IND", "PHI"], Gus: ["WAS", "DEN"],
 };
+/** @type {Record<string, string[]>} */
 const WILDCARD_PICKS = {
   Earl: ["HOU", "BAL", "BUF", "PHI", "WAS", "LAR"], Walt: ["HOU", "BAL", "DEN", "PHI", "TB", "LAR"],
   Dottie: ["LAC", "BAL", "BUF", "PHI", "WAS", "MIN"], Rosie: ["HOU", "PIT", "BUF", "GB", "WAS", "LAR"],
@@ -39,6 +44,7 @@ const WILDCARD_PICKS = {
   Bev: ["HOU", "PIT", "DEN", "PHI", "WAS", "MIN"], Gus: ["LAC", "PIT", "DEN", "GB", "TB", "MIN"],
 };
 /** Week 10's Survivor picks, for the players still in after week 9: each a team they have not used, on this week's board. */
+/** @type {Record<string, string>} */
 const LAB_WEEK10_SURVIVOR = { Walt: "DEN", Rosie: "WAS", Dottie: "PIT", Earl: "IND", June: "IND" };
 
 /** Players out of the playoff race by the Wild Card round in the sample. */
@@ -50,7 +56,10 @@ const WILDCARD_STANDINGS = [
   { name: "Lou", wins: 17 }, { name: "Marge", wins: 17 }, { name: "Hank", wins: 16 }, { name: "Bev", wins: 13 }, { name: "Gus", wins: 12 },
 ];
 
-/** Whether a game has kicked off at a moment: none before, the first two on game day, all once graded. */
+/**
+ * Whether a game has kicked off at a moment: none before, the first two on game day, all once graded.
+ * @param {LabSlateGame[]} games @param {string} gameId @param {string} moment
+ */
 function labKickedOff(games, gameId, moment) {
   if (moment === "graded") return true;
   if (moment === "gameday") return games.findIndex((game) => game.id === gameId) < 2;
@@ -67,8 +76,7 @@ export function labStandard(name, { round, moment, viewer = LAB_VIEWER }) {
   const games = round === "wildcard" ? LAB_WILDCARD : LAB_SLATE;
   const picks = (round === "wildcard" ? WILDCARD_PICKS : REGULAR_PICKS)[name] ?? [];
   const slats = games
-    .map((game) => ({ game, team: picks.find((team) => team === game.away || team === game.home) }))
-    .filter((entry) => entry.team)
+    .flatMap((game) => { const team = picks.find((pick) => pick === game.away || pick === game.home); return team ? [{ game, team }] : []; })
     .map(({ game, team }) => {
       const started = labKickedOff(games, game.id, moment);
       if (!started && name !== viewer) return { gameId: game.id, hidden: true, team: null, line: null, result: null };
@@ -78,10 +86,10 @@ export function labStandard(name, { round, moment, viewer = LAB_VIEWER }) {
   // player's Survivor team stays hidden until its game kicks off.
   const survivorTeam = round === "regular" ? LAB_WEEK10_SURVIVOR[name] ?? null : null;
   const survivorGame = survivorTeam ? games.find((game) => game.away === survivorTeam || game.home === survivorTeam) : null;
-  const survivorHidden = Boolean(survivorGame) && name !== viewer && !labKickedOff(games, survivorGame.id, moment);
+  const survivorHidden = Boolean(survivorGame) && name !== viewer && !labKickedOff(games, survivorGame?.id ?? "", moment);
   // Survivor is straight up once its game is final (in the sample, a kicked-off game is final); a tie is a loss.
   const survivorOther = survivorGame ? (survivorGame.home === survivorTeam ? survivorGame.away : survivorGame.home) : null;
-  const survivorResult = survivorGame && labKickedOff(games, survivorGame.id, moment) ? (survivorGame.final[survivorTeam] > survivorGame.final[survivorOther] ? "W" : "L") : null;
+  const survivorResult = survivorGame && survivorTeam && survivorOther && labKickedOff(games, survivorGame.id, moment) ? (survivorGame.final[survivorTeam] > survivorGame.final[survivorOther] ? "W" : "L") : null;
   return {
     name,
     slats,

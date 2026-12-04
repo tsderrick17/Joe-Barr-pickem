@@ -2,7 +2,10 @@
 // so the rule the picture shows can be checked on its own. Sample players only (the horse race's season). Nothing here is pool data.
 import { LAB_RACE_DAYS, LAB_RACE_FRAMES, LAB_RACE_LANES, LAB_RACE_WEEKS } from "./lab-race.js";
 
-/** The playoff round a game day belongs to, by its name. */
+/**
+ * The playoff round a game day belongs to, by its name.
+ * @param {string} day
+ */
 function roundOf(day) {
   if (day.startsWith("Wild Card")) return "Wild Card round";
   if (day.startsWith("Divisional")) return "Divisional round";

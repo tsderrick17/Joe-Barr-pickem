@@ -11,7 +11,7 @@ export function schoolKey(value) {
 
 /** CollegeFootballData's game in one shape, whichever spelling its fields come in. @param {CfbdGame} game */
 export function cfbdGame(game) {
-  const points = (value) => (typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null);
+  const points = (/** @type {unknown} */ value) => (typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null);
   return {
     id: game.id === undefined || game.id === null ? null : String(game.id),
     start: game.startDate ?? game.start_date ?? null,
@@ -32,8 +32,8 @@ function espnKeys(team) {
  */
 function espnSides(event) {
   const competitors = event.competitions?.[0]?.competitors ?? [];
-  const side = (homeAway, fallback) => competitors.find((competitor) => competitor.homeAway === homeAway) ?? competitors[fallback];
-  const score = (competitor) => (typeof competitor?.score === "string" && /^\d+$/.test(competitor.score) ? Number(competitor.score) : typeof competitor?.score === "number" ? competitor.score : null);
+  const side = (/** @type {string} */ homeAway, /** @type {number} */ fallback) => competitors.find((/** @type {{ homeAway?: string }} */ competitor) => competitor.homeAway === homeAway) ?? competitors[fallback];
+  const score = (/** @type {{ score?: unknown } | undefined} */ competitor) => (typeof competitor?.score === "string" && /^\d+$/.test(competitor.score) ? Number(competitor.score) : typeof competitor?.score === "number" ? competitor.score : null);
   const away = side("away", 0); const home = side("home", 1);
   return { away: { keys: espnKeys(away?.team), points: score(away) }, home: { keys: espnKeys(home?.team), points: score(home) } };
 }

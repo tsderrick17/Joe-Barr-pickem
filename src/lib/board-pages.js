@@ -11,6 +11,6 @@ export function boardPages(rows, size = 4) {
   const rest = leaders.length === 1 ? rows.slice(1) : rows;
   const count = Math.max(1, Math.ceil(rest.length / size));
   // As even as they go: the first pages take one more when the players do not split exactly (ten is 4, 3, 3).
-  const cut = (index) => index * Math.floor(rest.length / count) + Math.min(index, rest.length % count);
+  const cut = (/** @type {number} */ index) => index * Math.floor(rest.length / count) + Math.min(index, rest.length % count);
   return { leaders, pages: Array.from({ length: count }, (_, index) => rest.slice(cut(index), cut(index + 1))) };
 }

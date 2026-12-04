@@ -8,10 +8,14 @@
 const MODE_KEY = "pickem-clubhouse-mode";
 
 /** The real page each pane shows, by its path. */
+/** @type {Record<string, string>} */
 const PANE_PATHS = { "/": "standings", "/board": "slate", "/trophy-room": "trophies", "/bowl-pool": "bowl", "/profile": "notifications" };
 const PANES = ["standings", "slate", "survivor", "trophies", "bowl", "rules", "notifications", "snapshot"];
 
-/** The pane a link opens in place (Notifications is the cloud's pop-up), or null when it is a link out of the clubhouse (the Commissioner's pages). */
+/**
+ * The pane a link opens in place (Notifications is the cloud's pop-up), or null when it is a link out of the clubhouse (the Commissioner's pages).
+ * @param {string} href @param {string} origin
+ */
 export function paneForHref(href, origin) {
   if (String(href).startsWith("#")) return null;   // a jump within the open page (the rules' list of articles), never another page
   let url;
@@ -21,7 +25,10 @@ export function paneForHref(href, origin) {
   return PANE_PATHS[url.pathname] ?? null;
 }
 
-/** The pane an address's #hash names (#slate), or null for the room itself. */
+/**
+ * The pane an address's #hash names (#slate), or null for the room itself.
+ * @param {string | null | undefined} hash
+ */
 export function paneFromHash(hash) {
   const name = String(hash ?? "").replace(/^#/, "");
   return PANES.includes(name) ? name : null;
@@ -32,6 +39,7 @@ export function clubhouseModeOn() {
   try { return window.localStorage.getItem(MODE_KEY) === "on"; } catch { return false; }
 }
 
+/** @param {boolean} on */
 export function setClubhouseMode(on) {
   try { window.localStorage.setItem(MODE_KEY, on ? "on" : "off"); } catch { /* the mode simply is not remembered */ }
 }

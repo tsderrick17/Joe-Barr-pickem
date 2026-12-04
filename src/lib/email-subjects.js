@@ -1,5 +1,6 @@
 import { dateFormat } from "./date-format.js";
 
+/** @param {string | number | Date} value */
 function easternDateLabel(value) {
   return dateFormat("en-US", {
     timeZone: "America/New_York",
@@ -8,6 +9,7 @@ function easternDateLabel(value) {
   }).format(new Date(value));
 }
 
+/** @param {string | number | Date} value */
 function easternPlayoffDayLabel(value) {
   return dateFormat("en-US", {
     timeZone: "America/New_York",

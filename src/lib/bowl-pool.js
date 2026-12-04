@@ -7,6 +7,11 @@ import { finalIsOverdue } from "./final-overdue.js";
  * keeps an unassigned or newly added school readable until that metadata is
  * available.  Callers should retain the full name in a title/aria-label.
  */
+/**
+ * @typedef {{ abbreviation?: string | null, short_name?: string | null, full_name?: string | null }} BowlTeamNames
+ */
+
+/** @param {BowlTeamNames | null | undefined} team */
 export function bowlTeamDisplayLabel(team) {
   if (!team) return "TBD";
   const abbreviation = typeof team.abbreviation === "string" ? team.abbreviation.trim() : "";
@@ -19,16 +24,21 @@ export function bowlTeamDisplayLabel(team) {
   return words.length > 1 ? words.map((word) => word[0]).join("").slice(0, 4).toUpperCase() : fullName.slice(0, 4).toUpperCase();
 }
 
+/** @param {unknown} value */
 function normalizedBowlTeamLabel(value) {
   return typeof value === "string" ? value.trim().replace(/\s+/g, " ").toUpperCase() : "";
 }
 
-/** Return compact labels for one matchup without allowing a same-game collision. */
+/**
+ * Return compact labels for one matchup without allowing a same-game collision.
+ * @param {BowlTeamNames | null | undefined} first @param {BowlTeamNames | null | undefined} second
+ */
 export function bowlMatchupTeamLabels(first, second) {
   const firstBase = bowlTeamDisplayLabel(first);
   const secondBase = bowlTeamDisplayLabel(second);
   if (normalizedBowlTeamLabel(firstBase) !== normalizedBowlTeamLabel(secondBase)) return [firstBase, secondBase];
 
+  /** @type {(team: BowlTeamNames | null | undefined, base: string) => string[]} */
   const candidates = (team, base) => [
     base,
     typeof team?.short_name === "string" ? team.short_name.trim() : "",
@@ -45,7 +55,10 @@ export function bowlMatchupTeamLabels(first, second) {
   return [`${firstBase} (1)`, `${secondBase} (2)`];
 }
 
-/** December 7 at 3:00 AM Eastern. Commissioners bypass this player-facing gate. */
+/**
+ * December 7 at 3:00 AM Eastern. Commissioners bypass this player-facing gate.
+ * @param {number} seasonYear
+ */
 export function bowlPoolLaunchAt(seasonYear) {
   return easternDateTimeToUtc(seasonYear, 12, 7, 3).toISOString();
 }
@@ -57,16 +70,16 @@ export function bowlPoolLaunchAt(seasonYear) {
  * beats no guess, then the closest guess wins. Remaining ties: fewer losses,
  * then a stable player order.
  *
- * @param {any} first
- * @param {any} second
+ * @param {{ wins: number, losses?: number | null, tiebreakerTotal?: number | null, playerId: string }} first
+ * @param {{ wins: number, losses?: number | null, tiebreakerTotal?: number | null, playerId: string }} second
  * @param {number | null} [finalCombinedPoints]
  */
 export function compareBowlPoolStandings(first, second, finalCombinedPoints = null) {
   if (first.wins !== second.wins) return second.wins - first.wins;
-  if (Number.isInteger(finalCombinedPoints)) {
+  if (typeof finalCombinedPoints === "number" && Number.isInteger(finalCombinedPoints)) {
     // A missing guess loses the tiebreaker to any guess (it is not a guess of 0).
-    const firstDifference = Number.isInteger(first.tiebreakerTotal) ? Math.abs(first.tiebreakerTotal - finalCombinedPoints) : null;
-    const secondDifference = Number.isInteger(second.tiebreakerTotal) ? Math.abs(second.tiebreakerTotal - finalCombinedPoints) : null;
+    const firstDifference = typeof first.tiebreakerTotal === "number" && Number.isInteger(first.tiebreakerTotal) ? Math.abs(first.tiebreakerTotal - finalCombinedPoints) : null;
+    const secondDifference = typeof second.tiebreakerTotal === "number" && Number.isInteger(second.tiebreakerTotal) ? Math.abs(second.tiebreakerTotal - finalCombinedPoints) : null;
     if (firstDifference !== null && secondDifference === null) return -1;
     if (firstDifference === null && secondDifference !== null) return 1;
     if (firstDifference !== null && secondDifference !== null && firstDifference !== secondDifference) return firstDifference - secondDifference;
@@ -78,6 +91,7 @@ export function compareBowlPoolStandings(first, second, finalCombinedPoints = nu
  * The school's name as a player knows it ("Ohio State", "Georgia Southern"):
  * the saved short name, then the full name. Abbreviations are only a last
  * resort, because many schools share look-alike abbreviations.
+ * @param {BowlTeamNames | null | undefined} team
  */
 export function bowlTeamName(team) {
   if (!team) return "TBD";

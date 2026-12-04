@@ -17,22 +17,41 @@ import { dateFormat } from "./date-format.js";
  *   result: "W" | "L" | null, tiebreaker: boolean, playoff: boolean,
  *   round: "First Round" | "Quarterfinal" | "Semifinal" | "Championship" | null }} BowlTicketGame
  * @typedef {{ kind: "pick", team: string, result: "W" | "L" | null } | { kind: "hidden" } | { kind: "none", result: "W" | "L" | null, missed?: boolean }} BowlSheetCell
+ *
+ * The parts of the Bowl Pool's read this file uses:
+ * @typedef {{ id?: string | null, abbreviation?: string | null, short_name?: string | null, full_name?: string | null, display_name?: string | null, primary_color?: string | null, secondary_color?: string | null }} BowlReadTeam
+ * @typedef {{ id: string, bowl_name?: string | null, provider_game_id?: string | null, is_cfp?: boolean | null, kickoff_at?: string | null, time_confirmed?: boolean | null,
+ *   status?: string | null, away_score?: number | null, home_score?: number | null, away_team_id?: string | null, home_team_id?: string | null,
+ *   awayTeam?: BowlReadTeam | null, homeTeam?: BowlReadTeam | null, line?: { locked_spread?: number | string | null, favorite_team_id?: string | null } | null,
+ *   venue_city?: string | null, venue_state?: string | null }} BowlReadGame
+ * @typedef {{ game_id: string, selected_team_id: string, result?: string | null }} BowlReadPick
+ * @typedef {{ games?: BowlReadGame[], season?: { championship_game_id?: string | null } | null, ownPicks?: BowlReadPick[],
+ *   ownPreviewSelections?: Array<{ game_id?: string | null, side?: string | null } | null>,
+ *   standings?: Array<{ playerId: string, playerName: string, wins?: number | null, losses?: number | null, trophies?: string[], holdsTrophy?: boolean, tiebreakerTotal?: number | null }>,
+ *   entry?: { championship_total_guess?: number | null } | null, optedIn?: boolean, entryOpen?: boolean,
+ *   publicPicks?: Array<BowlReadPick & { playerId: string }>, privatePickMarkers?: Array<{ playerId: string, game_id: string }>,
+ *   automaticResults?: Array<{ playerId: string, game_id: string, result: string | null }> } | null | undefined} BowlRead
  */
 
 const EASTERN_DAY = dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" });
 const EASTERN_TIME = dateFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
 const OFF = new Set(["postponed", "cancelled", "no_contest"]);
 
-const awayIdOf = (game) => game.away_team_id ?? game.awayTeam?.id ?? null;
-const homeIdOf = (game) => game.home_team_id ?? game.homeTeam?.id ?? null;
+const awayIdOf = (/** @type {BowlReadGame} */ game) => game.away_team_id ?? game.awayTeam?.id ?? null;
+const homeIdOf = (/** @type {BowlReadGame} */ game) => game.home_team_id ?? game.homeTeam?.id ?? null;
 /** The favourite's team id: the line's favourite when it is one of the two teams, else the away team (before there is a line, or a line
- * whose favourite is neither school). The two sides are therefore always the two different teams, never both the same side. */
+ * whose favourite is neither school). The two sides are therefore always the two different teams, never both the same side.
+ * @param {BowlReadGame} game */
 function favoriteIdOf(game) {
   const awayId = awayIdOf(game), homeId = homeIdOf(game), lined = game.line?.favorite_team_id ?? null;
   return lined && (lined === awayId || lined === homeId) ? lined : awayId ?? homeId;
 }
 
-/** The side a team is, for a game (by its place when the team is not known yet: the away team is the favourite unless the home team is). */
+/**
+ * The side a team is, for a game (by its place when the team is not known yet: the away team is the favourite unless the home team is).
+ * @param {BowlReadGame} game @param {string | null | undefined} teamId @param {"away" | "home" | null} [place]
+ * @returns {BowlSide}
+ */
 function sideOf(game, teamId, place = null) {
   const favorite = favoriteIdOf(game);
   if (teamId) return teamId === favorite ? "favorite" : "underdog";
@@ -40,7 +59,10 @@ function sideOf(game, teamId, place = null) {
   return (place === "home") === homeFavored ? "favorite" : "underdog";
 }
 
-/** The team a side is, for a game. */
+/**
+ * The team a side is, for a game.
+ * @param {BowlReadGame} game @param {BowlSide} side
+ */
 export function bowlTeamForSide(game, side) {
   const awayId = awayIdOf(game);
   const homeId = homeIdOf(game);
@@ -49,7 +71,10 @@ export function bowlTeamForSide(game, side) {
   return { id, team: id === awayId ? game.awayTeam : game.homeTeam };
 }
 
-/** The line as a pick of `side` reads it: "-3.5" for the favourite, "+3.5" for the underdog, "—" before the line is set. */
+/**
+ * The line as a pick of `side` reads it: "-3.5" for the favourite, "+3.5" for the underdog, "—" before the line is set.
+ * @param {BowlReadGame} game @param {BowlSide} side
+ */
 function lineFor(game, side) {
   const raw = game.line?.locked_spread;
   if (raw === null || raw === undefined || raw === "") return "—";
@@ -59,7 +84,10 @@ function lineFor(game, side) {
   return `${side === "favorite" ? "-" : "+"}${value}`;
 }
 
-/** The viewer's saved picks, by game: the picks themselves, then any placeholder picks made before a game had its teams and line. */
+/**
+ * The viewer's saved picks, by game: the picks themselves, then any placeholder picks made before a game had its teams and line.
+ * @param {BowlRead} payload
+ */
 export function bowlSavedPicks(payload) {
   const games = payload?.games ?? [];
   /** @type {Record<string, BowlSide>} */
@@ -74,7 +102,7 @@ export function bowlSavedPicks(payload) {
 
 /**
  * The title game when the season has not named it yet: the game called the National Championship, or else the last playoff game.
- * @param {any[]} games
+ * @param {BowlReadGame[]} games
  */
 function titleGameId(games) {
   const named = games.find((game) => /national championship/i.test(game.bowl_name ?? ""));
@@ -88,14 +116,14 @@ function titleGameId(games) {
  * "CFP First Round 2") takes that round, the same as the Bowl Card's (QF) and (SF). Any other game ESPN marks as the College Football
  * Playoff's, less the title game, goes by kickoff order: the last two are the semifinals, the four before them the quarterfinals,
  * any earlier the first round. The title game is the Championship.
- * @param {any[]} games  the Bowl Pool's games
+ * @param {BowlReadGame[]} games  the Bowl Pool's games
  * @param {string | null} championshipId
  * @returns {Map<string, "First Round" | "Quarterfinal" | "Semifinal" | "Championship">}
  */
 export function cfpRounds(games, championshipId) {
   /** @type {Map<string, "First Round" | "Quarterfinal" | "Semifinal" | "Championship">} */
   const rounds = new Map();
-  /** @type {any[]} */
+  /** @type {BowlReadGame[]} */
   const unnamed = [];
   for (const game of games) {
     if (game.id === championshipId) continue;
@@ -112,7 +140,7 @@ export function cfpRounds(games, championshipId) {
 }
 
 /**
- * @param {any} payload  the Bowl Pool's read
+ * @param {BowlRead} payload  the Bowl Pool's read
  * @param {{ now?: number, viewerPlayerId?: string | null }} [options]
  */
 export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = null } = {}) {
@@ -129,16 +157,19 @@ export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = nul
     const locked = off || (Number.isFinite(kickoff) && now >= kickoff);
     const final = game.status === "final" && Number.isInteger(game.away_score) && Number.isInteger(game.home_score);
     const pennant = bowlPennant(game.bowl_name);
+    /** @type {(team: BowlReadTeam | null | undefined, teamId: string | null | undefined, score: number | null | undefined, place: "away" | "home") => BowlTeamCell} */
     const cell = (team, teamId, score, place) => {
       const side = sideOf(game, teamId, place);
+      /** @type {boolean | null} */
       let covered = null;
       if (final && game.line?.locked_spread != null && teamId) {
-        const other = teamId === game.away_team_id ? game.home_score : game.away_score;
+        // Both scores are whole numbers once the game is final (checked above).
+        const own = /** @type {number} */ (score), other = /** @type {number} */ (teamId === game.away_team_id ? game.home_score : game.away_score);
         const spread = Math.abs(Number(game.line.locked_spread));
-        covered = side === "favorite" ? score - other > spread : score + spread > other;
+        covered = side === "favorite" ? own - other > spread : own + spread > other;
       }
       const colors = team?.primary_color ? (({ primary, secondary }) => ({ primary, secondary }))(bowlPennantColors(team)) : null;
-      return { side, teamId: teamId ?? null, name: bowlTeamName(team), line: lineFor(game, side), score: final ? score : null, covered, colors };
+      return { side, teamId: teamId ?? null, name: bowlTeamName(team), line: lineFor(game, side), score: final ? score ?? null : null, covered, colors };
     };
     const mine = saved[game.id] ?? null;
     const result = ownResults.get(game.id) === "win" ? "W" : ownResults.get(game.id) === "loss" ? "L" : null;
@@ -191,7 +222,7 @@ export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = nul
  * bowl that has kicked off shows the school each player took, in the result's colour (green won, red lost, amber not yet final); before
  * kickoff another player's pick is never shown: a lit lamp says one is in, an unlit lamp that there is none yet. Your own row shows your
  * own picks all along. It reads only what the Bowl Pool's read already gives (picks after kickoff, markers before).
- * @param {any} payload
+ * @param {BowlRead} payload
  * @param {BowlTicketGame[]} games
  * @param {Array<{ id: string, name: string, trophies?: string[], holdsTrophy?: boolean, wins: number, losses: number, you: boolean, place: number, tied: boolean, tiebreaker?: number | null }>} standings
  * @param {number} now
@@ -201,6 +232,7 @@ export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = nul
 function bowlSheet(payload, games, standings, now, viewerPlayerId) {
   const raw = new Map((payload?.games ?? []).map((game) => [game.id, game]));
   // Each school by its short abbreviation (ESPN's), or the Bowl Card's name for it when it has none.
+  /** @type {(gameId: string, teamId: string | null | undefined) => string} */
   const teamLabel = (gameId, teamId) => {
     const game = raw.get(gameId);
     if (!game || !teamId) return "?";
@@ -212,7 +244,7 @@ function bowlSheet(payload, games, standings, now, viewerPlayerId) {
   };
   // The matchup under each bowl's name, as the Bowl Card heads its columns and the Big Board writes a pick: the favourite over the
   // underdog, each school's short name with its own line ("OSU -3.5" over "IND +3.5"; "PK" for a pick'em; "—" before there is a line).
-  const matchup = (game) => {
+  const matchup = (/** @type {BowlReadGame | undefined} */ game) => {
     if (!game) return [];
     const awayId = game.away_team_id ?? game.awayTeam?.id ?? null, homeId = game.home_team_id ?? game.homeTeam?.id ?? null;
     const raw = game.line?.locked_spread;
@@ -220,7 +252,7 @@ function bowlSheet(payload, games, standings, now, viewerPlayerId) {
     const lined = game.line?.favorite_team_id;
     const favorite = lined && (lined === awayId || lined === homeId) ? lined : awayId;
     const underdog = favorite === awayId ? homeId : awayId;
-    const lineOf = (isFavorite) => (spread === null || !Number.isFinite(spread) ? "—" : spread === 0 ? "PK" : `${isFavorite ? "-" : "+"}${spread}`);
+    const lineOf = (/** @type {boolean} */ isFavorite) => (spread === null || !Number.isFinite(spread) ? "—" : spread === 0 ? "PK" : `${isFavorite ? "-" : "+"}${spread}`);
     return [{ team: favorite ? teamLabel(game.id, favorite) : "TBD", line: lineOf(true) }, { team: underdog ? teamLabel(game.id, underdog) : "TBD", line: lineOf(false) }];
   };
   const shown = new Map((payload?.publicPicks ?? []).map((pick) => [`${pick.playerId}:${pick.game_id}`, pick]));
