@@ -22,6 +22,11 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - The isolated database run prints its size and open sessions first
+
+- Two integration tests time out now and then on database calls (`ensure_survivor_entries` in database-integrity, `ensure_annual_season_rollover` in season-phase), always on the shared isolated database, never reproducibly. Before the tests, the run now prints the largest tables (rows, dead rows, size), the database size, the seasons on file, any session still busy or idle in a transaction, and any lock being waited on. Read-only, and the step never fails the run.
+- Next time one of those tests times out, read this step in the same run first: piled-up rows point at a cleanup, a leftover session from a cancelled run points at ending stray sessions before the tests.
+
 ## 2026-12-04 - Type-checking, third batch: the operations code
 
 - Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email, integrity and backup-score helpers, 28 files in all. With the first two batches, that is every file in src/lib, so the list is now `src/lib/**/*.js`: a new file is checked from its first commit.
