@@ -142,9 +142,9 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
             const dated = date.length > 0 && weekday !== "DATE";
             return (
             <div className="club-bowl-day" key={day}>
-              {/* A tear-off calendar leaf for each day (owner, 2026-12-03: tell the calendar days apart): the month on its red strip, the
-                  date large, the weekday under it; beside it the day spelled out, and how many games it has. */}
-              <h4>{dated ? <><span aria-hidden="true" className="club-bowl-leaf"><b>{date[0]}</b><strong>{date.slice(1).join(" ")}</strong><i>{weekday}</i></span><span className="club-bowl-dayname">{WEEKDAYS[weekday] ?? weekday}<span className="sr-only"> {date.join(" ")}</span><small>{games.length} {games.length === 1 ? "GAME" : "GAMES"}</small></span></> : <><span>{day}</span><small>{games.length} {games.length === 1 ? "GAME" : "GAMES"}</small></>}</h4>
+              {/* A tear-off calendar leaf for each day (owner, 2026-12-03: tell the calendar days apart): the month on its red strip and the
+                  date large; beside it the day spelled out once, and how many games it has at the right, all on one line. */}
+              <h4>{dated ? <><span aria-hidden="true" className="club-bowl-leaf"><b>{date[0]}</b><strong>{date.slice(1).join(" ")}</strong></span><span className="club-bowl-dayname">{WEEKDAYS[weekday] ?? weekday}<span className="sr-only"> {date.join(" ")}</span><small>{games.length} {games.length === 1 ? "GAME" : "GAMES"}</small></span></> : <><span>{day}</span><small>{games.length} {games.length === 1 ? "GAME" : "GAMES"}</small></>}</h4>
               <ol>
                 {games.map((game) => {
                   const cell = (index: number) => {

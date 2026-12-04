@@ -151,6 +151,25 @@ test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the s
   await expect(ticket.locator(".club-bowl-sheet tbody tr.is-you")).toContainText("Tyler");
 });
 
+// Each bowl day's heading says the weekday once (owner, 2026-12-03: it showed twice) and fits on one short line: the calendar leaf (month and
+// date), the day spelled out, and the game count at the right.
+test("a bowl day's heading names its weekday once, on one line with its game count", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-ticket");
+  const heading = ticket.locator(".club-bowl-day h4").first();
+  await expect(heading).toBeVisible({ timeout: 30_000 });
+  const text = await heading.evaluate((node) => (node as HTMLElement).innerText.replace(/\s+/g, " ").trim());
+  expect(text.match(/Tuesday/g)).toHaveLength(1);
+  expect(text).not.toMatch(/\bTUE\b/);
+  await expect(heading.locator(".club-bowl-leaf")).toHaveText("SEP29");
+  const day = (await heading.locator(".club-bowl-dayname").boundingBox())!;
+  const count = (await heading.locator("small").boundingBox())!;
+  const box = (await heading.boundingBox())!;
+  expect(Math.abs((count.y + count.height / 2) - (day.y + day.height / 2))).toBeLessThanOrEqual(4);
+  expect(count.x + count.width).toBeGreaterThan(box.x + box.width - 24);
+  expect(box.height).toBeLessThanOrEqual(52);
+});
+
 test("a player who sat the Bowl Pool out sees the Sheet alone once the first bowl has kicked off: no picks, no counts, no seat to claim", async ({ page }) => {
   const read = { ...bowlRead(false), entryOpen: false };
   await openClubhouse(page, { at: "/clubhouse#bowl", bowl: read });

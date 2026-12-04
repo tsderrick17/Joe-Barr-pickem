@@ -152,8 +152,11 @@
   --depth-press-light: rgba(255, 255, 255, .85);
   --depth-press-dark: rgba(70, 46, 12, .22);
   --depth-pool: rgba(255, 204, 130, .07);
-  /* the room behind an open clubhouse sheet: by day a soft pool where the sheet rises */
-  --lamp-room: radial-gradient(90% 55% at 50% 100%, rgba(255, 204, 130, .07), transparent 70%), rgba(6, 10, 8, .6);
+  /* the room behind an open clubhouse sheet, and the light on the sheet: by day plain, no lamp (owner, 2026-12-03: the lamp light is night's alone) */
+  --lamp-room: rgba(6, 10, 8, .6);
+  --lamp-sheet-drop: 0 1px 1px rgba(0, 0, 0, .45), 2px 4px 8px -2px rgba(0, 0, 0, .4), 4px 18px 34px -12px rgba(0, 0, 0, .65);
+  --lamp-light: none;
+  --lamp-rim: none;
   --club-paper-2: #f7f1e4;
   --club-line: #e3dac8;
   --club-ink: #1f1b16;
@@ -387,8 +390,12 @@ html[data-theme="night"] {
   --depth-press-light: rgba(255, 255, 255, .07);
   --depth-press-dark: rgba(0, 0, 0, .55);
   --depth-pool: rgba(255, 190, 110, .16);
-  /* Lamp-lit by night (owner, 2026-12-03): darker, corners in shadow, a pool of lamp light high over the sheet */
-  --lamp-room: radial-gradient(70% 40% at 50% 8%, rgba(255, 186, 110, .2), rgba(255, 170, 100, .06) 55%, transparent 80%), radial-gradient(120% 90% at 50% 30%, transparent 40%, rgba(0, 0, 0, .55) 100%), rgba(4, 7, 5, .72);
+  /* Lamp-lit by night (owner, 2026-12-03, refined light picked over a lamp you can see): the room much darker with its corners in deep
+     shadow and a warm glow from above; on the sheet a warm pool of light on its top, its top edge catching the light, a deeper shadow under it */
+  --lamp-room: radial-gradient(ellipse 38% 70% at 50% -12%, rgba(255, 206, 140, .26), rgba(255, 186, 110, .09) 50%, transparent 80%), radial-gradient(ellipse 120% 95% at 50% 25%, transparent 35%, rgba(0, 0, 0, .85) 100%), rgba(2, 4, 3, .82);
+  --lamp-sheet-drop: 0 -1px 0 rgba(255, 220, 160, .5), 0 1px 1px rgba(0, 0, 0, .6), 0 12px 22px -6px rgba(0, 0, 0, .75), 0 34px 70px -20px rgba(0, 0, 0, .95);
+  --lamp-light: radial-gradient(ellipse 62% 34% at 50% 0%, rgba(255, 214, 150, .34), rgba(255, 196, 128, .16) 38%, rgba(255, 184, 112, .05) 68%, transparent 100%);
+  --lamp-rim: inset 0 1px 0 rgba(255, 228, 175, .6);
   --club-paper-2: #182a25;
   --club-line: #2c453d;
   --club-ink: #efe6d2;

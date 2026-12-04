@@ -27,6 +27,22 @@ and add a row above. (It is read at the start of every change, so short is cheap
 - The Pool Constitution opened on a grid of five article boxes, two by two and one alone, with a wide gap between each numeral and its title (owner: "This organization looks terrible").
 - The contents are now one column: each part in small capitals (PICK’EM, SURVIVOR, THE BOWL POOL) over its articles, a row each with the numeral beside the title and an arrow at the right, jumping to the article as before. No summary line under the titles (owner).
 - Behaviour test: the three parts in order, five rows of one width.
+## 2026-12-03 - Bowl day headings: the weekday once, on one line
+
+- The Bowl ticket's day headings said the weekday twice: small on the calendar leaf (TUE) and spelled out beside it (Tuesday). Owner: "we're showing the day of the week twice ... a tad more space efficient"; picked A of two mock-ups.
+- The leaf now holds the month and the date only, a little smaller; beside it the day spelled out once, and the game count at the right of the same line. Each heading is about 20px shorter.
+- Behaviour test: the first heading names Tuesday once, no TUE, the count level with the day and at the right, the heading 52px tall at most.
+## 2026-12-03 - Lamp light by night only, and done better
+
+- Owner on the lamp light (#956): "looks ok ... the execution could be seriously improved", and it should only be there in dark mode. Of two mock-ups the owner turned down a lamp you can see ("I don't want a lamp there") and kept the refined light.
+- By day: no lamp. The room behind an open sheet is plain dim, the sheet has its usual shadow, no glow.
+- By night: the room much darker with its corners in deep shadow and a warm glow from above; the sheet's shadow deeper and its top edge catching the light; a warm pool of light on the top of the Big Board and the ticket, laid over in screen so the cells and their words lighten instead of fogging.
+- All of it is tokens (`--lamp-room`, `--lamp-sheet-drop`, `--lamp-light`, `--lamp-rim`), plain in `:root` and lit in the night block, so the night-rule budget is unchanged.
+## 2026-12-03 - The room ticket stays on the screen when pulled
+
+- The room ticket (pull down to tuck, up to open, #954) followed the finger without limit, so it could be dragged clear off the bottom of the screen (owner).
+- It now follows the finger for 72px (twice the 36px pull that tucks or opens it), then gives a quarter as much, at most 20px more. However far the finger goes it stays on the screen; letting go still tucks or opens it as before.
+- Behaviour test: pulled 600px down it moves no more than 92px and its tab stays on the screen; pulled far up when tucked, the same.
 
 ## 2026-12-03 - Record a disruption: one week at a time
 
