@@ -36,6 +36,7 @@
     "src/lib/free-limit-warnings.js",
     "src/lib/backup-heartbeat.js",
     "src/lib/automation-heartbeat.js",
+    "src/lib/bowl-pool-integrity.js",
     "src/lib/scoring-period.js",
     "src/lib/survivor-availability.js",
     "src/lib/survivor-chip-visibility.js",

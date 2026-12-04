@@ -1,6 +1,13 @@
 import { dateFormat } from "./date-format.js";
 import { FINAL_OVERDUE_HOURS, finalIsOverdue } from "./final-overdue.js";
 
+/**
+ * The same shapes as bowl-pool-integrity.ts gives its callers.
+ * @typedef {{ id: string, kickoff_at: string, line_lock_at?: string | null, order_index: number, status: string, away_team_id: string | null,
+ *   home_team_id: string | null, bowl_name?: string | null, is_cfp?: boolean | null }} IntegrityGame
+ * @typedef {{ kind: "structure" | "teams" | "line" | "lock" | "final", message: string }} IntegrityIssue
+ */
+
 /** How long before kickoff a game must have both teams. Playoff rounds wait on earlier rounds, so until then a team-less playoff game is expected. */
 const BOWL_TEAMS_DUE_HOURS = 36;
 
@@ -11,8 +18,8 @@ const BOWL_TEAMS_DUE_HOURS = 36;
  */
 const BOWL_LOCK_GRACE_MINUTES = 60;
 
-const dayOf = (iso) => dateFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).format(new Date(iso));
-/** A game as a person names it: "Rose Bowl (Jan 1)". */
+const dayOf = (/** @type {string} */ iso) => dateFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).format(new Date(iso));
+/** A game as a person names it: "Rose Bowl (Jan 1)". @param {IntegrityGame} game */
 function bowlGameLabel(game) {
   return game.bowl_name ? `${game.bowl_name} (${dayOf(game.kickoff_at)})` : `The Bowl Pool game on ${dayOf(game.kickoff_at)}`;
 }
@@ -21,6 +28,8 @@ function bowlGameLabel(game) {
  * Whether a team-less game is a problem now. An ordinary bowl has its teams once the bowl matchups are announced, so a missing team is always a problem.
  * A College Football Playoff game after the first round waits for the earlier rounds to finish, so it needs its teams only close to kickoff
  * (or once it should have started).
+ * @param {IntegrityGame} game
+ * @param {Date} now
  */
 function bowlGameNeedsTeams(game, now) {
   if (!game.is_cfp) return true;
@@ -28,6 +37,7 @@ function bowlGameNeedsTeams(game, now) {
   return new Date(game.kickoff_at).getTime() - now.getTime() <= BOWL_TEAMS_DUE_HOURS * 3_600_000;
 }
 
+/** @param {IntegrityGame[]} games */
 export function countMissingBowlTeamSlots(games) {
   return games.reduce(
     (total, game) => total + (game.away_team_id ? 0 : 1) + (game.home_team_id ? 0 : 1),
@@ -39,12 +49,17 @@ export function countMissingBowlTeamSlots(games) {
  * Problems come back as plain sentences in `problems` and as `issues` ({ kind, message }) so the watchdog can alert on each kind on its own:
  * "structure" (duplicates, same team twice, bad status), "teams", "line" and "final" (a game with no final score long after kickoff). Games out of kickoff order are only a `warnings` entry: the schedule pull and a Reschedule
  * keep the list in date order on their own, so a game out of place means the Commissioner arranged it, which is worth a look but is not a failure.
+ * @param {IntegrityGame[]} games
+ * @param {Array<{ game_id: string }>} lines
+ * @param {Date} [now]
  */
 export function assessBowlPoolIntegrity(games, lines, now = new Date()) {
+  /** @type {IntegrityIssue[]} */
   const issues = [];
+  /** @type {string[]} */
   const warnings = [];
-  const problems = { push: (message) => issues.push({ kind: "structure", message }) };
-  const add = (kind, message) => issues.push({ kind, message });
+  const problems = { push: (/** @type {string} */ message) => issues.push({ kind: "structure", message }) };
+  const add = (/** @type {IntegrityIssue["kind"]} */ kind, /** @type {string} */ message) => issues.push({ kind, message });
   const ordered = [...games].sort((a, b) => a.order_index - b.order_index);
   const ids = new Set();
   const duplicateIds = new Set();
