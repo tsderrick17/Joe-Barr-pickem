@@ -22,6 +22,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Stylesheet leftovers: repeated rules merged, colours named, nothing on screen changes
+
+- 18 rules that repeated a selector in the same file (and the same screen-width block) are merged into one, so each piece's look is written in one place. A merge happens only where it cannot change what wins: no rule between the two copies sets the same kind of property at the same specificity, no `!important` is involved, and a shorthand counts as setting its parts (`inset` and `top`, `font` and `line-height`, `gap` and `row-gap`). The comment written directly over a moved copy moves with it.
+- 6 hard-coded colours become the token they already equal (`#fff` -> `--gray-100` and `#000` -> `--gray-00` in masks and two clubhouse pieces, `#8fd8cc` -> `--official-on-navy`), only where the token is defined once and never changed for night mode or anywhere else.
+- Budgets lowered to the new counts: duplicate selectors 80 -> 57, hex colours 107 -> 102, position selectors 17 -> 16.
+- Left on purpose: the remaining "duplicates" are a shared rule for a group (`.a, .b { ... }`) followed by each member's own rule, or a later file adapting a shared piece (the Bowl receipt over the Pick'em receipt), which is the intended order; the remaining hex colours are palette definitions (night values, holiday skins, the Bowl palette) or single shades; the 8 `!important` each beat a more specific table-cell rule, and removing them means raising specificity elsewhere for no visible gain. Pixel-identical by the visual checks, which pass without re-recording.
+
 ## 2026-12-04 - The two largest files are split, unchanged
 
 - Part of revisiting the put-off cleanup. The Slate page (`src/app/board/page.tsx`, 703 lines) keeps its state and its taps; its reads, clock and kickoff refresh move to `use-slate-board.ts`, Submit to `use-slate-save.ts`, and the day-by-day game list to `components/slate-day-list.tsx`. The page is now 396 lines.
