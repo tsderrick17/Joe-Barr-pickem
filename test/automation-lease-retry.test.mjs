@@ -86,3 +86,20 @@ test("the reminder worker claims a ten-minute lease, long enough for a batch and
   await runWithAutomationLease("reminders", async () => "sent");
   assert.deepEqual(claims()[0].args, { target_job_name: "reminders", lease_seconds: 600 });
 });
+
+test("every automation job stops before its lease runs out, and names itself when it is already running", async () => {
+  const { currentExecutionContext } = await import("../src/lib/execution-context.ts");
+  const jobs = ["line_locks", "scores", "bowl_scores", "reminders", "reminder_schedule", "season_bootstrap", "watchdog", "schedule_refresh"];
+  for (const job of jobs) {
+    reset();
+    const started = Date.now();
+    const deadline = await runWithAutomationLease(job, async () => currentExecutionContext().deadlineAt);
+    const leaseSeconds = claims()[0].args.lease_seconds;
+    const timeoutSeconds = Math.round((deadline - started) / 1000);
+    assert.ok(timeoutSeconds > 0 && timeoutSeconds < leaseSeconds, `${job}: its ${timeoutSeconds}s deadline ends inside its ${leaseSeconds}s lease`);
+
+    reset([{ data: null, error: null }]);
+    await assert.rejects(runWithAutomationLease(job, async () => "never"), (error) => error instanceof AutomationAlreadyRunningError && /^\S.{3,} is already running\.$/.test(error.message) && !error.message.startsWith(job));
+  }
+  mock.restoreAll();
+});

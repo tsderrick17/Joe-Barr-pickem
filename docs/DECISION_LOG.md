@@ -22,6 +22,18 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Tests run the code instead of reading it, fourth slice: the watchdog's alerts, the server key, line locks, run receipts
+
+- `test/watchdog-run.test.mjs` now runs the watchdog's incidents: a new incident is opened, its attempt time saved, and only then sent; if the attempt time cannot be saved the alert is not sent (an unrecorded send would repeat every run), and a refused refresh or close is counted and raised without stopping the other incidents or the run.
+- `test/season-snapshot-route.test.mjs`: the Season Snapshot route reads nothing until sign-in passes, answers a refused sign-in with its own status, and asks for the chart with the signed-in player's own Commissioner flag.
+- `test/server-credential.test.mjs` loads the server client under each set of keys: the managed service-role key wins whenever it is set, the older secret key is a named fallback, and with neither the client refuses to load. `test/launch-preflight-run.test.mjs` shows the preflight failing on the fallback key and on a refused key.
+- `test/line-lock-run.test.mjs` runs the line lock: every due line goes through the one atomic database function (nothing written to lines, history or the audit log directly), a refused save stops the run and is recorded as failed, and a PK line names the home team.
+- `test/sync-run-outcome.test.mjs`: a run's receipt is tried twice, then logged and answered with false, never thrown.
+- The score worker grading through `finalize_games_atomically` and `recover_pending_ats_grades` (never writing a pick itself) is in `test/score-tier-worker.test.mjs`; the Bowl sync grading through `grade_bowl_pool_final_picks` in the season the bowls belong to (also in January) in `test/bowl-espn-final-and-cancellation.test.mjs`; every automation job's deadline ending inside its lease in `test/automation-lease-retry.test.mjs`; five-minute reminder delivery never loading the schedule makers in `test/dashboard-bundle.test.mjs` (on the import graph).
+- Kept as text on purpose: the cross-file rule that every automation job records its outcome through `finishSyncRun` (`test/architecture-rules.test.mjs`), and the migration checks.
+- Checked by breaking the code 23 times; 22 were caught. The miss replaced the season year in the Bowl schedule upsert, a path the grading test does not run; replacing it everywhere was caught. Test-only change: no app code, so the Bowl Pool's Dec 7 opening is untouched.
+- Measured on this branch: 43 -> 42 files and 305 -> 251 checks that read code as text.
+
 ## 2026-12-04 - Tests run the code instead of reading it, third slice: health checks, PIN passwords, the score worker, the Bowl recap
 
 - `test/settlement-health-route.test.mjs` runs the settlement health check: it reads only games six hours or more past kickoff that are still not final, postponed, cancelled or no contest; a monitor sees only "ok" or "unavailable", never cached when unavailable, and a failed read is kept for the Commissioner.

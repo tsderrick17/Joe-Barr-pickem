@@ -51,7 +51,7 @@ process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "fixture-publishable-key";
 const { runAutomationWatchdog } = await import("../src/lib/automation-watchdog.ts");
 
 const DECEMBER = new Date("2026-12-04T15:00:00Z");   // outside August and September, so no Week 1 check
-const setUp = ({ recovered = [], configurationRun = null, preflight = [], configChecks = [], checklist = null } = {}) => {
+const setUp = ({ recovered = [], configurationRun = null, preflight = [], configChecks = [], checklist = null, signals = [], alerts = [], failWrite = () => false } = {}) => {
   fixture.events = [];
   const evaluated = [];
   let healthReads = 0;
@@ -61,12 +61,12 @@ const setUp = ({ recovered = [], configurationRun = null, preflight = [], config
     getSeasonBootstrapStatus: () => ({}),
     runExternalConfigurationChecks: () => configChecks,
     checkBowlPoolHealth: () => null,
-    evaluateWatchdogSignals: (input) => { evaluated.push(input); return []; },
-    notifyCommissioners: () => [],
+    evaluateWatchdogSignals: (input) => { evaluated.push(input); return signals; },
+    notifyCommissioners: () => ["commissioner"],
     weeklyNoteDue: () => false,
     freeLimitsDue: () => false,
     checkNflDisruptions: () => ({}),
-    checkScoreCorrections: () => ({}),
+    checkScoreCorrections: async () => ({}),
     loadOpeningWeekChecklist: () => checklist,
   };
   fixture.database = recordingDatabase((table, calls) => {
@@ -77,7 +77,9 @@ const setUp = ({ recovered = [], configurationRun = null, preflight = [], config
     else if (update) fixture.events.push(`db:${table}:update:${Object.keys(update.details ?? update).join(",")}`);
     if (table === "sync_runs" && insert) return { data: { id: `${insert.job_type}-run` }, error: null };
     if (table === "sync_runs" && !update && jobType === "configuration_drift") return { data: configurationRun, error: null };
-    if (table === "automation_alerts" && !insert && !update) return { data: [], error: null };
+    if ((insert || update) && failWrite(table, insert ?? update)) return { data: null, error: { message: "write refused" } };
+    if (table === "automation_alerts" && insert) return { data: { id: `alert-${insert.signal_key}`, signal_key: insert.signal_key, notified_at: null, notification_attempted_at: null }, error: null };
+    if (table === "automation_alerts" && !insert && !update) return { data: alerts, error: null };
     return { data: null, error: null };
   }, {
     rpc: (name) => {
@@ -147,4 +149,42 @@ test("the Week 1 readiness note is recorded on the watchdog run before it is sen
   assert.ok(position("opening-week-load:loadOpeningWeekChecklist") < position("db:sync_runs:update:openingReadiness"));
   assert.ok(position("db:sync_runs:update:openingReadiness") < position("watchdog-notify:noteCommissioners"), "recorded before it is sent");
   assert.deepEqual(details.openingReadiness.sent, ["first"]);
+});
+
+// ---- Incidents: an alert goes out only once its attempt time is saved, and one bad write never stops the other incidents.
+const signal = (key) => ({ key, severity: "critical", title: `${key} stopped`, detail: "fixture" });
+let warned = [];
+const recordWarnings = () => { warned = []; fixture.handlers.noteOperationalWarning = (source, message) => { if (source === "watchdog") warned.push(message); }; };
+
+test("a new incident is opened, its attempt time saved, and only then sent to the Commissioner", async () => {
+  setUp({ signals: [signal("scores")] });
+  const details = await runAutomationWatchdog(DECEMBER);
+  assert.ok(position("db:automation_alerts:insert:scores") < position("db:automation_alerts:update:notification_attempted_at"));
+  assert.ok(position("db:automation_alerts:update:notification_attempted_at") < position("watchdog-notify:notifyCommissioners"), "attempt saved before the send");
+  assert.ok(position("watchdog-notify:notifyCommissioners") < position("db:automation_alerts:update:notified_at,notification_recipients,notification_error"));
+  assert.deepEqual({ opened: details.opened, notified: details.notified, bookkeepingFailures: details.bookkeepingFailures }, { opened: 1, notified: 1, bookkeepingFailures: 0 });
+});
+
+test("if the attempt time cannot be saved the alert is not sent, the failure is counted and raised, and the next incident still goes", async () => {
+  setUp({ signals: [signal("scores"), signal("lines")], failWrite: (table, row) => table === "automation_alerts" && "notification_attempted_at" in row && fixture.events.filter((event) => event.endsWith(":notification_attempted_at")).length === 1 });
+  recordWarnings();
+  const details = await runAutomationWatchdog(DECEMBER);
+  assert.equal(fixture.events.filter((event) => event === "watchdog-notify:notifyCommissioners").length, 1, "only the second incident is sent");
+  assert.ok(position("db:automation_alerts:insert:lines") < position("watchdog-notify:notifyCommissioners"));
+  assert.deepEqual(warned, ["A watchdog alert attempt could not be recorded, so the alert was not sent."]);
+  assert.deepEqual({ opened: details.opened, notified: details.notified, bookkeepingFailures: details.bookkeepingFailures }, { opened: 2, notified: 1, bookkeepingFailures: 1 });
+});
+
+test("an incident that cannot be refreshed or closed is counted and raised, never thrown, and the rest of the run finishes", async () => {
+  const alerts = [
+    { id: "open-scores", signal_key: "scores", notified_at: null, notification_attempted_at: null, resolved_at: null },
+    { id: "open-old", signal_key: "recovered", notified_at: "2026-12-04T10:00:00Z", notification_attempted_at: "2026-12-04T10:00:00Z", resolved_at: null },
+  ];
+  setUp({ signals: [signal("scores")], alerts, failWrite: (table, row) => table === "automation_alerts" && ("resolved_at" in row || "last_seen_at" in row) });
+  recordWarnings();
+  const details = await runAutomationWatchdog(DECEMBER);
+  assert.deepEqual(warned, ["Recovered watchdog incidents could not be closed.", "An open watchdog incident could not be refreshed."]);
+  assert.equal(details.bookkeepingFailures, 2);
+  assert.equal(details.notified, 1, "the open incident was still sent");
+  assert.ok(fixture.events.includes("sync-run:finishSyncRun"), "the run still records its outcome");
 });

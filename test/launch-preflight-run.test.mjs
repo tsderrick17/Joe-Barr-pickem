@@ -19,7 +19,7 @@ const good = () => ({
 let world = good();
 const requests = [];
 const respond = (table) => {
-  if (table === "seasons") return { data: [{ id: "s" }], error: null };
+  if (table === "seasons") return world.seasonsRefused ? { data: null, error: { message: "invalid key" } } : { data: [{ id: "s" }], error: null };
   if (table === "players") return { data: world.commissioners, error: null };
   if (table === "automation_worker_heartbeats") return { data: world.heartbeat, error: null };
   return { data: null, error: null };
@@ -28,7 +28,7 @@ const database = () => recordingDatabase(respond, { rpc: (name) => (name === "au
 globalThis.preflightFixture = { database: database(), state: () => ({ source: world.fallback ? "SUPABASE_SECRET_KEY" : "SUPABASE_SERVICE_ROLE_KEY", fallback: world.fallback }) };
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === "@/lib/supabase-admin") return { url: "data:text/javascript,export const supabaseAdmin = new Proxy({}, { get: (_, name) => (...args) => globalThis.preflightFixture.database[name](...args) });export const supabaseServerCredentialSource = 'SUPABASE_SERVICE_ROLE_KEY';export const supabaseServerCredentialUsesFallback = false;", shortCircuit: true };
+    if (specifier === "@/lib/supabase-admin") return { url: "data:text/javascript,export const supabaseAdmin = new Proxy({}, { get: (_, name) => (...args) => globalThis.preflightFixture.database[name](...args) });export let supabaseServerCredentialSource = 'SUPABASE_SERVICE_ROLE_KEY';export let supabaseServerCredentialUsesFallback = false;globalThis.preflightFixture.useFallback = (fallback) => { supabaseServerCredentialUsesFallback = fallback; supabaseServerCredentialSource = fallback ? 'SUPABASE_SECRET_KEY' : 'SUPABASE_SERVICE_ROLE_KEY'; };", shortCircuit: true };
     return nextResolve(specifier, context);
   },
 });
@@ -74,4 +74,17 @@ test("each missing or wrong piece of configuration is named by its own failing c
   assert.deepEqual(failed(await run({}, { PLAYER_AUTH_PEPPER: "short" })), ["player-auth-credential"]);
   assert.deepEqual(failed(await run({ commissioners: [{ notification_email: "not-an-address" }] })), ["commissioner-alert-address"]);
   assert.deepEqual(failed(await run({ heartbeat: { last_succeeded_at: new Date(Date.now() - 3_600_000).toISOString() } })), ["watchdog-heartbeat"], "a watchdog silent for an hour");
+});
+
+test("the server key is only trusted when it is the managed one and Supabase accepts it; the older fallback key fails the preflight", async () => {
+  const detail = (result) => result.checks.find((item) => item.check_id === "supabase-server-authorization").detail;
+  try {
+    globalThis.preflightFixture.useFallback(true);
+    const fallback = await run();
+    assert.deepEqual(failed(fallback), ["supabase-server-authorization"]);
+    assert.equal(detail(fallback), "Supabase accepted SUPABASE_SECRET_KEY, but production is using the compatibility fallback instead of the managed server credential.");
+  } finally { globalThis.preflightFixture.useFallback(false); }
+  const refused = await run({ seasonsRefused: true });
+  assert.ok(failed(refused).includes("supabase-server-authorization"));
+  assert.match(detail(refused), /rejected the SUPABASE_SERVICE_ROLE_KEY/);
 });

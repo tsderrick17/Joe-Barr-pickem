@@ -35,3 +35,20 @@ for (const route of ["admin/grading-dashboard", "admin/operations-map"]) {
     assert.deepEqual(loaded.filter((item) => HEAVY.some((pattern) => pattern.test(item))), []);
   });
 }
+
+// The five-minute reminder delivery only sends what is already scheduled: the jobs that make future schedules run in the slower
+// maintain-reminders job (reminder-schedule-maintenance.test.mjs), so none of them is even loaded by delivery.
+test("cron/send-reminders loads the reminder worker and none of the schedule makers", async () => {
+  const url = new URL("../src/app/api/cron/send-reminders/route.ts", import.meta.url).href;
+  await import(url);
+  const loaded = reachable(url);
+  assert.ok(loaded.some((item) => item.endsWith("/src/lib/reminder-worker.ts")), "the worker is loaded");
+  assert.deepEqual(loaded.filter((item) => /\/src\/lib\/automatic-(email-plan|weekly-recap|bowl-pool-emails)\.ts$/.test(item)), []);
+});
+
+test("cron/maintain-reminders does load the schedule makers, so the check above is looking for the right files", async () => {
+  const url = new URL("../src/app/api/cron/maintain-reminders/route.ts", import.meta.url).href;
+  await import(url);
+  const loaded = reachable(url);
+  for (const name of ["email-plan", "weekly-recap", "bowl-pool-emails"]) assert.ok(loaded.some((item) => item.endsWith(`/src/lib/automatic-${name}.ts`)), name);
+});
