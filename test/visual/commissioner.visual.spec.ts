@@ -403,6 +403,20 @@ test("Commissioner dial: drag to open, slide up to cancel, keys, Wheel and Back"
   await expect(page.locator(".cw-dial")).toHaveCount(0);
 });
 
+// The dial stays at the foot of the screen on a short page: a page still reading its numbers (owner, 2026-12-03: it once sat mid-screen under
+// "Reading the accounts…").
+test("the Commissioner dial sits at the bottom of the screen while a page is still loading", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 860 });
+  await signIn(page, "day");
+  await serve(page, "healthy");
+  await page.route("**/api/admin/account-capacity", () => {});   // never answers: the page stays on "Reading the accounts…"
+  await page.goto("/admin/limits");
+  await expect(page.getByText("Reading the accounts…")).toBeVisible({ timeout: 30_000 });
+  const dial = (await page.locator(".cw-dial").boundingBox())!;
+  expect(Math.abs(dial.y + dial.height - 860)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
 // The wheel and the dial fit a small phone: nothing off screen, no sideways scrolling.
 for (const width of [360, 390]) {
   test(`Commissioner wheel and dial fit on screen (${width})`, async ({ page }) => {
