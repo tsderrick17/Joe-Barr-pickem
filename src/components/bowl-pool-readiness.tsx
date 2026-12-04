@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { Gauge, Gauges, Line, State, Switch, Verdict } from "@/components/commissioner/desk-kit";
 
-type Readiness = { checkedAt: string; seasonYear: number; playerVisibleAt: string; firstKickoffAt: string | null; games: number; missingTeams: number; missingLines: number; nextKickoffAt: string | null; openScheduleChanges: number; cronHealth: string; lockedGames: number; integrity: { healthy: boolean; problems: string[]; warnings?: string[] }; settlement: { healthy: boolean; problems: string[] } };
+type Readiness = { scoreBackup?: { state: "off" | "ok" | "rejected" | "unreachable"; finals?: number }; checkedAt: string; seasonYear: number; playerVisibleAt: string; firstKickoffAt: string | null; games: number; missingTeams: number; missingLines: number; nextKickoffAt: string | null; openScheduleChanges: number; cronHealth: string; lockedGames: number; integrity: { healthy: boolean; problems: string[]; warnings?: string[] }; settlement: { healthy: boolean; problems: string[] } };
 
 const eastern = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "not set");
 
@@ -33,12 +33,15 @@ export default function BowlPoolReadiness() {
     ...(data.integrity.healthy ? [] : data.integrity.problems),
     ...(data.settlement.healthy ? [] : data.settlement.problems),
     ...(data.cronHealth === "healthy" ? [] : [data.cronHealth === "unavailable" ? "The workers' status could not be read" : "A worker's last run did not succeed"]),
+    ...(data.scoreBackup?.state === "rejected" ? ["The score backup refused its key (CollegeFootballData)"] : []),
   ] : [];
-  const warnings = data?.integrity.healthy ? data.integrity.warnings ?? [] : [];
+  // The second score source (owner, 2026-12-03): without it ESPN's finals stand alone, as before, so it is a warning rather than a problem.
+  const backupWarning = data?.scoreBackup?.state === "off" ? "Score backup not set up: add the CollegeFootballData key" : data?.scoreBackup?.state === "unreachable" ? "The score backup did not answer (CollegeFootballData)" : null;
+  const warnings = [...(data?.integrity.healthy ? data.integrity.warnings ?? [] : []), ...(backupWarning ? [backupWarning] : [])];
   return <>
     <Verdict
       actions={<Switch busy={busy} onClick={() => void read()}>{busy ? "Checking…" : "Refresh"}</Switch>}
-      info={data ? `Checked ${eastern(data.checkedAt)}. Grades and receipts ${data.settlement.healthy ? "reconcile" : "do not reconcile"}; the schedule ${data.integrity.healthy ? "matches ESPN" : "has discrepancies"}.` : undefined}
+      info={data ? `Checked ${eastern(data.checkedAt)}. Grades and receipts ${data.settlement.healthy ? "reconcile" : "do not reconcile"}; the schedule ${data.integrity.healthy ? "matches ESPN" : "has discrepancies"}.${data.scoreBackup?.state === "ok" ? ` The score backup answers (${data.scoreBackup.finals} of last season’s postseason games final).` : ""}` : undefined}
       line={data ? `Players see it ${eastern(data.playerVisibleAt)} · first kickoff ${eastern(data.firstKickoffAt)}` : undefined}
       title={!data ? (error ? "Readiness unavailable" : "Checking the Bowl Pool…") : problems.length ? `${problems.length} ${problems.length === 1 ? "thing needs" : "things need"} you` : "Bowl Pool ready"}
       tone={!data ? (error ? "bad" : "off") : problems.length ? "bad" : warnings.length ? "warn" : "ok"}

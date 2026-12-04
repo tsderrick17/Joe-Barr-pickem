@@ -105,6 +105,7 @@ dashboard when the secret is made, so look there (the app cannot read it).
 | `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`) | Vercel | No, unless rotated in Supabase | Every server route and worker | `/api/health`, UptimeRobot, Sentry |
 | `PLAYER_AUTH_PEPPER` (32+ characters) | Vercel (all environments) | No; never rotate casually (see the Commissioner runbook, "Verify protected player credentials") | PIN sign-in is unavailable | Launch preflight "Player sign-in credential" |
 | `ODDS_API_KEY` | Vercel | Set by the provider's plan; credits renew monthly | NFL lines and the score fallback; Bowl lines | Launch preflight "NFL odds provider" (zero-credit check, tried three times a few seconds apart before it fails; the watchdog re-runs a failed daily check after 15 minutes); the `score-polling-paused` watchdog alert when automatic score checks are paused for the month's credits |
+| `CFBD_API_KEY` | Vercel (Production) | No (free CollegeFootballData.com key; the free tier allows 1,000 calls a month, a bowl season uses about 300 at most) | Nothing stops: without it the Bowl Pool's second score source is off and ESPN's finals are saved alone, as before | Commissioner → Bowl Pool readiness: "Score backup not set up" (warning), "refused its key" (problem), or in the details "The score backup answers (N of last season's postseason games final)" |
 | `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | Vercel | Set when the key is made in Brevo | All pool email; the Commissioner's watchdog email (the phone alert still goes) | Launch preflight "Brevo delivery account"; a "watchdog alert email could not be sent" warning on the Automation tab. Whether the sender's domain is **Authenticated** in Brevo is only visible in Brevo itself |
 | `GITHUB_USAGE_TOKEN` | Vercel | Set when the token is made in GitHub | Nothing player-facing: the backup health check and usage panel fall back to anonymous reads | The usage panel shows "unavailable" |
 | `SENTRY_USAGE_TOKEN`, `UPTIMEROBOT_READ_ONLY_API_KEY` | Vercel | Set when made | Only the Commissioner's account-capacity panel | The panel shows that service as unavailable |
@@ -170,9 +171,11 @@ game inspector shows it for a finished game, beside how long after kickoff it wa
 after kickoff · check 4 of 16 (5-min window)"). Games graded before this was recorded, or by hand, show only
 the time after kickoff. A "credit" on that page is one Odds API request unit: a score check costs 2, and the
 day shown is the UTC day, so Sunday-night games count toward Monday.
-The Bowl Pool gate wakes every 15 minutes inside Supabase, but invokes Vercel
-daily outside the active season, hourly during the 30-day pregame ramp-up, and
-at most every 15 minutes while games remain active.
+The Bowl Pool gate wakes every 5 minutes inside Supabase (migration
+`20261204010000_bowl_scores_backup_and_five_minutes.sql`, `bowl_sync_interval`), but invokes Vercel
+daily outside the active season, about hourly during the 30-day pregame ramp-up,
+about every 15 minutes on a bowl day before its kickoff, and every 5 minutes while
+a bowl has kicked off and is not yet final (as quick as the NFL's scores).
 
 Each provider response records the reported request cost and remaining balance;
 older runs without cost headers use a conservative endpoint-cost estimate.
@@ -468,7 +471,7 @@ checks every minute; the score gate checks every five minutes; reminder delivery
 is gated every five minutes; reminder schedule maintenance runs every 30
 minutes (at :05 and :35, five minutes after the 7:00 AM Eastern spread refresh
 and the Tuesday 6:30 AM recap eligibility); the watchdog runs every 15 minutes;
-and the Bowl gate checks every 15 minutes. The NFL
+and the Bowl gate checks every 5 minutes (since `20261204010000`). The NFL
 pre-lock refresh keeps two daylight/standard-safe UTC schedules, with a runtime
 Eastern-time guard so only the real 7:00 AM Eastern window spends a credit.
 

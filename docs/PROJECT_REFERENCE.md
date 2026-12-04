@@ -67,6 +67,8 @@ be replayed.
   inputs, and verified final scores.
 - **ESPN** supplies Bowl Pool schedule, preliminary lines when available, and
   final scores. NCAAF Odds API calls are an explicitly enabled fallback.
+- **CollegeFootballData.com** (free key `CFBD_API_KEY`) is the Bowl Pool's second
+  score source: ESPN's final is saved only once it agrees.
 - **Brevo** delivers reminders, reveals, recaps, and actionable watchdog email; the same watchdog alert also goes to the Commissioner's phone (Web Push), so either channel can fail alone.
 - **GitHub Actions** runs application quality, database migration workflows,
   isolated lifecycle checks, encrypted backups, and monthly upgrade rehearsals.
@@ -468,6 +470,13 @@ measure database requests or end-to-end route time.
   where ESPN stops saying it clears it), through `record_bowl_game_cancelled_by_espn`: the same cancellation as the Commissioner's button (picks voided,
   history, results, audit with no actor) plus an open `bowl_pool_schedule_changes` row whose `reason` says so. `STATUS_POSTPONED` stays with the
   Commissioner. A game scheduled or live six hours after kickoff reads "Final score pending" for players (`bowlGameNote`) and raises the overdue-final alert.
+- A second score source (owner, 2026-12-03): when ESPN calls a bowl final, its score is saved only once CollegeFootballData.com has the same
+  game (same ESPN id, or both schools within 36 hours) final with the same score for each side, matched by school if it lists them the other
+  way round (`backupVerdict` in `src/lib/bowl-score-backup-match.js`; one call reads the whole postseason, at most once a worker run and only when
+  a final is waiting). A different score is never graded: the game waits, the Commissioner is warned with both scores, and the overdue-final
+  alert follows at six hours. A backup that is unreachable or does not have the game final within 30 minutes of ESPN's first final
+  (`bowl_pool_games.espn_final_seen_at`, `BACKUP_WAIT_MINUTES`) lets ESPN's score stand alone, with a warning. With no `CFBD_API_KEY` there is
+  no backup and ESPN's final is saved at once, as before. The worker is called every 5 minutes while a bowl has kicked off and is not yet final.
 - A scheduled Bowl game with no official line an hour after its line lock time (`BOWL_LOCK_GRACE_MINUTES`; the hourly sync makes ESPN's
   preliminary line official at the lock, so by then ESPN never posted one) raises its own alert before kickoff ("lock" issue, "A Bowl Pool game
   passed its line lock with no line"), so the Commissioner can set it under Bowl Pool → Lines to set; at kickoff it becomes the started-without-a-line alert.

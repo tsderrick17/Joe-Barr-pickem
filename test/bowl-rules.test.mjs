@@ -105,12 +105,7 @@ import { bowlRecapCopy } from "../src/lib/bowl-recap-copy.js";
     assert.match(migration, /'https:\/\/pickemjb\.vercel\.app\/api\/cron\/sync-bowl-scores'/);
   });
 
-  test("Bowl score settlement works from ESPN without a paid NCAAF odds key", () => {
-    const source = read("src/lib/sync-bowl-pool.ts");
-    assert.match(source, /college-football\/scoreboard/);
-    assert.match(source, /provider_game_id/);
-    assert.match(source, /ESPN is the no-cost source of truth for bowl results/);
-  });
+  // Bowl scores settling from ESPN with no NCAAF odds key is run, not read: test/bowl-replay-2025.test.mjs.
 }
 
 // bowl-email-schedule
