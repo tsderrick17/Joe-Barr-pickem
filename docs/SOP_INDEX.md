@@ -27,8 +27,8 @@ guarded recovery tools for a specific observed condition.
 | December 1 (Eastern) | The Bowl Pool window opens: the dispatcher starts calling the Bowl worker | Check Bowl readiness once the schedule is imported |
 | 8 AM Eastern on a Bowl game day | The Bowl line locks (teal) | Act only if health reports a started game missing a locked line |
 | August 1 onward | Create the next blank season, certify the prior season, run guarded annual cleanup once, then import the complete schedule | Review Schedule only if turnover lists a blocker or bootstrap remains incomplete |
-| August, once the schedule is imported | Nothing automatic: NFL team logos are files | Look at the Survivor board; replace any changed team logo ([OPERATIONS.md](OPERATIONS.md#logos-every-year)) |
-| December, once the Bowl schedule is imported | College team colours refresh from ESPN by themselves | Check the Bowl ticket's pennants; add or update any bowl logo ([OPERATIONS.md](OPERATIONS.md#bowl-logos-every-december)) |
+| August, once the schedule is imported | Nothing automatic: NFL team logos are files | Look at the Survivor board; replace any changed team logo ([operations/bowl-pool.md](operations/bowl-pool.md#logos-every-year)) |
+| December, once the Bowl schedule is imported | College team colours refresh from ESPN by themselves | Check the Bowl ticket's pennants; add or update any bowl logo ([operations/bowl-pool.md](operations/bowl-pool.md#bowl-logos-every-december)) |
 
 ## Choose the right procedure
 
@@ -71,11 +71,11 @@ market line after the deadline.
 Read the **Schedule** panel and run **Run automatic check now**. If the provider
 still validates a complete schedule but automation cannot finish, use the
 preview-first full-schedule recovery controls. See the automatic handoff section
-of [OPERATIONS.md](OPERATIONS.md).
+of [operations/season-and-playoffs.md](operations/season-and-playoffs.md#automatic-season-handoff).
 
 ### A run was stopped by its deadline, or a worker looks idle
 
-A run past its deadline stops at its next checkpoint; the database lease is kept until it expires, so the next run is safe. See [WORKER_STAGES.md](WORKER_STAGES.md) for each stage and what is safe to repeat. In the off-season a worker is idle on purpose (see [OPERATIONS.md](OPERATIONS.md#off-season-mode)).
+A run past its deadline stops at its next checkpoint; the database lease is kept until it expires, so the next run is safe. See [WORKER_STAGES.md](WORKER_STAGES.md) for each stage and what is safe to repeat. In the off-season a worker is idle on purpose (see [operations/season-and-playoffs.md](operations/season-and-playoffs.md#off-season-mode)).
 
 ### A weekly or annual transition appears stuck
 
@@ -87,7 +87,7 @@ disruption review.
 
 Read the quiet watchdog incident and Automation Health. Respect the displayed
 cooldown. Emergency controls can bypass cooldown timing only; they retain the
-lease, quota, pin, and atomic safeguards. See [OPERATIONS.md](OPERATIONS.md).
+lease, quota, pin, and atomic safeguards. See [operations/watchdog-and-releases.md](operations/watchdog-and-releases.md).
 
 ### Reminder or recap delivery is late
 
@@ -121,7 +121,7 @@ lifecycle tests, dry-run production, then apply through the guarded workflow.
 ### A release or dependency upgrade is risky
 
 Use [isolated-integration-tests.md](isolated-integration-tests.md) for the
-full-season drill and [OPERATIONS.md](OPERATIONS.md) for the monthly upgrade
+full-season drill and [operations/watchdog-and-releases.md](operations/watchdog-and-releases.md#monthly-upgrade-rehearsal) for the monthly upgrade
 rehearsal. A failed scheduled monthly attempt sends a real workflow failure
 notice; diagnose its isolated report before manually retrying. The schedule
 does not repeatedly rerun a failed attempt that month. Never turn a rehearsal
@@ -171,7 +171,7 @@ workflow once.
 
 ### A backup or disaster recovery is required
 
-Follow the Restore runbook in the backup section of [OPERATIONS.md](OPERATIONS.md). Restore into an
+Follow the Restore runbook in the backup section of [operations/backups-and-smoke.md](operations/backups-and-smoke.md#restore-runbook). Restore into an
 isolated project first, preserve the current audit trail, and treat production
 restore as a last resort.
 

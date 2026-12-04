@@ -129,7 +129,7 @@ rule, preserve user data, and update stale documentation in the same change.
 - [Game-day runbook](docs/GAME_DAY_RUNBOOK.md): short weekly commissioner flow.
 - [Commissioner runbook](docs/commissioner-runbook.md): detailed recovery and
   release procedures.
-- [Operations](docs/OPERATIONS.md): backups, provider efficiency, watchdogs,
+- [Operations](docs/OPERATIONS.md) (an index of `docs/operations/`): backups, provider efficiency, watchdogs,
   schedule automation, and upgrade rehearsals.
 - [Isolated testing](docs/isolated-integration-tests.md): disposable database,
   browser, full-season, chaos, and replay testing.

@@ -22,6 +22,9 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - OPERATIONS.md is an index plus six procedure files
+
+- Like the project reference, `docs/OPERATIONS.md` (52 KB, still titled with the pool's old "Lead Pipe Locks" name) is now a short index and `docs/operations/` holds the procedures by task: backups and smoke, accounts and keys, score checking, the season and playoffs, the watchdog and releases, the Bowl Pool. Text moved verbatim; the SOP index, the Commissioner runbook, AGENTS.md and the bowl-logos comment link straight to the file (and section) they mean. The docs test reads the index and the six files together.
 ## 2026-12-04 - The owner's standing design rules are written where an agent reads them
 
 - `docs/visual-design-system.md` had drifted: most of the tokens it named (`--pool-ink`, `--pool-space-1`, `--pool-radius-sm`, `--pool-control-height` and others) do not exist or are unused, and it called the Bowl Pool gold/brown when it is navy and gold. It now lists the real looks by area with their stylesheet files and token families, how day and night work, the class-name prefixes, and the owner's standing rules that until now lived only in decision-log entries: plain and tidy for everyone, nothing may influence a pick, playoffs first, no font changes unless asked, pop-ups with no X (they slide closed), less copy up front on Commissioner controls, a state is never colour alone, the control desk (not cream cards) for Commissioner pages.
