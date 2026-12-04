@@ -4,12 +4,13 @@
  * are on the same side of the picks threshold and have the same hit rate; the other columns are level on their own number (a streak on its best run).
  * The rows must already be in order.
  * @typedef {"wins" | "rate" | "donut" | "sweeps" | "halfW" | "halfL" | "halfRate" | "pushes" | "perfect" | "name"} SortKey
- * @param {{ h: number, avg: number | null, qualified: boolean, streaks?: { sweeps: { total?: number; longest: number } } | null, halfWins?: number, halfLosses?: number, pushes?: number, streaks?: { noDonut: { longest: number }, sweeps: { longest: number } } | null }[]} rows
+ * @typedef {{ name?: string, h: number, ab?: number, avg: number | null, qualified: boolean, halfWins?: number, halfLosses?: number, pushes?: number, streaks?: { noDonut?: { longest: number }, sweeps?: { total?: number, longest: number } } | null }} TableRow
+ * @param {TableRow[]} rows
  * @param {SortKey} key
  * @returns {{ place: number, tied: boolean }[]}
  */
 export function placesFor(rows, key) {
-  const same = (a, b) => isBlank(a, key) === isBlank(b, key) && (key === "rate" ? a.qualified === b.qualified && (a.avg ?? null) === (b.avg ?? null)
+  const same = (/** @type {TableRow} */ a, /** @type {TableRow} */ b) => isBlank(a, key) === isBlank(b, key) && (key === "rate" ? a.qualified === b.qualified && (a.avg ?? null) === (b.avg ?? null)
     : key === "halfRate" ? halfRate(a) === halfRate(b)
     : sortValue(a, key) === sortValue(b, key));
   return rows.map((row, index) => {
@@ -26,7 +27,7 @@ export function placesFor(rows, key) {
  * In every column a "—" (nothing to show yet: no picks, no streak, no game decided by a half point) is last whichever way it is sorted, below
  * a real 0 or .000, and never level with one. Level half-point rates go to more wins, then fewer losses (2-0 above 1-0).
  * Every other column sorts on its number (a streak on the best run); Wins break ties on hit rate. Last ties go A to Z.
- * @param {any} a @param {any} b @param {SortKey} key @param {boolean} descending
+ * @param {TableRow} a @param {TableRow} b @param {SortKey} key @param {boolean} descending
  * @returns {number}
  */
 export function compareRows(a, b, key, descending) {
@@ -44,7 +45,10 @@ export function compareRows(a, b, key, descending) {
   return direction * (sortValue(b, key) - sortValue(a, key)) || (key === "wins" ? direction * ((b.avg ?? 0) - (a.avg ?? 0)) : 0) || byName;
 }
 
-/** Whether the table shows "—" in this column for the player (nothing to show yet), so it sorts last. */
+/**
+ * Whether the table shows "—" in this column for the player (nothing to show yet), so it sorts last.
+ * @param {TableRow} row @param {SortKey} key
+ */
 function isBlank(row, key) {
   switch (key) {
     case "wins": case "halfW": case "halfL": case "pushes": return !row.ab;
@@ -57,7 +61,11 @@ function isBlank(row, key) {
   }
 }
 
-/** The number a column sorts and ranks on (a streak column uses the player's best run). */
+/**
+ * The number a column sorts and ranks on (a streak column uses the player's best run).
+ * @param {TableRow} row @param {SortKey} key
+ * @returns {number}
+ */
 export function sortValue(row, key) {
   switch (key) {
     case "wins": return row.h;
@@ -73,7 +81,10 @@ export function sortValue(row, key) {
   }
 }
 
-/** A player's hit rate in games decided by half a point: wins over wins plus losses, or null when none were decided that way. */
+/**
+ * A player's hit rate in games decided by half a point: wins over wins plus losses, or null when none were decided that way.
+ * @param {TableRow} row
+ */
 export function halfRate(row) {
   const decided = (row.halfWins ?? 0) + (row.halfLosses ?? 0);
   return decided ? (row.halfWins ?? 0) / decided : null;

@@ -18,9 +18,19 @@
 export const QUALIFYING_AB = 50;
 export const BEST_SEASON_MIN_AB = 20;
 
-const isGraded = (pick) => pick.result === "win" || pick.result === "loss";
+/**
+ * @typedef {{ id: string, player_id: string, game_id: string, scoring_period_id: string, selected_team_id: string, result: string }} TrophyPick
+ * @typedef {{ playerId: string, name: string }} Champion
+ * @typedef {{ seasonYear: number, pickem: Champion[] | null, survivor: Champion[] | null, bowl: Champion[] | null }} TrophyRow
+ * @typedef {{ pickem: number, survivor: number }} Titles
+ */
 
-/** ".571" like a batting average; a perfect 1.000 keeps its zero. */
+const isGraded = (/** @type {{ result: string }} */ pick) => pick.result === "win" || pick.result === "loss";
+
+/**
+ * ".571" like a batting average; a perfect 1.000 keeps its zero.
+ * @param {number | null | undefined} value
+ */
 export function formatAverage(value) {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
   const text = value.toFixed(3);
@@ -49,31 +59,35 @@ export function buildAllTimeStats({ players, seasons, periods, games, lines, pic
   const spreadByGame = new Map(lines.map((line) => [line.game_id, line.locked_spread]));
   const gameById = new Map(games.map((game) => [game.id, game]));
   /** How far a pick finished from the number, in points: positive covered, negative missed, 0 a push; null when the score or spread is missing. */
-  const marginAgainstNumber = (pick) => {
+  const marginAgainstNumber = (/** @type {TrophyPick} */ pick) => {
     const game = gameById.get(pick.game_id), spread = spreadByGame.get(pick.game_id);
     if (!game || typeof spread !== "number" || !Number.isFinite(game.home_score) || !Number.isFinite(game.away_score)) return null;
-    const margin = pick.selected_team_id === game.home_team_id ? game.home_score - game.away_score : game.away_score - game.home_score;
+    const home = /** @type {number} */ (game.home_score), away = /** @type {number} */ (game.away_score);   // finite, checked above
+    const margin = pick.selected_team_id === game.home_team_id ? home - away : away - home;
     return margin + (pick.selected_team_id === favoriteByGame.get(pick.game_id) ? -spread : spread);
   };
 
+  /** @type {Map<string, Titles>} */
   const titlesByPlayer = new Map();
-  const addTitle = (playerId, pool) => {
+  const addTitle = (/** @type {string} */ playerId, /** @type {"pickem" | "survivor"} */ pool) => {
     const titles = titlesByPlayer.get(playerId) ?? { pickem: 0, survivor: 0 };
     titles[pool] += 1;
     titlesByPlayer.set(playerId, titles);
   };
 
   // Trophy room: one row per season, newest first, with each pool's champion (or null when none was crowned).
+  /** @type {Map<number, TrophyRow>} */
   const trophyBySeason = new Map();
-  const trophyRow = (year) => {
+  const trophyRow = (/** @type {number} */ year) => {
+    /** @type {TrophyRow} */
     const row = trophyBySeason.get(year) ?? { seasonYear: year, pickem: null, survivor: null, bowl: null };
     trophyBySeason.set(year, row);
     return row;
   };
-  const champion = (playerId) => ({ playerId, name: nameById.get(playerId) ?? "Former player" });
+  const champion = (/** @type {string} */ playerId) => ({ playerId, name: nameById.get(playerId) ?? "Former player" });
   // A Bowl Pool crown can come from the shared ledger (pool_championships, where last year's winner is recorded) or from the Bowl Pool's own
   // table; a player is listed once for a year however many places record it.
-  const addBowl = (year, playerId) => {
+  const addBowl = (/** @type {number} */ year, /** @type {string} */ playerId) => {
     const row = trophyRow(year);
     if (row.bowl?.some((existing) => existing.playerId === playerId)) return;
     row.bowl = [...(row.bowl ?? []), champion(playerId)];
@@ -91,18 +105,20 @@ export function buildAllTimeStats({ players, seasons, periods, games, lines, pic
 
   // Survivor exits: the regular-season week number of each elimination.
   const weekByPeriod = new Map(periods.filter((period) => period.period_type === "regular").map((period) => [period.id, period.display_order]));
+  /** @type {Map<string, number[]>} */
   const exitWeeksByPlayer = new Map();
   for (const entry of survivorEntries) {
     const week = entry.eliminated_scoring_period_id ? weekByPeriod.get(entry.eliminated_scoring_period_id) : undefined;
     if (week === undefined) continue;
     exitWeeksByPlayer.set(entry.player_id, [...(exitWeeksByPlayer.get(entry.player_id) ?? []), week]);
   }
-  const survivorExit = (playerId) => {
+  const survivorExit = (/** @type {string} */ playerId) => {
     const weeks = exitWeeksByPlayer.get(playerId) ?? [];
     return weeks.length ? { averageWeek: weeks.reduce((sum, week) => sum + week, 0) / weeks.length, exits: weeks.length } : null;
   };
 
   // All-time table.
+  /** @type {Map<string, TrophyPick[]>} */
   const picksByPlayer = new Map();
   for (const pick of picks) {
     if (!isGraded(pick)) continue;
@@ -111,6 +127,7 @@ export function buildAllTimeStats({ players, seasons, periods, games, lines, pic
     picksByPlayer.set(pick.player_id, list);
   }
 
+  /** @type {Array<{ playerId: string, name: string, seasons: number, ab: number, h: number, avg: number | null, slg: number | null, bestSeason: { year: number, avg: number, ab: number } | null, longestStreak: number, halfWins: number, halfLosses: number, pushes: number, survivorExit: ReturnType<typeof survivorExit>, titles: Titles, qualified: boolean }>} */
   const rows = [];
   for (const [playerId, playerPicks] of picksByPlayer) {
     playerPicks.sort((a, b) => (kickoffByGame.get(a.game_id) ?? 0) - (kickoffByGame.get(b.game_id) ?? 0) || a.id.localeCompare(b.id));
@@ -121,6 +138,7 @@ export function buildAllTimeStats({ players, seasons, periods, games, lines, pic
     let halfWins = 0;
     let halfLosses = 0;
     let pushes = 0;
+    /** @type {Map<number | null, { ab: number, h: number }>} */
     const bySeason = new Map();
     for (const pick of playerPicks) {
       const against = regularPeriodIds.has(pick.scoring_period_id) ? marginAgainstNumber(pick) : null;   // Other Stats: regular season only
@@ -144,6 +162,7 @@ export function buildAllTimeStats({ players, seasons, periods, games, lines, pic
       }
     }
     const ab = playerPicks.length;
+    /** @type {{ year: number, avg: number, ab: number } | null} */
     let best = null;
     for (const [year, season] of bySeason) {
       if (year === null || season.ab < BEST_SEASON_MIN_AB) continue;
@@ -178,7 +197,7 @@ export function buildAllTimeStats({ players, seasons, periods, games, lines, pic
 
   rows.sort((a, b) => {
     if (a.qualified !== b.qualified) return a.qualified ? -1 : 1;
-    if (a.qualified) return b.avg - a.avg || b.h - a.h || a.name.localeCompare(b.name);
+    if (a.qualified) return (b.avg ?? 0) - (a.avg ?? 0) || b.h - a.h || a.name.localeCompare(b.name);
     return b.ab - a.ab || (b.avg ?? 0) - (a.avg ?? 0) || a.name.localeCompare(b.name);
   });
   return { trophies, players: rows };

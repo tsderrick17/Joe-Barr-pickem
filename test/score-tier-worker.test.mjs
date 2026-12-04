@@ -123,6 +123,14 @@ test("the Commissioner's run checks every due game even when polling is paused, 
   assert.equal(minutesOf(upserted()[0].next_check_at), 260);
 });
 
+test("a final the Commissioner's run finds while polling is paused is graded and recorded, placed on Normal's list but kept off its chart", async () => {
+  const result = await run(200, { tier: "paused", bypass: true, completed: true, backoff: previous(5, 195, 400) });
+  assert.equal(result.newFinals, 1);
+  assert.deepEqual(result.finalGameRungs, { g1: 6 }, "the sixth time on Normal's list: 175, 180, 185, 190, 195, 200");
+  assert.equal(result.ladderVersion, `${SCORE_LADDER_VERSION}:paused`);
+  assert.equal(result.tier, "paused");
+});
+
 test("a final found on Normal records its place on the list and the plain ladder version, so the rung chart counts it", async () => {
   const result = await run(190, { completed: true, backoff: previous(3, 185, 190) });
   assert.equal(result.newFinals, 1);

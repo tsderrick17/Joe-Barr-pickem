@@ -22,6 +22,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Plain-JavaScript code gets type-checked, charts and stats first
+
+- The owner asked to revisit the cleanup work that had been put off. The largest item: 135 plain-JavaScript files in src/lib, and only 22 of them type-checked (`tsconfig.policy.json`). Checking all of them showed 971 errors in 75 files, nearly all missing type notes. They are brought under the check in three batches: charts and stats (this change), the clubhouse and Lab, then operations. Once all are in, the list becomes `src/lib/**/*.js`, so every new file is checked from the start.
+- This batch: the chart arithmetic, the Season Snapshot, group and all-time stats, the trophy table's sorting, the credit forecast, the polling tiers and the files they import. Type notes only, in JSDoc, plus the few guards the checker asked for, all of which return what the code already returned.
+- The check found one real bug. When score checks are paused for low credits, the Commissioner's recovery run still checks every due game, but on finding a final it asked the paused tier for the game's place on its list of check times. A paused tier has no list, so the run crashed after the games were graded and before it was recorded. Now a final found while paused is placed on Normal's list; its ladder name (`:paused`) keeps it off the rung chart as before. Test: test/score-tier-worker.test.mjs.
+- Also found: the trophy table's row type named `streaks` twice with two different shapes; it is now one shape.
+
 ## 2026-12-04 - Health checks answer within 20 seconds and leave a record
 
 - The owner's UptimeRobot email: "PickemJB reminder workers" timed out from three US locations, 02:34-02:41 Pacific on Dec 4 (10:34-10:41 UTC), then recovered by itself. No deploy, GitHub job, Vercel or Supabase incident lines up, and Vercel's Hobby log keeps one hour, so the cause could not be found afterwards.
@@ -40,6 +47,7 @@ and add a row above. (It is read at the start of every change, so short is cheap
 - A day whose first game kicks off by 1 PM Eastern gets no morning nudge: that game's own reminder already lands by 10 AM.
 - It is a `bowl_pick_due` reminder keyed `bowl:<season>:morning:<day>` with all the day's games, so it needs no new category. A game's kickoff moving cancels it with the game's other reminders, and the next sweep queues it again for the day as it stands. Readiness and recipients now take several games: ready while any is open; a player is reminded when one open game has no pick from them (`entriesStillToPick`).
 - Tests: the timing and wording, readiness, recipients, the scheduler, and the December-to-January season rehearsal (one nudge per later-starting day, at 10 AM, queued before it is due, rebuilt for the rescheduled game's new day).
+
 ## 2026-12-04 - Lab try-out: who can still catch the leader, as reach bars
 
 - The owner asked for a way to see, in the playoffs, who is still alive and how far each player is from being out. Of three mocks they chose B, reach bars (owner: "B seems best to me"). It is a Lab try-out first, on sample players, and opens first on the shelf (Elimination).
