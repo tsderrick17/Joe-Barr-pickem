@@ -30,7 +30,4 @@ test("the migration lets a line be preliminary and stops a preliminary line free
   assert.match(sql, /exists \(select 1 from bowl_pool_picks where game_id=old\.id\)/, "picks still freeze the matchup");
 });
 
-test("health, integrity and the official-lines email count only locked lines", async () => {
-  assert.match(await read("src/lib/bowl-pool-health.ts"), /\.select\("game_id"\)\.not\("locked_at", "is", null\)/);
-  assert.match(await read("src/lib/bowl-pool-recap.ts"), /find\(\(candidate\) => candidate\?\.locked_at\)/);
-});
+// Health counting only locked lines runs for real in bowl-health-launch.test.mjs; the official-lines email in bowl-recap-snapshot.test.mjs.

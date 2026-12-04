@@ -8,16 +8,10 @@ import { authenticatePlayerPin } from "../src/lib/player-pin-authentication.js";
 
 // player-activity
 {
-  test("Commissioner player list exposes a coarse last-active timestamp without activity details", async () => {
-    const [migration, route, helper] = await Promise.all([
-      readFile(new URL("../supabase/migrations/20260818022000_add_player_last_activity.sql", import.meta.url), "utf8"),
-      readFile(new URL("../src/app/api/admin/players/route.ts", import.meta.url), "utf8"),
-      readFile(new URL("../src/lib/player-activity.ts", import.meta.url), "utf8"),
-    ]);
+  // The list's lastActiveAt runs for real in player-presence.test.mjs, along with what a visit writes.
+  test("the player list's last-active column exists", async () => {
+    const migration = await readFile(new URL("../supabase/migrations/20260818022000_add_player_last_activity.sql", import.meta.url), "utf8");
     assert.match(migration, /last_active_at timestamptz/);
-    assert.match(route, /last_active_at/);
-    assert.match(route, /lastActiveAt/);
-    assert.match(helper, /last_active_at/);
   });
 }
 

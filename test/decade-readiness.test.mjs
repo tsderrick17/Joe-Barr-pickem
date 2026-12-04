@@ -26,20 +26,5 @@ test("every scheduled workflow is covered by the keepalive", async () => {
   }
 });
 
-test("an expired or missing GitHub token never reports a false backup outage", async () => {
-  const route = await read("src/app/api/health/backup/route.ts");
-  assert.match(route, /let response = await read\(Boolean\(token\)\);/);
-  assert.match(route, /if \(token && \(response\.status === 401 \|\| response\.status === 403\)\) response = await read\(false\);/);
-  assert.match(route, /\.\.\.\(withToken && token \? \{ Authorization: `Bearer \$\{token\}` \} : \{\}\)/);
-  assert.doesNotMatch(route, /if \(!token\) throw new Error/);
-});
-
-test("no season year is hardcoded in the Bowl Pool", async () => {
-  // The page's title is drawn from the current season (its screenshots show it); the schedule route defaults to the current season too.
-  const schedule = await read("src/app/api/admin/bowl-pool/schedule/route.ts");
-  assert.match(schedule, /searchParams\.get\("seasonYear"\) \|\| currentSeasonYear\(\)/);
-  const { bowlSeasonLabel } = await import("../src/lib/bowl-pennant.js");
-  assert.equal(bowlSeasonLabel(2026), "2026-27");
-  assert.equal(bowlSeasonLabel(2099), "2099-00");
-  assert.equal(bowlSeasonLabel(2031), "2031-32");
-});
+// The backup health check's token fallback runs for real in backup-health-route.test.mjs; the Bowl schedule's season-year
+// default and the season label in bowl-schedule-route.test.mjs.

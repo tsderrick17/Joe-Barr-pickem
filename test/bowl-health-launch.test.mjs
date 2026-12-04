@@ -16,11 +16,17 @@ const SCHEDULE = [
   game("title", "National Championship", "2027-01-26T00:30:00Z", { order_index: 4, is_cfp: true, away_team_id: null, home_team_id: null }),
 ];
 let games;
+let preliminaryLines = new Set();
 const respond = (table, calls) => {
   const one = calls.some(([name]) => name === "maybeSingle");
   if (table === "bowl_pool_seasons") return { data: SEASON, error: null };
   if (table === "bowl_pool_games") return { data: games, error: null };
-  if (table === "bowl_pool_game_lines") return { data: games.map((item) => ({ game_id: item.id })), error: null };
+  if (table === "bowl_pool_game_lines") {
+    // Like the real database: asked for locked lines only, a preliminary line (no locked_at) is not returned.
+    const lockedOnly = calls.some(([name, args]) => name === "not" && args[0] === "locked_at" && args[1] === "is" && args[2] === null);
+    const rows = games.map((item) => ({ game_id: item.id, locked_at: preliminaryLines.has(item.id) ? null : "2026-12-01T00:00:00Z" }));
+    return { data: lockedOnly ? rows.filter((row) => row.locked_at) : rows, error: null };
+  }
   if (one) return { data: null, error: null };
   return { data: [], error: null };
 };
@@ -98,4 +104,15 @@ test("a Bowl game with no final score six hours after kickoff is its own alert, 
   assert.equal(alert.key, "bowl-pool-final-needs-review");
   assert.equal(alert.title, "A Bowl Pool game is overdue for a final score");
   assert.match(alert.detail, /Frisco Bowl \(Dec 19\) has no final score yet/);
+});
+
+test("health counts only locked lines: a bowl that kicks off with just a preliminary line is a problem", async () => {
+  const started = SCHEDULE.map((item) => item.id === "frisco" ? { ...item, status: "live" } : item);
+  assert.deepEqual((await healthAt("2026-12-19T18:00:00Z", started)).problems, [], "a locked line: nothing to say");
+  preliminaryLines = new Set(["frisco"]);
+  try {
+    const health = await healthAt("2026-12-19T18:00:00Z", started);
+    assert.equal(health.healthy, false);
+    assert.deepEqual(health.issues.map((issue) => issue.kind), ["line"]);
+  } finally { preliminaryLines = new Set(); }
 });

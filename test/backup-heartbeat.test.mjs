@@ -22,14 +22,9 @@ test("backup heartbeat fails closed for failed, stale, missing, or malformed run
   assert.deepEqual(assessBackupWorkflowRun({ status: "completed", conclusion: "success", updated_at: "bad" }, now), { healthy: false, reason: "invalid" });
 });
 
-test("free backup monitoring uses an opaque HTTP endpoint and no paid push heartbeat", async () => {
-  const [route, workflow] = await Promise.all([
-    readFile(new URL("../src/app/api/health/backup/route.ts", import.meta.url), "utf8"),
-    readFile(new URL("../.github/workflows/database-backup.yml", import.meta.url), "utf8"),
-  ]);
-  assert.match(route, /GITHUB_USAGE_TOKEN/);
-  assert.match(route, /actions\/workflows\/database-backup\.yml\/runs/);
-  assert.match(route, /status: heartbeat\.healthy \? 200 : 503/);
-  assert.doesNotMatch(route, /NextResponse\.json\([^)]*(workflow_runs|conclusion|updated_at|token)/s);
+// The route itself (the backup workflow it reads, 200/503, an opaque answer, the token fallback) runs for real in
+// backup-health-route.test.mjs.
+test("free backup monitoring needs no paid push heartbeat", async () => {
+  const workflow = await readFile(new URL("../.github/workflows/database-backup.yml", import.meta.url), "utf8");
   assert.doesNotMatch(workflow, /UPTIMEROBOT_BACKUP_HEARTBEAT_URL/);
 });
