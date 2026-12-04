@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Lamp light by night only, and done better
+
+- Owner on the lamp light (#956): "looks ok ... the execution could be seriously improved", and it should only be there in dark mode. Of two mock-ups the owner turned down a lamp you can see ("I don't want a lamp there") and kept the refined light.
+- By day: no lamp. The room behind an open sheet is plain dim, the sheet has its usual shadow, no glow.
+- By night: the room much darker with its corners in deep shadow and a warm glow from above; the sheet's shadow deeper and its top edge catching the light; a warm pool of light on the top of the Big Board and the ticket, laid over in screen so the cells and their words lighten instead of fogging.
+- All of it is tokens (`--lamp-room`, `--lamp-sheet-drop`, `--lamp-light`, `--lamp-rim`), plain in `:root` and lit in the night block, so the night-rule budget is unchanged.
 ## 2026-12-03 - The room ticket stays on the screen when pulled
 
 - The room ticket (pull down to tuck, up to open, #954) followed the finger without limit, so it could be dragged clear off the bottom of the screen (owner).
