@@ -22,6 +22,11 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - The rule book's contents read like a printed book's
+
+- The Pool Constitution opened on a grid of five article boxes, two by two and one alone, with a wide gap between each numeral and its title (owner: "This organization looks terrible").
+- The contents are now one column: each part in small capitals (PICK’EM, SURVIVOR, THE BOWL POOL) over its articles, a row each with the numeral beside the title and an arrow at the right, jumping to the article as before. No summary line under the titles (owner).
+- Behaviour test: the three parts in order, five rows of one width.
 ## 2026-12-03 - Bowl day headings: the weekday once, on one line
 
 - The Bowl ticket's day headings said the weekday twice: small on the calendar leaf (TUE) and spelled out beside it (Tuesday). Owner: "we're showing the day of the week twice ... a tad more space efficient"; picked A of two mock-ups.

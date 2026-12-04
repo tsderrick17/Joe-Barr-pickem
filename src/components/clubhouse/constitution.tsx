@@ -4,11 +4,10 @@ import { POOL_CONSTITUTION } from "@/lib/pool-constitution";
 
 /**
  * The pool's constitution, posted in full: the very text the Commissioner Handbook holds, so the two can never differ. Quick to use:
- * a row of the articles at the top jumps straight to one, each article is a short numbered list, and the three parts are headed
+ * the contents at the top (the articles under their parts) jump straight to one, each article is a short numbered list, and the three parts are headed
  * like the sections of a printed rule book.
  */
 export function Constitution() {
-  const articles = POOL_CONSTITUTION.flatMap(({ articles: list }) => list);
   const idFor = (title: string) => `rule-${title.split(" · ")[0].split(" ")[1].toLowerCase()}`;
   return (
     <article aria-label="Pool constitution" className="club-rules">
@@ -17,11 +16,16 @@ export function Constitution() {
         <h4>Pool Constitution</h4>
       </header>
       <div className="club-rules-body">
+      {/* The contents, as a printed book's (owner, 2026-12-03: the grid of article boxes "looks terrible"): one column, the articles under
+          their part, each a row with its numeral beside its title and an arrow, jumping to the article. */}
       <nav aria-label="Articles" className="club-rules-index">
-        {articles.map(({ title }) => {
-          const [number, name] = title.split(" · ");
-          return <a href={`#${idFor(title)}`} key={title} onClick={(event) => { event.preventDefault(); document.getElementById(idFor(title))?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><b>{number.replace("Article ", "")}</b>{name}</a>;
-        })}
+        {POOL_CONSTITUTION.map(({ part, articles: list }) => <div key={part}>
+          <p>{part.replace(/^\d+ · /, "")}</p>
+          {list.map(({ title }) => {
+            const [number, name] = title.split(" · ");
+            return <a href={`#${idFor(title)}`} key={title} onClick={(event) => { event.preventDefault(); document.getElementById(idFor(title))?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><b>{number.replace("Article ", "")}</b>{name}<i aria-hidden="true">›</i></a>;
+          })}
+        </div>)}
       </nav>
       {POOL_CONSTITUTION.map(({ part, articles: list }) => (
         <section aria-label={part} className="club-rules-part" key={part}>
