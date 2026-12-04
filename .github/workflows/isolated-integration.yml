@@ -220,6 +220,26 @@ jobs:
         with:
           path: ~/supabase-images.tar
           key: supabase-cli-images-2.113.0
+      - name: Report the shared database's size and anything still running in it
+        # Read-only. Two tests have timed out now and then on database calls (ensure_survivor_entries, ensure_annual_season_rollover).
+        # Suspects: rows piling up in the shared database run after run, or a session from a cancelled run still holding locks. This prints
+        # both before the tests, so the next timeout can be read against them instead of guessed at.
+        continue-on-error: true
+        run: |
+          psql "$PICKEM_TEST_DATABASE_URL" -v ON_ERROR_STOP=0 -P pager=off <<'SQL'
+          \echo Largest tables (estimated rows, total size)
+          select relname as table, n_live_tup as rows, n_dead_tup as dead_rows, pg_size_pretty(pg_total_relation_size(relid)) as size
+            from pg_stat_user_tables where schemaname = 'public' order by pg_total_relation_size(relid) desc limit 15;
+          \echo Database size
+          select pg_size_pretty(pg_database_size(current_database())) as size;
+          \echo Seasons on file
+          select count(*) as seasons from public.seasons;
+          \echo Sessions busy or idle in a transaction (other than this one)
+          select pid, state, now() - xact_start as open_for, wait_event_type, left(query, 120) as query
+            from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid() and state <> 'idle' order by xact_start;
+          \echo Locks being waited on
+          select count(*) as waiting from pg_locks where not granted;
+          SQL
       - name: Run isolated season certification
         id: certification
         run: npm run test:season-drill

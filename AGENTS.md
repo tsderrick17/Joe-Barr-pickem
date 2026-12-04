@@ -71,6 +71,13 @@ rule, preserve user data, and update stale documentation in the same change.
   must use the same authentication, execution leases, credit rules (the low-balance
   tiers pace automatic score checks only; the manual button always works),
   gameweek pins, and atomic database functions as automation.
+- Nothing in the app may influence a player's picks: no hints, nudges or
+  "popular pick" figures; a pick screen shows the games, the lines and the facts.
+- Every change works in the playoff rounds too (6, 4, 2 and 1 games, no
+  Survivor). The owner's other standing look-and-feel rules (no font changes
+  unless asked, pop-ups with no X, less copy up front on Commissioner controls)
+  are in [docs/visual-design-system.md](docs/visual-design-system.md); read it
+  before any change a player or the Commissioner will see.
 
 ## Database and environment safety
 
@@ -128,6 +135,8 @@ rule, preserve user data, and update stale documentation in the same change.
   browser, full-season, chaos, and replay testing.
 - [Supabase cutover](docs/supabase-github-cutover.md): database migration rules.
 - [Uptime monitoring](docs/uptime-monitoring.md): public availability checks.
+- [Visual system](docs/visual-design-system.md): the owner's standing design
+  rules, each area's look, tokens and stylesheet files.
 
 ## Code review rules
 
