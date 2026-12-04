@@ -5,6 +5,7 @@
  *  - this list of stadiums abroad, by the name the feed gives ("Tottenham Hotspur Stadium" is London, England), used when ESPN cannot
  *    be reached. The feed's stadium codes are never used (a 2026 game at Tottenham carried JAX00).
  */
+/** @type {Array<[RegExp, string, string]>} */
 const OVERSEAS = [
   [/tottenham/i, "London", "England"],
   [/wembley/i, "London", "England"],
@@ -42,7 +43,10 @@ export function espnVenue(address) {
   return { city, country };
 }
 
-/** "London, England", or null for a game at home. */
+/**
+ * "London, England", or null for a game at home.
+ * @param {string | null | undefined} city @param {string | null | undefined} country
+ */
 export function venueLabel(city, country) {
   return city && country ? `${city}, ${country}` : null;
 }

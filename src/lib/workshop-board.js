@@ -25,8 +25,17 @@ export const WORKSHOP_LAYOUTS = {
   ],
 };
 
-/** Where each piece sits in one layout: its first row and column (from 1) and how many it spans. */
+/**
+ * @typedef {{ row: number, column: number, rows: number, columns: number }} BoardPlace
+ */
+
+/**
+ * Where each piece sits in one layout: its first row and column (from 1) and how many it spans.
+ * @param {string[][]} rows
+ * @returns {Record<string, BoardPlace>}
+ */
 export function layoutPlaces(rows) {
+  /** @type {Record<string, BoardPlace>} */
   const places = {};
   rows.forEach((row, r) => row.forEach((id, c) => {
     const place = places[id];
@@ -40,7 +49,7 @@ export function layoutPlaces(rows) {
 }
 
 /** The CSS grid-area of a place: row start / column start / row end / column end. */
-export const gridArea = ({ row, column, rows, columns }) => `${row} / ${column} / ${row + rows} / ${column + columns}`;
+export const gridArea = (/** @type {BoardPlace} */ { row, column, rows, columns }) => `${row} / ${column} / ${row + rows} / ${column + columns}`;
 
 /** The order of the pieces on the page: the computer's map read row by row. */
 export const WORKSHOP_ORDER = [...new Set(WORKSHOP_LAYOUTS.desktop.flat())];
@@ -53,7 +62,10 @@ export const WORKSHOP_BEAT_MS = 1400;
 export const WORKSHOP_STILL = ["football"];
 export const WORKSHOP_RIPPLE = WORKSHOP_ORDER.filter((id) => !WORKSHOP_STILL.includes(id));
 
-/** The place in `order` of the next piece after `cursor` that can play now (on screen), or -1 when none can. */
+/**
+ * The place in `order` of the next piece after `cursor` that can play now (on screen), or -1 when none can.
+ * @param {string[]} order @param {number} cursor @param {(id: string) => boolean} canPlay
+ */
 export function nextInRipple(order, cursor, canPlay) {
   for (let step = 1; step <= order.length; step++) {
     const index = (((cursor + step) % order.length) + order.length) % order.length;
@@ -65,8 +77,10 @@ export function nextInRipple(order, cursor, canPlay) {
 /**
  * Problems with a layout against the list of pieces: a row of the wrong width, a piece missing, one that does not exist, or one whose
  * cells are not a single filled rectangle. Empty means every piece is on the board once and the board has no gaps.
+ * @param {string[][]} rows @param {string[]} pieceIds
  */
 export function layoutProblems(rows, pieceIds) {
+  /** @type {string[]} */
   const problems = [];
   const width = rows[0]?.length ?? 0;
   rows.forEach((row, r) => { if (row.length !== width) problems.push(`row ${r + 1} is ${row.length} wide, not ${width}`); });
@@ -89,13 +103,19 @@ export function layoutProblems(rows, pieceIds) {
  * Saved settings laid over the defaults, keeping only what still fits: a value is taken when it has the same type as the default (objects
  * one level at a time), a number must be finite and inside its limits, and a word must be one of its choices. Anything else falls back to the
  * default, so an old or damaged save can never break the page.
+ * @param {Record<string, any>} defaults
+ * @param {unknown} saved
+ * @param {{ limits?: Record<string, [number, number]>, choices?: Record<string, string[]> }} [rules]
+ * @param {string} [path]
+ * @returns {Record<string, any>}
  */
 export function mergeSaved(defaults, saved, { limits = {}, choices = {} } = {}, path = "") {
   if (!saved || typeof saved !== "object" || Array.isArray(saved)) return defaults;
+  /** @type {Record<string, any>} */
   const merged = {};
   for (const [key, fallback] of Object.entries(defaults)) {
     const name = path ? `${path}.${key}` : key;
-    const value = saved[key];
+    const value = /** @type {Record<string, unknown>} */ (saved)[key];
     if (fallback && typeof fallback === "object" && !Array.isArray(fallback)) merged[key] = mergeSaved(fallback, value, { limits, choices }, name);
     else if (typeof value !== typeof fallback) merged[key] = fallback;
     else if (typeof value === "number") {

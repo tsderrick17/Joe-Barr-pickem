@@ -22,6 +22,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Type-checking, second batch: the clubhouse, Big Board and Lab
+
+- Second of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json` (see the first, charts and stats). This one: the Big Board and both tickets (`board-view`, `clubhouse-ticket`, `bowl-ticket-view`), the room's feed, the chalkboard's Bowl chart, the Commissioner's wheel, the Workshop board and the Lab's samples, 30 files in all.
+- JSDoc notes only, plus guards that return what the code already returned. The Bowl Pool's read has no TypeScript contract, so `bowl-ticket-view.js` names the parts of it the clubhouse uses (`BowlRead`) and the chalkboard and room feed share that.
+- `team-logo-scale.js` is generated: its note is added in `scripts/measure-team-logos.mjs`, so a re-run keeps it.
+- A doc comment for the room's Bowl ticker had drifted above the plate's function; it is back on `bowlTickerGames`.
+
 ## 2026-12-04 - Bowl game days get a morning nudge
 
 - The owner asked whether a missed bowl pick should default to the favorite. It stays a loss: against the spread, favorites cover about half the time, so a player who never picked would finish mid-pack and could beat players who picked every game. Instead, one more reminder layer (owner: "One extra daily reminder layer for bowls would be excellent").

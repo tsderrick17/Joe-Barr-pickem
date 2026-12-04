@@ -3,7 +3,15 @@
 // Sample players only. Nothing here is pool data.
 
 
-/** Wins each player took in each regular-season week (two picks a week, so 0 to 2), weeks 1 to 18. */
+/**
+ * @typedef {{ index: number, label: string, kind: "week" | "day", left: number, wins: Record<string, number>, leaders: string[], pulledUp: string[], decided: boolean }} RaceFrame
+ * @typedef {{ x: number, wins: number, pulledUp: boolean, finished: boolean }} HorseSpot
+ */
+
+/**
+ * Wins each player took in each regular-season week (two picks a week, so 0 to 2), weeks 1 to 18.
+ * @type {Record<string, number[]>}
+ */
 const WEEKLY_WINS = {
   Earl: [2, 2, 1, 1, 2, 1, 1, 2, 1, /* wk 10 */ 1, 1, 1, 0, 1, 1, 1, 2, 0],
   Walt: [2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 0, 2, 1, 1, 1, 0, 1],
@@ -21,6 +29,7 @@ const WEEKLY_WINS = {
  * The playoff game days, one picks-per-player count each, and the wins each player took that day. The playoffs count from the regular
  * season's record; all 13 playoff games are picked, and a day's players can win no more than its games.
  */
+/** @type {Array<{ name: string, short: string, games: number, wins: Record<string, number> }>} */
 export const LAB_RACE_DAYS = [
   { name: "Wild Card Saturday", short: "Wild Card Sat", games: 2, wins: { Earl: 2, Walt: 1, Dottie: 1, Rosie: 1, June: 0, Lou: 1, Marge: 1, Hank: 0, Bev: 0, Gus: 0 } },
   { name: "Wild Card Sunday", short: "Wild Card Sun", games: 3, wins: { Earl: 2, Walt: 1, Dottie: 2, Rosie: 1, June: 1, Lou: 2, Marge: 1, Hank: 1, Bev: 0, Gus: 0 } },
@@ -42,9 +51,12 @@ export const LAB_RACE_LANES = ["Earl", "Walt", "Dottie", "Rosie", "June", "Lou",
  * player's wins to date, the picks still to play (`left`), who can still tie the leader, and whether the pool is decided. A player who
  * can no longer tie the leader even by winning every pick left has pulled up (the playoffs' rule about who is still eligible).
  */
+/** @returns {RaceFrame[]} */
 function buildFrames() {
+  /** @type {RaceFrame[]} */
   const frames = [];
   const wins = Object.fromEntries(LAB_RACE_LANES.map((name) => [name, 0]));
+  /** @type {(label: string, kind: "week" | "day", left: number) => boolean} */
   const push = (label, kind, left) => {
     const top = Math.max(...Object.values(wins));
     const leaders = LAB_RACE_LANES.filter((name) => wins[name] === top);
@@ -82,7 +94,9 @@ export const LAB_RACE_MOMENTS = [
 
 /** How far along the track (0 to 1, where 1 is the finish pole) each horse is at every frame. */
 function buildPositions() {
+  /** @type {Array<Record<string, HorseSpot>>} */
   const out = [];
+  /** @type {Map<string, number>} */
   const stopped = new Map();
   for (const frame of LAB_RACE_FRAMES) {
     const u = Math.min(frame.index, LAB_RACE_WEEKS) / LAB_RACE_WEEKS;
@@ -93,6 +107,7 @@ function buildPositions() {
     // The gaps are stretched early (a single win is a length or two in week 1) and tighten as the season goes on.
     const gap = frame.decided ? 0.03 : 0.09 - 0.055 * u;
     const top = Math.max(...Object.values(frame.wins));
+    /** @type {Record<string, HorseSpot>} */
     const row = {};
     for (const name of LAB_RACE_LANES) {
       // A horse never runs backwards: one that fell behind this week simply holds its ground while the field moves on.
@@ -108,13 +123,19 @@ function buildPositions() {
 
 const POSITIONS = buildPositions();
 
-/** Every horse at a frame (1 to the last): where it stands on the track, its wins, whether it has pulled up, whether it has won. */
+/**
+ * Every horse at a frame (1 to the last): where it stands on the track, its wins, whether it has pulled up, whether it has won.
+ * @param {number} frame
+ */
 export function labRaceAt(frame) {
   const at = Math.min(Math.max(frame, 1), LAB_RACE_FRAMES.length);
   return { frame: LAB_RACE_FRAMES[at - 1], horses: LAB_RACE_LANES.map((name) => ({ name, ...POSITIONS[at - 1][name] })) };
 }
 
-/** The headline for a frame: who leads and by how much, or who won. */
+/**
+ * The headline for a frame: who leads and by how much, or who won.
+ * @param {number} frame @param {string} [viewer]
+ */
 export function labRaceHeadline(frame, viewer = "Walt") {
   const { frame: now, horses } = labRaceAt(frame);
   const sorted = [...horses].sort((a, b) => b.wins - a.wins);
@@ -127,7 +148,10 @@ export function labRaceHeadline(frame, viewer = "Walt") {
   return `${names} · You: ${tied ? "T" : ""}${place}`;
 }
 
-/** How long, in milliseconds, a replay spends getting to each frame: weeks fly by, the playoff days slow, and the finish takes a breath. */
+/**
+ * How long, in milliseconds, a replay spends getting to each frame: weeks fly by, the playoff days slow, and the finish takes a breath.
+ * @param {RaceFrame} frame
+ */
 export function labRaceStepMs(frame) {
   if (frame.decided) return 1500;
   return frame.kind === "week" ? 380 : 950;

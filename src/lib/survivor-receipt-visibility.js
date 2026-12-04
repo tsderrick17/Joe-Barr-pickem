@@ -7,6 +7,7 @@
  * week), then leaves for everyone. A player who was already out never sees it
  * come back. In every other case the receipt is the shorter, centered Pick'em
  * ticket until the next season.
+ * @param {{ periodType: string, available: boolean, requiredThisPeriod?: boolean | null, championCrownedAt?: string | null, periodFirstKickoffAt?: string | null }} week
  */
 export function shouldShowSurvivorOnReceipt({
   periodType,

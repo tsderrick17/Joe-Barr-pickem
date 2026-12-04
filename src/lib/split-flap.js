@@ -9,12 +9,18 @@
 /** The board's flip speed in milliseconds per flip, when no speed is given. */
 export const BOARD_PACE = 140;
 
-/** One digit's speed: the board's, give or take its own motor's 10% (`wear` is a random number from 0 to 1). */
+/**
+ * One digit's speed: the board's, give or take its own motor's 10% (`wear` is a random number from 0 to 1).
+ * @param {number} pace @param {number} wear
+ */
 export function digitPace(pace, wear) {
   return pace * (0.9 + wear * 0.2);
 }
 
-/** One flip's length: the digit's pace, each flip catching a little early or late, within 10% (`hitch` is random from 0 to 1). */
+/**
+ * One flip's length: the digit's pace, each flip catching a little early or late, within 10% (`hitch` is random from 0 to 1).
+ * @param {number} duration @param {number} hitch
+ */
 export function flipJitter(duration, hitch) {
   return duration * (0.9 + hitch * 0.2);
 }
