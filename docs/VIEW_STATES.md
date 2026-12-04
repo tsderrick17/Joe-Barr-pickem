@@ -211,6 +211,25 @@ playoff recaps, Sunday early/late reveals with Survivor, featured and playoff
 reveals, Slate, final lines, early lock, Bowl results and lines) is compared
 pixel for pixel with `test/email-artwork-baselines/<platform>/`.
 
+## Pull down to refresh (the app on a home screen) — `pull-to-refresh.visual.spec.ts`
+
+Only runs when the page is opened from the home screen (the test marks the page as installed and counts haptic buzzes). The pull has two stages and the screenshots take the header at each: slack (a tenth of the way: the pole is drawn out leaning, the chain slack in humps on the turf), stretched (a quarter of the way: the chain pulled to its full length, taut and climbing about 2 degrees: its far end is ten yards back, far off the page, the pole still leaning; it gives one slight boing), dropping (three eighths: the pole's foot leads down, straightening), landed (halfway: the foot upright beside the spotted football with the dust puff, planted and still, no squash, bounce or swing; the distant down counter, larger now with six thick slats instead of twelve thin ones, still on 4). The field has alternate five-yard bands mowed darker, a darker far side, white yard lines, hash marks and a sideline at each edge; the red flag on the chain is a simple marker through the chain that hangs straight down from the middle of a link, counter halfway (three quarters: the counter's slats read 1, 4, 1, 4), and ready (the counter fully on 1, "Release to refresh", exactly one buzz). Behavior: letting go with the counter on 1 covers the page with the loading football and reloads; a short pull springs back without reloading; if the page never hears the finger lift, everything clears itself and nothing reloads.
+
+## Trophy Room turntable (`/trophy-room`) — `trophy-turntable.visual.spec.ts`
+
+Behavior tests: the arrows bring the next or previous trophy to the front and its champions hang from the rafters as banners (the screen-reader status and the banners' pool follow); the banners lift away while the table turns and drop in (the `trophy-banner-unfurl` animation) when it settles, are drawn on a canvas at full device resolution (sharp, with one smooth curve down each edge) and hold still while the table turns; only the arrows turn it (a drag across the table does nothing); while the champions are still loading the rafters stay bare, with no "No champion yet". One screenshot: the table and banners at rest with the Bowl Pool at the front. Many champions (`trophy-banners-{count}-{width}`): 8 at desktop-1280 shrink to stay in one row; 3 at phone-390 share one row (they used to wrap two and one); 7 at phone-390 go onto even lines of 3, 2 and 2 at the small size; with one row the rafters are never taller than with the usual full-size banners (behavior test).
+
+## Behaviour checks with no pictures
+
+These run in a real browser beside the screenshot tests (`test/visual/`) but compare no screenshots; they pin how a page behaves.
+
+| What it checks | Test |
+| --- | --- |
+| The header does not move when the signed-in player's name arrives after the page: the brand stays put and the bar keeps its height | `header-shift.visual.spec.ts` |
+| How often pages ask the server again: the home page every five minutes, the pool chat every three, the grading dashboard every minute while games are live and every fifteen when none are; never while the tab is hidden, once on return | `polling.visual.spec.ts` |
+| Trophy frames, team logos and the loading football are kept for a day; pages, data and the service worker are never kept | `static-cache.visual.spec.ts` |
+| A tapped link whose page data never arrives loads the page normally after a few seconds; a working link never reloads; going back first is not undone | `stuck-link.visual.spec.ts` |
+
 ## Refreshing baselines after an intended change
 
 1. Locally, first record baselines from `main` (`npm run test:visual -- -u`, ignored by git),
@@ -223,11 +242,3 @@ pixel for pixel with `test/email-artwork-baselines/<platform>/`.
 3. After removing or renaming screenshot tests, run it with `-f prune=true`: it records every picture afresh and leaves out any no test
    uses, and the commit removes every picture the run did not record.
 4. Never re-record to make an unexpected diff go away.
-
-## Pull down to refresh (the app on a home screen) — `pull-to-refresh.visual.spec.ts`
-
-Only runs when the page is opened from the home screen (the test marks the page as installed and counts haptic buzzes). The pull has two stages and the screenshots take the header at each: slack (a tenth of the way: the pole is drawn out leaning, the chain slack in humps on the turf), stretched (a quarter of the way: the chain pulled to its full length, taut and climbing about 2 degrees: its far end is ten yards back, far off the page, the pole still leaning; it gives one slight boing), dropping (three eighths: the pole's foot leads down, straightening), landed (halfway: the foot upright beside the spotted football with the dust puff, planted and still, no squash, bounce or swing; the distant down counter, larger now with six thick slats instead of twelve thin ones, still on 4). The field has alternate five-yard bands mowed darker, a darker far side, white yard lines, hash marks and a sideline at each edge; the red flag on the chain is a simple marker through the chain that hangs straight down from the middle of a link, counter halfway (three quarters: the counter's slats read 1, 4, 1, 4), and ready (the counter fully on 1, "Release to refresh", exactly one buzz). Behavior: letting go with the counter on 1 covers the page with the loading football and reloads; a short pull springs back without reloading; if the page never hears the finger lift, everything clears itself and nothing reloads.
-
-## Trophy Room turntable (`/trophy-room`) — `trophy-turntable.visual.spec.ts`
-
-Behavior tests: the arrows bring the next or previous trophy to the front and its champions hang from the rafters as banners (the screen-reader status and the banners' pool follow); the banners lift away while the table turns and drop in (the `trophy-banner-unfurl` animation) when it settles, are drawn on a canvas at full device resolution (sharp, with one smooth curve down each edge) and hold still while the table turns; only the arrows turn it (a drag across the table does nothing); while the champions are still loading the rafters stay bare, with no "No champion yet". One screenshot: the table and banners at rest with the Bowl Pool at the front. Many champions (`trophy-banners-{count}-{width}`): 8 at desktop-1280 shrink to stay in one row; 3 at phone-390 share one row (they used to wrap two and one); 7 at phone-390 go onto even lines of 3, 2 and 2 at the small size; with one row the rafters are never taller than with the usual full-size banners (behavior test).

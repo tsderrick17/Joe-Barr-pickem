@@ -64,7 +64,7 @@ a bowl has kicked off and is not yet final (as quick as the NFL's scores).
 
 Each provider response records the reported request cost and remaining balance;
 older runs without cost headers use a conservative endpoint-cost estimate.
-Commissioner → Connected Systems summarizes the last 30 days: observed credits,
+Commissioner → Odds credits summarizes the last 30 days: observed credits,
 finals imported, productive score checks, credits per final, and the seven-day
 direction. Use that evidence—not guesswork—to adjust thresholds after real game
 weeks. The two daylight-saving-safe pre-lock schedules remain installed, but

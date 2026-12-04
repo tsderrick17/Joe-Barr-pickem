@@ -22,6 +22,19 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Documentation audit: figures, Commissioner names and a map of the Commissioner area
+
+- Every path, link, script and identifier the docs name was checked against the code; all resolve. What had drifted was content, now corrected to match the code:
+  - final-score eligibility starts 175 minutes after kickoff (the reference said two hours fifty);
+  - score checking slows from 450 credits used (the runbook said 440; changed in #857);
+  - the watchdog runs every fifteen minutes (a code comment said five);
+  - the monthly checklist named a "critical workers" UptimeRobot monitor that does not exist (there are twelve; the aggregate `/api/health/workers` is checked by the deployment smoke gate);
+  - the Bowl worker section now says an ESPN outage lets the later stages run, and that the CollegeFootballData.com backup request is cancellable too;
+  - the README's outside-services table adds CollegeFootballData.com and Web Push.
+- Runbooks used Commissioner panel names from before the Wheel. They now use the spoke names on screen: Automation Health -> **Health**, Connected Systems -> **Odds credits**, Season Readiness -> **Season** (Season readiness checks), Email center and Reminders view -> **Messages**, the Grading page -> the grading dashboard on **Game day**, and Launch preflight under Game day -> Checks and manual runs.
+- `docs/VIEW_STATES.md` lists the four browser checks that take no pictures (header shift, polling cadence, cache rules, stuck links), and "Refreshing baselines" moves to the end, after every view.
+- `docs/reference/commissioner.md` opens with "Where things are": each spoke, its address and what is on it, plus the old-name-to-new list, so a name in an older note can be found on screen. Decision-log archives keep the old names as written.
+
 ## 2026-12-04 - OPERATIONS.md is an index plus six procedure files
 
 - Like the project reference, `docs/OPERATIONS.md` (52 KB, still titled with the pool's old "Lead Pipe Locks" name) is now a short index and `docs/operations/` holds the procedures by task: backups and smoke, accounts and keys, score checking, the season and playoffs, the watchdog and releases, the Bowl Pool. Text moved verbatim; the SOP index, the Commissioner runbook, AGENTS.md and the bowl-logos comment link straight to the file (and section) they mean. The docs test reads the index and the six files together.

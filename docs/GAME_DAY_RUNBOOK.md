@@ -7,17 +7,17 @@ and use the [SOP index](SOP_INDEX.md); for guarded recovery steps, use the
 
 ## Before the week opens
 
-1. Open **Commissioner → Season Readiness**. Every regular-season item should
+1. Open **Commissioner → Season → Season readiness checks**. Every regular-season item should
    be either **Ready** or **Later**. A red **Review** card tells you exactly
    what needs attention.
-2. Open **Automation Health**. Confirm the most recent line lock and score
+2. Open **Commissioner → Health**. Confirm the most recent line lock and score
    sync are healthy. The normal regular-season and playoff cadences stay fixed
    until 450 of the month's 500 provider credits are used; after that the score
    worker switches to a lighter Lean or Minimal schedule to make the rest last
    (the Odds credits page says which, and why), and it pauses automatic checks
    only when what is left is needed for the official lines. Every game is still
    graded, and the "Run score check now" button always works.
-   Connected Systems shows the rolling 30-day credits per
+   **Odds credits** shows the rolling 30-day credits per
    imported final and the seven-day trend; use those measurements when deciding
    whether future polling thresholds should change.
    The daily configuration receipt should also be healthy; if it is not, use
@@ -39,7 +39,7 @@ and use the [SOP index](SOP_INDEX.md); for guarded recovery steps, use the
    when it is no more than 24 hours old; anything older stays preliminary and
    triggers review.
 3. If a game ends late or is suspended, do not repeatedly run score sync. The
-   system checks at a measured cadence and Automation Health will flag a truly
+   system checks at a measured cadence and Health will flag a truly
    overdue final.
 
 ## If a score, schedule, or result changes
@@ -78,7 +78,7 @@ and use the [SOP index](SOP_INDEX.md); for guarded recovery steps, use the
 
 ## Weekly close
 
-1. Check Automation Health after the final game grades.
+1. Check **Health** after the final game grades.
 2. The major recap becomes eligible Tuesday at 6:30 AM Eastern and sends once
    every result is trustworthy. If it is late, distinguish an unsettled week
    from a reminder-delivery failure before intervening.

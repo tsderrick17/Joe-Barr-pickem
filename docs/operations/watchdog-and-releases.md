@@ -81,14 +81,14 @@ endpoint returns 200 when an authenticated, leased watchdog invocation has
 recorded its durable heartbeat within the last 35 minutes, so bounded scheduler
 delivery jitter does not create a false outage while a stopped worker cannot
 silently report itself as healthy. Heavy diagnostic failures are
-reported separately in Commissioner → Automation Health and do not poison this
+reported separately in Commissioner → Health and do not poison this
 liveness signal. This monitor is separate from the existing public-site
 monitor.
 
 The aggregate `/api/health/workers` contract is included in the deployment
 smoke gate. UptimeRobot separately monitors `/api/health/workers/line-locks`,
 `/api/health/workers/scores`, and `/api/health/workers/reminders` so its alert
-identifies the affected worker. All are opaque; use Automation Health for
+identifies the affected worker. All are opaque; use Health for
 details. The required `/api/health/backup` monitor checks every five minutes. It
 uses the existing server-only GitHub read token to inspect the latest completed
 encrypted-backup workflow and returns 200 only for a successful run within the

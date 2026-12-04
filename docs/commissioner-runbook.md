@@ -48,7 +48,7 @@ player route. Do not change player records or issue a new PIN to work around
 an outage.
 
 The Commissioner area opens on **the Wheel** (`/admin`): ten spokes in four groups, each a page with its own
-address. Every week: **Game day**, **Health**, **Messages** (the Email center), **Players**. The season: **Bowl Pool**,
+address. Every week: **Game day**, **Health**, **Messages** (emails, phone messages and the Email image studio), **Players**. The season: **Bowl Pool**,
 **Season**. The numbers: **Pool stats**, **Odds credits**, **Free limits**. And the **Workshop**, a showroom of every
 custom piece on shelves. Each ring's colour says how that page stands (green all good, amber look soon, red needs
 you now, grey nothing to report) and amber or red always carries a count or "!". The red hub in the middle counts what
@@ -75,7 +75,7 @@ announcements make no card.
 
 A **free-limit warning** (email and phone, "[Pick'em free limits]") means one account is at or past 80% of its free
 allowance; it comes at most once a month per account. Open **Free limits** to see what is using it. Nothing paid is
-ever turned on: ease the use (for odds credits the score checking already slows by itself from 440 used), or wait for
+ever turned on: ease the use (for odds credits the score checking already slows by itself from 450 used), or wait for
 the allowance to reset at the start of its period.
 
 A **Week 1 readiness** note (email and phone, "[Pick'em Week 1 readiness]") comes a week before Week 1's first line
@@ -228,7 +228,7 @@ Never overwrite the original audit event or type an estimated score.
 
 ## Official line did not lock
 
-1. Check **Automation Health** and its one watchdog incident.
+1. Check **Health** and its one watchdog incident.
 2. Run **Check official spread locks** once.
 3. Preserve any line that already locked. Never substitute a later market line
    after the deadline.
@@ -328,7 +328,7 @@ replacement for the immutable player-facing receipt or the full audit log.
 
 The **Participant impact** and **Notification readiness** cards are context,
 not controls: they summarize graded outcomes, Survivor status, and queued or
-completed messages. Use the Email center for delivery receipts and the guarded
+completed messages. Use Messages for delivery receipts and the guarded
 game-day controls for any correction.
 
 The **Release readiness** cards provide the next milestone without changing
@@ -347,7 +347,7 @@ without changing the player-facing default week. Historical views are
 read-only and retain the same attention, audit, and readiness rules.
 
 The **Worker activity** table is a quick liveness check for score and line-lock
-invocations. A failed row should be investigated through Automation Health and
+invocations. A failed row should be investigated through Health and
 the watchdog before any manual retry; a missing row means there is no recent
 worker receipt to trust.
 
