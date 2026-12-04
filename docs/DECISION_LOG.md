@@ -22,6 +22,14 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Bowl game days get a morning nudge
+
+- The owner asked whether a missed bowl pick should default to the favorite. It stays a loss: against the spread, favorites cover about half the time, so a player who never picked would finish mid-pack and could beat players who picked every game. Instead, one more reminder layer (owner: "One extra daily reminder layer for bowls would be excellent").
+- Each Bowl game day gets a 10 AM Eastern email and phone notification, "Bowl Pool picks today", naming the day's bowls. It goes only to active entrants missing a pick for at least one of the day's games still open. It is queued beside the lines-are-set email (8 AM, everyone) and each game's own reminder (3 hours before kickoff, those who have not picked it).
+- A day whose first game kicks off by 1 PM Eastern gets no morning nudge: that game's own reminder already lands by 10 AM.
+- It is a `bowl_pick_due` reminder keyed `bowl:<season>:morning:<day>` with all the day's games, so it needs no new category. A game's kickoff moving cancels it with the game's other reminders, and the next sweep queues it again for the day as it stands. Readiness and recipients now take several games: ready while any is open; a player is reminded when one open game has no pick from them (`entriesStillToPick`).
+- Tests: the timing and wording, readiness, recipients, the scheduler, and the December-to-January season rehearsal (one nudge per later-starting day, at 10 AM, queued before it is due, rebuilt for the rescheduled game's new day).
+
 ## 2026-12-03 - The rule book's contents read like a printed book's
 
 - The Pool Constitution opened on a grid of five article boxes, two by two and one alone, with a wide gap between each numeral and its title (owner: "This organization looks terrible").

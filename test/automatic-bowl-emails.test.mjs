@@ -105,3 +105,17 @@ test("without an active commissioner to send as, nothing is queued", async () =>
   await assert.rejects(run("2026-12-01T12:00:00Z", { over: { commissioner: null } }), /commissioner sender/);
   assert.deepEqual(queued(), []);
 });
+
+test("a day whose first game kicks off after 1 PM Eastern gets one morning nudge at 10 AM, naming the day's bowls", async () => {
+  const later = [
+    { id: "m1", bowl_name: "Cure Bowl", kickoff_at: "2026-12-22T19:00:00Z", line_lock_at: "2026-12-22T13:00:00Z", status: "scheduled", time_confirmed: true },
+    { id: "m2", bowl_name: "Gasparilla Bowl", kickoff_at: "2026-12-23T00:30:00Z", line_lock_at: "2026-12-22T13:00:00Z", status: "scheduled", time_confirmed: true },
+  ];
+  await run("2026-12-01T12:00:00Z", { over: { games: [...GAMES, ...later] } });
+  const mornings = queued().filter((row) => row.automation_key.includes(":morning:"));
+  assert.deepEqual(mornings.map((row) => row.automation_key), ["bowl:bowl-26:morning:2026-12-22"], "the noon and 1 PM days need none");
+  assert.deepEqual([mornings[0].category, mornings[0].scheduled_for, mornings[0].source_game_ids, mornings[0].title], ["bowl_pick_due", "2026-12-22T15:00:00.000Z", ["m1", "m2"], "Bowl Pool picks today"]);
+  assert.equal(mornings[0].body, "Today: Cure Bowl and Gasparilla Bowl. You still have a Bowl Pool pick to make before kickoff.");
+  await run("2026-12-22T15:00:01Z", { over: { games: later } });
+  assert.ok(!keys().some((key) => key.includes(":morning:")), "never queued once its time has passed");
+});

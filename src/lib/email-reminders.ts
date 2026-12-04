@@ -12,6 +12,7 @@ import { reminderDestinationPath, reminderPushMessage } from "@/lib/reminder-pus
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { renderEmailArtwork, type EmailArtworkSnapshot } from "@/lib/email-artwork";
 import { ensureEarlyLockSnapshot, ensureFeaturedWindowRevealSnapshot, ensureFreshSlateSnapshot, ensureGameDaySlateSnapshot, ensurePlayoffDayRecapSnapshot, ensurePlayoffPublicRevealSnapshot, ensureSundayRevealSnapshot, ensureWeeklyRecapSnapshot } from "@/lib/weekly-recap";
+import { entriesStillToPick } from "@/lib/bowl-email-schedule.js";
 import { ensureBowlDailyRecapSnapshot, ensureBowlLineLockSnapshot } from "@/lib/bowl-pool-recap";
 import { emailArtworkOptions, emailArtworkKinds, emailArtworkTemplateId, type EmailArtworkOptions } from "@/lib/email-artwork-options";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
@@ -251,11 +252,14 @@ async function recipientsForReminder(reminder: Reminder) {
     const { data: entries, error: entriesError } = await entriesQuery;
     if (entriesError) throw new Error("Bowl Pool email recipients could not be read.");
     let selected = entries ?? [];
-    if (reminder.category === "bowl_pick_due" && reminder.source_game_ids?.[0]) {
-      const { data: picks, error: picksError } = await supabaseAdmin.from("bowl_pool_picks").select("entry_id").eq("game_id", reminder.source_game_ids[0]);
-      if (picksError) throw new Error("Bowl pick status could not be read.");
-      const pickedEntries = new Set((picks ?? []).map((pick) => pick.entry_id));
-      selected = selected.filter((entry) => !pickedEntries.has(entry.id));
+    if (reminder.category === "bowl_pick_due" && reminder.source_game_ids?.length) {
+      // Only the games still open count: a player is reminded when one of them has no pick from them.
+      const [{ data: games, error: gamesError }, { data: picks, error: picksError }] = await Promise.all([
+        supabaseAdmin.from("bowl_pool_games").select("id, kickoff_at, status").in("id", reminder.source_game_ids),
+        supabaseAdmin.from("bowl_pool_picks").select("entry_id, game_id").in("game_id", reminder.source_game_ids),
+      ]);
+      if (gamesError || picksError) throw new Error("Bowl pick status could not be read.");
+      selected = entriesStillToPick(selected, games ?? [], picks ?? [], new Date());
     }
     return selected.flatMap((entry) => entry.players?.email_notifications_enabled && entry.players.notification_email
       ? [{ playerId: entry.player_id, email: entry.players.notification_email as string }] : []);
