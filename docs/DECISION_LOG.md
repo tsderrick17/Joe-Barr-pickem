@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - A redeploy of the same commit is no longer refused
+
+- Redeploying production after adding `CFBD_API_KEY` failed: "A deployment with the user-configured deploymentId already exists". Each build's id was the commit alone (#710), so a second build of the same commit repeated it, and Vercel refuses a repeat.
+- The id is now the first twelve of the commit, a dash, then the start of Vercel's own id for that deployment (`VERCEL_DEPLOYMENT_ID`, given at build time), 32 characters at most. Without a Vercel id it is the commit alone, as before. A phone on an old build is still told on its next tap.
+- Adding or changing a secret in Vercel and pressing Redeploy now works without a code change.
+
 ## 2026-12-04 - Bowl scores: a second source (CollegeFootballData.com), and checked every five minutes
 
 Owner (2026-12-03): worried about bowl grading ("I feel an API is very reliable"); asked whether college would grade slower than the NFL (it did: every 15 minutes against 5); picked CollegeFootballData.com as the backup (a free key; the owner signs up and adds it in Vercel).
