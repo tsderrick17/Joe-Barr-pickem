@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - The rule book's contents read like a printed book's
+
+- The Pool Constitution opened on a grid of five article boxes, two by two and one alone, with a wide gap between each numeral and its title (owner: "This organization looks terrible").
+- The contents are now one column: each part in small capitals (PICK’EM, SURVIVOR, THE BOWL POOL) over its articles, a row each with the numeral beside the title and an arrow at the right, jumping to the article as before. No summary line under the titles (owner).
+- Behaviour test: the three parts in order, five rows of one width.
+
 ## 2026-12-03 - Record a disruption: one week at a time
 
 - Game day's "Record a disruption" listed every game left in the season in one long run of chips (owner: "I hate how all remaining games are just listed. Can we organize it by week?").

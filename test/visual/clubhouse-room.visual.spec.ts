@@ -174,7 +174,13 @@ test("the rules' list of articles scrolls to the article and stays on the rules"
   // No sub-line under the title, and no second "Constitution" heading above it: the page's own "Pool Constitution" is the only title shown.
   await expect(rules).not.toContainText("Everything you need to know");
   expect((await rules.locator("h2").boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
-  await rules.getByRole("navigation", { name: "Articles" }).getByRole("link").nth(3).click();
+  // The contents (owner, 2026-12-03): one column, the articles under their three parts, each row the full width.
+  const contents = rules.getByRole("navigation", { name: "Articles" });
+  await expect(contents.locator("p")).toHaveText(["PICK’EM", "SURVIVOR", "THE BOWL POOL"]);
+  const rows = await contents.getByRole("link").evaluateAll((links) => links.map((link) => { const box = link.getBoundingClientRect(); return [Math.round(box.x), Math.round(box.width)]; }));
+  expect(rows.length).toBe(5);
+  for (const row of rows) expect(row).toEqual(rows[0]);
+  await contents.getByRole("link").nth(3).click();
   await expect(rules).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Your ticket" })).toHaveCount(0);
   await expect(page).toHaveURL(/\/clubhouse#rules$/);
