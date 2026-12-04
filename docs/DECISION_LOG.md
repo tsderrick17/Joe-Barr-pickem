@@ -26,6 +26,12 @@ and add a row above. (It is read at the start of every change, so short is cheap
 
 - The owner is out of this season's Survivor, so the real Big Board shows them OUT and they cannot see the Survivor column go through a week. Under the practice ticket (Workshop -> Lab -> Survivor practice) is now this week's real Big Board with the practice team in their own Survivor cell: PICK while a team is owed, the team's logo before kickoff and while live, lit green or red once its game is final (straight up). Everyone else's row is the pool's own; nothing is saved or shown to anyone else (`practiceBoard`, src/lib/survivor-practice.js).
 - Checked in five states (no pick, before kickoff, live, won, lost) with a picture each and the cell checked in each; the rule in test/survivor-practice.test.mjs. The board is given the Lab stage's padding back so it is as wide as in the clubhouse (a six-letter name like CONNOR was clipped in the narrower Lab frame).
+## 2026-12-04 - Lab try-out: who can still catch the leader, as reach bars
+
+- The owner asked for a way to see, in the playoffs, who is still alive and how far each player is from being out. Of three mocks they chose B, reach bars (owner: "B seems best to me"). It is a Lab try-out first, on sample players, and opens first on the shelf (Elimination).
+- On the Big Board's green felt: a row a player, most wins first; a gold bar to their wins and a dashed reach for the picks still to play; one white line down every track at the leader's wins, labelled "N to tie". A reach that gets to the line can still tie, so the player is alive; one that falls short is out, grey with no reach. A key under it: Wins, Games left, Reach the line to stay alive.
+- It is the playoffs' own rule (src/lib/playoff-math.js), measured from the start of each game day, so nobody drops out halfway through a slate. One scale for every game day, so stepping through the days shows the bars filling and the reaches shrinking. Static, always available; a stepper moves through the game days to Decided ("Earl wins").
+- Rules checked in test/lab-elimination.test.mjs; pictures of three game days (phone and desktop by day, phone at night) and a behaviour test that the leader's bar ends on the line, every live reach gets to it and the out have none (lab.visual.spec.ts).
 
 ## 2026-12-03 - The rule book's contents read like a printed book's
 

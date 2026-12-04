@@ -46,3 +46,32 @@
 .lab-practice-season b { align-items: center; display: inline-flex; gap: 6px; }
 /* Under the practice ticket, this week's Big Board with the practice team in your Survivor cell. */
 .lab-practice-board { margin: 6px -12px 0; }   /* the stage's padding given back, so the board is as wide as in the clubhouse and a six-letter name fits */
+
+/* ---- Elimination: reach bars on the Big Board's felt (design B, owner 2026-12-04) ----
+   A row a player: name, a dark track, wins in gold, the picks still to play as a dashed reach, wins at the right. One white line down
+   every track at the leader's wins; a player whose reach falls short of it is out, grey and with no reach. */
+.lab-elim-room { display: grid; gap: 14px; justify-items: center; }
+.lab-elim { display: grid; gap: 6px; }
+.club-tote .lab-elim-head { margin: 0; }
+.lab-elim-head span { color: var(--cw-gold-lt); font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.lab-elim-head span + span { color: rgb(240 236 226); }
+.lab-elim-bars { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.lab-elim-row { align-items: center; display: grid; gap: 8px; grid-template-columns: 62px 1fr 30px; padding: 0 4px; }
+.lab-elim-row > b { font-size: .74rem; font-weight: 800; letter-spacing: .06em; overflow: hidden; text-transform: uppercase; white-space: nowrap; }
+.lab-elim-row > em { font-size: .9rem; font-style: normal; font-weight: 800; text-align: right; }
+.lab-elim-track { background: rgb(10 22 16); border-radius: 4px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6); height: 20px; position: relative; }
+.lab-elim-track .lab-elim-fill, .lab-elim-track .lab-elim-reach { border-radius: 3px; bottom: 3px; position: absolute; top: 3px; }
+.lab-elim-track .lab-elim-fill { left: 3px; }
+.lab-elim-fill { background: rgb(201 164 95); }
+.lab-elim-reach { border: 1.5px dashed rgba(201, 164, 95, .75); box-sizing: border-box; }
+/* The line: drawn a piece a row, each piece reaching into the gap above it so the pieces join into one. */
+.lab-elim-bars .lab-elim-track::after { background: rgb(240 236 226); bottom: -1px; content: ""; left: var(--line); margin-left: -1px; position: absolute; top: -9px; width: 2px; }
+.lab-elim-mark { margin-bottom: -6px; }
+.lab-elim-mark .lab-elim-track { background: none; box-shadow: none; grid-column: 2; height: 18px; }
+.lab-elim-mark .lab-elim-track::after { background: rgb(240 236 226); bottom: 0; content: ""; left: var(--line); margin-left: -1px; position: absolute; top: 14px; width: 2px; }
+.lab-elim-mark b { font-size: .6rem; font-weight: 800; left: var(--line); letter-spacing: .1em; margin-left: 4px; position: absolute; text-transform: uppercase; top: 0; white-space: nowrap; }
+.lab-elim-row.is-out > b, .lab-elim-row.is-out > em { color: rgba(240, 236, 226, .45); }
+.lab-elim-row.is-out .lab-elim-fill { background: rgb(84 92 88); }
+.lab-elim-key { color: rgba(240, 236, 226, .75); display: flex; flex-wrap: wrap; font-size: .6rem; font-weight: 800; gap: 6px 16px; letter-spacing: .12em; margin: 6px 0 0; padding: 0 4px; text-transform: uppercase; }
+.lab-elim-key span { align-items: center; display: inline-flex; gap: 6px; }
+.lab-elim-key i { border-radius: 2px; display: inline-block; height: 9px; width: 14px; }

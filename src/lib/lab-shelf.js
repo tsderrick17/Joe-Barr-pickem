@@ -1,10 +1,11 @@
 /**
  * The Workshop Lab's shelf: the try-outs, newest first. The first one opens when nothing else is asked for.
- * @typedef {"practice" | "states" | "skins" | "survivor" | "race" | "feel"} LabTryOut
+ * @typedef {"elimination" | "practice" | "states" | "skins" | "survivor" | "race" | "feel"} LabTryOut
  */
 
 /** @type {Array<{ id: LabTryOut, name: string }>} */
 export const LAB_SHELF = [
+  { id: "elimination", name: "Elimination" },
   { id: "states", name: "Game states" },
   { id: "skins", name: "Pad skins" },
   { id: "survivor", name: "Survivor" },
