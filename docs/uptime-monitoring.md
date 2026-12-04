@@ -48,6 +48,15 @@ probe's own grace period. A failing (503) answer is never cached, and the core
 `/api/health` probe always runs live. A newly failing signal can therefore show
 up to one cache window later than before.
 
+Every probe answers within 20 seconds (`src/lib/health-probe-limit.ts`), inside UptimeRobot's
+30-second timeout: a check still waiting on the database or a provider is abandoned
+and answers 503, and each route stops at 25 seconds as a backstop. A probe that
+could not answer, or took more than 5 seconds, is saved under **Commissioner →
+Automation** (job "Health checks") and reported to Sentry, so the reason outlives
+Vercel's one-hour Hobby log. An UptimeRobot "Connection Timeout" therefore means
+Vercel itself did not answer; a stalled database shows as a 503 with a saved
+warning.
+
 All eleven endpoints deliberately return only HTTP 200 or 503. They never expose
 database names, worker details, GitHub details, application secrets, or player
 information. Do not weaken that opacity to make an external status page more
@@ -92,13 +101,16 @@ without turning an ordinary provider delay into a whole-site outage.
 
 ## Incident sequence
 
-1. Open the specific incident and record which URL is failing.
+1. Open the specific incident and record which URL is failing, and whether
+   UptimeRobot says 503 or "Connection Timeout".
 2. Confirm whether the production health monitor is also down.
-3. Use the diagnosis location in the table; do not manually run every job.
-4. Recover only the named layer through the guarded Commissioner or GitHub
+3. Look under **Commissioner → Automation** for a "Health checks" warning at
+   that time: it names the probe and whether it timed out or failed.
+4. Use the diagnosis location in the table; do not manually run every job.
+5. Recover only the named layer through the guarded Commissioner or GitHub
    control.
-5. Confirm the endpoint returns 200 and UptimeRobot records the recovery.
-6. If multiple internal monitors fail together, check shared server
+6. Confirm the endpoint returns 200 and UptimeRobot records the recovery.
+7. If multiple internal monitors fail together, check shared server
    authorization before changing schedules. A valid-looking website can still
    have stale automation credentials.
 

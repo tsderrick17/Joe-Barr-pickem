@@ -1,7 +1,7 @@
 import "./helpers/typescript-renderer.mjs";
 import { registerHooks } from "node:module";
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { mock } from "node:test";
 import { recordingDatabase } from "./helpers/recording-database.mjs";
 
 // What a worker's warning turns into: a log line, one saved row per job and wording, and one Sentry warning when it is new (or back after 12 quiet hours).
@@ -83,4 +83,16 @@ test("a Sentry failure changes nothing for the worker", async () => {
   warningFixture.sentryFails = true;
   try { await noteOperationalWarning("scores", "The score worker's next wake-up time could not be recorded; the hourly safety run will wake it."); } finally { finish(); }
   assert.equal(saved().length, 1);
+});
+
+test("a database that never answers the save still lets the warning reach Sentry, after at most three seconds", async () => {
+  start(() => new Promise(() => {}));
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    const noting = noteOperationalWarning("pool_integrity", "Health check (reminder workers) could not be completed.", { name: "HealthProbeTimeout" });
+    mock.timers.tick(3_000);
+    await noting;
+  } finally { mock.timers.reset(); finish(); }
+  assert.equal(sentryMessages.length, 1);
+  assert.deepEqual(logged.map(([level]) => level), ["warn", "error"]);
 });
