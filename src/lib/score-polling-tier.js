@@ -24,29 +24,41 @@ const PAUSED_RECHECK_MINUTES = 60;
 /** Normal first, then the lighter tiers in order. "paused" is not a schedule: it is what happens when no tier is affordable. */
 export const SCORE_TIERS = Object.freeze(["normal", "lean", "minimal"]);
 
+/** @typedef {"normal" | "lean" | "minimal"} ScoreTier */
+
 export const SCORE_TIER_SCHEDULES = Object.freeze({
   normal: Object.freeze({ label: "Normal", firstCheckMinutes: FIRST_SCORE_CHECK_DELAY_MINUTES, gapMinutes: SCORE_RETRY_MINUTES }),
   lean: Object.freeze({ label: "Lean", firstCheckMinutes: FIRST_SCORE_CHECK_DELAY_MINUTES, gapMinutes: Object.freeze([15, 15, 15, 15, 15, 15, 60, 120, 240]) }),
   minimal: Object.freeze({ label: "Minimal", firstCheckMinutes: 190, gapMinutes: Object.freeze([20, 20, 20, 60, 120, 240]) }),
 });
 
-const roundUpToTick = (ms) => Math.ceil(ms / TICK) * TICK;
-const floorToTick = (ms) => Math.floor(ms / TICK) * TICK;
+const roundUpToTick = (/** @type {number} */ ms) => Math.ceil(ms / TICK) * TICK;
+const floorToTick = (/** @type {number} */ ms) => Math.floor(ms / TICK) * TICK;
 
-/** Minutes after kickoff of every check on a tier: the first, then each gap added on. Off the 5-minute grid is handled by tierCheckTimes. */
+/**
+ * Minutes after kickoff of every check on a tier: the first, then each gap added on. Off the 5-minute grid is handled by tierCheckTimes.
+ * @param {ScoreTier} tier
+ */
 export function tierCheckOffsets(tier) {
   const { firstCheckMinutes, gapMinutes } = SCORE_TIER_SCHEDULES[tier];
+  /** @type {number[]} */
   const offsets = [firstCheckMinutes];
-  for (const gap of gapMinutes) offsets.push(offsets.at(-1) + gap);
+  for (const gap of gapMinutes) offsets.push(offsets[offsets.length - 1] + gap);
   return offsets;
 }
 
-/** The instants (ms) a game kicking off at `kickoffMs` is checked on this tier, each rounded up to the worker's tick. */
+/**
+ * The instants (ms) a game kicking off at `kickoffMs` is checked on this tier, each rounded up to the worker's tick.
+ * @param {ScoreTier} tier @param {number} kickoffMs
+ */
 export function tierCheckTimes(tier, kickoffMs) {
   return tierCheckOffsets(tier).map((minutes) => roundUpToTick(kickoffMs + minutes * MINUTE));
 }
 
-/** The first check on the tier strictly after `afterMs` (a tick), or null once the list is spent. */
+/**
+ * The first check on the tier strictly after `afterMs` (a tick), or null once the list is spent.
+ * @param {ScoreTier} tier @param {number} kickoffMs @param {number} [afterMs]
+ */
 export function nextTierCheckMs(tier, kickoffMs, afterMs = -Infinity) {
   return tierCheckTimes(tier, kickoffMs).find((time) => time > afterMs) ?? null;
 }
@@ -54,6 +66,7 @@ export function nextTierCheckMs(tier, kickoffMs, afterMs = -Infinity) {
 /**
  * Whether a game's next check on `tier` has arrived. `lastCheckedMs` is when it was last really checked (null if it never was), and counts
  * from the tick that run was called for, so a run a few seconds after its tick does not push the game a tick later.
+ * @param {ScoreTier} tier @param {number} kickoffMs @param {number | null} lastCheckedMs @param {number} nowMs
  */
 export function isTierCheckDue(tier, kickoffMs, lastCheckedMs, nowMs) {
   const next = nextTierCheckMs(tier, kickoffMs, lastCheckedMs === null ? -Infinity : floorToTick(lastCheckedMs));
@@ -64,6 +77,7 @@ export function isTierCheckDue(tier, kickoffMs, lastCheckedMs, nowMs) {
  * When a game that has just been looked at (checked, or deliberately passed over) may be looked at again: the next time on its tier, or
  * PAUSED_RECHECK_MINUTES on when polling is paused. After the tier's last time there are no more automatic checks, so the timer is
  * set as far out as polling itself ends and the database gate never wakes the worker for that game again. Returns an ISO string.
+ * @param {ScoreTier | "paused"} tier @param {number} kickoffMs @param {number} nowMs
  */
 export function nextScoreCheckTime(tier, kickoffMs, nowMs) {
   const tick = floorToTick(nowMs);
@@ -72,18 +86,24 @@ export function nextScoreCheckTime(tier, kickoffMs, nowMs) {
   return new Date(next ?? tick + FINAL_SCORE_POLLING_LIMIT_HOURS * 60 * MINUTE).toISOString();
 }
 
-/** The place of a check on its tier's list: how many of the tier's times have arrived (at least 1). The chart's "window" for a game found final. */
+/**
+ * The place of a check on its tier's list: how many of the tier's times have arrived (at least 1). The chart's "window" for a game found final.
+ * @param {ScoreTier} tier @param {number} kickoffMs @param {number} nowMs
+ */
 export function tierRung(tier, kickoffMs, nowMs) {
   const tick = floorToTick(nowMs);
   return Math.max(1, tierCheckTimes(tier, kickoffMs).filter((time) => time <= tick).length);
 }
 
-/** What a run records as its ladder: the current version for Normal, a tier-suffixed one otherwise, so the rung chart counts Normal only. */
+/**
+ * What a run records as its ladder: the current version for Normal, a tier-suffixed one otherwise, so the rung chart counts Normal only.
+ * @param {string} version @param {ScoreTier | "paused"} tier
+ */
 export function ladderVersionForTier(version, tier) {
   return tier === "normal" ? version : `${version}:${tier}`;
 }
 
-const credits = (value) => `${Math.round(value)} credit${Math.round(value) === 1 ? "" : "s"}`;
+const credits = (/** @type {number} */ value) => `${Math.round(value)} credit${Math.round(value) === 1 ? "" : "s"}`;
 
 /**
  * Which tier to run, from the month's usage and what the rest of the month needs. Pure: the caller prices the rest of the month.
@@ -92,6 +112,7 @@ const credits = (value) => `${Math.round(value)} credit${Math.round(value) === 1
  *  - leanNeedCredits / minimalNeedCredits: what score checks for every game day left would cost on each tier.
  * Normal while under LOW_BALANCE_USED_CREDITS used, or when the usage is unknown. From there Lean if its forecast fits in what is left after
  * the lines, otherwise Minimal, and "paused" only when nothing is left after the lines. It is decided afresh every run, so it can step back up.
+ * @param {{ usedCredits: number | null | undefined, remainingCredits: number | null | undefined, lineNeedCredits: number, leanNeedCredits: number, minimalNeedCredits: number, gameDaysLeft?: number }} input
  */
 export function chooseScoreTier({ usedCredits, remainingCredits, lineNeedCredits, leanNeedCredits, minimalNeedCredits, gameDaysLeft = 0 }) {
   const base = { usedCredits, remainingCredits, lineNeedCredits, leanNeedCredits, minimalNeedCredits, gameDaysLeft, lowBalanceAt: LOW_BALANCE_USED_CREDITS };
