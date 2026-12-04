@@ -17,6 +17,9 @@
 .cw-top b { font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
 .cw-main { margin: 0 auto; max-width: 980px; padding: 16px 16px 40px; }
 .cw-shell.has-dial .cw-main { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
+/* A short page (or one still loading) stretches to the foot of the screen, so the dial is always at the bottom, never mid-screen under the content. */
+.cw-shell.has-dial { display: flex; flex-direction: column; }
+.cw-shell.has-dial .cw-main { box-sizing: border-box; flex: 1 0 auto; width: 100%; }
 
 /* Medallions: brass coins with an engraved ring, a status ring outside, and a mark when something needs looking at */
 .cw-med {

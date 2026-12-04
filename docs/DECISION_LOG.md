@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - The Commissioner dial stays at the bottom of the screen
+
+- On a short page, or one still loading (Free limits' "Reading the accounts…"), the dial sat mid-screen right under the content (owner: "Make sure the navigation stays at the bottom"). It is sticky at the foot of the page (not fixed, for the iPhone home-screen app), so it stopped where the content did.
+- The Commissioner shell is now a column whose page area stretches to fill the screen, so the dial's place is always the foot of the screen. Long pages are unchanged.
+- Behaviour test: the dial's bottom edge is the screen's bottom edge while Free limits is still loading.
+
 ## 2026-12-03 - A redeploy of the same commit is no longer refused
 
 - Redeploying production after adding `CFBD_API_KEY` failed: "A deployment with the user-configured deploymentId already exists". Each build's id was the commit alone (#710), so a second build of the same commit repeated it, and Vercel refuses a repeat.
