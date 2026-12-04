@@ -353,7 +353,7 @@ html[data-theme="night"] {
   --page-cream: #0b1117;
   --ink-faint: #b7c3cb;
   --ink-faint-zinc: #b7c3cb;
-  --official-teal: #8fd8cc;
+  --official-teal: var(--official-on-navy);
   /* Official Slate lines: a teal bright enough to read on the dark rows (the day teal is only 3.6:1 there; this is 5.7:1 or better). */
   --official-line-color: #26b3a5;
   /* Tailwind's own greys, greens and reds as night sees them: text in these shades is one soft colour, a border in them one rule colour. */

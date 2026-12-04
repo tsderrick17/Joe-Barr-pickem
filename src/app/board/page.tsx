@@ -1,36 +1,25 @@
 "use client";
 
-import { startTransition, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
-import {
-  fetchWithSession,
-  SessionUnavailableError,
-} from "@/lib/auth-session";
-import {
-  selectAvailableScoringPeriods,
-  selectDefaultScoringPeriod,
-} from "@/lib/scoring-period";
+import { useEffect, useMemo, useReducer, useState, type CSSProperties } from "react";
+import { fetchWithSession } from "@/lib/auth-session";
+import { selectAvailableScoringPeriods } from "@/lib/scoring-period";
 import {
   reconcileAtsDraftAtKickoff,
   reconcileSurvivorDraftAtKickoff,
 } from "@/lib/slate-draft-locks";
-import { buildSlateSubmission } from "@/lib/slate-submission";
 import { isSurvivorSlateEditable } from "@/lib/survivor-availability";
-import SlateGameRow from "@/components/slate-game-row";
+import SlateDayList from "@/components/slate-day-list";
 import { useStableCallback } from "@/lib/use-stable-callback";
 import { decidePickChoice, decideRemoval, decideSurvivorChoice, describeSelectedTeams, filterPoolActionDays, groupGamesByDay, picksDiffer } from "@/lib/slate-view";
 import SlateHeader from "@/components/slate-header";
 import SlateReceipt from "@/components/slate-receipt";
 import ForfeitPanel from "@/components/forfeit-panel";
-import type { SlateGame as BoardGame, SlateResponse as BoardResponse, SlateScoringPeriod as ScoringPeriod } from "@/lib/api-contracts";
+import type { SlateGame as BoardGame, SlateScoringPeriod as ScoringPeriod } from "@/lib/api-contracts";
 import { initialSlateState, slateReducer, type SelectedPick } from "@/lib/slate-state";
 import { FootballLoadingScreen } from "@/components/football-loader";
-import { PICKS_SAVED_EVENT } from "@/lib/app-badge.js";
 import { haptic } from "@/lib/haptics-client";
-
-// A pick save can briefly wait behind database work that is already in
-// progress. Keep the request alive long enough for that safe, serialized save
-// to return rather than telling a player it failed while the server finishes.
-const PICK_SAVE_TIMEOUT_MS = 30_000;
+import { useSlateBoard } from "@/lib/use-slate-board";
+import { useSlateSave } from "@/lib/use-slate-save";
 
 function SlateLoadingShell() {
   return (
@@ -44,222 +33,17 @@ function isEarlyGame(game: BoardGame) {
 
 export default function BoardPage() {
   // The page's state is one reducer (src/lib/slate-state.ts): what the server said, the draft being edited, what was
-  // last saved, which load is current, and the save in flight. The clock ticks on its own.
+  // last saved, which load is current, and the save in flight. Its reads and its clock are useSlateBoard; Submit is useSlateSave.
   const [state, dispatch] = useReducer(slateReducer, initialSlateState);
   const {
     weeks, week, nextWeekAvailableAt, games, showActionOnly, howItWorks, seasonOver, playoffEliminated, forfeitAvailable, forfeited, extraPicks, survivorUsedTeamIds, survivorAvailable,
     survivorChipsVisible, survivorOnReceipt, survivorStatus, clockSynchronized, isLoading, errorMessage, isSubmitting,
   } = state;
   const { draftPicks: selectedPicks, draftSurvivor: survivorPick, savedPicks, savedSurvivor: savedSurvivorPick, warning: selectionWarning, feedback: selectionFeedback } = state;
-  const [currentTime, setCurrentTime] = useState(() => Date.now());
   // A team tapped while the picks are full, waiting for the player to say which pick it replaces.
   const [pendingSwap, setPendingSwap] = useState<SelectedPick | null>(null);
-  const activeBoardRequest = useRef<AbortController | null>(null);
-  const boardRequestId = useRef(0);
-  const serverClockOffset = useRef(0);
-  const kickoffVisibilityRefreshedGameIds = useRef(new Set<string>());
 
-  async function loadWeek(period: ScoringPeriod) {
-    const requestId = boardRequestId.current + 1;
-    boardRequestId.current = requestId;
-    activeBoardRequest.current?.abort();
-
-    const request = new AbortController();
-    activeBoardRequest.current = request;
-    const requestTimer = window.setTimeout(() => request.abort(), 15_000);
-
-    dispatch({ type: "load-started", loadId: requestId, week: period });
-    kickoffVisibilityRefreshedGameIds.current.clear();
-
-    try {
-      const response = await fetchWithSession(
-        `/api/board?scoringPeriodId=${period.id}`,
-        {
-        signal: request.signal,
-        },
-      );
-
-      const data = (await response.json()) as BoardResponse;
-
-      if (requestId !== boardRequestId.current) return;
-
-      if (!response.ok) {
-        dispatch({ type: "load-failed", loadId: requestId, message: data.error ?? "The Slate could not be loaded." });
-        return;
-      }
-
-      const serverTime = Date.parse(data.serverTime);
-      if (!Number.isFinite(serverTime)) {
-        dispatch({ type: "load-failed", loadId: requestId, message: "The Slate clock could not be verified safely." });
-        return;
-      }
-
-      serverClockOffset.current = serverTime - Date.now();
-      setCurrentTime(serverTime);
-      kickoffVisibilityRefreshedGameIds.current = new Set(
-        data.games
-          .filter((game) => Date.parse(game.kickoffAt) <= serverTime)
-          .map((game) => game.id),
-      );
-
-      // The first paint of a full Slate is the heaviest work on the page. As a transition, React renders it in slices and yields between
-      // them, so the loading football and the page stay live while the games appear.
-      startTransition(() => dispatch({ type: "board-loaded", loadId: requestId, board: data }));
-    } catch (error) {
-      if (requestId === boardRequestId.current) {
-        if (error instanceof SessionUnavailableError) {
-          window.location.replace("/login");
-          return;
-        }
-
-        dispatch({ type: "load-failed", loadId: requestId, message: "The Slate is taking too long to load. Please try again." });
-      }
-    } finally {
-      window.clearTimeout(requestTimer);
-      if (requestId === boardRequestId.current) activeBoardRequest.current = null;
-      startTransition(() => dispatch({ type: "load-finished", loadId: requestId }));
-    }
-  }
-
-  useEffect(() => {
-    let disposed = false;
-    let retryTimer: number | null = null;
-
-    // A first load that fails (iPhone Safari cuts a request off when the tab is backgrounded) is tried once more by itself before an error is shown.
-    async function loadBoard(attempt = 1) {
-      let retrying = false;
-      const requestedWeekId = new URLSearchParams(window.location.search).get("week");
-      const params = new URLSearchParams({ bootstrap: "1" });
-      if (requestedWeekId) params.set("week", requestedWeekId);
-
-      // a request that hangs (a backgrounded iPhone tab) is dropped after fifteen seconds so it can be tried again
-      const request = new AbortController();
-      const requestTimer = window.setTimeout(() => request.abort(), 15_000);
-      try {
-        const response = await fetchWithSession(`/api/board?${params}`, { signal: request.signal });
-        const data = (await response.json()) as BoardResponse;
-
-        if (disposed) return;
-        if (!response.ok || !data.bootstrap) {
-          dispatch({ type: "load-failed", loadId: boardRequestId.current, message: data.error ?? "The Slate could not be loaded." });
-          return;
-        }
-
-        const loadedWeeks = data.bootstrap.weeks;
-        const manualAccessAt = data.bootstrap.nextWeekAvailableAt
-          ? Date.parse(data.bootstrap.nextWeekAvailableAt)
-          : null;
-        const availableWeeks = selectAvailableScoringPeriods(loadedWeeks, {
-          now: Date.parse(data.serverTime),
-          nextWeekAvailableAt: manualAccessAt,
-        }) as ScoringPeriod[];
-        const initialWeek = requestedWeekId
-          ? availableWeeks.find((period) => period.id === requestedWeekId) ??
-            selectDefaultScoringPeriod(loadedWeeks)
-          : selectDefaultScoringPeriod(loadedWeeks);
-
-        if (!initialWeek) {
-          dispatch({ type: "load-failed", loadId: boardRequestId.current, message: "The weekly schedule could not be loaded." });
-          return;
-        }
-
-        serverClockOffset.current = Date.parse(data.serverTime) - Date.now();
-        setCurrentTime(Date.parse(data.serverTime));
-        kickoffVisibilityRefreshedGameIds.current = new Set(
-          data.games
-            .filter((game) => Date.parse(game.kickoffAt) <= Date.parse(data.serverTime))
-            .map((game) => game.id),
-        );
-        const loadId = boardRequestId.current;
-        startTransition(() => dispatch({ type: "bootstrap-loaded", loadId, weeks: loadedWeeks, nextWeekAvailableAt: manualAccessAt, week: initialWeek, board: data }));
-      } catch (error) {
-        if (error instanceof SessionUnavailableError) {
-          window.location.replace("/login");
-          return;
-        }
-        if (attempt < 2 && !disposed) {
-          retrying = true;
-          retryTimer = window.setTimeout(() => { retryTimer = null; void loadBoard(attempt + 1); }, 1_500);
-          return;
-        }
-        dispatch({ type: "load-failed", loadId: boardRequestId.current, message: "The Slate is taking too long to load. Please try again." });
-      } finally {
-        window.clearTimeout(requestTimer);
-        if (!disposed && !retrying) { const loadId = boardRequestId.current; startTransition(() => dispatch({ type: "load-finished", loadId })); }
-      }
-    }
-
-    void loadBoard();
-
-    return () => {
-      disposed = true;
-      if (retryTimer !== null) window.clearTimeout(retryTimer);
-    };
-  }, []);
-
-  useEffect(() => {
-    const refreshTime = window.setInterval(
-      () => setCurrentTime(Date.now() + serverClockOffset.current),
-      60_000,
-    );
-    return () => window.clearInterval(refreshTime);
-  }, []);
-
-  useEffect(() => {
-    if (!week || isLoading || !clockSynchronized || games.length === 0) return;
-
-    const requestId = boardRequestId.current;
-    const dueGameIds = games
-      .filter((game) => new Date(game.kickoffAt).getTime() <= currentTime && !kickoffVisibilityRefreshedGameIds.current.has(game.id))
-      .map((game) => game.id);
-
-    const refreshPublicVisibility = async (gameIds: string[]) => {
-      gameIds.forEach((gameId) => kickoffVisibilityRefreshedGameIds.current.add(gameId));
-
-      try {
-        const response = await fetchWithSession(`/api/board?scoringPeriodId=${week.id}`);
-        const data = (await response.json()) as BoardResponse;
-        if (requestId !== boardRequestId.current) return;
-        if (!response.ok) {
-          gameIds.forEach((gameId) => kickoffVisibilityRefreshedGameIds.current.delete(gameId));
-          return;
-        }
-
-        const serverTime = Date.parse(data.serverTime);
-        if (!Number.isFinite(serverTime)) {
-          gameIds.forEach((gameId) => kickoffVisibilityRefreshedGameIds.current.delete(gameId));
-          return;
-        }
-
-        serverClockOffset.current = serverTime - Date.now();
-        setCurrentTime(serverTime);
-        dispatch({ type: "kickoff-refreshed", loadId: requestId, board: data });
-      } catch {
-        // The next minute tick retries a harmless read. Keep player drafts in
-        // memory rather than resetting the entire Slate after a brief outage.
-        gameIds.forEach((gameId) => kickoffVisibilityRefreshedGameIds.current.delete(gameId));
-      }
-    };
-
-    if (dueGameIds.length) {
-      void refreshPublicVisibility(dueGameIds);
-      return;
-    }
-
-    const nextKickoff = games
-      .map((game) => new Date(game.kickoffAt).getTime())
-      .filter((kickoffAt) => kickoffAt > currentTime)
-      .sort((left, right) => left - right)[0];
-    if (!nextKickoff) return;
-
-    // A small cushion lets the kickoff boundary settle server-side before the
-    // public receipt is read. The same server clock governs both behaviors.
-    const timer = window.setTimeout(
-      () => void refreshPublicVisibility(games.filter((game) => new Date(game.kickoffAt).getTime() === nextKickoff).map((game) => game.id)),
-      Math.max(nextKickoff - currentTime, 0) + 500,
-    );
-    return () => window.clearTimeout(timer);
-  }, [clockSynchronized, currentTime, games, isLoading, week]);
+  const { currentTime, loadWeek, boardRequestId } = useSlateBoard(dispatch, { week, isLoading, clockSynchronized, games });
 
   const availableWeeks = useMemo<ScoringPeriod[]>(() => {
     return selectAvailableScoringPeriods(weeks, {
@@ -490,80 +274,7 @@ export default function BoardPage() {
     await loadWeek(selectedWeek);
   }
 
-  async function submitPicks() {
-    if (!week) {
-      return;
-    }
-
-    // What is sent is what gets recorded as saved, even if the draft changes while the save is in flight.
-    const sentPicks = selectedPicks;
-    const sentSurvivor = survivorAvailable ? { pick: survivorPick } : null;
-    const loadId = boardRequestId.current;
-    dispatch({ type: "submit-started" });
-    const request = new AbortController();
-    const requestTimer = window.setTimeout(() => request.abort(), PICK_SAVE_TIMEOUT_MS);
-
-    try {
-      const response = await fetchWithSession("/api/picks", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...buildSlateSubmission({
-            scoringPeriodId: week.id,
-            selections: sentPicks,
-            survivorAvailable,
-            survivorHasUnsavedChanges,
-            survivorPick,
-          }),
-        }),
-        signal: request.signal,
-      });
-
-      const data = (await response.json().catch(() => ({}))) as {
-        error?: string;
-        message?: string;
-      };
-
-      if (!response.ok) {
-        haptic("warning");
-        dispatch({ type: "submit-failed", message: data.error ?? "Your picks could not be saved. Please try again." });
-        return;
-      }
-
-      haptic("success");
-      dispatch({ type: "submit-succeeded", picks: sentPicks, survivor: sentSurvivor });
-      window.dispatchEvent(new Event(PICKS_SAVED_EVENT));
-    } catch (error) {
-      if (error instanceof SessionUnavailableError) {
-        window.location.replace("/login");
-        dispatch({ type: "submit-failed", message: "" });
-        return;
-      }
-
-      haptic("warning");
-      dispatch({ type: "submit-failed", message: "Your picks are taking too long to save. Please try again." });
-      // The save may have gone through even though its answer never arrived. Read what the server holds before
-      // offering another submission: if it matches what was sent, the save worked and nothing is left unsaved.
-      void confirmSaveOutcome(week.id, loadId, sentPicks);
-    } finally {
-      window.clearTimeout(requestTimer);
-    }
-  }
-
-  async function confirmSaveOutcome(weekId: string, loadId: number, sentPicks: SelectedPick[]) {
-    try {
-      const response = await fetchWithSession(`/api/board?scoringPeriodId=${weekId}`, { cache: "no-store" });
-      if (!response.ok) return;
-      const board = (await response.json()) as BoardResponse;
-      if (loadId !== boardRequestId.current) return;
-      dispatch({ type: "saved-state-read", loadId, board });
-      if (!picksDiffer(board.myPicks, sentPicks)) dispatch({ type: "warning-cleared" });
-    } catch {
-      // The player can retry; the draft is untouched either way.
-    }
-  }
+  const submitPicks = useSlateSave(dispatch, boardRequestId, { week, selectedPicks, survivorAvailable, survivorPick, survivorHasUnsavedChanges: Boolean(survivorHasUnsavedChanges) });
 
   // Stable handlers and one Survivor settings object let each game row skip a
   // redraw unless its own game or picks changed.
@@ -666,33 +377,15 @@ export default function BoardPage() {
             {actionOnlyActive && visibleGamesByDay.length === 0 ? (
               <p className="slate-action-empty">Every game still open for selection appears here. Locked games join this view as pool picks become public at kickoff.</p>
             ) : null}
-            {visibleGamesByDay.map(([day, dayGames]) => {
-              return (
-                <section key={day}>
-                  <div className="border-y-2 border-(color:--themed-border-10) px-2 py-1.5 text-center md:px-3 md:py-2">
-                    <h2 className="text-xs font-black tracking-[0.18em] text-(color:--themed-text-18) md:text-sm">
-                      {day.toUpperCase()}
-                    </h2>
-                  </div>
-
-                  <div>
-                    {dayGames.map((game, index) => (
-                      <SlateGameRow
-                        allowSelection={!isReadOnly}
-                        alternate={index % 2 === 0}
-                        game={game}
-                        hasStarted={new Date(game.kickoffAt).getTime() <= currentTime}
-                        key={game.id}
-                        onChoose={choose}
-                        selectedTeamId={selectedTeamByGame.get(game.id)}
-                        selectionFeedback={selectionFeedback?.gameId === game.id ? selectionFeedback : null}
-                        survivor={survivorSettings}
-                      />
-                    ))}
-                  </div>
-                </section>
-              );
-            })}
+            <SlateDayList
+              allowSelection={!isReadOnly}
+              currentTime={currentTime}
+              days={visibleGamesByDay}
+              onChoose={choose}
+              selectedTeamByGame={selectedTeamByGame}
+              selectionFeedback={selectionFeedback}
+              survivor={survivorSettings}
+            />
           </div>
         )}
         {forfeitAvailable && !isReadOnly ? <ForfeitPanel /> : null}

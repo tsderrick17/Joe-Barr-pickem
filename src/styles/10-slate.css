@@ -67,6 +67,26 @@
   margin: 0;
   position: relative;
   z-index: 7;
+  /* The receipt is a die-cut ticket. Each section paints its own paper on a masked
+     layer behind its content, so the corner notches and serrated ends are true
+     cutouts (the page shows through as you scroll) and nothing inside is clipped.
+     Round notches sit on the two perforation lines; serrated ends appear only
+     where the ticket really ends, so when Survivor is torn off the Pick'em
+     section takes over the same serrated right end. */
+  filter: drop-shadow(0 0 .5px var(--receipt-rule)) var(--receipt-shadow);
+  color: var(--receipt-ink);
+  display: grid;
+  overflow: visible;
+  isolation: isolate;
+  --receipt-notch: .42rem;
+  --receipt-scallop: .17rem;
+  --receipt-bite-serrated-left: radial-gradient(circle at 0 50%, transparent var(--receipt-scallop), var(--gray-00) calc(var(--receipt-scallop) + .5px));
+  --receipt-bite-serrated-right: radial-gradient(circle at 100% 50%, transparent var(--receipt-scallop), var(--gray-00) calc(var(--receipt-scallop) + .5px));
+  --receipt-bite-top-left: radial-gradient(circle at 0 0, transparent var(--receipt-notch), var(--gray-00) calc(var(--receipt-notch) + .5px));
+  --receipt-bite-bottom-left: radial-gradient(circle at 0 100%, transparent var(--receipt-notch), var(--gray-00) calc(var(--receipt-notch) + .5px));
+  --receipt-bite-top-right: radial-gradient(circle at 100% 0, transparent var(--receipt-notch), var(--gray-00) calc(var(--receipt-notch) + .5px));
+  --receipt-bite-bottom-right: radial-gradient(circle at 100% 100%, transparent var(--receipt-notch), var(--gray-00) calc(var(--receipt-notch) + .5px));
+  --receipt-serration-pitch: calc(var(--receipt-scallop) * 2.6);
 }
 
 .slate-receipt-strip.is-pickem-only {
@@ -92,29 +112,6 @@
   padding: .46rem .68rem .42rem;
   position: relative;
   z-index: 1;
-}
-
-/* The receipt is a die-cut ticket. Each section paints its own paper on a masked
-   layer behind its content, so the corner notches and serrated ends are true
-   cutouts (the page shows through as you scroll) and nothing inside is clipped.
-   Round notches sit on the two perforation lines; serrated ends appear only
-   where the ticket really ends, so when Survivor is torn off the Pick'em
-   section takes over the same serrated right end. */
-.slate-receipt-strip {
-  filter: drop-shadow(0 0 .5px var(--receipt-rule)) var(--receipt-shadow);
-  color: var(--receipt-ink);
-  display: grid;
-  overflow: visible;
-  isolation: isolate;
-  --receipt-notch: .42rem;
-  --receipt-scallop: .17rem;
-  --receipt-bite-serrated-left: radial-gradient(circle at 0 50%, transparent var(--receipt-scallop), var(--gray-00) calc(var(--receipt-scallop) + .5px));
-  --receipt-bite-serrated-right: radial-gradient(circle at 100% 50%, transparent var(--receipt-scallop), var(--gray-00) calc(var(--receipt-scallop) + .5px));
-  --receipt-bite-top-left: radial-gradient(circle at 0 0, transparent var(--receipt-notch), var(--gray-00) calc(var(--receipt-notch) + .5px));
-  --receipt-bite-bottom-left: radial-gradient(circle at 0 100%, transparent var(--receipt-notch), var(--gray-00) calc(var(--receipt-notch) + .5px));
-  --receipt-bite-top-right: radial-gradient(circle at 100% 0, transparent var(--receipt-notch), var(--gray-00) calc(var(--receipt-notch) + .5px));
-  --receipt-bite-bottom-right: radial-gradient(circle at 100% 100%, transparent var(--receipt-notch), var(--gray-00) calc(var(--receipt-notch) + .5px));
-  --receipt-serration-pitch: calc(var(--receipt-scallop) * 2.6);
 }
 
 /* The shared sticky receipt bar paints a white background and rectangular

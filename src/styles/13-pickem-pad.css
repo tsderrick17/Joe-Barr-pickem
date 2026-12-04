@@ -373,10 +373,16 @@ body:has(.pickem-scoreboard-ledger) .pool-chat-dock > div:not(.pool-chat) {
 
 @media (max-width: 700px) {
   .season-snapshot-key { gap: .2rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .season-snapshot-key-row { grid-template-columns: .7rem minmax(0, 1fr) auto; padding: .08rem .3rem; }
+  .season-snapshot-key-row {
+    grid-template-columns: .7rem minmax(0, 1fr) auto;
+    padding: .08rem .3rem;
+    border-radius: .45rem;
+    gap: .25rem;
+    min-height: 1.35rem;
+    font-size: .66rem;
+  }
   .season-snapshot-swatch { width: .7rem; }
   .season-snapshot-show-all { padding: .12rem .55rem; }
-  .season-snapshot-key-row { border-radius: .45rem; gap: .25rem; min-height: 1.35rem; font-size: .66rem; }
 }
 
 .survivor-title-toggle {

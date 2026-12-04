@@ -566,12 +566,14 @@
   .slate-header-grid { gap: .55rem; }
   /* The All games / Pool action switch sits to the right of the week selector on a phone, to save a row of height. */
   .slate-week-row { align-items: flex-end; display: flex; gap: .75rem; justify-content: space-between; }
-  .slate-week-row .slate-view-switch-slot { padding-top: 0; }
+  .slate-week-row .slate-view-switch-slot {
+    padding-top: 0;
+    flex: none;
+  }
   /* A long week name ("Conference Championships — Final", in the list from the Super Bowl on) never pushes the switch off a phone:
      the list gives way and its closed box shows as much of the name as fits. */
   .slate-week-row .slate-week-picker { min-width: 0; }
   .slate-week-row .slate-week-picker select { max-width: 100%; }
-  .slate-week-row .slate-view-switch-slot { flex: none; }
   .slate-header-grid > aside {
     border-top: 0;
     padding-top: 0;

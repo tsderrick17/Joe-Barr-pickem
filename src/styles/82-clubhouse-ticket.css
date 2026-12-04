@@ -117,7 +117,17 @@
 .club-room-ticket:active .slip { transform: translateY(1px); }
 /* Docked, the arrow tab and the ticket are one piece: a press sinks both together (no seam opens under the tab), and a pull moves both
    (room-ticket.tsx). The dock takes the pull itself, so the page never scrolls or bounces under the finger. */
-.club-ticket-dock { touch-action: none; -webkit-user-select: none; user-select: none; }
+.club-ticket-dock {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  bottom: 0;
+  filter: drop-shadow(0 -6px 16px rgba(0, 0, 0, .36));
+  left: 8px;
+  position: fixed;
+  right: 8px;
+  z-index: 3;
+}
 .club-ticket-dock img { -webkit-user-drag: none; }
 .club-ticket-dock .club-room-ticket:active .slip { transform: none; }
 .club-ticket-dock:has(.club-room-ticket:active):not(.is-pulling) { translate: 0 1px; }
@@ -126,7 +136,6 @@
 
 /* On a phone the ticket is the foot of the screen itself: edge to edge, flush with the bottom, its top corners rounded like a drawer, so
    it meets every phone's own rounded corners without a gap. */
-.club-ticket-dock { bottom: 0; filter: drop-shadow(0 -6px 16px rgba(0, 0, 0, .36)); left: 8px; position: fixed; right: 8px; z-index: 3; }
 .club-ticket-dock .club-room-ticket { bottom: auto; filter: none; margin: 0; max-width: none; position: static; width: 100%; z-index: auto; }
 /* the foot of a phone's screen: the ticket laid over the floor, flush with the bottom, however tall it needs to be */
 .club-ticket-dock .slip { border-radius: 0 14px 0 0; -webkit-mask: radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 0, transparent 96%, black); mask: radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 0, transparent 96%, black); }
