@@ -14,14 +14,14 @@
   --depth-drop: 0 1px 1px rgba(0, 0, 0, .45), 2px 4px 8px -2px rgba(0, 0, 0, .4), 4px 18px 34px -12px rgba(0, 0, 0, .65);
 }
 
-/* ---- 11 · The room steps back: darker and soft behind an open sheet, with a warm pool of lamp light where the sheet rises (stronger by night). */
+/* ---- 11 · The room steps back: darker and soft behind an open sheet; by night lamp-lit (below). */
 .clubhouse-page .cw-sheet::backdrop { -webkit-backdrop-filter: blur(3px) saturate(.85); backdrop-filter: blur(3px) saturate(.85); background: var(--lamp-room, rgba(6, 10, 8, .6)); }
-/* Lamp-lit (owner, 2026-12-03, picked A of the mock-ups): one warm lamp hangs over the open sheet. By night the room falls darker
-   and its corners into shadow, a pool of lamp light high over the sheet (--lamp-room in the tokens); on the sheet itself the light lands on its top and fades down,
-   and a soft warm glow sits around it. The glow rides the sheets' one shadow, so nothing new is painted while the sheet scrolls. */
-.clubhouse-page .cw-sheet { --depth-drop: 0 1px 1px rgba(0, 0, 0, .45), 2px 4px 8px -2px rgba(0, 0, 0, .4), 4px 18px 34px -12px rgba(0, 0, 0, .65), 0 0 26px rgba(255, 190, 110, .16); }
+/* Lamp-lit by night only (owner, 2026-12-03): the values are tokens (--lamp-*), plain by day. Behind the sheet the room falls dark with a warm glow
+   from above; the sheet's shadow deepens and its top edge catches the light; a warm pool of light lies on the top of the board, laid over it in
+   screen so the cells and their words lighten rather than fog. The pool sits on the board's frame, which never scrolls, so nothing repaints as it scrolls. */
+.clubhouse-page .cw-sheet { --depth-drop: var(--lamp-sheet-drop); }
 .clubhouse-page .cw-sheet :is(.club-tote, .club-bigboard) { position: relative; }
-.clubhouse-page .cw-sheet :is(.club-tote, .club-bigboard)::after { background: radial-gradient(90% 45% at 50% 0%, rgba(255, 200, 130, .24), rgba(255, 190, 120, .07) 55%, transparent 75%); border-radius: inherit; content: ""; inset: 0; mix-blend-mode: screen; pointer-events: none; position: absolute; }
+.clubhouse-page .cw-sheet :is(.club-tote, .club-bigboard)::after { background: var(--lamp-light); border-radius: inherit; box-shadow: var(--lamp-rim); content: ""; inset: 0; mix-blend-mode: screen; pointer-events: none; position: absolute; z-index: 2; }
 
 /* ---- 3 · The Big Board as a real board: a frame lit along its top and shaded at its foot (no rivets), and every panel sunk into
    it (dark along its top edge, a glint of light along its foot). No split-flap seam: split flaps are the Bowl Pool's alone. */
