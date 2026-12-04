@@ -50,7 +50,7 @@ test("last season's ESPN answer, through the real Bowl worker: all 46 pool games
   globalThis.fetch = async (url) => {
     asked.push(String(url));
     if (!String(url).startsWith("https://site.api.espn.com/")) throw new Error(`unexpected request ${url}`);
-    return { ok: true, json: async () => ({ events: fixture.events.map(({ season, ...event }) => event) }) };
+    return { ok: true, json: async () => ({ events: fixture.events.map((event) => ({ ...event, season: undefined })) }) };
   };
   let result;
   try { result = await syncBowlPool(NOW); } finally { globalThis.fetch = realFetch; }
