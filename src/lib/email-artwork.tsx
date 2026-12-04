@@ -1,7 +1,9 @@
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import type { CSSProperties, ReactNode } from "react";
-import type { EarlyLockSnapshot, FeaturedWindowRevealSnapshot, FreshSlateSnapshot, GameDaySlateSnapshot, PlayoffDayRecapSnapshot, PlayoffPublicRevealSnapshot, SundayRevealSnapshot, WeeklyRecapSnapshot } from "./weekly-recap";
+import type { PlayoffDayRecapSnapshot, WeeklyRecapSnapshot } from "./weekly-recap";
+import type { EarlyLockSnapshot, FreshSlateSnapshot, GameDaySlateSnapshot } from "./slate-snapshots";
+import type { FeaturedWindowRevealSnapshot, PlayoffPublicRevealSnapshot, SundayRevealSnapshot } from "./reveal-snapshots";
 import type { BowlDailyRecapSnapshot, BowlLineLockSnapshot } from "./bowl-pool-recap";
 import { onlyPublicPickRows } from "./pool-action-visibility.js";
 import { slateImagePresentation } from "./slate-image-order";

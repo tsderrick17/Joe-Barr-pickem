@@ -29,6 +29,14 @@ and add a row above. (It is read at the start of every change, so short is cheap
 - Budgets lowered to the new counts: duplicate selectors 80 -> 57, hex colours 107 -> 102, position selectors 17 -> 16.
 - Left on purpose: the remaining "duplicates" are a shared rule for a group (`.a, .b { ... }`) followed by each member's own rule, or a later file adapting a shared piece (the Bowl receipt over the Pick'em receipt), which is the intended order; the remaining hex colours are palette definitions (night values, holiday skins, the Bowl palette) or single shades; the 8 `!important` each beat a more specific table-cell rule, and removing them means raising specificity elsewhere for no visible gain. Pixel-identical by the visual checks, which pass without re-recording.
 
+## 2026-12-04 - The two largest files are split, unchanged
+
+- Part of revisiting the put-off cleanup. The Slate page (`src/app/board/page.tsx`, 703 lines) keeps its state and its taps; its reads, clock and kickoff refresh move to `use-slate-board.ts`, Submit to `use-slate-save.ts`, and the day-by-day game list to `components/slate-day-list.tsx`. The page is now 396 lines.
+- `weekly-recap.ts` (700 lines) keeps the weekly and playoff-day recaps; the Slate emails' snapshots move to `slate-snapshots.ts`, the reveal receipts to `reveal-snapshots.ts`, and the two Eastern time labels they share to `email-time-labels.ts`.
+- The code moves as it was: same reads, same order, same answers. The only edits are the imports, `dispatch` named in two effects' lists (it never changes, so they run as before), and two source-reading tests pointed at the file their code now lives in.
+## 2026-12-04 - The clubhouse's Bowl read is typed; no `any` is left in src
+
+- The clubhouse Bowl ticket and the room kept the Bowl Pool's read as `any` (five escapes in `components/clubhouse/popups.tsx` and `app/clubhouse/page.tsx`), because it had no TypeScript contract. `bowl-ticket-view.js` now names that read (`BowlRead`, from the type-checking batches), so they use it. Type notes only: nothing runs differently.
 ## 2026-12-04 - Type-checking, third batch: the operations code
 
 - Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email, integrity and backup-score helpers, 28 files in all. With the first two batches, that is every file in src/lib, so the list is now `src/lib/**/*.js`: a new file is checked from its first commit.
