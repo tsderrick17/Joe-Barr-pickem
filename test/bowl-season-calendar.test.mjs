@@ -7,8 +7,8 @@ import test from "node:test";
 // The Bowl season's reminders, rehearsed day by day from December 1 to January 27 with the real 2026 calendar (the 42 seeded games and the five
 // added after September): the reminder sweep runs every hour against a database that remembers what it was given and refuses a reminder
 // whose key is already taken, as the real one does. One game gets its time announced late, another is rescheduled. At the end every game
-// day has exactly one lines-are-set email and one recap, every game has exactly one pick-due reminder 3 hours before its kickoff, a recap
-// is queued only once it is due, and nothing was queued twice.
+// day has exactly one lines-are-set email and one recap, every game has exactly one pick-due reminder 3 hours before its kickoff, every day
+// whose first game kicks off after 1 PM Eastern has one morning nudge at 10 AM, a recap is queued only once it is due, and nothing was queued twice.
 const HOUR = 60 * 60 * 1000;
 const seeded = JSON.parse(await readFile(new URL("./fixtures/bowl-pool-seeded-2026.json", import.meta.url), "utf8"));
 // December to January is Eastern Standard Time (UTC-5), so an Eastern clock time is simply five hours behind UTC.
@@ -57,9 +57,14 @@ process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "fixture-publishable-key";
 const { recordingDatabase } = await import("./helpers/recording-database.mjs");
 const { ensureAutomaticBowlPoolEmails } = await import("../src/lib/automatic-bowl-pool-emails.ts");
 const { cancelQueuedBowlReminders } = await import("../src/lib/bowl-reminders.ts");
+const { bowlMorningReminderAt } = await import("../src/lib/bowl-email-schedule.js");
 
 const sweepAt = async (time) => { clock = new Date(time).toISOString(); return ensureAutomaticBowlPoolEmails(new Date(time)); };
 const live = (category) => reminders.filter((reminder) => reminder.category === category && reminder.status === "scheduled");
+// Pick-due reminders are of two kinds: a game's own countdown, and the day's morning nudge.
+const countdowns = () => live("bowl_pick_due").filter((reminder) => reminder.automation_key.includes(":pick-due:"));
+const mornings = () => live("bowl_pick_due").filter((reminder) => reminder.automation_key.includes(":morning:"));
+const morningFor = (day) => bowlMorningReminderAt(day, games.filter((item) => item.time_confirmed && easternDay(item.kickoff_at) === day).map((item) => item.kickoff_at));
 
 test("December 1 to January 27: every game day and game gets its reminders once, at the right time, including a late-announced time and a rescheduled game", async () => {
   games = [...seeded.map(asGame), ...added.map(([id, kickoff, confirmed]) => asGame({ id, kickoff_at: kickoff, time_confirmed: confirmed }))];
@@ -72,9 +77,11 @@ test("December 1 to January 27: every game day and game gets its reminders once,
   const opening = Date.parse("2026-12-01T05:00:00Z");
   const first = await sweepAt(opening);
   const days = [...new Set(games.map((item) => easternDay(item.kickoff_at)))].sort();
-  assert.equal(first.created, days.length + games.filter((item) => item.time_confirmed).length, "a lines email per game day and a pick-due reminder per game with a time");
+  const morningDays = days.filter((day) => morningFor(day) && Date.parse(morningFor(day)) > opening);
+  assert.ok(morningDays.length > 0 && morningDays.length < days.length, "some days get a morning nudge; a day with an early game does not need one");
+  assert.equal(first.created, days.length + games.filter((item) => item.time_confirmed).length + morningDays.length, "a lines email per game day, a pick-due reminder per game with a time, and a morning nudge per later-starting day");
   assert.equal((await sweepAt(opening)).created, 0, "a second sweep queues nothing");
-  assert.equal(live("bowl_pick_due").some((reminder) => reminder.source_game_ids[0] === "san-juan"), false, "a game with no announced time gets no countdown");
+  assert.equal(countdowns().some((reminder) => reminder.source_game_ids[0] === "san-juan"), false, "a game with no announced time gets no countdown");
   assert.equal(live("bowl_daily_recap").length, 0, "no recap exists before its day");
 
   // The San Juan Bowl's time arrives on December 14; the Holiday Bowl is rescheduled on December 27 to a day with no other game.
@@ -91,7 +98,7 @@ test("December 1 to January 27: every game day and game gets its reminders once,
     database.queries.length = 0;
     if (time === announce) {
       Object.assign(game("san-juan"), { kickoff_at: "2026-12-16T22:30:00.000Z", line_lock_at: eightAm("2026-12-16"), time_confirmed: true });
-      assert.equal(live("bowl_pick_due").filter((reminder) => reminder.source_game_ids[0] === "san-juan").length, 0);
+      assert.equal(countdowns().filter((reminder) => reminder.source_game_ids[0] === "san-juan").length, 0);
     }
     if (time === reschedule) {
       Object.assign(game("holiday"), { kickoff_at: newKickoff, line_lock_at: eightAm(easternDay(newKickoff)) });
@@ -115,16 +122,30 @@ test("December 1 to January 27: every game day and game gets its reminders once,
   // One pick-due reminder per game, 3 hours before its kickoff, each queued before it was due; the moved game's was rebuilt for the new time.
   const timed = games.filter((item) => item.time_confirmed);
   assert.ok(timed.length < games.length, "some games (the playoff rounds) still have no announced time");
-  assert.equal(live("bowl_pick_due").length, timed.length, "no countdown for a game whose time is not announced");
+  assert.equal(countdowns().length, timed.length, "no countdown for a game whose time is not announced");
   for (const item of timed) {
-    const [reminder, ...extra] = live("bowl_pick_due").filter((candidate) => candidate.source_game_ids[0] === item.id);
+    const [reminder, ...extra] = countdowns().filter((candidate) => candidate.source_game_ids[0] === item.id);
     assert.equal(extra.length, 0, `${item.id} has one countdown`);
     assert.equal(reminder.scheduled_for, new Date(Date.parse(item.kickoff_at) - 3 * HOUR).toISOString());
     assert.ok(Date.parse(reminder.queuedAt) < Date.parse(reminder.scheduled_for), `${item.id}'s countdown was queued before it was due`);
   }
   const retired = reminders.filter((reminder) => reminder.status === "cancelled");
   assert.ok(retired.length >= 2 && retired.every((reminder) => reminder.source_game_ids.includes("holiday") && reminder.automation_key === null), "only the moved game's old reminders were retired, and they let go of their keys");
-  assert.equal(live("bowl_pick_due").find((reminder) => reminder.source_game_ids[0] === "holiday").scheduled_for, "2027-01-04T22:00:00.000Z");
+  assert.equal(countdowns().find((reminder) => reminder.source_game_ids[0] === "holiday").scheduled_for, "2027-01-04T22:00:00.000Z");
+
+  // One morning nudge at 10 AM Eastern on each day whose first game kicks off after 1 PM Eastern, naming all that day's games, queued before
+  // it was due; none on a day whose first game's own countdown already lands that morning. The moved Holiday Bowl's new day got one.
+  for (const day of finalDays) {
+    const due = morningFor(day);
+    const found = mornings().filter((reminder) => reminder.automation_key === `bowl:bowl-26:morning:${day}`);
+    if (!due) { assert.equal(found.length, 0, `${day} starts early: no morning nudge`); continue; }
+    assert.equal(found.length, 1, `${day} has one morning nudge`);
+    assert.equal(found[0].scheduled_for, `${day}T15:00:00.000Z`);
+    assert.deepEqual([...found[0].source_game_ids].sort(), idsOn(day));
+    assert.ok(Date.parse(found[0].queuedAt) < Date.parse(found[0].scheduled_for), `${day}'s morning nudge was queued before it was due`);
+  }
+  assert.equal(mornings().length, finalDays.filter((day) => morningFor(day)).length);
+  assert.ok(mornings().some((reminder) => reminder.automation_key === `bowl:bowl-26:morning:${easternDay(newKickoff)}`), "the moved game's new day has its nudge");
 
   // One recap per game day, 5 AM Eastern the next morning, queued by the first sweep after it was due and not before.
   assert.equal(live("bowl_daily_recap").length, finalDays.length);
@@ -138,7 +159,7 @@ test("December 1 to January 27: every game day and game gets its reminders once,
   }
 
   // The San Juan Bowl's countdown came the hour its time was announced.
-  const sanJuan = live("bowl_pick_due").find((reminder) => reminder.source_game_ids[0] === "san-juan");
+  const sanJuan = countdowns().find((reminder) => reminder.source_game_ids[0] === "san-juan");
   assert.equal(sanJuan.scheduled_for, "2026-12-16T19:30:00.000Z");
   assert.equal(sanJuan.queuedAt, new Date(announce).toISOString());
   // The two one-time invitations: "the Bowl Pool is open" the morning of December 7, and one last call 24 hours before the first kickoff, each queued

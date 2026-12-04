@@ -347,7 +347,10 @@ measure database requests or end-to-end route time.
   Remaining ties, including leaders who all skipped the guess, create
   co-champions.
 - Active participants with pool email enabled receive an individual reminder
-  three hours before an unpicked game's kickoff and a 5:00 AM Eastern recap on
+  three hours before an unpicked game's kickoff, a 10:00 AM Eastern morning
+  nudge on each game day whose first game kicks off after 1:00 PM Eastern
+  (naming the day's bowls, only to entrants still missing a pick for one of
+  them), and a 5:00 AM Eastern recap on
   the following day after that gameday's results are terminal. Recaps may
   contain the entire day's slate; immutable snapshots and keyed delivery
   receipts make retries safe and prevent duplicate messages.

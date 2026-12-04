@@ -254,11 +254,12 @@ async function bowlPoolOpenReady(sourceGameIds: string[]): Promise<ReminderReadi
   return { ready: true, reason: null };
 }
 
+// A game's own reminder names one game; the morning nudge names the day's games, and is still worth sending while any of them is open.
 async function bowlPickDueReady(sourceGameIds: string[]): Promise<ReminderReadiness> {
-  if (sourceGameIds.length !== 1) return { ready: false, terminal: true, reason: "This Bowl pick reminder has no single game." };
-  const { data, error } = await supabaseAdmin.from("bowl_pool_games").select("kickoff_at, status").eq("id", sourceGameIds[0]).maybeSingle();
-  if (error || !data) throw new Error("Bowl pick reminder timing could not be checked.");
-  if (data.status !== "scheduled" || new Date(data.kickoff_at) <= new Date()) return { ready: false, terminal: true, reason: "The Bowl selection window has closed." };
+  if (!sourceGameIds.length) return { ready: false, terminal: true, reason: "This Bowl pick reminder names no game." };
+  const { data, error } = await supabaseAdmin.from("bowl_pool_games").select("kickoff_at, status").in("id", sourceGameIds);
+  if (error || !data?.length) throw new Error("Bowl pick reminder timing could not be checked.");
+  if (!data.some((game) => game.status === "scheduled" && new Date(game.kickoff_at) > new Date())) return { ready: false, terminal: true, reason: "The Bowl selection window has closed." };
   return { ready: true, reason: null };
 }
 

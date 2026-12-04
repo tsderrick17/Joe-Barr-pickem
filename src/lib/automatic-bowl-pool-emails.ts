@@ -1,4 +1,4 @@
-import { bowlDailyRecapAt, bowlGamedays, unpickedBowlReminderAt } from "@/lib/bowl-email-schedule.js";
+import { bowlDailyRecapAt, bowlGamedays, bowlMorningReminderAt, bowlMorningReminderBody, unpickedBowlReminderAt } from "@/lib/bowl-email-schedule.js";
 import { bowlLastCallAt, bowlLastCallMessage, bowlOpeningAnnouncementAt, bowlOpeningMessage, firstScheduledBowlGame } from "@/lib/bowl-opening-announcement.js";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { Database } from "@/lib/database.types";
@@ -61,6 +61,20 @@ export async function ensureAutomaticBowlPoolEmails(now = new Date()) {
         title: "Bowl Pool pick due soon", body: "You still have a Bowl Pool selection to make before kickoff.",
         scheduled_for: scheduledFor, source_game_ids: [game.id],
         automation_key: `bowl:${season.id}:pick-due:${game.id}`,
+      })) created += 1;
+    }
+    // The morning nudge on each game day, to players still missing a pick for one of the day's games (owner, 2026-12-04): one email and
+    // phone notification for the whole day, on top of each game's own reminder. Its time comes from the games whose time is announced; a game
+    // still waiting for its time is named too, so the day's reminder is rebuilt (with the rest of that game's reminders) when its time moves.
+    for (const day of bowlGamedays(games)) {
+      const dayGames = games.filter((game) => game.status === "scheduled" && easternDate(new Date(game.kickoff_at)) === day);
+      const scheduledFor = bowlMorningReminderAt(day, dayGames.filter((game) => game.time_confirmed !== false).map((game) => game.kickoff_at));
+      if (!scheduledFor || new Date(scheduledFor) <= now) continue;
+      if (await queue({
+        created_by_player_id: senderId, category: "bowl_pick_due", audience: "all_active",
+        title: "Bowl Pool picks today", body: bowlMorningReminderBody(dayGames.map((game) => game.bowl_name ?? "")),
+        scheduled_for: scheduledFor, source_game_ids: dayGames.map((game) => game.id),
+        automation_key: `bowl:${season.id}:morning:${day}`,
       })) created += 1;
     }
     // The one-time "the Bowl Pool is open" email and phone notification. It is queued the morning it is due, so its words come from the schedule as
