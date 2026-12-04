@@ -110,7 +110,7 @@ every playoff kickoff reveal; exact simultaneous kickoffs share one message.
 
 ### A migration changes the database schema
 
-The isolated workflow regenerates the database types and fails the pull request if `src/lib/database.types.ts` is out of date. Run the isolated workflow manually with `write_database_types` to download the new file, commit it, and see [PROJECT_REFERENCE.md](PROJECT_REFERENCE.md#request-boundaries). If the container registry rate-limits the runner the script retries; a re-run also clears it.
+The isolated workflow regenerates the database types and fails the pull request if `src/lib/database.types.ts` is out of date. Run the isolated workflow manually with `write_database_types` to download the new file, commit it, and see [reference/architecture.md](reference/architecture.md#request-boundaries). If the container registry rate-limits the runner the script retries; a re-run also clears it.
 
 ### A deployment changes database behavior
 

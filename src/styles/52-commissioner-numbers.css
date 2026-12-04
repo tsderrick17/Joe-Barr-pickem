@@ -85,7 +85,7 @@
 }
 
 /* Pool stats: a row of names to choose whose numbers, and two tables side by side on a wide screen */
-.dash-chips { display: flex; gap: 6px; mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); overflow-x: auto; padding: 0 30px 6px 0; scrollbar-width: none; }
+.dash-chips { display: flex; gap: 6px; mask-image: linear-gradient(90deg, var(--gray-00) calc(100% - 30px), transparent); overflow-x: auto; padding: 0 30px 6px 0; scrollbar-width: none; }
 .dash-chips button { background: var(--club-paper); border: 1px solid var(--club-line); border-radius: 999px; cursor: pointer; flex: none; font-size: 13px; font-weight: 700; min-height: 44px; padding: 0 14px; }
 .dash-chips button[aria-pressed="true"] { background: var(--cw-green); border-color: var(--cw-green); color: var(--cw-cream); }
 .dash-pair { display: grid; gap: 12px; }

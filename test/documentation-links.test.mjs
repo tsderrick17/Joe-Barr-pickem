@@ -3,6 +3,7 @@ import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { readProjectReference } from "./helpers/project-reference.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -40,7 +41,7 @@ test("repository documentation has no broken relative file links", async () => {
 test("operator-facing documentation agrees on recap timing and monitor contracts", async () => {
   const [agents, reference, monitoring] = await Promise.all([
     readFile(path.join(root, "AGENTS.md"), "utf8"),
-    readFile(path.join(root, "docs", "PROJECT_REFERENCE.md"), "utf8"),
+    readProjectReference(root),
     readFile(path.join(root, "docs", "uptime-monitoring.md"), "utf8"),
   ]);
 
@@ -54,7 +55,7 @@ test("operator-facing documentation agrees on recap timing and monitor contracts
 
 test("current operating docs follow the latest score schedule and Bowl provider", async () => {
   const [reference, operations, schedule, bowlSync] = await Promise.all([
-    readFile(path.join(root, "docs", "PROJECT_REFERENCE.md"), "utf8"),
+    readProjectReference(root),
     // OPERATIONS.md is an index; the procedures are in docs/operations/.
     Promise.all(["OPERATIONS.md", ...(await readdir(path.join(root, "docs", "operations"))).filter((name) => name.endsWith(".md")).sort().map((name) => `operations/${name}`)]
       .map((name) => readFile(path.join(root, "docs", name), "utf8"))).then((parts) => parts.join("\n")),

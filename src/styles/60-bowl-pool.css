@@ -68,6 +68,7 @@
   letter-spacing: .06em;
   line-height: 1.05;
   margin: 0;
+  grid-column: 2;
 }
 .bowl-crest-season {
   color: var(--bowl-subtitle);
@@ -208,11 +209,21 @@
 .bowl-card-section .bowl-standings-summary-cell { color: var(--bowl-head-ink); }
 .bowl-card-section .bowl-standings-head-row > .bowl-standings-head-end { background: transparent; }
 .bowl-card-section .bowl-standings-tiebreaker-header { background: var(--bowl-navy-lift); border-color: var(--bowl-head-edge); color: var(--bowl-head-ink); font-family: var(--font-graduate), Georgia, serif; font-size: .7rem; font-weight: 400; letter-spacing: .12em; }
-.bowl-card-section .bowl-standings-player-row { background-color: var(--bowl-row-bg); border-color: var(--themed-border-26); }
+.bowl-card-section .bowl-standings-player-row {
+  background-color: var(--bowl-row-bg);
+  border-color: var(--themed-border-26);
+  box-shadow: none;
+  background-image: none;
+}
 .bowl-card-section .bowl-standings-player-row.is-alt { background-color: var(--bowl-row-alt-bg); }
 /* Day-to-day column dividers are hairlines of old gold, not heavy gray rules. */
 
-.bowl-card-section .bowl-standings-player-row > .bowl-standings-score-cell { font-family: var(--font-graduate), Georgia, serif; font-weight: 400; }
+.bowl-card-section .bowl-standings-player-row > .bowl-standings-score-cell {
+  font-family: var(--font-graduate), Georgia, serif;
+  font-weight: 400;
+  color: var(--bowl-ink);
+  font-size: 1rem;
+}
 /* Night palette: the roles the rules above read. The page-wide block also covers the Bowl pieces on the Assets page, which sit outside both scopes. */
 html[data-theme="night"],
 html[data-theme="night"] .bowl-pool-page,
@@ -249,11 +260,12 @@ html[data-theme="night"] .bowl-claim,
 html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--blue-14); --bowl-paper-alt: #20253a; --bowl-rule: #4d4a3e; --bowl-muted: #b9b19c; }
 @media (max-width: 639px) {
   .bowl-pool-page .bowl-game-name {
-  line-height: 1.15;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
-}
+    line-height: 1.15;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    hyphens: auto;
+  }
 }
 
 /* ---- Bowl Pool: opt out, instructions, names, and the player rows */
@@ -275,7 +287,6 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
 /* Player rows: the same varsity-and-serif voice as the heading. */
 .bowl-card-section .bowl-standings-player-row > .bowl-standings-sticky[title],
 .bowl-card-section .bowl-standings-player-row > .bowl-standings-sticky[title] * { font-family: var(--font-cormorant), Georgia, serif; font-size: 1.15rem; font-weight: 700; }
-.bowl-card-section .bowl-standings-player-row > .bowl-standings-score-cell { color: var(--bowl-ink); font-size: 1rem; }
 .bowl-card-section .bowl-standings-player-row .bowl-standings-sticky,
 .bowl-card-section .bowl-standings-player-row .bowl-standings-sticky * { color: var(--bowl-ink); }
 .bowl-card-section .bowl-standings-player-row > span.bowl-cell-open { color: var(--bowl-open-ink); }
@@ -286,17 +297,11 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
 .bowl-card-section .bowl-standings-player-row > .bowl-standings-tiebreaker-cell { color: var(--bowl-ink); font-family: var(--font-graduate), Georgia, serif; font-weight: 400; }
 /* Your row: a soft gold wash and a gold edge, not a bright band. */
 @media (max-width: 639px) {
-  
-  
-  .bowl-pool-page .bowl-game-name { hyphens: auto; }
-}
-@media (max-width: 639px) {
   .bowl-megaphone { height: 1.87rem; width: 3.78rem; }
 }
 .bowl-claim-main p.bowl-claim-note { border-top: 1px dotted var(--bowl-rule); color: var(--bowl-ink); font-size: .78rem; font-weight: 700; margin: .6rem 0 0; padding-top: .5rem; }
 /* The title stays centered; the show/hide control sits just beside it. */
 .bowl-crest-title { display: grid; gap: 0; grid-template-columns: 1fr auto 1fr; }
-.bowl-crest-title h2 { grid-column: 2; }
 .bowl-crest-title > button { grid-column: 3; justify-self: start; margin-left: .6rem; }
 /* Day dividers are old gold. */
 
@@ -319,7 +324,19 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
 .slate-receipt-ticket > .slate-receipt-footnote { margin-top: auto; }
 /* The Bowl receipt is exactly the Pick'em receipt's height. */
 .bowl-receipt-metric { min-height: 1.9rem; padding-block: .2rem; }
-.bowl-receipt-strip { min-height: 5.394rem; }
+.bowl-receipt-strip {
+  min-height: 5.394rem;
+  --receipt-paper: var(--bowl-slip-paper);
+  --receipt-rule: var(--bowl-slip-gold);
+  --receipt-ink: var(--bowl-slip-ink);
+  --receipt-label-ink: var(--bowl-slip-ink);
+  --receipt-shadow: var(--bowl-slip-shadow);
+  --receipt-metrics-edge: var(--bowl-slip-gold);
+  --receipt-metric-divider: var(--bowl-slip-gold);
+  --receipt-metric-ink: var(--bowl-slip-ink);
+  --receipt-metric-label-ink: var(--bowl-slip-label);
+  --receipt-note-ink: var(--bowl-slip-label);
+}
 @media (max-width: 767px) { .bowl-receipt-strip { min-height: 4.594rem; } }
 .bowl-receipt-strip .slate-receipt-pool { grid-template-rows: .72rem minmax(0, 1fr) minmax(.68rem, auto); }
 @media (max-width: 767px) { .bowl-receipt-strip .slate-receipt-pool { grid-template-rows: .58rem minmax(0, 1fr) minmax(.58rem, auto); } }
@@ -347,7 +364,6 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
 
 /* The score and name cells read as part of the row: the same paper, the same
    hairlines top and bottom, and a quiet gold edge where the games begin. */
-.bowl-card-section .bowl-standings-player-row { box-shadow: none; background-image: none; }
 .bowl-card-section .bowl-standings-player-row > .bowl-standings-sticky { background: var(--bowl-row-bg); box-shadow: none; }
 .bowl-card-section .bowl-standings-player-row.is-alt > .bowl-standings-sticky { background: var(--bowl-row-alt-bg); }
 .bowl-card-section .bowl-standings-player-row > .bowl-standings-sticky[title] { box-shadow: inset -1px 0 0 var(--bowl-gold-soft); }
@@ -357,13 +373,17 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
 /* The tap target that flips a landed tile again: it lays the digits out exactly as the tile does. */
 .bowl-score-flip { display: inline-flex; gap: inherit; perspective: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .bowl-score-flip:disabled { cursor: default; }
-.bowl-score-tile.is-large { --flap-bg: #0f1830; --flap-ink: var(--bowl-gold-soft); --flap-edge: var(--bowl-gold); --flap-seam: rgba(255, 255, 255, .18); }
 .bowl-flap {
   border: 1px solid var(--flap-edge);
   border-radius: .18rem;
   display: block;
   height: 1.6rem;
   position: relative;
+  /* Each digit is sealed off: a flip redraws that digit only, never the table around it. */
+  width: .98rem;
+  box-shadow: 0 1px 1px rgba(29, 29, 31, .14), inset 0 0 0 1px rgba(255, 255, 255, .06);
+  perspective: none;
+  contain: strict;
 }
 .bowl-flap::after { background: var(--flap-seam); content: ""; height: 1px; left: 0; position: absolute; right: 0; top: 50%; z-index: 4; }
 .bowl-flap-half {
@@ -372,6 +392,11 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
   left: 0;
   position: absolute;
   right: 0;
+  /* Flat flaps: no 3D, so no perspective or hidden back faces to draw. */
+  background: var(--flap-bg);
+  overflow: hidden;
+  backface-visibility: visible;
+  contain: layout paint;
 }
 .bowl-flap-half > span {
   color: var(--flap-ink);
@@ -392,18 +417,14 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
 .bowl-flap-half.is-folding {
   will-change: transform;
   z-index: 2;
+  transform: scaleY(0);
+  visibility: visible;
 }
 .bowl-card-section .bowl-standings-player-row .bowl-standings-sticky .bowl-score-tile .bowl-flap-half > span,
 .workshop-stage .bowl-score-tile .bowl-flap-half > span { color: var(--flap-ink); }
-/* Flat flaps: no 3D, so no perspective or hidden back faces to draw. */
-
-/* Each digit is sealed off: a flip redraws that digit only, never the table around it. */
-.bowl-flap { width: .98rem; box-shadow: 0 1px 1px rgba(29, 29, 31, .14), inset 0 0 0 1px rgba(255, 255, 255, .06); perspective: none; contain: strict; }
-.bowl-flap-half { background: var(--flap-bg); overflow: hidden; backface-visibility: visible; contain: layout paint; }
 /* The moving flaps stay put between flips: the falling flap rests folded flat
    and the landed flap shows the same number as the card beneath it. The
    falling flap carries a fixed shadow toward its hinge. */
-.bowl-flap-half.is-folding { transform: scaleY(0); visibility: visible; }
 .bowl-flap-half.is-dropping { will-change: transform; z-index: 3; transform: scaleY(1); visibility: visible; }
 
 /* ---- Standings: one gap between every section (header, ticket, Pick'em Pad,
@@ -500,7 +521,13 @@ section.pickem-ledger.bowl-card-section .bowl-standings-scroll .bowl-standings-p
 .bowl-pool-page .bowl-receipt-frame .slate-mini-nav { position: relative; top: auto; }
 /* Fav, Line and Dog sit at the vertical middle of the legend bar, beside the two-line labels. */
 /* The games-remaining counter is the same split-flap tile, drawn larger, and lands first. */
-.bowl-score-tile.is-large { margin-top: .35rem; }
+.bowl-score-tile.is-large {
+  --flap-bg: #0f1830;
+  --flap-ink: var(--bowl-gold-soft);
+  --flap-edge: var(--bowl-gold);
+  --flap-seam: rgba(255, 255, 255, .18);
+  margin-top: .35rem;
+}
 .bowl-score-tile.is-large .bowl-flap { height: 2.9rem; width: 1.8rem; }
 .bowl-score-tile.is-large .bowl-flap-half > span { font-size: 2.15rem; }
 /* The empty corners over Games remaining and over Tiebreaker are the page itself, in day and night. */
@@ -516,18 +543,6 @@ section.pickem-ledger.bowl-card-section .bowl-standings-head-end { background: v
 /* ---- The Bowl receipt: the Bowl Pool's own slip, not the NFL receipt in other colours.
    A navy stub with gold lettering, torn from cream paper along a row of gold-rimmed holes; gold double rules along the long edges,
    like the keyline around the Bowl card; the crest's three stars after BOWL POOL. Same shape, size and words as before. */
-.bowl-receipt-strip {
-  --receipt-paper: var(--bowl-slip-paper);
-  --receipt-rule: var(--bowl-slip-gold);
-  --receipt-ink: var(--bowl-slip-ink);
-  --receipt-label-ink: var(--bowl-slip-ink);
-  --receipt-shadow: var(--bowl-slip-shadow);
-  --receipt-metrics-edge: var(--bowl-slip-gold);
-  --receipt-metric-divider: var(--bowl-slip-gold);
-  --receipt-metric-ink: var(--bowl-slip-ink);
-  --receipt-metric-label-ink: var(--bowl-slip-label);
-  --receipt-note-ink: var(--bowl-slip-label);
-}
 .bowl-receipt-strip .slate-receipt-ticket::before,
 .bowl-receipt-strip .slate-receipt-pool::before { border-bottom: 3px double var(--bowl-slip-gold); border-top: 3px double var(--bowl-slip-gold); }
 .bowl-receipt-strip .slate-receipt-pool::after {

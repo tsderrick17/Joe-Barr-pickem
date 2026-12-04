@@ -70,7 +70,7 @@ test("Friday, Saturday and Christmas games get a featured reveal at kickoff; Sun
 test("the send check and the reveal snapshot use the same featured rule as the plan", async () => {
   assert.equal(isFeaturedKickoff({ is_international: false, kickoff_at: "2026-11-27T20:00:00.000Z" }), true);
   assert.equal(isFeaturedKickoff({ is_international: false, kickoff_at: "2026-12-20T18:00:00.000Z" }), false);
-  for (const file of ["../src/lib/reminder-readiness.ts", "../src/lib/weekly-recap.ts"]) {
+  for (const file of ["../src/lib/reminder-readiness.ts", "../src/lib/reveal-snapshots.ts"]) {
     const source = await readFile(new URL(file, import.meta.url), "utf8");
     assert.match(source, /isFeaturedKickoff.*from "@\/lib\/email-plan-schedule\.js"/);
     assert.doesNotMatch(source, /weekday === "Thursday"/);
