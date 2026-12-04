@@ -8,8 +8,14 @@ const currentTeamAliases = new Map([
   ["OAK", "LV"], ["SD", "LAC"], ["STL", "LAR"], ["LA", "LAR"],
 ]);
 
+/**
+ * @param {string} text
+ * @returns {string[][]}
+ */
 function parseCsv(text) {
+  /** @type {string[][]} */
   const rows = [];
+  /** @type {string[]} */
   let row = [];
   let field = "";
   let quoted = false;
@@ -34,6 +40,9 @@ function parseCsv(text) {
   return rows;
 }
 
+/**
+ * @param {string} csv
+ */
 export function parseNflverseGameDates(csv) {
   const rows = parseCsv(csv);
   const headers = rows.shift() ?? [];
@@ -42,6 +51,7 @@ export function parseNflverseGameDates(csv) {
     throw new Error("The NFL schedule feed is missing its gameday column.");
   }
 
+  /** @type {Set<string>} */
   const gameDates = new Set();
   for (const row of rows) {
     const gameday = row[gamedayColumn]?.trim() ?? "";
@@ -54,6 +64,10 @@ export function parseNflverseGameDates(csv) {
   return gameDates;
 }
 
+/**
+ * @param {string} gameday
+ * @param {string} gametime
+ */
 function kickoffFromEastern(gameday, gametime) {
   const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(gameday);
   const timeMatch = /^(\d{1,2}):(\d{2})$/.exec(gametime);
@@ -74,9 +88,11 @@ const MAX_REGULAR_SEASON_WEEKS = 22;
  * weeks, and how many games each team plays. A longer season (for example 18
  * games over 19 weeks) is accepted as long as every week has games and all 32
  * teams play the same number of games.
+ * @param {{ week: number, awayAbbreviation: string, homeAbbreviation: string }[]} games
  */
 export function regularSeasonShape(games) {
   const weeks = games.reduce((most, game) => Math.max(most, game.week), 0);
+  /** @type {Map<string, number>} */
   const appearances = new Map();
   for (const game of games) {
     for (const team of [game.awayAbbreviation, game.homeAbbreviation]) appearances.set(team, (appearances.get(team) ?? 0) + 1);
@@ -85,6 +101,11 @@ export function regularSeasonShape(games) {
   return { weeks, teams: appearances.size, gamesPerTeam: counts.length === 1 ? counts[0] : null };
 }
 
+/**
+ * @param {string} csv
+ * @param {number} seasonYear
+ * @param {{ allowWeekGameweekDrift?: boolean }} [options]
+ */
 export function parseNflverseRegularSeason(csv, seasonYear, { allowWeekGameweekDrift = false } = {}) {
   const rows = parseCsv(csv);
   const headers = rows.shift() ?? [];
@@ -93,7 +114,7 @@ export function parseNflverseRegularSeason(csv, seasonYear, { allowWeekGameweekD
   const missing = required.filter((header) => !column.has(header));
   if (missing.length) throw new Error(`The full-schedule feed is missing columns: ${missing.join(", ")}.`);
 
-  const value = (row, name) => row[column.get(name)]?.trim() ?? "";
+  const value = (/** @type {string[]} */ row, /** @type {string} */ name) => row[/** @type {number} */ (column.get(name))]?.trim() ?? "";
   const games = rows.flatMap((row) => {
     if (Number(value(row, "season")) !== seasonYear || value(row, "game_type") !== "REG") return [];
     const kickoff = kickoffFromEastern(value(row, "gameday"), value(row, "gametime"));
@@ -147,6 +168,10 @@ export function parseNflverseRegularSeason(csv, seasonYear, { allowWeekGameweekD
   return games.sort((first, second) => first.kickoffAt.localeCompare(second.kickoffAt));
 }
 
+/**
+ * @param {{ week: number, gameweekKey: string }[]} games
+ * @param {Map<number, { id: string }>} periodsByWeek
+ */
 export function fullSchedulePeriodAssignments(games, periodsByWeek) {
   return [...periodsByWeek.entries()].map(([week, period]) => {
     const game = games.find((candidate) => candidate.week === week);

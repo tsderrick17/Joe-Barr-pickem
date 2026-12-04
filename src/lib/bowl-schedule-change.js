@@ -10,6 +10,7 @@ import { dateFormat } from "./date-format.js";
  */
 
 const KICKOFF = dateFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+/** @param {string | null | undefined} away @param {string | null | undefined} home */
 const matchup = (away, home) => `${away ?? "Team TBD"} at ${home ?? "Team TBD"}`;
 
 /** @param {BowlChange} change @returns {{ title: string, sub: string }} */
@@ -23,7 +24,7 @@ export function describeBowlChange(change) {
   const was = matchup(change.oldAway, change.oldHome);
   const now = matchup(change.newAway, change.newHome);
   if (timeMoved) {
-    const when = (value) => KICKOFF.format(new Date(Number.isFinite(value) ? value : Date.parse(change.detected_at)));
+    const when = (/** @type {number} */ value) => KICKOFF.format(new Date(Number.isFinite(value) ? value : Date.parse(change.detected_at)));
     return { title: `${when(oldAt)} → ${when(newAt)}`, sub: teamsChanged ? `${bowl} · kickoff moved, now ${now} (was ${was})` : `${bowl} · kickoff moved by ESPN` };
   }
   if (teamsChanged) return { title: `Now ${now}`, sub: `${bowl} · was ${was}, changed by ESPN` };

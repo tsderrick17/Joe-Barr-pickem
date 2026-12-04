@@ -25,6 +25,11 @@ and add a row above. (It is read at the start of every change, so short is cheap
 ## 2026-12-04 - The clubhouse's Bowl read is typed; no `any` is left in src
 
 - The clubhouse Bowl ticket and the room kept the Bowl Pool's read as `any` (five escapes in `components/clubhouse/popups.tsx` and `app/clubhouse/page.tsx`), because it had no TypeScript contract. `bowl-ticket-view.js` now names that read (`BowlRead`, from the type-checking batches), so they use it. Type notes only: nothing runs differently.
+## 2026-12-04 - Type-checking, third batch: the operations code
+
+- Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email, integrity and backup-score helpers, 28 files in all. With the first two batches, that is every file in src/lib, so the list is now `src/lib/**/*.js`: a new file is checked from its first commit.
+- Type notes only. Before the Bowl Pool opens on Dec 7, no bowl or reminder rule changes; two spots that TypeScript could not follow get an equivalent form (`if (key && url)` in the read cache, where `key` already implies `url`; a cast on `reminderReadiness.detail`).
+- The watchdog's configuration checks carry an optional `detail`, which the alert already printed; its type now says so.
 
 ## 2026-12-04 - Type-checking, second batch: the clubhouse, Big Board and Lab
 

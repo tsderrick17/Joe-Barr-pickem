@@ -87,6 +87,7 @@ export function bowlNameWords(raw) {
   return text.split(" ").filter((word) => word && word !== "bowl");
 }
 
+/** @param {string[]} long @param {string[]} short */
 const endsWith = (long, short) => short.length > 0 && short.length <= long.length && short.every((word, index) => word === long[long.length - short.length + index]);
 
 /** How well an ESPN headline names one of our rows: 0 for not at all. @param {string[]} ours @param {string[]} theirs */
@@ -157,7 +158,9 @@ export function noonEastern(dateKey, easternToUtc) {
  * @param {G[]} games
  */
 export function planBowlSchedule(events, games) {
+  /** @type {Array<{ event: EspnEvent, headline: string }>} */
   const candidates = [];
+  /** @type {Array<{ id: string, headline: string }>} */
   const ignored = [];
   for (const event of events) {
     const headline = espnHeadline(event);
