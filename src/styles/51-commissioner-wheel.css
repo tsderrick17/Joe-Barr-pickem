@@ -16,10 +16,14 @@
 .cw-top small { color: var(--cw-gold); display: block; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
 .cw-top b { font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
 .cw-main { margin: 0 auto; max-width: 980px; padding: 16px 16px 40px; }
-.cw-shell.has-dial .cw-main { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
+.cw-shell.has-dial .cw-main {
+  padding-bottom: calc(118px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  flex: 1 0 auto;
+  width: 100%;
+}
 /* A short page (or one still loading) stretches to the foot of the screen, so the dial is always at the bottom, never mid-screen under the content. */
 .cw-shell.has-dial { display: flex; flex-direction: column; }
-.cw-shell.has-dial .cw-main { box-sizing: border-box; flex: 1 0 auto; width: 100%; }
 
 /* Medallions: brass coins with an engraved ring, a status ring outside, and a mark when something needs looking at */
 .cw-med {
@@ -167,7 +171,7 @@
 .cw-dial.is-cancel .cw-dial-track { filter: grayscale(.7); opacity: .35; }
 .cw-dial.is-cancel .cw-socket { opacity: .4; }
 .cw-rail { border: 2px solid rgba(201, 164, 95, .75); border-radius: 50%; height: 760px; left: 50%; margin-left: -380px; pointer-events: none; position: absolute; top: 36px; width: 760px; }
-.cw-rail.is-ticks { background: repeating-conic-gradient(rgba(230, 207, 152, .55) 0 .35deg, transparent .35deg 2.5deg); border: 0; mask: radial-gradient(circle, transparent calc(50% - 12px), #000 calc(50% - 11px), #000 calc(50% - 4px), transparent calc(50% - 3px)); }
+.cw-rail.is-ticks { background: repeating-conic-gradient(rgba(230, 207, 152, .55) 0 .35deg, transparent .35deg 2.5deg); border: 0; mask: radial-gradient(circle, transparent calc(50% - 12px), var(--gray-00) calc(50% - 11px), var(--gray-00) calc(50% - 4px), transparent calc(50% - 3px)); }
 .cw-dk { cursor: grab; height: 42px; left: 50%; margin-left: -21px; position: absolute; top: 15px; width: 42px; will-change: transform; }
 .cw-dk::before { border-radius: 50%; content: ""; inset: -4px; position: absolute; }
 .cw-dial.is-dragging .cw-dk { cursor: grabbing; }

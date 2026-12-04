@@ -3,6 +3,7 @@ import { access, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { readProjectReference } from "./helpers/project-reference.mjs";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -53,7 +54,7 @@ test("the layered project reference is linked, local, and within the Codex instr
 });
 
 test("durable lifecycle rules remain anchored to executable implementation", async () => {
-  const reference = await repositoryFile("docs/PROJECT_REFERENCE.md");
+  const reference = await readProjectReference(repositoryRoot);
   const recapTiming = await repositoryFile("src/lib/weekly-recap-timing.js");
   const weekRollover = await repositoryFile("src/lib/week-rollover.js");
   const scheduleProvider = await repositoryFile("src/lib/full-schedule-provider.js");

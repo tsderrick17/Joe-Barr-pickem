@@ -27,6 +27,27 @@ and add a row above. (It is read at the start of every change, so short is cheap
 - Two integration tests time out now and then on database calls (`ensure_survivor_entries` in database-integrity, `ensure_annual_season_rollover` in season-phase), always on the shared isolated database, never reproducibly. Before the tests, the run now prints the largest tables (rows, dead rows, size), the database size, the seasons on file, any session still busy or idle in a transaction, and any lock being waited on. Read-only, and the step never fails the run.
 - Next time one of those tests times out, read this step in the same run first: piled-up rows point at a cleanup, a leftover session from a cancelled run points at ending stray sessions before the tests.
 
+## 2026-12-04 - The project reference is an index plus twelve topic files
+
+- `docs/PROJECT_REFERENCE.md` had grown to 97 KB, read in full before every change, and had drifted out of order: phone notifications, haptics, the clubhouse, the Commissioner area, the autopilot checks and Add to Home Screen had all been appended under "NCAA Bowl Pool". It is now a 5 KB index (product, topic table, terminology, sources of truth, maintenance contract) and `docs/reference/` holds twelve topic files, each saying when to read it. A change reads the index and only the files it touches.
+- Text moved verbatim; only headings were added, and the misfiled paragraphs went to their topic (`notifications.md`, `automation.md`, `commissioner.md`, `pages-and-ui.md`, `architecture.md`). Accuracy passes on each topic file follow separately.
+- Supersedes the maintenance contract's "this project reference": a rule change updates the topic file that covers it, and a new topic gets its own file and a row in the index. The documentation tests read the index and the topic files together (`test/helpers/project-reference.mjs`).
+
+## 2026-12-04 - Stylesheet leftovers: repeated rules merged, colours named, nothing on screen changes
+
+- 18 rules that repeated a selector in the same file (and the same screen-width block) are merged into one, so each piece's look is written in one place. A merge happens only where it cannot change what wins: no rule between the two copies sets the same kind of property at the same specificity, no `!important` is involved, and a shorthand counts as setting its parts (`inset` and `top`, `font` and `line-height`, `gap` and `row-gap`). The comment written directly over a moved copy moves with it.
+- 6 hard-coded colours become the token they already equal (`#fff` -> `--gray-100` and `#000` -> `--gray-00` in masks and two clubhouse pieces, `#8fd8cc` -> `--official-on-navy`), only where the token is defined once and never changed for night mode or anywhere else.
+- Budgets lowered to the new counts: duplicate selectors 80 -> 57, hex colours 107 -> 102, position selectors 17 -> 16.
+- Left on purpose: the remaining "duplicates" are a shared rule for a group (`.a, .b { ... }`) followed by each member's own rule, or a later file adapting a shared piece (the Bowl receipt over the Pick'em receipt), which is the intended order; the remaining hex colours are palette definitions (night values, holiday skins, the Bowl palette) or single shades; the 8 `!important` each beat a more specific table-cell rule, and removing them means raising specificity elsewhere for no visible gain. Pixel-identical by the visual checks, which pass without re-recording.
+
+## 2026-12-04 - The two largest files are split, unchanged
+
+- Part of revisiting the put-off cleanup. The Slate page (`src/app/board/page.tsx`, 703 lines) keeps its state and its taps; its reads, clock and kickoff refresh move to `use-slate-board.ts`, Submit to `use-slate-save.ts`, and the day-by-day game list to `components/slate-day-list.tsx`. The page is now 396 lines.
+- `weekly-recap.ts` (700 lines) keeps the weekly and playoff-day recaps; the Slate emails' snapshots move to `slate-snapshots.ts`, the reveal receipts to `reveal-snapshots.ts`, and the two Eastern time labels they share to `email-time-labels.ts`.
+- The code moves as it was: same reads, same order, same answers. The only edits are the imports, `dispatch` named in two effects' lists (it never changes, so they run as before), and two source-reading tests pointed at the file their code now lives in.
+## 2026-12-04 - The clubhouse's Bowl read is typed; no `any` is left in src
+
+- The clubhouse Bowl ticket and the room kept the Bowl Pool's read as `any` (five escapes in `components/clubhouse/popups.tsx` and `app/clubhouse/page.tsx`), because it had no TypeScript contract. `bowl-ticket-view.js` now names that read (`BowlRead`, from the type-checking batches), so they use it. Type notes only: nothing runs differently.
 ## 2026-12-04 - Type-checking, third batch: the operations code
 
 - Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email, integrity and backup-score helpers, 28 files in all. With the first two batches, that is every file in src/lib, so the list is now `src/lib/**/*.js`: a new file is checked from its first commit.

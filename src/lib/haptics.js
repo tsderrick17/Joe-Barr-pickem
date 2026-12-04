@@ -1,7 +1,7 @@
 // @ts-check
 
 /**
- * The five feels the app uses, one meaning each, the same everywhere (see docs/PROJECT_REFERENCE.md, Haptics):
+ * The five feels the app uses, one meaning each, the same everywhere (see docs/reference/pages-and-ui.md, Haptics):
  * tick = chosen, lightTick = un-chosen, lockIn = a heavier choice, success = saved, warning = that did not work, ratchet = a notch while pulling.
  * @typedef {"tick" | "lightTick" | "lockIn" | "success" | "warning" | "ratchet"} Feel
  */

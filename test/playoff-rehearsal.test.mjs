@@ -4,7 +4,7 @@ import { calculatePlayoffEligibility } from "../src/lib/playoff-math.js";
 
 /**
  * A rehearsal of the whole playoff run on the pure eligibility rule (the database function must agree with it; see the
- * playoff rules in docs/PROJECT_REFERENCE.md). The rules under test: eligibility is frozen at the start of each Eastern
+ * playoff rules in docs/reference/playoffs.md). The rules under test: eligibility is frozen at the start of each Eastern
  * game day; a player stays eligible all day if they could still tie the day-start leader; once they cannot, they are out.
  * Nothing here touches a database.
  */
