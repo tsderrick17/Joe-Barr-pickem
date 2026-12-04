@@ -22,6 +22,11 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - The isolated database run prints its size and open sessions first
+
+- Two integration tests time out now and then on database calls (`ensure_survivor_entries` in database-integrity, `ensure_annual_season_rollover` in season-phase), always on the shared isolated database, never reproducibly. Before the tests, the run now prints the largest tables (rows, dead rows, size), the database size, the seasons on file, any session still busy or idle in a transaction, and any lock being waited on. Read-only, and the step never fails the run.
+- Next time one of those tests times out, read this step in the same run first: piled-up rows point at a cleanup, a leftover session from a cancelled run points at ending stray sessions before the tests.
+
 ## 2026-12-04 - The project reference is an index plus twelve topic files
 
 - `docs/PROJECT_REFERENCE.md` had grown to 97 KB, read in full before every change, and had drifted out of order: phone notifications, haptics, the clubhouse, the Commissioner area, the autopilot checks and Add to Home Screen had all been appended under "NCAA Bowl Pool". It is now a 5 KB index (product, topic table, terminology, sources of truth, maintenance contract) and `docs/reference/` holds twelve topic files, each saying when to read it. A change reads the index and only the files it touches.
