@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - The room ticket stays on the screen when pulled
+
+- The room ticket (pull down to tuck, up to open, #954) followed the finger without limit, so it could be dragged clear off the bottom of the screen (owner).
+- It now follows the finger for 72px (twice the 36px pull that tucks or opens it), then gives a quarter as much, at most 20px more. However far the finger goes it stays on the screen; letting go still tucks or opens it as before.
+- Behaviour test: pulled 600px down it moves no more than 92px and its tab stays on the screen; pulled far up when tucked, the same.
+
 ## 2026-12-03 - Record a disruption: one week at a time
 
 - Game day's "Record a disruption" listed every game left in the season in one long run of chips (owner: "I hate how all remaining games are just listed. Can we organize it by week?").
