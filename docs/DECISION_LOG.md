@@ -22,6 +22,11 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Commissioner runbook's Game day and Odds credits match the pages; View states sorted by area
+
+- The runbook's "Grading control center" described the Commissioner Desk's old cards (Today tab, Participant impact, Release readiness, Provider efficiency, Period comparison, Game inspector, Copy snapshot, Explore slider, Month to date / Daily spend), none of which exist now. It now walks Game day top to bottom (the map, This week, Games, At a glance, Score corrections, Schedule changes, Fix a game, Checks and manual runs), says where the log went (Health: Workers, Lately, Incidents), gives the dashboard's real refresh (every minute when live, an issue is open or a kickoff is within 15 minutes, otherwise every 15 minutes), and describes the three Odds credits charts as they are. "Fix something" becomes **Fix a game**, the name on screen.
+- `docs/VIEW_STATES.md`: the "Account pages" table had grown to hold the clubhouse, the Lab and the phone app, and two blank lines inside it stopped the later rows rendering as a table. They are now sections of their own (Account pages, The clubhouse, Workshop Lab, The app on a phone), and the clubhouse's single 6 KB row is a bulleted list. Every row's words are kept.
+
 ## 2026-12-04 - Documentation audit: figures, Commissioner names and a map of the Commissioner area
 
 - Every path, link, script and identifier the docs name was checked against the code; all resolve. What had drifted was content, now corrected to match the code:

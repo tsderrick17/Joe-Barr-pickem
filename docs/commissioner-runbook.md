@@ -60,9 +60,9 @@ off it before letting go to cancel, or tap a neighbour. On a computer the arrow 
 turn it one page. **Wheel** (bottom left) goes home; the browser's Back button works too.
 
 Start at **Game day**. The live operations map is the first place to check schedule, selections, line locks, scoring,
-recap readiness, and week/round handoff; select a stage for the exact hold and next safe action. Below it are the game
-pipeline, the key counts, what is up next, then **Fix something** (postponements, no contests, last-resort finals) and
-**Checks and manual runs**, always in view. **Health** holds automation, the watchdog, alerts, player sign-in and the
+recap readiness, and week/round handoff; select a stage for the exact hold and next safe action. Below it are the week's
+gauges and open issues, the games, what is up next, then **Score corrections**, **Schedule changes**, **Fix a game**
+(postponements, no contests, last-resort finals) and **Checks and manual runs**, always in view. **Health** holds automation, the watchdog, alerts, player sign-in and the
 activity log. Use the specialist tools only after the map identifies a need.
 
 A **"Bowl Pool game passed its line lock with no line"** alert means ESPN never posted a spread for that bowl. Open
@@ -159,8 +159,7 @@ before this point; use this section only when the provider has stayed unavailabl
    automatically.
 2. For each game still not final more than three days after kickoff, look up the
    official final score yourself on NFL.com or ESPN.
-3. Open **Game day → Fix something → Game Exceptions → Enter a verified final · last
-   resort**. Choose the game, type both scores, write where you checked them
+3. Open **Game day → Fix a game → Verified final · last resort**. Choose the game, type both scores, write where you checked them
    (for example "NFL.com box score"), and press **Save verified final**. The
    block appears only when such a game exists.
 4. Confirm the question. The game is finalized through the same atomic grading
@@ -300,92 +299,31 @@ production recovery. Detailed retention and backup behavior lives in
 
 ## Grading control center
 
-The Commissioner Desk's **Today** tab (game pipeline and key counts) is the operational view for live
-settlement. It shows the active scoring period, game-by-game state, pending
-Pick'em and Survivor grades, score-sync freshness, provider allowance, and a
-prioritized attention queue. Use the queue as the starting point when a final
-score is late, a grade remains pending, a kickoff has passed without a live or
-final state, or a line is missing after lock.
+**Game day** is the operational view for live settlement, top to bottom:
 
-The dashboard is read-only and refreshes every minute during live games, open
-attention items, or a kickoff within 15 minutes; otherwise it refreshes every
-five minutes while visible. An unavailable numeric measurement shows a dash
-without hiding the rest of the Commissioner panel. It does
-not replace the guarded recovery controls on Game day. For a game in
-`Needs review`, verify the provider result and use Final Score Check or Final
-Score Reconciliation according to the normal runbook. Do not type an estimated
-score or repeatedly poll a failing provider.
+- **The operations map**: schedule, selections, line locks, scoring, recap readiness and the week or round handoff; select a stage for the exact hold and the next safe action.
+- **This week**: the **Period** stepper, four gauges (Settled, Graded, Lines locked, Review, with the last score sync's age) and up to six **open issues**. Start here when a final score is late, a grade is still pending, a kickoff has passed without a live or final state, or a line is missing after its lock. A partial line count before the slate locks is expected; only a missing line after its deadline becomes an issue.
+- **Games**: every game in the period, filtered by its chips. Select a game for the evidence behind its state: score, finalization time, Pick'em and Survivor grades (picks stay private until kickoff).
+- **At a glance**: next kickoff, next line lock, last score sync; Pick'em record, Survivor players alive and active players; the next message and how many are queued or delivered.
+- **Score corrections**, **Schedule changes** and **Game exceptions** (**Fix a game**: postponements, no contests, last-resort finals).
+- **Checks and manual runs**: Launch preflight, Official line locks, Final scores and Saved finals (final-score reconciliation).
 
-Its selected-period game/line reads reuse one game result rather than making
-an extra ID-only lookup. This is a request-count optimization, not a reason to
-change the refresh cadence or an assurance of lower Vercel CPU. See the
-[measurement note](history/GRADING_READ_OPTIMIZATION.md) before comparing costs.
+The dashboard is read-only. It asks again every minute while a game is live, an issue is open or a kickoff is within 15 minutes, otherwise every 15 minutes, never while the tab is hidden, and at once when the tab comes back. A measurement that cannot be read shows a dash without hiding the rest. Use **Period** to look at a finished or coming week without changing the players' default week; an earlier week keeps the same rules.
 
-The **Recent operational history** list is the durable audit trail for the
-current view. It is useful for answering whether a final score was accepted,
-whether grading ran, and when the underlying record changed; it is not a
-replacement for the immutable player-facing receipt or the full audit log.
+For a game marked **Review**, verify the provider result and use Final scores or Saved finals under Checks and manual runs, as the runbook sections above describe. Do not type an estimated score or keep polling a failing provider.
 
-The **Participant impact** and **Notification readiness** cards are context,
-not controls: they summarize graded outcomes, Survivor status, and queued or
-completed messages. Use Messages for delivery receipts and the guarded
-game-day controls for any correction.
+The same dashboard's log is on **Health**: **Workers** (recent score and line-lock runs; investigate a failed run through Health and the watchdog before any manual retry, and treat a missing run as no recent receipt to trust), **Lately** (the audit trail for this view: whether a final was accepted, whether grading ran; not a replacement for the player-facing receipt or the full audit log) and **Incidents** (open watchdog incidents are the current truth; the latest five resolved ones are context for whether a retry recovered).
 
-The **Release readiness** cards provide the next milestone without changing
-the schedule: loaded games, official-line coverage, next kickoff, and next
-line lock. A partial line count is expected before the slate is fully locked;
-only a missing line after its deadline should enter the attention queue.
-
-The **Provider efficiency** card is a decision aid, not a dynamic polling
-switch. It compares score-check credits per settled game with settlement
-latency by exact kickoff slate, and retains the 15-day game-weighted moving
-average for credits per game. Missing or ambiguous attribution is shown as a
-gap, not a zero.
-
-Use the **Period** selector to inspect a completed or upcoming scoring period
-without changing the player-facing default week. Historical views are
-read-only and retain the same attention, audit, and readiness rules.
-
-The **Worker activity** table is a quick liveness check for score and line-lock
-invocations. A failed row should be investigated through Health and
-the watchdog before any manual retry; a missing row means there is no recent
-worker receipt to trust.
-
-The **Period comparison** card compares average settlement time with the prior
-scoring period when enough settled games exist. It is a trend signal only; it
-does not alter polling cadence or the safe settlement rules.
-
-Use **Game inspector** for the evidence behind a status: score, finalization
-time, Pick'em grades, and Survivor grades. **Copy snapshot** creates a small
-text handoff for a support note or incident log; it does not expose picks or
-change any pool record.
-
-The **Incident posture** card shows both open and recently resolved watchdog
-signals. Treat an open item as the current source of truth; resolved items are
-there for context when reviewing whether a retry actually recovered the system.
+Its game and line reads reuse one query rather than an extra lookup by ID. That saves requests, not necessarily Vercel CPU; see the [measurement note](history/GRADING_READ_OPTIMIZATION.md) before comparing costs.
 
 ### Score polling cadence
 
 The fixed retry ladder below is the only score-polling policy. There is no polling simulator or suggested plan, and nothing here changes the cadence.
 
-The live cadence: the first NFL score check is eligible 175 minutes after official kickoff for both regular-season and playoff games, the worker is invoked every 5 minutes, and unfinished games follow seven 5-minute windows, two 10-minute windows, three 20-minute windows, then emergency windows of 60, 120 and 240 minutes. After the last window the game is not checked automatically again: the overdue alert (6 hours after kickoff) tells you, and the sync-scores button still works. That is the Normal schedule, in force until 450 of the month's 500 credits are used. After that the worker switches to a Lean or Minimal schedule (fewer, later checks) so the rest of the month lasts, and pauses only if what is left would not cover the official lines; the Odds credits page shows which schedule is in force and why, and the sync-scores button always works (2 credits a tap). Recent score polls list eligible games, completed finals found, newly finalized games, and credits consumed. The finals chart (Odds credits → How fast finals arrive) shows the percentage of newly finalized games captured by each polling window, each bar as wide as its window, with the later windows as one count below it; it counts only checks made on the Normal schedule (not the lighter low-credit ones), so it starts empty after a schedule change. Each game is counted once at the window that first records it as final.
+The live cadence: the first NFL score check is eligible 175 minutes after official kickoff for both regular-season and playoff games, the worker is invoked every 5 minutes, and unfinished games follow seven 5-minute windows, two 10-minute windows, three 20-minute windows, then emergency windows of 60, 120 and 240 minutes. After the last window the game is not checked automatically again: the overdue alert (6 hours after kickoff) tells you, and the sync-scores button still works. That is the Normal schedule, in force until 450 of the month's 500 credits are used. After that the worker switches to a Lean or Minimal schedule (fewer, later checks) so the rest of the month lasts, and pauses only if what is left would not cover the official lines; the **Score checking** gauge on Odds credits shows which schedule is in force and why, and the sync-scores button always works (2 credits a tap).
 
-Provider cost plots credits per settled game as a 15-day and a 30-day moving
-average (one point per exact kickoff slate; each average covers the games in the
-last 15 or 30 Eastern calendar dates). It counts only slates from Monday,
-November 2, 2026 on, when score checks moved to a 5-minute rhythm, so the
-averages measure the current polling and are not weighed down by games from the
-old schedule; the chart fills in as games settle after that date. Settlement latency and the per-slate
-credits line are no longer drawn.
-Historical receipts have no slate IDs: non-overlapping polling windows are
-estimated, while overlapping windows remain unplotted. A gap is not a zero.
-Use hover, touch, or the Explore slider for exact values, and View chart data
-for the accessible table.
+**Odds credits** has three charts. Tap a day, slate or bar for its figures.
 
-Current-month credit usage starts on the first UTC day and ends today. Switch
-between Month to date and Daily spend. Tracked request costs include charged
-failures and clearly identify older estimated costs. The summary shows actual
-tracked credits, a schedule-based month-end forecast, and average credits per
-elapsed regular-season Sunday. The provider's used/remaining figures are one
-separate quota snapshot, not a fabricated reconciliation of local run records.
-All charts refresh with the dashboard and retain selections.
+- **Credits in (month)**: four gauges (Used this month, Month-end forecast, Score checking, Credits per game) over the month's credits, **Total** (used so far, then a dashed forecast to month end, with the free limit and the point where checking slows) or **Daily** (score checks and line checks a day). The month starts on the first UTC day. Tracked costs include charged failures.
+- **Credits per game**: a 15-day and a 30-day moving average, one point per kickoff slate (each average covers the games of the last 15 or 30 Eastern dates), **Season** or **Last 14** slates. It counts only slates from Monday, November 2, 2026, when score checks moved to every 5 minutes, so the averages measure the current polling. A slate that overlaps another, or has no polling receipt, is left out of the averages; a gap is not a zero.
+- **How fast finals arrive**: the share of newly finalized games found in each polling window, each bar as wide as its window, with the later windows as a count below; the corner figure is the share found within 10 minutes. It counts only checks made on the Normal schedule, so it starts empty after a schedule change. Each game is counted once, at the window that first records it as final.
