@@ -3,7 +3,7 @@ import { registerHooks } from "node:module";
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 import { recordingDatabase } from "./helpers/recording-database.mjs";
-import { bowlDailyRecapAt, bowlGamedays, unpickedBowlReminderAt } from "../src/lib/bowl-email-schedule.js";
+import { bowlDailyRecapAt, bowlGamedays, bowlMorningReminderAt, bowlMorningReminderBody, entriesStillToPick, unpickedBowlReminderAt } from "../src/lib/bowl-email-schedule.js";
 
 // When a Bowl email may go out, run through the real readiness check with its database scripted, and the schedule rules it is queued by.
 let games = [];
@@ -43,7 +43,33 @@ test("a Bowl pick reminder is dropped once its game has kicked off or is no long
   assert.deepEqual({ ready: kickedOff.ready, terminal: kickedOff.terminal }, { ready: false, terminal: true });
   games = [{ kickoff_at: "2026-12-20T17:00:00Z", status: "postponed" }];
   assert.equal((await at("2026-12-20T14:00:00Z", () => reminderReadiness("bowl_pick_due", ["g"]))).terminal, true);
-  assert.equal((await reminderReadiness("bowl_pick_due", ["g", "h"])).terminal, true, "a reminder is for exactly one game");
+  assert.equal((await reminderReadiness("bowl_pick_due", [])).terminal, true, "a reminder names at least one game");
+});
+
+test("the morning nudge names the day's games, and goes out while any of them is still open", async () => {
+  games = [{ kickoff_at: "2026-12-20T17:00:00Z", status: "final" }, { kickoff_at: "2026-12-20T21:00:00Z", status: "scheduled" }];
+  assert.deepEqual(await at("2026-12-20T18:00:00Z", () => reminderReadiness("bowl_pick_due", ["g", "h"])), { ready: true, reason: null });
+  const allStarted = await at("2026-12-20T21:00:01Z", () => reminderReadiness("bowl_pick_due", ["g", "h"]));
+  assert.deepEqual({ ready: allStarted.ready, terminal: allStarted.terminal }, { ready: false, terminal: true });
+});
+
+test("the morning nudge: 10 AM Eastern, only on a day whose first game kicks off after 1 PM Eastern, naming the day's bowls", () => {
+  assert.equal(bowlMorningReminderAt("2026-12-20", ["2026-12-21T01:00:00Z", "2026-12-20T19:00:00Z"]), "2026-12-20T15:00:00.000Z", "a 2 PM first kickoff: 10 AM");
+  assert.equal(bowlMorningReminderAt("2026-12-20", ["2026-12-20T18:00:00Z", "2026-12-20T22:00:00Z"]), null, "a 1 PM first kickoff: its own reminder lands at 10 AM");
+  assert.equal(bowlMorningReminderAt("2026-12-20", []), null, "no announced time, no nudge");
+  assert.equal(bowlMorningReminderBody(["Cure Bowl", "Gasparilla Bowl", "Boca Raton Bowl"]), "Today: Cure Bowl, Gasparilla Bowl and Boca Raton Bowl. You still have a Bowl Pool pick to make before kickoff.");
+  assert.equal(bowlMorningReminderBody(["Cure Bowl"]), "Today: Cure Bowl. You still have a Bowl Pool pick to make before kickoff.");
+  assert.equal(bowlMorningReminderBody([""]), "You still have a Bowl Pool pick to make before today's kickoffs.");
+});
+
+test("a Bowl pick reminder goes to the entries missing a pick for one of its games still open, and no one else", () => {
+  const entries = [{ id: "all-in" }, { id: "half" }, { id: "none" }, { id: "missed-the-early-one" }];
+  const games = [{ id: "early", kickoff_at: "2026-12-20T17:00:00Z", status: "scheduled" }, { id: "late", kickoff_at: "2026-12-20T21:00:00Z", status: "scheduled" }, { id: "off", kickoff_at: "2026-12-20T23:00:00Z", status: "postponed" }];
+  const picks = [{ entry_id: "all-in", game_id: "early" }, { entry_id: "all-in", game_id: "late" }, { entry_id: "half", game_id: "early" }, { entry_id: "missed-the-early-one", game_id: "late" }];
+  const names = (now) => entriesStillToPick(entries, games, picks, new Date(now)).map((entry) => entry.id);
+  assert.deepEqual(names("2026-12-20T15:00:00Z"), ["half", "none", "missed-the-early-one"], "10 AM: both games open; a postponed game asks nothing");
+  assert.deepEqual(names("2026-12-20T18:00:00Z"), ["half", "none"], "after the early kickoff only the late game counts");
+  assert.deepEqual(names("2026-12-20T21:30:00Z"), [], "nothing left open, no one to remind");
 });
 
 test("the Bowl lines email waits until every playable game's line is locked, and ignores games that will not be played", async () => {
