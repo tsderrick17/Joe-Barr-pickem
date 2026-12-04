@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { Gauge, Gauges, Line, State, Switch, Verdict } from "@/components/commissioner/desk-kit";
 
-type Readiness = { scoreBackup?: { state: "off" | "ok" | "rejected" | "unreachable"; finals?: number }; checkedAt: string; seasonYear: number; playerVisibleAt: string; firstKickoffAt: string | null; games: number; missingTeams: number; missingLines: number; nextKickoffAt: string | null; openScheduleChanges: number; cronHealth: string; lockedGames: number; integrity: { healthy: boolean; problems: string[]; warnings?: string[] }; settlement: { healthy: boolean; problems: string[] } };
+type Readiness = { championshipMarked?: boolean; scoreBackup?: { state: "off" | "ok" | "rejected" | "unreachable"; finals?: number }; checkedAt: string; seasonYear: number; playerVisibleAt: string; firstKickoffAt: string | null; games: number; missingTeams: number; missingLines: number; nextKickoffAt: string | null; openScheduleChanges: number; cronHealth: string; lockedGames: number; integrity: { healthy: boolean; problems: string[]; warnings?: string[] }; settlement: { healthy: boolean; problems: string[] } };
 
 const eastern = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "not set");
 
@@ -33,6 +33,8 @@ export default function BowlPoolReadiness() {
     ...(data.integrity.healthy ? [] : data.integrity.problems),
     ...(data.settlement.healthy ? [] : data.settlement.problems),
     ...(data.cronHealth === "healthy" ? [] : [data.cronHealth === "unavailable" ? "The workers' status could not be read" : "A worker's last run did not succeed"]),
+    // The champion is crowned from the national championship's total (the tiebreaker); the schedule pull marks which game it is.
+    ...(data.championshipMarked === false ? ["The national championship game is not marked, so no champion could be crowned"] : []),
     ...(data.scoreBackup?.state === "rejected" ? ["The score backup refused its key (CollegeFootballData)"] : []),
   ] : [];
   // The second score source (owner, 2026-12-03): without it ESPN's finals stand alone, as before, so it is a warning rather than a problem.
