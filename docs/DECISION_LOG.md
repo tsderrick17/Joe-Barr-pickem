@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - The project reference is an index plus twelve topic files
+
+- `docs/PROJECT_REFERENCE.md` had grown to 97 KB, read in full before every change, and had drifted out of order: phone notifications, haptics, the clubhouse, the Commissioner area, the autopilot checks and Add to Home Screen had all been appended under "NCAA Bowl Pool". It is now a 5 KB index (product, topic table, terminology, sources of truth, maintenance contract) and `docs/reference/` holds twelve topic files, each saying when to read it. A change reads the index and only the files it touches.
+- Text moved verbatim; only headings were added, and the misfiled paragraphs went to their topic (`notifications.md`, `automation.md`, `commissioner.md`, `pages-and-ui.md`, `architecture.md`). Accuracy passes on each topic file follow separately.
+- Supersedes the maintenance contract's "this project reference": a rule change updates the topic file that covers it, and a new topic gets its own file and a row in the index. The documentation tests read the index and the topic files together (`test/helpers/project-reference.mjs`).
+
 ## 2026-12-04 - Stylesheet leftovers: repeated rules merged, colours named, nothing on screen changes
 
 - 18 rules that repeated a selector in the same file (and the same screen-width block) are merged into one, so each piece's look is written in one place. A merge happens only where it cannot change what wins: no rule between the two copies sets the same kind of property at the same specificity, no `!important` is involved, and a shorthand counts as setting its parts (`inset` and `top`, `font` and `line-height`, `gap` and `row-gap`). The comment written directly over a moved copy moves with it.
