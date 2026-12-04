@@ -66,6 +66,6 @@ test("current operating docs follow the latest score schedule and Bowl provider"
   assert.match(operations, /the watchdog runs every 15 minutes/);
   assert.match(bowlSync, /site\.api\.espn\.com/);
   assert.match(reference, /ESPN is the default NCAA Bowl Pool/);
-  assert.doesNotMatch(reference, /CollegeFootballData/);
+  assert.match(reference, /CollegeFootballData\.com\*\* \(free key `CFBD_API_KEY`\) is the Bowl Pool's second\s+score source/);
   assert.doesNotMatch(operations, /full 272-game schedule/);
 });
