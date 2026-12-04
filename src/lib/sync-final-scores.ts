@@ -462,8 +462,9 @@ export async function syncFinalScores({
           `${unmatchedCompletedGames} completed game${unmatchedCompletedGames === 1 ? "" : "s"} could not be matched to valid team scores.`,
         );
       }
-      // A game's rung is its place on the tier's list of check times, so it means the same thing however the game got there.
-      const rungOf = (game: FinalGameRow) => tierRung(tier, Date.parse(game.kickoff_at), now.getTime());
+      // A game's rung is its place on the tier's list of check times, so it means the same thing however the game got there. A paused tier has
+      // no list (only the Commissioner's recovery run checks then), so its finals are placed on Normal's; their ladder name keeps them off the chart.
+      const rungOf = (game: FinalGameRow) => tierRung(tier === "paused" ? "normal" : tier, Date.parse(game.kickoff_at), now.getTime());
       const finalGameRungs = Object.fromEntries(finalizedGames.map((game) => [game.id, rungOf(game)]));
       const newFinalsByRung = finalizedGames.reduce<Record<string, number>>((counts, game) => {
         const rung = String(rungOf(game));

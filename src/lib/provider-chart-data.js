@@ -1,11 +1,22 @@
-import { providerRequestCost } from "./provider-efficiency.js";
+import { detailsFor, providerRequestCost } from "./provider-efficiency.js";
 import { getLineLock } from "./schedule-time.js";
 import { dateFormat } from "./date-format.js";
 import { SCORE_RETRY_MINUTES } from "./score-retry-ladder.js";
 import { FIRST_SCORE_CHECK_DELAY_MINUTES } from "./score-window.js";
 import { chooseScoreTier, LINE_NEED_CUSHION_CREDITS, SCORE_TIER_SCHEDULES } from "./score-polling-tier.js";
 
+/**
+ * @typedef {import("./provider-efficiency.js").ProviderRun} ProviderRun
+ * @typedef {{ kickoff_at?: string, kickoffAt?: string, finalized_at?: string | null, line_lock_at?: string | null, lineLockAt?: string | null }} ScheduledGame
+ * @typedef {{ kickoff_at: string, finalized_at?: string | null, status?: string | null }} PlayedGame
+ * @typedef {{ slateStartedAt: string, creditsPerGame?: number | null, settledGames: number, credits: number }} SlatePoint
+ */
+
 const SLATE_GROUP_GAP = 30 * 60000;
+/**
+ * @param {Date} value
+ * @param {string} timeZone
+ */
 function dateKeyInZone(value, timeZone) {
   const parts = dateFormat("en-US", {
     timeZone,
@@ -16,22 +27,30 @@ function dateKeyInZone(value, timeZone) {
   const values = Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
+/**
+ * @param {unknown} value
+ * @returns {number | null}
+ */
 function reported(value) {
   if (value == null || value === "") return null;
   const number = Number(value);
   return Number.isFinite(number) && number >= 0 ? number : null;
 }
 
+/**
+ * @param {ProviderRun[]} runs
+ * @param {number} [fallbackLimit]
+ */
 export function latestProviderCreditSnapshot(runs, fallbackLimit = 500) {
   let latest = null;
   for (const run of runs) {
     const timestamp = Date.parse(run.completed_at ?? run.started_at);
     if (!Number.isFinite(timestamp)) continue;
-    const used = reported(run.details?.requestsUsed);
-    const remaining = reported(run.details?.requestsRemaining);
+    const used = reported(detailsFor(run).requestsUsed);
+    const remaining = reported(detailsFor(run).requestsRemaining);
     if (used === null && remaining === null) continue;
     const limit = used !== null && remaining !== null ? used + remaining : fallbackLimit;
-    const coherentUsed = used ?? Math.max(0, limit - remaining);
+    const coherentUsed = used ?? Math.max(0, limit - (remaining ?? 0));
     const coherentRemaining = remaining ?? Math.max(0, limit - coherentUsed);
     if (!latest || timestamp > latest.timestamp) {
       latest = { timestamp, used: coherentUsed, remaining: coherentRemaining, limit };
@@ -49,13 +68,15 @@ const PRIOR_FIRST_HOUR_SHARE = 0.9;
  * score polling (polling starts FIRST_SCORE_CHECK_DELAY_MINUTES after a slate's last kickoff).
  * It is a 15-day moving average; with too little history the
  * 90% prior stands in.
+ * @param {ScheduledGame[]} games
+ * @param {Date} [now]
  */
 export function firstHourSettleShare(games, now = new Date()) {
   const since = now.getTime() - HISTORY_DAYS * 86400000;
   let settledFast = 0;
   let total = 0;
   for (const slate of scheduleSlates(games)) {
-    const kickoffs = slate.games.map((game) => Date.parse(game.kickoff_at ?? game.kickoffAt));
+    const kickoffs = slate.games.map((game) => Date.parse(game.kickoff_at ?? game.kickoffAt ?? ""));
     const pollingStart = Math.max(...kickoffs) + FIRST_SCORE_CHECK_DELAY_MINUTES * 60000;
     if (pollingStart < since || pollingStart > now.getTime()) continue;
     const finals = slate.games.map((game) => Date.parse(game.finalized_at ?? ""));
@@ -67,6 +88,9 @@ export function firstHourSettleShare(games, now = new Date()) {
   return { share: Math.min(0.99, Math.max(0.5, settledFast / total)), slates: total, measured: true };
 }
 
+/**
+ * @param {number} x
+ */
 function normalCdf(x) {
   // Abramowitz and Stegun 7.1.26, accurate to about 1e-7.
   const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2);
@@ -79,6 +103,7 @@ function normalCdf(x) {
  * Expected number of checks for a slate that settles inside the first hour when
  * its settle time is normally distributed across that hour (centered, with the
  * hour spanning plus or minus two standard deviations), cut off at the hour.
+ * @param {readonly number[]} rungMinutes
  */
 function firstHourExpectedChecks(rungMinutes) {
   const total = rungMinutes.reduce((sum, minutes) => sum + minutes, 0);
@@ -101,6 +126,8 @@ function firstHourExpectedChecks(rungMinutes) {
  * The ladder is read as check offsets from the first check: the "first hour" is the windows that start before +60 minutes, the "next
  * hour" the windows that start from +60 up to +120, and the cooldown the one window after those. Which gaps those are depends on the
  * ladder, so they are returned for the forecast text (`nextHourGaps`, `cooldownGap`).
+ * @param {readonly number[]} retryMinutes
+ * @param {number} firstHourShare
  */
 export function expectedScoreChecks(retryMinutes, firstHourShare) {
   let elapsed = 0;
@@ -124,17 +151,26 @@ export function expectedScoreChecks(retryMinutes, firstHourShare) {
   };
 }
 
-/** "20", "20 and 60", "20, 60 and 120": the distinct gaps of a stretch of the ladder, for a sentence. */
+/**
+ * "20", "20 and 60", "20, 60 and 120": the distinct gaps of a stretch of the ladder, for a sentence.
+ * @param {readonly number[]} gaps
+ */
 function listMinutes(gaps) {
   const distinct = [...new Set(gaps)];
   return distinct.length > 1 ? `${distinct.slice(0, -1).join(", ")} and ${distinct.at(-1)}` : String(distinct[0] ?? 0);
 }
 
+/**
+ * @template {ScheduledGame} G
+ * @param {G[]} games
+ * @returns {Array<{ firstKickoff: number, games: G[] }>}
+ */
 function scheduleSlates(games) {
-  const sorted = [...games].sort((a, b) => Date.parse(a.kickoff_at ?? a.kickoffAt) - Date.parse(b.kickoff_at ?? b.kickoffAt));
+  const sorted = [...games].sort((a, b) => Date.parse(a.kickoff_at ?? a.kickoffAt ?? "") - Date.parse(b.kickoff_at ?? b.kickoffAt ?? ""));
+  /** @type {Array<{ firstKickoff: number, games: G[] }>} */
   const groups = [];
   for (const game of sorted) {
-    const kickoff = Date.parse(game.kickoff_at ?? game.kickoffAt);
+    const kickoff = Date.parse(game.kickoff_at ?? game.kickoffAt ?? "");
     if (!Number.isFinite(kickoff)) continue;
     const group = groups.at(-1);
     if (!group || kickoff - group.firstKickoff > SLATE_GROUP_GAP) groups.push({ firstKickoff: kickoff, games: [game] });
@@ -143,6 +179,13 @@ function scheduleSlates(games) {
   return groups;
 }
 
+/**
+ * @param {ProviderRun[]} runs
+ * @param {Date} [now]
+ * @param {ScheduledGame[]} [games]
+ * @param {readonly number[]} [retryMinutes]
+ * @param {string[]} [regularSeasonGameDates]
+ */
 export function monthlyCreditSeries(runs, now = new Date(), games = [], retryMinutes = SCORE_RETRY_MINUTES, regularSeasonGameDates = []) {
   const timeZone = "America/New_York";
   const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
@@ -152,7 +195,7 @@ export function monthlyCreditSeries(runs, now = new Date(), games = [], retryMin
   const allDays = Array.from({ length: daysInMonth }, (_, index) => ({
     date: new Date(start + index * 86400000).toISOString(), credits: 0, cumulative: 0,
     scores: 0, lines: 0, other: 0, estimatedCalls: 0,
-    forecast: 0, forecastCumulative: null, forecastScores: 0, forecastLines: 0, forecastOther: 0, forecastGames: 0, forecastSlates: 0, forecastRefreshes: 0, forecastLockFetches: 0,
+    forecast: 0, forecastCumulative: /** @type {number | null} */ (null), usedCumulative: 0, forecastScores: 0, forecastLines: 0, forecastOther: 0, forecastGames: 0, forecastSlates: 0, forecastRefreshes: 0, forecastLockFetches: 0,
   }));
   const daysByKey = new Map(allDays.map((day) => [day.date.slice(0, 10), day]));
   for (const run of runs) {
@@ -163,16 +206,16 @@ export function monthlyCreditSeries(runs, now = new Date(), games = [], retryMin
     day.credits += cost;
     const isLineRun = run.job_type === "line_locks" || run.job_type === "odds";
     day[run.job_type === "scores" ? "scores" : isLineRun ? "lines" : "other"] += cost;
-    if (cost > 0 && reported(run.details?.requestsLast) === null) day.estimatedCalls++;
+    if (cost > 0 && reported(detailsFor(run).requestsLast) === null) day.estimatedCalls++;
   }
   let cumulative = 0;
   for (const day of allDays) { cumulative += day.credits; day.cumulative = cumulative; }
-  const paidRuns = (kind) => {
+  const paidRuns = (/** @type {(run: ProviderRun) => boolean} */ kind) => {
     const all = runs.filter((run) => kind(run) && providerRequestCost(run) > 0);
     const thisMonth = all.filter((run) => Date.parse(run.completed_at ?? run.started_at) >= start);
     return thisMonth.length ? thisMonth : all;
   };
-  const averageCost = (list, fallback) => list.length ? list.reduce((sum, run) => sum + providerRequestCost(run), 0) / list.length : fallback;
+  const averageCost = (/** @type {ProviderRun[]} */ list, /** @type {number} */ fallback) => list.length ? list.reduce((sum, run) => sum + providerRequestCost(run), 0) / list.length : fallback;
   const scoreCostPerCall = averageCost(paidRuns((run) => run.job_type === "scores"), 2);
   const lineCostPerCall = averageCost(paidRuns((run) => run.job_type === "line_locks" || run.job_type === "odds"), 1);
   const settle = firstHourSettleShare(games, now);
@@ -194,7 +237,7 @@ export function monthlyCreditSeries(runs, now = new Date(), games = [], retryMin
   // on (6 PM the day before for early games, 8 AM on game day for the rest).
   const lockMoments = new Set();
   for (const game of games) {
-    const kickoff = Date.parse(game.kickoff_at ?? game.kickoffAt);
+    const kickoff = Date.parse(game.kickoff_at ?? game.kickoffAt ?? "");
     if (!Number.isFinite(kickoff) || kickoff <= now.getTime()) continue;
     const lockAt = Date.parse(game.line_lock_at ?? game.lineLockAt ?? getLineLock(new Date(kickoff)).lineLockAt);
     if (!Number.isFinite(lockAt) || lockAt <= now.getTime() || lockAt >= monthEnd) continue;
@@ -258,10 +301,10 @@ export function monthlyCreditSeries(runs, now = new Date(), games = [], retryMin
     const timestamp = Date.parse(run.completed_at ?? run.started_at);
     if (!Number.isFinite(timestamp)) continue;
     const key = dateKeyInZone(new Date(timestamp), timeZone);
-    if (sundayCredits.has(key)) sundayCredits.set(key, sundayCredits.get(key) + providerRequestCost(run));
+    if (sundayCredits.has(key)) sundayCredits.set(key, (sundayCredits.get(key) ?? 0) + providerRequestCost(run));
   }
   const sundayAverageCredits = regularSundayKeys.length
-    ? Math.round((regularSundayKeys.reduce((sum, key) => sum + sundayCredits.get(key), 0) / regularSundayKeys.length) * 10) / 10
+    ? Math.round((regularSundayKeys.reduce((sum, key) => sum + (sundayCredits.get(key) ?? 0), 0) / regularSundayKeys.length) * 10) / 10
     : null;
   return {
     monthLabel: now.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }),
@@ -280,7 +323,13 @@ export function monthlyCreditSeries(runs, now = new Date(), games = [], retryMin
 
 // Old receipts do not identify games. Only unambiguous live polling windows
 // can be attributed; overlapping windows are withheld, never counted twice.
+/**
+ * @param {PlayedGame[]} games
+ * @param {ProviderRun[]} runs
+ * @param {Date} [now]
+ */
 export function slateEfficiencySeries(games, runs, now = new Date()) {
+  /** @type {Array<{ firstKickoff: number, games: PlayedGame[] }>} */
   const groups = [];
   for (const game of [...games].sort((a, b) => Date.parse(a.kickoff_at) - Date.parse(b.kickoff_at))) {
     const kickoff = Date.parse(game.kickoff_at);
@@ -294,14 +343,14 @@ export function slateEfficiencySeries(games, runs, now = new Date()) {
     const latestKickoff = Math.max(...slateGames.map((game) => Date.parse(game.kickoff_at)));
     const complete = slateGames.every((game) => game.finalized_at && (game.status == null || game.status === "final") && Number.isFinite(Date.parse(game.finalized_at)));
     const latencyMinutes = complete
-      ? Math.round(slateGames.reduce((total, game) => total + Math.max(0, (Date.parse(game.finalized_at) - latestKickoff) / 60000), 0) / slateGames.length)
+      ? Math.round(slateGames.reduce((total, game) => total + Math.max(0, (Date.parse(game.finalized_at ?? "") - latestKickoff) / 60000), 0) / slateGames.length)
       : null;
     return {
     slateStartedAt, games: slateGames.length, settledGames: complete ? slateGames.length : 0, latencyMinutes, credits: 0, finals: 0, calls: 0, productive: 0,
     ambiguous: false,
     start: Date.parse(slateStartedAt) + FIRST_SCORE_CHECK_DELAY_MINUTES * 60000,
     end: slateGames.every((game) => game.finalized_at)
-      ? Math.max(...slateGames.map((game) => Date.parse(game.finalized_at))) + 60000
+      ? Math.max(...slateGames.map((game) => Date.parse(game.finalized_at ?? ""))) + 60000
       : Math.min(now.getTime(), Date.parse(slateStartedAt) + 24 * 60 * 60000),
     };
   });
@@ -311,7 +360,7 @@ export function slateEfficiencySeries(games, runs, now = new Date()) {
     const candidates = slates.filter((slate) => timestamp >= slate.start && timestamp <= slate.end);
     if (candidates.length !== 1) { for (const slate of candidates) slate.ambiguous = true; continue; }
     const slate = candidates[0];
-    const finals = reported(run.details?.newFinals ?? run.details?.finalScoresImported) ?? 0;
+    const finals = reported(detailsFor(run).newFinals ?? detailsFor(run).finalScoresImported) ?? 0;
     slate.credits += providerRequestCost(run); slate.calls++;
     slate.finals += finals; if (finals > 0) slate.productive++;
   }
@@ -346,11 +395,16 @@ export function slatesSince(points, since) {
 // The last `days` Eastern calendar dates, including the point's date. Weight by games,
 // not by slate, so a single-game Thursday does not count like a Sunday slate.
 const easternDayFormatter = dateFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+/**
+ * @param {SlatePoint[]} points
+ * @param {number} index
+ * @param {number} days
+ */
 function rollingCreditsPerGame(points, index, days) {
   if (points[index]?.creditsPerGame == null) return null;
-  const day = (value) => {
+  const day = (/** @type {string} */ value) => {
     const parts = easternDayFormatter.formatToParts(new Date(value));
-    const valueOf = (type) => Number(parts.find((part) => part.type === type)?.value);
+    const valueOf = (/** @type {string} */ type) => Number(parts.find((part) => part.type === type)?.value);
     return Date.UTC(valueOf("year"), valueOf("month") - 1, valueOf("day")) / 86400000;
   };
   const lastDay = day(points[index].slateStartedAt);
@@ -362,5 +416,13 @@ function rollingCreditsPerGame(points, index, days) {
   return games ? eligible.reduce((sum, point) => sum + point.credits, 0) / games : null;
 }
 
+/**
+ * @param {SlatePoint[]} points
+ * @param {number} index
+ */
 export const rollingCreditsPerGame15Days = (points, index) => rollingCreditsPerGame(points, index, 15);
+/**
+ * @param {SlatePoint[]} points
+ * @param {number} index
+ */
 export const rollingCreditsPerGame30Days = (points, index) => rollingCreditsPerGame(points, index, 30);

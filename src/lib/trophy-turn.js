@@ -7,9 +7,10 @@
  * @returns {number[]} every picture index once
  */
 export function loadOrder(frames, restFrames) {
+  /** @type {number[]} */
   const order = [];
   const seen = new Set();
-  const add = (index) => { if (!seen.has(index)) { seen.add(index); order.push(index); } };
+  const add = (/** @type {number} */ index) => { if (!seen.has(index)) { seen.add(index); order.push(index); } };
   for (let index = 0; index < frames; index += restFrames) add(index);
   for (const gap of [10, 5, 2, 1]) for (let index = 0; index < frames; index += gap) add(index);
   return order;
