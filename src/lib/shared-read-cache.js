@@ -42,7 +42,7 @@ export function createSharedReadCache({ origin, schedule = (callback, delay) => 
       ? url.pathname + url.search
       : null;
 
-    if (key) {
+    if (key && url) {
       const existing = reads.get(key);
       if (existing) return (await existing).clone();
       const kept = KEPT_READ_PATHS.has(url.pathname) && init.cache !== "no-store";

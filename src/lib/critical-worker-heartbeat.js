@@ -5,12 +5,14 @@ const CRITICAL_WORKERS = {
   reminders: 20 * 60,
 };
 
+/** @type {Record<string, string>} */
 const WORKER_LABELS = {
   line_locks: "Official-line locking",
   scores: "Final-score checking",
   reminders: "Reminder delivery",
 };
 
+/** @param {{ jobName: string, reason: string }} problem */
 export function describeCriticalWorkerProblem(problem) {
   const label = WORKER_LABELS[problem.jobName];
   if (problem.reason === "missing") return `${label} has not recorded a successful run while work is due.`;
@@ -23,6 +25,9 @@ export function describeCriticalWorkerProblem(problem) {
  * A worker is healthy after a recent success. A transient failed invocation
  * does not immediately override that success; freshness is the circuit
  * breaker for repeated failures.
+ * @param {Array<{ job_name: string, last_succeeded_at?: string | null }> | null | undefined} rows
+ * @param {Date} [now]
+ * @param {{ lineLocksDue?: boolean, scoresDue?: boolean, remindersDue?: boolean }} [due]
  */
 export function assessCriticalWorkerHeartbeats(rows, now = new Date(), {
   lineLocksDue = true,
@@ -30,6 +35,7 @@ export function assessCriticalWorkerHeartbeats(rows, now = new Date(), {
   remindersDue = true,
 } = {}) {
   const byJob = new Map((rows ?? []).map((row) => [row.job_name, row]));
+  /** @type {Array<{ jobName: string, reason: string }>} */
   const problems = [];
 
   for (const [jobName, maximumAgeSeconds] of Object.entries(CRITICAL_WORKERS)) {

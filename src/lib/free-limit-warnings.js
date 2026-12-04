@@ -53,7 +53,7 @@ export function newWarnings(accounts, warnedKeys, now) {
   return { fresh, keys: [...kept, ...fresh.map((account) => warningKey(account.id, now))] };
 }
 
-const amount = (value) => (Number.isInteger(value) ? value.toLocaleString("en-US") : value.toFixed(1));
+const amount = (/** @type {number} */ value) => (Number.isInteger(value) ? value.toLocaleString("en-US") : value.toFixed(1));
 
 /** One line for an account over the mark. @param {OverLimit} account */
 const limitLine = (account) => `${account.service} ${account.metric.toLowerCase()} at ${account.percent}% of the free limit (${amount(account.used)} of ${amount(account.limit)} ${account.unit}, ${account.period}).`;

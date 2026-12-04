@@ -9,10 +9,11 @@ export function easternCalendarDate(now = new Date()) {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(now);
-  const value = (type) => parts.find((part) => part.type === type)?.value;
+  const value = (/** @type {string} */ type) => parts.find((part) => part.type === type)?.value;
   return `${value("year")}-${value("month")}-${value("day")}`;
 }
 
+/** @param {{ eventName: string, today: string, gameDates: Set<string> }} input */
 export function selectUpgradeRehearsalDay({ eventName, today, gameDates }) {
   if (eventName === "workflow_dispatch") {
     return { run: true, reason: "manual", date: today };

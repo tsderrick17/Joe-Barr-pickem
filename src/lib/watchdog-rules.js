@@ -1,6 +1,7 @@
 import { dateFormat } from "./date-format.js";
 import { FINAL_OVERDUE_HOURS } from "./final-overdue.js";
 
+/** @type {Record<string, string>} */
 const BOWL_ISSUE_TITLES = {
   teams: "A Bowl Pool game is still missing a team",
   line: "A started Bowl Pool game has no official line",
@@ -14,12 +15,13 @@ const BOWL_ISSUE_TITLES = {
  * @param {{
  *   health: any,
  *   bootstrap: any,
- *   preflightChecks?: Array<{ label: string, passed: boolean }>,
+ *   preflightChecks?: Array<{ label: string, passed: boolean, detail?: string }>,
  *   bowlHealth?: { configured?: boolean, healthy?: boolean, problems?: string[], issues?: Array<{ kind: string, message: string }> } | null,
  *   now?: Date,
  * }} input
  */
 export function evaluateWatchdogSignals({ health, bootstrap, preflightChecks = [], bowlHealth = null, now = new Date() }) {
+  /** @type {Array<{ key: string, severity: string, title: string, detail: string }>} */
   const signals = [];
   if (bootstrap.turnover?.status === "blocked") {
     signals.push({
@@ -73,7 +75,7 @@ export function evaluateWatchdogSignals({ health, bootstrap, preflightChecks = [
     signals.push({
       key: "final-overdue-nfl", severity: "critical",
       title: "An NFL game is overdue for a final score",
-      detail: `${overdueFinals.map((game) => game.label).join(", ")} ${overdueFinals.length === 1 ? "has" : "have"} no final score ${FINAL_OVERDUE_HOURS}+ hours after kickoff, and automatic checking has stopped for ${overdueFinals.length === 1 ? "it" : "them"}. Open Commissioner Desk → Grading.`,
+      detail: `${overdueFinals.map((/** @type {{ label: string }} */ game) => game.label).join(", ")} ${overdueFinals.length === 1 ? "has" : "have"} no final score ${FINAL_OVERDUE_HOURS}+ hours after kickoff, and automatic checking has stopped for ${overdueFinals.length === 1 ? "it" : "them"}. Open Commissioner Desk → Grading.`,
     });
   }
   if (health.reminderHealth.overdueScheduled > 0 || health.reminderHealth.staleSending > 0) {
@@ -144,6 +146,7 @@ export function evaluateWatchdogSignals({ health, bootstrap, preflightChecks = [
 // is simply retried by the next run.
 const STORAGE_PRUNE_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** @param {string | null | undefined} lastPrunedAt */
 export function isWeeklyStoragePruneDue(lastPrunedAt, now = new Date()) {
   if (!lastPrunedAt) return true;
   const timestamp = new Date(lastPrunedAt).getTime();
@@ -155,12 +158,14 @@ export function isWeeklyStoragePruneDue(lastPrunedAt, now = new Date()) {
 // the commissioner receives one useful message instead of a reopen/notify loop.
 const WATCHDOG_REPEAT_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 
+/** @param {string | null | undefined} lastNotifiedAt */
 export function isWatchdogRepeatNotificationDue(lastNotifiedAt, now = new Date()) {
   if (!lastNotifiedAt) return true;
   const timestamp = new Date(lastNotifiedAt).getTime();
   return !Number.isFinite(timestamp) || now.getTime() - timestamp >= WATCHDOG_REPEAT_COOLDOWN_MS;
 }
 
+/** @param {Date} value */
 function easternDayKey(value) {
   return dateFormat("en-CA", {
     timeZone: "America/New_York",
@@ -170,6 +175,7 @@ function easternDayKey(value) {
   }).format(value);
 }
 
+/** @param {{ started_at?: string | null, status?: string | null } | null | undefined} latestRun */
 export function isConfigurationDriftCheckDue(latestRun, now = new Date()) {
   if (!latestRun?.started_at) return true;
   const startedAt = new Date(latestRun.started_at);

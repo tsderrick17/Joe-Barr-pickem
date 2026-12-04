@@ -1,11 +1,14 @@
 import { getLineLock } from "./schedule-time.js";
 const REQUIRED_COLUMNS = ["order", "bowl_name", "kickoff_at", "game_key"];
 
+/** @param {unknown} value */
 export function normalizeBowlDisplayName(value) {
   return String(value ?? "").trim().replace(/\s+/g, " ");
 }
 
+/** @param {string} line */
 function parseLine(line) {
+  /** @type {string[]} */
   const cells = [];
   let cell = "";
   let quoted = false;
@@ -20,6 +23,7 @@ function parseLine(line) {
   return cells;
 }
 
+/** @param {unknown} input */
 export function parseBowlPoolScheduleCsv(input) {
   const lines = String(input ?? "").split(/\r?\n/).filter((line) => line.trim());
   if (!lines.length) throw new Error("Schedule CSV is empty.");

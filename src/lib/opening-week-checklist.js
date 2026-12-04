@@ -1,3 +1,4 @@
+/** @param {string} id @param {string} label @param {string} detail @param {string} [state] */
 function item(id, label, detail, state = "ready") {
   return { id, label, detail, state };
 }
@@ -49,7 +50,7 @@ export function assessOpeningWeekChecklist({ periods, games, activePlayerCount, 
   checks.push(!reminderReadiness
     ? item("delivery", "Reminder delivery has a clean runway", "Run Season Readiness after reminders are configured.", "setup")
     : reminderReadiness.state === "attention"
-      ? item("delivery", "Reminder delivery has a clean runway", reminderReadiness.detail, "attention")
+      ? item("delivery", "Reminder delivery has a clean runway", /** @type {string} */ (reminderReadiness.detail), "attention")
       : item("delivery", "Reminder delivery has a clean runway", "No failed or stalled reminder delivery is waiting in the queue."));
 
   checks.push(item("human-check", "One voluntary player check", "Before the first kickoff, have one player sign in and save or replace a pick. This is the only final check that must happen in a real player session.", "manual"));

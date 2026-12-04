@@ -1,8 +1,16 @@
 import { easternParts } from "./eastern-time.js";
 import { dateFormat } from "./date-format.js";
 
+/**
+ * @typedef {{ year: number, month: number, day: number }} DateParts
+ * @typedef {{ id: string, period_type?: string }} PlanPeriod
+ * @typedef {{ id: string, status: string, kickoff_at: string, line_lock_at: string, is_international: boolean }} PlanGame
+ * @typedef {{ automationKey: string, templateId: string, category: string, audience: string, scheduledFor: string, sourceScoringPeriodId: string, sourceGameIds: string[] }} PlanItem
+ */
+
 const EASTERN_ZONE = "America/New_York";
 
+/** @type {Record<string, number>} */
 const weekdayIndex = {
   Sunday: 0,
   Monday: 1,
@@ -13,6 +21,13 @@ const weekdayIndex = {
   Saturday: 6,
 };
 
+/**
+ * @param {number} year
+ * @param {number} month
+ * @param {number} day
+ * @param {number} hour
+ * @param {number} [minute]
+ */
 function easternWallTime(year, month, day, hour, minute = 0) {
   const noonUtc = new Date(Date.UTC(year, month - 1, day, 12));
   const zoneName = dateFormat("en-US", {
@@ -25,19 +40,40 @@ function easternWallTime(year, month, day, hour, minute = 0) {
   return new Date(Date.UTC(year, month - 1, day, hour, minute) - offsetMinutes * 60_000).toISOString();
 }
 
+/**
+ * @param {DateParts} parts
+ * @param {number} days
+ * @returns {DateParts}
+ */
 function shiftEasternDate(parts, days) {
   const shifted = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + days, 12));
   return { year: shifted.getUTCFullYear(), month: shifted.getUTCMonth() + 1, day: shifted.getUTCDate() };
 }
 
+/**
+ * @param {DateParts} parts
+ */
 function keyDate(parts) {
   return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
 }
 
+/**
+ * @param {{ status: string }} game
+ */
 function isPlayable(game) {
   return !["postponed", "cancelled", "no_contest"].includes(game.status);
 }
 
+/**
+ * @param {PlanPeriod} period
+ * @param {string} templateId
+ * @param {string} category
+ * @param {string} audience
+ * @param {string} scheduledFor
+ * @param {string} suffix
+ * @param {string[]} [gameIds]
+ * @returns {PlanItem}
+ */
 function candidate(period, templateId, category, audience, scheduledFor, suffix, gameIds = []) {
   return {
     automationKey: `plan:${period.id}:${templateId}:${suffix}`,
@@ -62,10 +98,17 @@ export function isFeaturedKickoff(game) {
   return game.is_international || parts.weekday !== "Sunday" || parts.hour < 12 || parts.hour >= 20;
 }
 
+/**
+ * @param {PlanPeriod} period
+ * @param {PlanGame[]} rawGames
+ * @returns {PlanItem[]}
+ */
 export function buildEmailPlanSchedule(period, rawGames) {
   const games = rawGames.filter(isPlayable).sort((a, b) => a.kickoff_at.localeCompare(b.kickoff_at));
   if (!games.length) return [];
+  /** @type {PlanItem[]} */
   const result = [];
+  /** @type {Map<string, { parts: ReturnType<typeof easternParts>, games: PlanGame[] }>} */
   const dayGroups = new Map();
   for (const game of games) {
     const parts = easternParts(game.kickoff_at);
@@ -94,16 +137,16 @@ export function buildEmailPlanSchedule(period, rawGames) {
       result.push(candidate(period, "pick_due_sunday_3", "pick_due", "pick_due", easternWallTime(parts.year, parts.month, parts.day, 15), `${date}:15`));
       result.push(candidate(period, "pick_due_sunday_6", "pick_due", "pick_due", easternWallTime(parts.year, parts.month, parts.day, 18), `${date}:18`));
 
-      for (const [window, templateId, category, start, end] of [
+      for (const [window, templateId, category, start, end] of /** @type {[string, string, string, number, number][]} */ ([
         ["early", "sunday_early_reveal", "sunday_early_reveal", 12, 16],
         ["late", "sunday_late_reveal", "sunday_late_reveal", 16, 20],
-      ]) {
+      ])) {
         const windowGames = dayGames.filter((game) => {
           const hour = easternParts(game.kickoff_at).hour;
           return hour >= start && hour < end;
         });
         if (windowGames.length) {
-          const scheduledFor = windowGames.map((game) => game.kickoff_at).sort().at(-1);
+          const scheduledFor = /** @type {string} */ (windowGames.map((game) => game.kickoff_at).sort().at(-1));
           result.push(candidate(period, templateId, category, "all_active", scheduledFor, `${date}:${window}`, windowGames.map((game) => game.id)));
         }
       }
@@ -114,7 +157,7 @@ export function buildEmailPlanSchedule(period, rawGames) {
 
     if (period.period_type === "playoff") {
       const lastKickoff = dayGames.map((game) => new Date(game.kickoff_at).getTime()).sort((a, b) => a - b).at(-1);
-      result.push(candidate(period, "playoff_day_recap", "playoff_day_recap", "all_active", new Date(lastKickoff + 6 * 60 * 60_000).toISOString(), date, dayGames.map((game) => game.id)));
+      result.push(candidate(period, "playoff_day_recap", "playoff_day_recap", "all_active", new Date(/** @type {number} */ (lastKickoff) + 6 * 60 * 60_000).toISOString(), date, dayGames.map((game) => game.id)));
     }
   }
 
@@ -122,6 +165,7 @@ export function buildEmailPlanSchedule(period, rawGames) {
     result.push(candidate(period, "early_lock", "early_lock", "all_active", game.line_lock_at, game.id, [game.id]));
   }
 
+  /** @type {Map<string, PlanGame[]>} */
   const kickoffGroups = new Map();
   for (const game of games) kickoffGroups.set(game.kickoff_at, [...(kickoffGroups.get(game.kickoff_at) ?? []), game]);
   if (period.period_type === "playoff") {

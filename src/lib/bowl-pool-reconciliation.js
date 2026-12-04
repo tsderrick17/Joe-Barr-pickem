@@ -1,7 +1,12 @@
+/**
+ * @param {{ games: Array<{ id: string, status: string }>, entries: Array<{ id: string, status: string }>, picks: Array<{ entry_id: string, game_id: string, result: string | null }>, results: Array<{ entry_id: string, game_id: string, result: string | null }>, lines: Array<{ game_id: string }> }} input
+ */
 export function assessBowlPoolSettlement({ games, entries, picks, results, lines }) {
+  /** @type {string[]} */
   const problems = [];
   const lineIds = new Set(lines.map((line) => line.game_id));
-  const key = (row) => `${row.entry_id}:${row.game_id}`;
+  const key = (/** @type {{ entry_id: string, game_id: string }} */ row) => `${row.entry_id}:${row.game_id}`;
+  /** @type {Set<string>} */
   const resultKeys = new Set();
   for (const result of results) {
     const resultKey = key(result);
