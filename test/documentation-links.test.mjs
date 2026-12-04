@@ -3,6 +3,7 @@ import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { readProjectReference } from "./helpers/project-reference.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -40,7 +41,7 @@ test("repository documentation has no broken relative file links", async () => {
 test("operator-facing documentation agrees on recap timing and monitor contracts", async () => {
   const [agents, reference, monitoring] = await Promise.all([
     readFile(path.join(root, "AGENTS.md"), "utf8"),
-    readFile(path.join(root, "docs", "PROJECT_REFERENCE.md"), "utf8"),
+    readProjectReference(root),
     readFile(path.join(root, "docs", "uptime-monitoring.md"), "utf8"),
   ]);
 
@@ -54,7 +55,7 @@ test("operator-facing documentation agrees on recap timing and monitor contracts
 
 test("current operating docs follow the latest score schedule and Bowl provider", async () => {
   const [reference, operations, schedule, bowlSync] = await Promise.all([
-    readFile(path.join(root, "docs", "PROJECT_REFERENCE.md"), "utf8"),
+    readProjectReference(root),
     readFile(path.join(root, "docs", "OPERATIONS.md"), "utf8"),
     readFile(path.join(root, "supabase", "migrations", "20261102120000_score_polling_five_minutes.sql"), "utf8"),
     readFile(path.join(root, "src", "lib", "sync-bowl-pool.ts"), "utf8"),

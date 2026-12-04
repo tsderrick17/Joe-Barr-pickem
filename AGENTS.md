@@ -12,7 +12,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Start here
 
-Before changing behavior, read [docs/PROJECT_REFERENCE.md](docs/PROJECT_REFERENCE.md).
+Before changing behavior, read [docs/PROJECT_REFERENCE.md](docs/PROJECT_REFERENCE.md)
+(a short index) and the topic files under `docs/reference/` that your change touches.
 For operational or automation work, also read [docs/SOP_INDEX.md](docs/SOP_INDEX.md)
 and the runbook it selects. For database work, read
 [docs/supabase-github-cutover.md](docs/supabase-github-cutover.md).
@@ -105,7 +106,7 @@ rule, preserve user data, and update stale documentation in the same change.
    code over one that matches its source. Class names: the clubhouse uses `club-`,
    the Workshop Lab's try-outs `lab-`; a Lab piece that goes live is renamed to `club-`.
 4. If behavior, timing, operations, or a pool rule changes, update
-   `docs/PROJECT_REFERENCE.md`, the relevant runbook, and
+   the topic file under `docs/reference/` that covers it, the relevant runbook, and
    `docs/DECISION_LOG.md` in the same pull request.
 5. Run verification proportional to the change. The normal application gate is
    `npm run test:all`, `npm run lint`, and `npm run build`. Database behavior
@@ -121,7 +122,7 @@ rule, preserve user data, and update stale documentation in the same change.
 - [View states](docs/VIEW_STATES.md): every view and state with its screenshot
   test; a new state or view must add its fixture, screenshots, and a row here.
 - [Project reference](docs/PROJECT_REFERENCE.md): authoritative product rules,
-  lifecycle, architecture, and safety invariants.
+  lifecycle, architecture, and safety invariants (an index of `docs/reference/`).
 - [SOP index](docs/SOP_INDEX.md): which procedure to use for routine work and
   incidents.
 - [Decision log](docs/DECISION_LOG.md): why durable rules were chosen.

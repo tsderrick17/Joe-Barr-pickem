@@ -204,7 +204,7 @@
 .club-pool-filter i::after { background: rgb(150 140 120); border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .5); content: ""; height: 12px; left: 2px; position: absolute; top: 2px; transition: translate .3s cubic-bezier(.34, 1.45, .55, 1), background .2s; width: 12px; }
 .club-pool-filter button[aria-pressed="true"] { border-color: rgba(201, 164, 95, .8); color: rgb(240 232 214); }
 .club-pool-filter button[aria-pressed="true"] i { background: rgb(196 158 86); }
-.club-pool-filter button[aria-pressed="true"] i::after { background: #fff; translate: 12px 0; }
+.club-pool-filter button[aria-pressed="true"] i::after { background: var(--gray-100); translate: 12px 0; }
 @media (prefers-reduced-motion: reduce) { .club-seg-knob, .club-pool-filter i::after { transition: none; } }
 .club-room-leader { align-items: center; background: linear-gradient(90deg, rgba(201, 164, 95, .32), rgba(201, 164, 95, .08)); border-bottom: 1px solid rgba(240, 180, 41, .45); color: rgb(255 214 120); display: grid; font-size: 21px; gap: 10px; grid-template-columns: 44px 1fr auto; height: 26px; line-height: 1; margin: 3px 8px 0; padding: 0 10px; }
 .club-room-leader i { align-self: center; background: var(--cw-gold); border-radius: 2px; box-sizing: border-box; color: rgb(20 16 10); display: grid; font: 900 10px/1 Arial, sans-serif; font-style: normal; height: 18px; justify-self: stretch; letter-spacing: .1em; padding: 0 3px; place-items: center; }   /* a fixed height, centred in the slab whatever the phone's fonts */
