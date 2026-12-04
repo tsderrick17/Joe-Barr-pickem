@@ -362,6 +362,7 @@ export type Database = {
           bowl_name: string
           created_at: string
           espn_cancelled_seen_at: string | null
+          espn_final_seen_at: string | null
           finalized_at: string | null
           home_score: number | null
           home_team_id: string | null
@@ -385,6 +386,7 @@ export type Database = {
           bowl_name: string
           created_at?: string
           espn_cancelled_seen_at?: string | null
+          espn_final_seen_at?: string | null
           finalized_at?: string | null
           home_score?: number | null
           home_team_id?: string | null
@@ -408,6 +410,7 @@ export type Database = {
           bowl_name?: string
           created_at?: string
           espn_cancelled_seen_at?: string | null
+          espn_final_seen_at?: string | null
           finalized_at?: string | null
           home_score?: number | null
           home_team_id?: string | null

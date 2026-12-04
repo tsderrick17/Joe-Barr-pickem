@@ -22,6 +22,16 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Bowl scores: a second source (CollegeFootballData.com), and checked every five minutes
+
+Owner (2026-12-03): worried about bowl grading ("I feel an API is very reliable"); asked whether college would grade slower than the NFL (it did: every 15 minutes against 5); picked CollegeFootballData.com as the backup (a free key; the owner signs up and adds it in Vercel).
+
+- ESPN still says when a bowl is final. Its score is saved once CollegeFootballData has the same game final with the same score for each side. A disagreement is never graded: the game waits, the Commissioner is warned with both scores, and the overdue-final alert follows at six hours. A backup that is down or slow does not hold grading hostage: 30 minutes after ESPN's first final, ESPN's score is saved alone, with a warning. Without the key the backup is off and grading is as before.
+- CollegeFootballData keeps ESPN's game ids, so the two are matched by id first, then by both schools on the same day; its field names are read in either spelling it has used.
+- The Bowl worker is called every 5 minutes while a bowl has kicked off and is not yet final, as the NFL's scores are; about every 15 minutes on a bowl day before kickoff; about hourly the month before; daily otherwise (`bowl_sync_interval`, each step a little under its length so an early tick is not skipped). Extra Vercel CPU over a bowl season: a few minutes.
+- Commissioner → Bowl Pool readiness checks the backup on last season's postseason: "Score backup not set up" (warning) until the key is in, "refused its key" (problem), or "The score backup answers (N of last season's postseason games final)".
+- Considered and not taken: NCAA.com's own feed has no bowl games (only a third-party copy, missing some); The Odds API's NCAAF scores would spend the 500 monthly credits the NFL relies on.
+
 ## 2026-12-03 - Last season's bowls replayed through the Bowl worker and the database's grading
 
 Owner (2026-12-03): "very worried about bowl game grading". The 2025 Bowl Pool was scored by hand, so this season is the first real one through the automatic path (ESPN's scoreboard, a game final only on ESPN's final status, then `grade_bowl_pool_final_picks`).

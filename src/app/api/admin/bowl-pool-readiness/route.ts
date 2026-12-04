@@ -5,6 +5,7 @@ import { accessDenied } from "@/lib/access-response";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { assessBowlPoolIntegrity, countMissingBowlTeamSlots } from "@/lib/bowl-pool-integrity";
 import { assessBowlPoolSettlement } from "@/lib/bowl-pool-reconciliation.js";
+import { checkScoreBackup } from "@/lib/bowl-score-backup";
 
 export async function GET(request: NextRequest) {
   const commissionerResult = await commissionerAccess(request);
@@ -47,6 +48,8 @@ export async function GET(request: NextRequest) {
   const integrity = beforeFirstKickoff && missingTeams > 0
     ? { ...assessedIntegrity, healthy: assessedIntegrity.problems.every((problem) => problem.includes("missing a team")), problems: assessedIntegrity.problems.filter((problem) => !problem.includes("missing a team")) }
     : assessedIntegrity;
+  // The score backup, proven on last season's postseason (always complete): the key works and its answer reads as the worker reads it.
+  const scoreBackup = await checkScoreBackup(season.season_year - 1);
   const settlement = assessBowlPoolSettlement({ games: (games ?? []).filter((game) => game.status === "final"), entries: entries ?? [], picks: picks ?? [], results: results ?? [], lines: lines ?? [] });
-  return NextResponse.json({ checkedAt: new Date().toISOString(), seasonYear: season.season_year, playerVisibleAt: season.player_visible_at, firstKickoffAt: season.first_kickoff_at, games: games?.length ?? 0, missingTeams, missingLines: integrity.missingLines, missingLineBeforeKickoff, lineSources: [...new Set((lines ?? []).map((line) => line.source).filter(Boolean))], nextKickoffAt: future[0]?.kickoff_at ?? null, openScheduleChanges: openScheduleChanges ?? 0, cronHealth: heartbeatError ? "unavailable" : ((heartbeats ?? []).every((row) => row.last_status === "success" || row.last_status === "skipped") ? "healthy" : "attention"), lockedGames, integrity: { healthy: integrity.healthy && missingLineBeforeKickoff === 0, warnings: integrity.warnings, problems: [...integrity.problems, ...(missingLineBeforeKickoff ? [`${missingLineBeforeKickoff} Bowl Pool game(s) within 24 hours are missing a spread.`] : [])] }, settlement: { healthy: settlement.healthy, problems: settlement.problems } });
+  return NextResponse.json({ scoreBackup, checkedAt: new Date().toISOString(), seasonYear: season.season_year, playerVisibleAt: season.player_visible_at, firstKickoffAt: season.first_kickoff_at, games: games?.length ?? 0, missingTeams, missingLines: integrity.missingLines, missingLineBeforeKickoff, lineSources: [...new Set((lines ?? []).map((line) => line.source).filter(Boolean))], nextKickoffAt: future[0]?.kickoff_at ?? null, openScheduleChanges: openScheduleChanges ?? 0, cronHealth: heartbeatError ? "unavailable" : ((heartbeats ?? []).every((row) => row.last_status === "success" || row.last_status === "skipped") ? "healthy" : "attention"), lockedGames, integrity: { healthy: integrity.healthy && missingLineBeforeKickoff === 0, warnings: integrity.warnings, problems: [...integrity.problems, ...(missingLineBeforeKickoff ? [`${missingLineBeforeKickoff} Bowl Pool game(s) within 24 hours are missing a spread.`] : [])] }, settlement: { healthy: settlement.healthy, problems: settlement.problems } });
 }
