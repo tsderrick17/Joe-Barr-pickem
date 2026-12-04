@@ -80,22 +80,8 @@ test("a failed provider response still counts a reported charge", () => {
   }), 0);
 });
 
-test("a rejected score-provider call persists per-game backoff before failing", async () => {
-  const source = await readFile(path.join(root, "src/lib/sync-final-scores.ts"), "utf8");
-  const failureHandler = source.slice(source.lastIndexOf("} catch (error)"));
-  // A provider failure backs the games off; a run stopped by its own deadline does not (see the cancellation tests).
-  assert.match(failureHandler, /if \(!providerResponseAccepted && !cancelledByDeadline\)/);
-  assert.match(failureHandler, /deferUnfinishedScoreChecks\(eligibleGames, backoffByGameId, checkedAt, tier\)/);
-  assert.match(failureHandler, /providerChecked: providerRequestAttempted/);
-  assert.match(failureHandler, /requestsLast: failedRequestsLast/);
-});
-
-test("one paid score response settles every due completed game it already contains", async () => {
-  const source = await readFile(path.join(root, "src/lib/sync-final-scores.ts"), "utf8");
-  assert.match(source, /const dueGameByExternalId = new Map\([\s\S]*scoreDueGames\.flatMap/);
-  assert.match(source, /const savedGames = scoreDueGames\.filter/);
-  assert.match(source, /period\.period_type === "playoff"/);
-});
+// A rejected provider call (backoff, and the failed run's cost), a run stopped by its own deadline, one response settling every
+// due game and the playoff cadence run for real in score-tier-worker.test.mjs.
 
 test("ten-minute worker remains reproducible and isolated rehearsals strip its live schedule", async () => {
   const [migration, isolation] = await Promise.all([
@@ -108,11 +94,4 @@ test("ten-minute worker remains reproducible and isolated rehearsals strip its l
   assert.match(isolation, /PRODUCTION ADAPTIVE SCORE SCHEDULE/);
 });
 
-test("only the Commissioner score route explicitly bypasses automatic cooldown", async () => {
-  const [adminRoute, cronRoute] = await Promise.all([
-    readFile(path.join(root, "src/app/api/admin/sync-scores/route.ts"), "utf8"),
-    readFile(path.join(root, "src/app/api/cron/sync-scores/route.ts"), "utf8"),
-  ]);
-  assert.match(adminRoute, /bypassProviderCooldown: true/);
-  assert.doesNotMatch(cronRoute, /bypassProviderCooldown/);
-});
+// Only the Commissioner's score check skipping the cooldown runs for real in score-routes-cooldown.test.mjs.

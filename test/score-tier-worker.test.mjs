@@ -167,3 +167,82 @@ test("a failed provider call moves the game to its next time on the tier, like a
   const [row] = upserted();
   assert.deepEqual([row.attempts, minutesOf(row.next_check_at)], [3, 190]);
 });
+
+// A run over several games, with the scoring periods and the provider's answer given in full.
+function setUpWorker({ games, periods = [], backoff = [], answer, minutes }) {
+  plan = () => planOf("normal");
+  database = recordingDatabase((table, calls) => {
+    const has = (name) => calls.some(([call]) => call === name);
+    if (table === "games") return { data: games, error: null };
+    if (table === "scoring_periods") return { data: periods, error: null };
+    if (table === "score_check_backoff") return { data: backoff, error: null };
+    if (table === "sync_runs") return has("insert") ? { data: { id: "run-1" }, error: null } : { data: null, error: null };
+    if (table === "teams") return { data: [{ id: "tA", full_name: "Away" }, { id: "tB", full_name: "Home" }, { id: "tC", full_name: "Third" }, { id: "tD", full_name: "Fourth" }], error: null };
+    if (table === "picks") return { count: 0, data: null, error: null };
+    throw new Error(`unexpected table ${table}`);
+  }, {
+    rpc: (name, args) => {
+      if (name === "recover_pending_ats_grades") return { data: [{ picks_graded: 0, picks_awaiting_line: 0 }], error: null };
+      if (name === "finalize_games_atomically") return { data: [{ final_scores_imported: args.final_games.length, ats_picks_graded: 0, survivor_picks_graded: 0 }], error: null };
+      return { data: null, error: null };
+    },
+  });
+  globalThis.workerFixture = { database, plan: () => plan() };
+  mock.method(globalThis, "fetch", async (url, init) => answer(init));
+  mock.timers.enable({ apis: ["Date"], now: KICKOFF + minutes * MINUTE + 4000 });
+}
+async function runWith(setup) {
+  setUpWorker(setup);
+  try { return await syncFinalScores(); } finally { mock.timers.reset(); mock.restoreAll(); }
+}
+const runUpdate = () => database.queries.filter((query) => query.table === "sync_runs").flatMap((query) => query.calls.filter(([name]) => name === "update").map(([, args]) => args[0])).at(-1);
+const SECOND = { ...game, id: "g2", external_game_id: "x2", odds_event_id: "evt2", away_team_id: "tC", home_team_id: "tD" };
+const finalEvent = (id, away, home) => ({ id, completed: true, scores: [{ name: away, score: "24" }, { name: home, score: "21" }] });
+
+test("a rejected provider call records the failed run with what it cost, so the credit count stays true", async () => {
+  await assert.rejects(runWith({
+    games: [game], backoff: previous(2, 180, 185), minutes: 185,
+    answer: () => new Response("down", { status: 500, headers: { "x-requests-remaining": "29", "x-requests-used": "471", "x-requests-last": "1" } }),
+  }), /could not be reached/);
+  const update = runUpdate();
+  assert.equal(update.status, "failed");
+  assert.deepEqual([update.details.providerChecked, update.details.requestsLast, update.details.requestsRemaining], [true, "1", "29"]);
+});
+
+test("one paid response settles every due game it shows final, even one whose own timer had not come up", async () => {
+  const result = await runWith({
+    games: [game, SECOND], minutes: 190,
+    backoff: [...previous(3, 185, 190), { game_id: "g2", attempts: 3, last_checked_at: new Date(KICKOFF + 185 * MINUTE).toISOString(), next_check_at: new Date(KICKOFF + 200 * MINUTE).toISOString() }],
+    answer: () => new Response(JSON.stringify([finalEvent("evt1", "Away", "Home"), finalEvent("evt2", "Third", "Fourth"), finalEvent("evt-other", "X", "Y")]), { status: 200 }),
+  });
+  const finalize = database.rpcCalls.find((call) => call.name === "finalize_games_atomically");
+  assert.deepEqual(finalize.args.final_games.map((row) => [row.game_id, row.away_score, row.home_score]), [["g1", 24, 21], ["g2", 24, 21]], "g2 was due a score but its timer said 200; the same response settles it");
+  assert.equal(result.newFinals, 2);
+});
+
+test("a playoff game puts the worker on its playoff cadence, a regular-season one does not", async () => {
+  const unfinished = () => new Response(JSON.stringify([{ id: "evt1", completed: false }]), { status: 200 });
+  const playoff = await runWith({ games: [game], periods: [{ id: "w9", period_type: "playoff" }], minutes: 175, answer: unfinished });
+  assert.equal(playoff.pollingMode, "playoff");
+  const regular = await runWith({ games: [game], periods: [{ id: "w9", period_type: "regular" }], minutes: 175, answer: unfinished });
+  assert.equal(regular.pollingMode, "regular");
+});
+
+test("a run stopped by its own deadline mid-request is not a provider failure: no game is pushed back", async () => {
+  const { runInExecutionContext } = await import("../src/lib/execution-context.ts");
+  let requested;
+  const asked = new Promise((resolve) => { requested = resolve; });
+  // The provider never answers; only the run's own cancellation ends the request.
+  setUpWorker({ games: [game], backoff: previous(2, 180, 185), minutes: 185, answer: (init) => new Promise((_, reject) => {
+    requested();
+    init.signal.addEventListener("abort", () => reject(init.signal.reason), { once: true });
+  }) });
+  try {
+    const { result, cancel } = runInExecutionContext(60_000, () => syncFinalScores());
+    await asked;
+    cancel(new Error("deadline"));
+    await assert.rejects(result);
+  } finally { mock.timers.reset(); mock.restoreAll(); }
+  assert.deepEqual(upserted(), [], "the games keep their timers");
+  assert.equal(runUpdate().status, "failed", "the run is still recorded");
+});

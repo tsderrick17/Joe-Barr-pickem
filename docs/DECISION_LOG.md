@@ -22,6 +22,19 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Tests run the code instead of reading it, third slice: health checks, PIN passwords, the score worker, the Bowl recap
+
+- `test/settlement-health-route.test.mjs` runs the settlement health check: it reads only games six hours or more past kickoff that are still not final, postponed, cancelled or no contest; a monitor sees only "ok" or "unavailable", never cached when unavailable, and a failed read is kept for the Commissioner.
+- `test/backup-health-route.test.mjs` runs the encrypted-backup health check with GitHub replaced: it reads the backup workflow's latest run, and an expired or missing token falls back to an anonymous read instead of a false outage.
+- `test/bowl-schedule-route.test.mjs`: the Commissioner's Bowl schedule read defaults to the season on the calendar (January belongs to the season that started in August), never a fixed year.
+- `test/player-credentials-routes.test.mjs`: signing in, adding a player and hardening existing sign-ins all use the hardened password (never one built from the PIN), and the hardening receipt never carries a PIN or the server secret. The list's last-active time is checked in `test/player-presence.test.mjs`.
+- `test/bowl-recap-snapshot.test.mjs` builds the Bowl emails' pictures for real: the official-lines email shows only locked lines; the daily recap reads players by columns that exist (a scripted database refuses unknown ones, as the real one does), sorts by wins, and names only new eliminations. `test/bowl-health-launch.test.mjs` adds Bowl health counting only locked lines.
+- `test/slate-game-status.test.mjs` renders the real Slate row: a game called off (no contest, postponed, cancelled) says so and never shows LIVE.
+- `test/score-tier-worker.test.mjs` adds: a rejected provider call records the failed run with what it cost; a run stopped by its own deadline pushes no game back; one paid response settles every due game it shows final, even one whose own timer had not come up; a playoff game puts the worker on its playoff cadence. `test/score-routes-cooldown.test.mjs`: only the Commissioner's score check skips the cooldown.
+- `test/dashboard-bundle.test.mjs` walks the grading dashboard's and operations map's whole import graph: they read the watchdog status and load none of the watchdog run, the reminder worker or the image renderer. `test/grading-dashboard-reads.test.mjs` runs the grading route: the chosen week's games are read once and their lines are looked up from that read.
+- Kept as text checks on purpose: workflow, migration, script and `vercel.json` checks (configuration, not code), and the architecture rules (typed database clients, no hand-written status lists, no old access helpers).
+- 55 breaks made on purpose in the code under test, all caught. Measured on the branch: 49 -> 43 test files that read source, 359 -> 305 text checks. Only tests changed; no app code.
+
 ## 2026-12-04 - Tests run the code instead of reading it, second slice: the Bowl page, Bowl emails, reveal receipts, sign-in
 
 - `test/bowl-pool-route-picks.test.mjs` runs the Bowl Pool page's real GET and POST over a scripted database: a pick on a game still to come shows only as a marker (never the team), and only to the player who made it or the Commissioner; standings are most wins, then the guess closest to the championship total; the Commissioner's picks on a game with no teams yet are saved apart from team picks and come back to them; only the Commissioner may pick a side, and only on such a game.

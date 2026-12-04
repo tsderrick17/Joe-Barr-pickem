@@ -207,6 +207,7 @@ test("the Players list says who has the app and notifications, the week's visits
   const [anna, ben] = body.players;
   assert.deepEqual([anna.hasApp, anna.notificationsOn, anna.visitDays, anna.lastSeenOn], [true, true, 1, "iPhone · Home Screen app"]);
   assert.deepEqual([ben.hasApp, ben.notificationsOn, ben.visitDays, ben.lastSeenOn], [false, false, 0, null]);
+  assert.deepEqual([anna.lastActiveAt, ben.lastActiveAt], ["2026-10-30T10:00:00Z", null], "a coarse last-active time, nothing more about the visit");
   assert.equal(anna.emailNotificationsEnabled, true);
   assert.equal(ben.emailNotificationsEnabled, false);
 });

@@ -1,0 +1,37 @@
+import "./helpers/typescript-renderer.mjs";
+import { registerHooks } from "node:module";
+import assert from "node:assert/strict";
+import test from "node:test";
+
+// The grading dashboard and the operations map read the watchdog's status without pulling in the watchdog run, the
+// reminder worker or the image renderer (each would make their functions far bigger). Loading each route records every
+// module it pulls in, all the way down (a module loaded once is not loaded again, so the import graph is kept and walked).
+const imports = new Map();
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === "server-only") return { url: "data:text/javascript,export {};", shortCircuit: true };
+    const resolved = nextResolve(specifier, context);
+    if (context.parentURL) imports.set(context.parentURL, [...(imports.get(context.parentURL) ?? []), resolved.url]);
+    return resolved;
+  },
+});
+function reachable(from) {
+  const seen = new Set();
+  const visit = (url) => { if (seen.has(url)) return; seen.add(url); for (const next of imports.get(url) ?? []) visit(next); };
+  visit(from);
+  return [...seen];
+}
+process.env.NEXT_PUBLIC_SUPABASE_URL = "https://fixture.invalid";
+process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "fixture-publishable-key";
+process.env.SUPABASE_SECRET_KEY = "fixture-secret-key";
+
+const HEAVY = [/\/src\/lib\/automation-watchdog\.ts$/, /\/src\/lib\/reminder-worker/, /\/src\/lib\/email-reminders/, /\/src\/lib\/email-artwork/, /\/node_modules\/sharp\//];
+for (const route of ["admin/grading-dashboard", "admin/operations-map"]) {
+  test(`${route} reads the watchdog status and loads none of the heavy workers`, async () => {
+    const url = new URL(`../src/app/api/${route}/route.ts`, import.meta.url).href;
+    await import(url);
+    const loaded = reachable(url);
+    assert.ok(loaded.some((item) => item.endsWith("/src/lib/watchdog-status.ts")), "the watchdog status is read");
+    assert.deepEqual(loaded.filter((item) => HEAVY.some((pattern) => pattern.test(item))), []);
+  });
+}

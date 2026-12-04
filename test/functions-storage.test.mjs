@@ -25,12 +25,5 @@ test("functions run in Portland, next to the Supabase database in Oregon", async
   assert.deepEqual(config.regions, ["pdx1"]);
 });
 
-test("the dashboards read watchdog status without bundling the reminder worker and image renderer", async () => {
-  for (const route of ["admin/grading-dashboard", "admin/operations-map"]) {
-    const source = await readFile(new URL(`../src/app/api/${route}/route.ts`, import.meta.url), "utf8");
-    assert.match(source, /from "@\/lib\/watchdog-status"/);
-    assert.doesNotMatch(source, /from "@\/lib\/automation-watchdog"/);
-  }
-  const status = await readFile(new URL("../src/lib/watchdog-status.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(status, /reminder-worker|email-reminders|email-artwork|sharp/);
-});
+// The dashboards reading the watchdog status without loading the watchdog run, the reminder worker or the image renderer
+// runs for real (the routes' whole import graph) in dashboard-bundle.test.mjs.

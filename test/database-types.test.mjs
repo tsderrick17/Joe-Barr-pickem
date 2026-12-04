@@ -33,15 +33,8 @@ test("both Supabase clients use the committed database types, and no route keeps
   }
 });
 
-test("a game called off with no contest is not shown as live on the Slate", async () => {
-  const row = await read("src/components/slate-game-row.tsx");
-  assert.match(row, /game\.status !== "no_contest"/);
-  assert.match(row, /"NO CONTEST"/);
-});
-
-test("the Bowl recap reads only columns that exist on players (it used to ask for a last_name that is not there)", async () => {
-  assert.doesNotMatch(await read("src/lib/bowl-pool-recap.ts"), /last_name/);
-});
+// The Slate showing a no-contest game as called off, not LIVE, runs for real in slate-game-status.test.mjs; the Bowl recap reading
+// only player columns that exist in bowl-recap-snapshot.test.mjs.
 
 test("the schema-drift check and generator refuse anything but the confirmed isolated project", async () => {
   const script = await read("scripts/database-types.mjs");
