@@ -64,7 +64,7 @@ export const initialSlateState: SlateState = {
   isSubmitting: false, warning: "", feedback: null, feedbackToken: 0,
 };
 
-type SlateAction =
+export type SlateAction =
   | { type: "load-started"; loadId: number; week: ScoringPeriod }
   | { type: "bootstrap-loaded"; loadId: number; weeks: ScoringPeriod[]; nextWeekAvailableAt: number | null; week: ScoringPeriod; board: BoardResponse }
   | { type: "board-loaded"; loadId: number; board: BoardResponse }
