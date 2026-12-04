@@ -90,6 +90,9 @@ test("last season's 46 bowls, replayed: every pick is graded as the spread says,
       games.push({ event, id: game, team: { away, home } });
     }
 
+    // The schedule pull marks the national championship on the season (ESPN's headline says which); the champion is crowned from it.
+    await client.query("update public.bowl_pool_seasons set championship_game_id = $2 where id = $1", [season.id, games.find((game) => game.event === championship).id]);
+
     // Four players, each picking every game a different way, and each guessing the championship's total points differently.
     const players = {};
     const plans = {
