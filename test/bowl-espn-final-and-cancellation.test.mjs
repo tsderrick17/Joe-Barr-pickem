@@ -37,13 +37,13 @@ const EVENT = (name, { away = "0", home = "0", completed = false } = {}) => ({
   competitions: [{ status: { type: { name, completed } }, competitors: [{ homeAway: "away", score: away }, { homeAway: "home", score: home }] }],
 });
 /** One worker run against an ESPN that answers with `event` (or with an error status when `event` is null), for a game already marked or not. */
-async function run(event, { seenAt = null, cancelFails = false } = {}) {
+async function run(event, { seenAt = null, cancelFails = false, now = NOW } = {}) {
   game = { id: "game-1", provider_game_id: "espn:401", odds_event_id: null, kickoff_at: "2026-12-20T17:00:00Z", line_lock_at: "2026-12-20T13:00:00Z", away_team_id: "a", home_team_id: "b", status: "live", order_index: 1, espn_cancelled_seen_at: seenAt };
   resetOperationalWarningMemo();
   database = recordingDatabase(respond, { rpc: (name) => ({ data: null, error: cancelFails && name === "record_bowl_game_cancelled_by_espn" ? { code: "P0001", message: "A settled or cancelled Bowl Pool game cannot be changed." } : null }) });
   bowlStatusFixture.database = database;
   globalThis.fetch = event ? async () => ({ ok: true, json: async () => ({ events: [event] }) }) : async () => ({ ok: false, status: 503 });
-  try { return await syncBowlPool(NOW); } finally { globalThis.fetch = realFetch; }
+  try { return await syncBowlPool(now); } finally { globalThis.fetch = realFetch; }
 }
 const gameWrites = () => database.queries.filter((query) => query.table === "bowl_pool_games").flatMap((query) => query.calls).filter(([name]) => name === "update").map(([, args]) => args[0]);
 const cancelCalls = () => database.rpcCalls.filter((call) => call.name === "record_bowl_game_cancelled_by_espn");
@@ -57,6 +57,16 @@ test("only ESPN's final status is a result: a score on a cancelled, postponed or
     const other = await run(EVENT(name, { away: score, home: score, completed }));
     assert.equal(other.finalizedGames, 0, name);
     assert.deepEqual(gameWrites().filter((patch) => patch.status === "final"), [], `${name} is not graded`);
+  }
+});
+
+test("a final is graded by the one database function, never by writing picks or results here, in the season the bowls belong to", async () => {
+  // The scripted database refuses any table it does not know, so bowl_pool_picks and bowl_pool_game_results cannot be written directly.
+  for (const now of [NOW, new Date("2027-01-02T18:00:00Z")]) {
+    await run(EVENT("STATUS_FINAL", { away: "24", home: "17", completed: true }), { now });
+    assert.ok(database.rpcCalls.some((call) => call.name === "grade_bowl_pool_final_picks"), "graded through the database function");
+    const years = database.queries.filter((query) => query.table === "bowl_pool_seasons").flatMap((query) => query.calls).filter(([name, args]) => name === "eq" && args[0] === "season_year").map(([, args]) => args[1]);
+    assert.ok(years.length > 0 && years.every((year) => year === 2026), `${now.toISOString()} reads the 2026 bowls (read ${years})`);
   }
 });
 

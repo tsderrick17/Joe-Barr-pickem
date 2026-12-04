@@ -131,6 +131,15 @@ test("a final the Commissioner's run finds while polling is paused is graded and
   assert.equal(result.tier, "paused");
 });
 
+test("a final is saved and graded through the database's atomic functions; the worker never writes a pick's result itself", async () => {
+  await run(190, { completed: true });
+  const called = database.rpcCalls.map((call) => call.name);
+  assert.ok(called.includes("finalize_games_atomically"), "the final and its grades are saved together");
+  assert.ok(called.includes("recover_pending_ats_grades"), "picks left waiting on a line are graded by the database");
+  const pickWrites = database.queries.filter((query) => query.table === "picks").flatMap((query) => query.calls).filter(([name]) => ["insert", "update", "upsert", "delete"].includes(name));
+  assert.deepEqual(pickWrites, []);
+});
+
 test("a final found on Normal records its place on the list and the plain ladder version, so the rung chart counts it", async () => {
   const result = await run(190, { completed: true, backoff: previous(3, 185, 190) });
   assert.equal(result.newFinals, 1);

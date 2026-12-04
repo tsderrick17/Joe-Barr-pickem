@@ -67,17 +67,7 @@ test("the real retry ladder is the only polling policy", async () => {
   assert.deepEqual([...SCORE_POLLING_RETRY_MINUTES], [5, 5, 5, 5, 5, 5, 5, 10, 10, 20, 20, 20, 60, 120, 240]);
 });
 
-test("every automation job has one settings row with a timeout shorter than its lease", async () => {
-  const source = await readFile(new URL("../src/lib/automation-execution-lease.ts", import.meta.url), "utf8");
-  const rows = [...source.matchAll(/^\s+(\w+): \{ leaseSeconds: (\d+), timeoutSeconds: (\d+), label: "([^"]+)" \},$/gm)];
-  assert.equal(rows.length, 8);
-  for (const [, job, lease, timeout, label] of rows) {
-    assert.ok(Number(timeout) < Number(lease), `${job} timeout must be shorter than its lease`);
-    assert.ok(label.length > 3);
-  }
-  const union = source.match(/export type AutomationJob = ([^;]+);/)[1].match(/"(\w+)"/g).map((name) => name.replaceAll('"', ""));
-  assert.deepEqual(rows.map((row) => row[1]).sort(), union.sort());
-});
+// Every job stopping before its lease runs out is run in automation-lease-retry.test.mjs.
 
 const activationMigration = await readFile(new URL("../supabase/migrations/20260929020000_atomic_period_activation.sql", import.meta.url), "utf8");
 

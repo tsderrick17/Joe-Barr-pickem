@@ -65,12 +65,9 @@ test("reminder delivery calls Vercel only when the claim would find work", async
   assert.match(sql, /to_regprocedure\('cron\.schedule\(text,text,text\)'\) is not null/);
 });
 
-// What the slower schedule job does (and its gates) is run for real in reminder-schedule-maintenance.test.mjs; these two pin only that delivery stays out of it.
-test("five-minute reminder delivery no longer reconciles future schedules", async () => {
-  const [worker, migration] = await Promise.all([
-    readFile(new URL("../src/lib/reminder-worker.ts", import.meta.url), "utf8"),
-    readFile(new URL("../supabase/migrations/20260928020000_reduce_automation_dispatch_work.sql", import.meta.url), "utf8"),
-  ]);
-  assert.doesNotMatch(worker, /ensureAutomaticEmailPlanMessages|ensureAutomaticWeeklyRecap|ensureAutomaticBowlPoolEmails/);
+// What the slower schedule job does (and its gates) is run for real in reminder-schedule-maintenance.test.mjs; delivery never loading the
+// schedule makers is checked on its import graph in dashboard-bundle.test.mjs. This pins only the slower job's own schedule.
+test("future schedules are reconciled by their own fifteen-minute job", async () => {
+  const migration = await readFile(new URL("../supabase/migrations/20260928020000_reduce_automation_dispatch_work.sql", import.meta.url), "utf8");
   assert.match(migration, /reconcile-pickem-email-schedule-every-fifteen-minutes/);
 });

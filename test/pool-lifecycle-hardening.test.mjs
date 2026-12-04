@@ -58,22 +58,15 @@ test("reminder claims are bounded and only receipt-free stale claims recover", a
 
 // The cooldown arithmetic itself is run against the real database in test/integration/pin-login-cooldown.test.mjs;
 // these are the rules around it that cannot be run without a sign-in.
-test("rule: the login route asks the database for the cooldown and answers with Retry-After, and the cooldown never edits a player", async () => {
-  const [sql, route] = await Promise.all([
-    readFile(migrationUrl, "utf8"),
-    readFile(new URL("../src/app/api/login/route.ts", import.meta.url), "utf8"),
-  ]);
-  assert.match(route, /pin_login_cooldown_seconds/);
-  assert.match(route, /"Retry-After"/);
+// The login route asking for the cooldown and answering with Retry-After is run in pin-login-route.test.mjs.
+test("the cooldown never edits a player", async () => {
+  const sql = await readFile(migrationUrl, "utf8");
   assert.doesNotMatch(sql, /update public\.players/);
 });
 
-test("PK lines designate the home team and no-contests remain void", async () => {
-  const [sql, lockSource] = await Promise.all([
-    readFile(migrationUrl, "utf8"),
-    readFile(new URL("../src/lib/lock-due-lines.ts", import.meta.url), "utf8"),
-  ]);
-  assert.match(lockSource, /const favoriteTeamId = game\.home_team_id/);
+// A PK line naming the home team is run in line-lock-run.test.mjs.
+test("no-contests remain void", async () => {
+  const sql = await readFile(migrationUrl, "utf8");
   assert.match(sql, /return query select 0, 0/);
   assert.match(sql, /not exists \([\s\S]*from public\.survivor_picks survivor_pick/);
   assert.doesNotMatch(sql, /no_contest_graded_loss/);
