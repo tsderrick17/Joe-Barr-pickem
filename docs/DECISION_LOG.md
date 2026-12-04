@@ -29,6 +29,12 @@ and add a row above. (It is read at the start of every change, so short is cheap
 - A day whose first game kicks off by 1 PM Eastern gets no morning nudge: that game's own reminder already lands by 10 AM.
 - It is a `bowl_pick_due` reminder keyed `bowl:<season>:morning:<day>` with all the day's games, so it needs no new category. A game's kickoff moving cancels it with the game's other reminders, and the next sweep queues it again for the day as it stands. Readiness and recipients now take several games: ready while any is open; a player is reminded when one open game has no pick from them (`entriesStillToPick`).
 - Tests: the timing and wording, readiness, recipients, the scheduler, and the December-to-January season rehearsal (one nudge per later-starting day, at 10 AM, queued before it is due, rebuilt for the rescheduled game's new day).
+## 2026-12-04 - Lab try-out: who can still catch the leader, as reach bars
+
+- The owner asked for a way to see, in the playoffs, who is still alive and how far each player is from being out. Of three mocks they chose B, reach bars (owner: "B seems best to me"). It is a Lab try-out first, on sample players, and opens first on the shelf (Elimination).
+- On the Big Board's green felt: a row a player, most wins first; a gold bar to their wins and a dashed reach for the picks still to play; one white line down every track at the leader's wins, labelled "N to tie". A reach that gets to the line can still tie, so the player is alive; one that falls short is out, grey with no reach. A key under it: Wins, Games left, Reach the line to stay alive.
+- It is the playoffs' own rule (src/lib/playoff-math.js), measured from the start of each game day, so nobody drops out halfway through a slate. One scale for every game day, so stepping through the days shows the bars filling and the reaches shrinking. Static, always available; a stepper moves through the game days to Decided ("Earl wins").
+- Rules checked in test/lab-elimination.test.mjs; pictures of three game days (phone and desktop by day, phone at night) and a behaviour test that the leader's bar ends on the line, every live reach gets to it and the out have none (lab.visual.spec.ts).
 
 ## 2026-12-03 - The rule book's contents read like a printed book's
 
