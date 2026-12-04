@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Bowl day headings: the weekday once, on one line
+
+- The Bowl ticket's day headings said the weekday twice: small on the calendar leaf (TUE) and spelled out beside it (Tuesday). Owner: "we're showing the day of the week twice ... a tad more space efficient"; picked A of two mock-ups.
+- The leaf now holds the month and the date only, a little smaller; beside it the day spelled out once, and the game count at the right of the same line. Each heading is about 20px shorter.
+- Behaviour test: the first heading names Tuesday once, no TUE, the count level with the day and at the right, the heading 52px tall at most.
+
 ## 2026-12-03 - Record a disruption: one week at a time
 
 - Game day's "Record a disruption" listed every game left in the season in one long run of chips (owner: "I hate how all remaining games are just listed. Can we organize it by week?").
