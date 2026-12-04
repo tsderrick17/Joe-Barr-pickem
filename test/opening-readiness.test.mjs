@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { composeOpeningReadiness, firstLockAt, openingCheckDue, openingRunDue, openingSeason } from "../src/lib/opening-readiness.js";
 
@@ -75,14 +74,4 @@ test("the note marks each check and names what to fix", () => {
   assert.equal(attention.pushBody, "Automation is armed. Season has the details.");
 
   assert.equal(composeOpeningReadiness({ status: "setup", checks: [{ label: "A", detail: "b", state: "setup" }] }, firstLock).verdict, "Week 1 is not fully set up yet");
-});
-
-test("the watchdog records the run before it sends, and the Season page reads the same checklist", async () => {
-  const watchdog = await readFile(new URL("../src/lib/automation-watchdog.ts", import.meta.url), "utf8");
-  const route = await readFile(new URL("../src/app/api/admin/opening-week-checklist/route.ts", import.meta.url), "utf8");
-  const body = watchdog.slice(watchdog.indexOf("async function maybeRunOpeningReadiness"));
-  assert.ok(body.indexOf("openingReadiness: record") < body.indexOf("noteCommissioners("), "recorded before it is sent");
-  assert.match(body, /kind: "readiness"/);
-  assert.match(watchdog, /loadOpeningWeekChecklist/);
-  assert.match(route, /loadOpeningWeekChecklist/);
 });

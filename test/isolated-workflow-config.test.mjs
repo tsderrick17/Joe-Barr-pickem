@@ -46,3 +46,16 @@ test("Playwright is upgraded on purpose: Dependabot leaves it alone, and the pac
     assert.equal(tag, wanted, `${file}: container tag ${tag} must match @playwright/test ${wanted}`);
   }
 });
+
+// Moved from launch-preflight.test.mjs: workflow and script wiring, checked as configuration text.
+test("scheduled isolated certification includes the live-week database rehearsal", async () => {
+  const workflow = await readFile(new URL("../.github/workflows/isolated-integration.yml", import.meta.url), "utf8");
+  const drill = await readFile(new URL("../scripts/season-drill.mjs", import.meta.url), "utf8");
+  const packageSource = await readFile(new URL("../package.json", import.meta.url), "utf8");
+  const rehearsal = await readFile(new URL("./integration/weekly-live-week-rehearsal.test.mjs", import.meta.url), "utf8");
+  assert.match(workflow, /PICKEM_WEEKLY_REHEARSAL:\s*"true"/);
+  assert.match(drill, /run\("test:all"\)/);
+  assert.match(packageSource, /node --test \\"test\/\*\*\/\*\.test\.mjs\\"/);
+  assert.match(rehearsal, /PICKEM_WEEKLY_REHEARSAL === "true"/);
+  assert.match(rehearsal, /PICKEM_TEST_DATABASE_CONFIRMATION === "isolated"/);
+});
