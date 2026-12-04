@@ -44,7 +44,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // A phone that kept the app open across a deploy still runs the old build. With an id per deploy, Next notices on the next tap and loads the
   // page fresh; without one the links on that old page quietly stop working. Builds outside Vercel (tests, local) have no commit and no id.
-  ...(deploymentIdFor(process.env.VERCEL_GIT_COMMIT_SHA) ? { deploymentId: deploymentIdFor(process.env.VERCEL_GIT_COMMIT_SHA) } : {}),
+  // Each deployment's id is its own, so redeploying the same commit (after adding a secret) is not refused as a repeat.
+  ...(deploymentIdFor(process.env.VERCEL_GIT_COMMIT_SHA, process.env.VERCEL_DEPLOYMENT_ID) ? { deploymentId: deploymentIdFor(process.env.VERCEL_GIT_COMMIT_SHA, process.env.VERCEL_DEPLOYMENT_ID) } : {}),
   // Browser rehearsals run beside a normal local server. Give that temporary
   // server its own build directory so Next never contends for .next/dev.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
