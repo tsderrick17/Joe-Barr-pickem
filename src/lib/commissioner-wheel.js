@@ -30,7 +30,10 @@ export const SPOKES = [
 
 export const SPOKE_COUNT = SPOKES.length;
 
-/** Which spoke an address belongs to, or -1 for the Wheel itself and anything else. */
+/**
+ * Which spoke an address belongs to, or -1 for the Wheel itself and anything else.
+ * @param {string | null | undefined} pathname
+ */
 export function spokeIndexForPath(pathname) {
   const path = String(pathname ?? "").replace(/\/+$/, "");
   return SPOKES.findIndex((spoke) => path === spoke.href || path.startsWith(`${spoke.href}/`));
@@ -39,10 +42,12 @@ export function spokeIndexForPath(pathname) {
 /** Stages of the live operations map that belong to the Season spoke; every other stage is Game day's. */
 const SEASON_STAGES = new Set(["schedule"]);
 
+/** @typedef {{ stages?: Array<{ id: string, state: string, label: string, detail?: string | null }>, openIncidentCount?: number, providerCreditSnapshot?: { used: number, limit: number } | null } | null | undefined} OperationsMap */
+
 /**
  * What each spoke shows on the wheel, from the live operations map: a state (the ring colour) and, when something needs the Commissioner,
  * a count. A spoke the map says nothing about is "idle". With no map yet (still loading, or it failed) every spoke is idle.
- * @param {{ stages?: Array<{ id: string, state: string, label: string }>, openIncidentCount?: number, providerCreditSnapshot?: { used: number, limit: number } | null } | null | undefined} map
+ * @param {OperationsMap} map
  * @returns {Record<string, { state: SpokeState, count: number, line?: string }>}
  */
 export function spokeStatus(map) {
@@ -52,7 +57,7 @@ export function spokeStatus(map) {
   const stages = map.stages ?? [];
   const gameStages = stages.filter((stage) => !SEASON_STAGES.has(stage.id));
   const seasonStages = stages.filter((stage) => SEASON_STAGES.has(stage.id));
-  const attention = (list) => list.filter((stage) => stage.state === "attention").length;
+  const attention = (/** @type {Array<{ state: string }>} */ list) => list.filter((stage) => stage.state === "attention").length;
 
   const gameAttention = attention(gameStages);
   const active = gameStages.find((stage) => stage.state === "active");
@@ -78,6 +83,7 @@ export function spokeStatus(map) {
 
 /**
  * The "Needs you" list in the middle of the wheel: every stage that needs attention, then the watchdog's open incidents.
+ * @param {OperationsMap} map
  * @returns {Array<{ title: string, detail: string, href: string, state: SpokeState }>}
  */
 export function needsYou(map) {
@@ -102,12 +108,18 @@ export function needsYou(map) {
   return items;
 }
 
-/** Wraps a spoke number around the dial: one past the last is the first. */
+/**
+ * Wraps a spoke number around the dial: one past the last is the first.
+ * @param {number} index @param {number} [count]
+ */
 export function wrap(index, count = SPOKE_COUNT) {
   return ((index % count) + count) % count;
 }
 
-/** How far apart neighbours sit on the dial, and how many show each side, for a screen this wide. */
+/**
+ * How far apart neighbours sit on the dial, and how many show each side, for a screen this wide.
+ * @param {number} width
+ */
 export function dialGeometry(width) {
   const visible = width < 500 ? 2 : 3;
   return { visible, gap: Math.min(64, Math.max(36, (width - 150) / (2 * visible))) };
@@ -116,6 +128,8 @@ export function dialGeometry(width) {
 /**
  * Where one medallion sits on the dial's arc when the dial is turned to `position` (a spoke number, fractional while dragging).
  * The medallions ride a circle of `radius` px whose top is the dial's centre; the nearer to the centre, the bigger.
+ * @param {number} index @param {number} position
+ * @param {{ count?: number, visible: number, gap: number, radius: number }} dial
  */
 export function dialPlace(index, position, { count = SPOKE_COUNT, visible, gap, radius }) {
   let offset = wrap(index - position, count);
@@ -131,7 +145,10 @@ export function dialPlace(index, position, { count = SPOKE_COUNT, visible, gap, 
   };
 }
 
-/** The dial's position while a finger drags it `dx` px from where it started. */
+/**
+ * The dial's position while a finger drags it `dx` px from where it started.
+ * @param {number} start @param {number} dx @param {number} gap
+ */
 export function dragPosition(start, dx, gap) {
   return start - dx / gap;
 }
@@ -139,6 +156,7 @@ export function dragPosition(start, dx, gap) {
 /**
  * Where a drag ends. Lifting the finger above the dial cancels it (stay put). A quick flick that did not reach the next notch still moves one
  * page, in the direction of the flick. Otherwise it opens the spoke nearest the centre, which may be the current page (stay put).
+ * @param {{ current: number, nearest: number, moved: boolean, velocity?: number, cancelled?: boolean, count?: number }} drag
  * @returns {number} the spoke to open, or `current` to stay.
  */
 export function releaseTarget({ current, nearest, moved, velocity = 0, cancelled = false, count = SPOKE_COUNT }) {
@@ -147,13 +165,19 @@ export function releaseTarget({ current, nearest, moved, velocity = 0, cancelled
   return nearest;
 }
 
-/** The damped to-and-fro of the dial settling on a page: where it is `seconds` after letting go, starting `from` and settling on `target`. */
+/**
+ * The damped to-and-fro of the dial settling on a page: where it is `seconds` after letting go, starting `from` and settling on `target`.
+ * @param {number} target @param {number} from @param {number} seconds
+ */
 export function swingAt(target, from, seconds) {
   if (seconds >= 1.4) return target;
   return target + (from - target) * Math.exp(-5.5 * seconds) * Math.cos(2 * Math.PI * 1.6 * seconds);
 }
 
-/** The shortest way round from one dial position to a spoke, so the swing never takes the long way. */
+/**
+ * The shortest way round from one dial position to a spoke, so the swing never takes the long way.
+ * @param {number} from @param {number} target @param {number} [count]
+ */
 export function nearestTurn(from, target, count = SPOKE_COUNT) {
   let start = from;
   while (start - target > count / 2) start -= count;

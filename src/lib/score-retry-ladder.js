@@ -26,9 +26,11 @@ const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seve
  * @param {readonly number[]} [minutes]
  */
 export function retryLadderSentence(minutes = SCORE_RETRY_MINUTES) {
+  /** @type {Array<{ gap: number, count: number }>} */
   const groups = [];
   for (const gap of minutes) {
-    if (groups.at(-1)?.gap === gap) groups.at(-1).count += 1;
+    const last = groups.at(-1);
+    if (last?.gap === gap) last.count += 1;
     else groups.push({ gap, count: 1 });
   }
   const parts = groups.map(({ gap, count }) => `${COUNT_WORDS[count] ?? count} ${gap}-minute window${count === 1 ? "" : "s"}`);

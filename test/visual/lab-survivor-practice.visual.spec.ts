@@ -11,21 +11,21 @@ const PRACTICE = [
   { weekId: "w3", week: "Week 3", teamId: "pit", team: "PIT", result: "L" },
 ];
 
-async function openPractice(page: Page, { theme = "day", width = 390, height = 844 } = {}) {
+async function openPractice(page: Page, { theme = "day", width = 390, height = 844, scenario = "upcoming-picked", picks = PRACTICE }: { theme?: string; width?: number; height?: number; scenario?: string; picks?: unknown[] } = {}) {
   const saved: unknown[] = [];
   const posted: string[] = [];
   await page.setViewportSize({ width, height });
   await signIn(page, theme);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => window.localStorage.setItem("commissioner-dial-hint", "3"));
-  const board = boardResponse("upcoming-picked");
+  const board = boardResponse(scenario);
   await page.route("**/api/**", (route) => { if (route.request().method() !== "GET") posted.push(new URL(route.request().url()).pathname); return route.fulfill({ status: 204, body: "" }); });
   await page.route("**/api/profile**", (route) => route.fulfill({ json: { firstName: "Tyler", isCommissioner: true, showPoolChat: false } }));
   await page.route("**/api/home**", (route) => route.fulfill({ json: homeResponse("regular-in") }));
   await page.route("**/api/board**", (route) => route.fulfill({ json: board }));
   await page.route("**/api/admin/survivor-practice", async (route) => {
     if (route.request().method() === "PUT") { saved.push(route.request().postDataJSON()); return route.fulfill({ json: { ok: true } }); }
-    return route.fulfill({ json: { picks: PRACTICE } });
+    return route.fulfill({ json: { picks } });
   });
   await page.route("https://placeholder.invalid/**", (route) => route.abort());
   await page.clock.install({ time: new Date(board.serverTime) });
@@ -68,3 +68,31 @@ test("the practice ticket is Survivor alone: used teams are marked by week, a pi
   await expect.poll(() => saved).toEqual([{ weekId: expect.any(String), gameId: "g0", teamId: "cle" }]);
   expect(posted.filter((path) => path !== "/api/admin/survivor-practice")).toEqual([]);
 });
+
+// The Big Board under the practice ticket: the real board of the week with the practice team in your own Survivor cell, so the column can
+// be checked through a week while you are out of the real Survivor (owner, 2026-12-04). The pool shows you OUT; practice keeps you playing.
+const THIS_WEEK = (team: string, result: string | null) => [...PRACTICE, { weekId: "week-5", week: "Week 5", teamId: team.toLowerCase(), team, result }];
+const BOARD_STATES: Array<[string, string, unknown[], RegExp]> = [
+  ["no-pick", "upcoming-no-survivor", PRACTICE, /^Survivor: not picked/],
+  ["before-kickoff", "upcoming-no-survivor", THIS_WEEK("NE", null), /^New England Patriots$/],
+  ["live", "live-no-survivor", THIS_WEEK("NE", null), /^New England Patriots$/],
+  ["won", "complete-no-survivor", THIS_WEEK("NE", "W"), /^New England Patriots, Survivor win$/],
+  ["lost", "complete-no-survivor", THIS_WEEK("BUF", "L"), /^Buffalo Bills, Survivor loss$/],
+];
+for (const [state, scenario, picks, cell] of BOARD_STATES) {
+  test(`Lab Survivor practice Big Board, ${state}: your Survivor cell follows the practice pick, day at phone-390`, async ({ page }) => {
+    await openPractice(page, { scenario, picks });
+    const board = page.getByRole("region", { name: "Big Board with your practice pick" });
+    const you = board.locator("tbody tr.is-you");
+    await expect(you).toHaveCount(1);
+    // Your own cell, never OUT while practising; a team chosen shows its logo, lit won or lost once its game is final.
+    await expect(you.getByText("OUT", { exact: true })).toHaveCount(0);
+    if (state === "no-pick") await expect(you.getByRole("button", { name: cell })).toBeVisible();
+    else await expect(you.getByRole("img", { name: cell })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; } .mobile-primary-nav { visibility: hidden !important; } .cw-dial { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+    await imagesLoaded(page);
+    await page.waitForTimeout(300);
+    await expect(board).toHaveScreenshot(`lab-survivor-practice-board-${state}-day-phone-390.png`, { maxDiffPixels: 60 });
+  });
+}

@@ -10,6 +10,9 @@ type WarningJob = "line_locks" | "scores" | "bowl_scores" | "reminders" | "remin
 const SAME_WARNING_WINDOW_MS = 10 * 60 * 1000;
 const recentlyNoted = new Map<string, number>();
 
+// Saving waits at most this long: a database that does not answer must not hold up the Sentry report, or the caller.
+const SAVE_LIMIT_MS = 3_000;
+
 export function resetOperationalWarningMemo() { recentlyNoted.clear(); }
 
 /**
@@ -33,9 +36,18 @@ export async function noteOperationalWarning(job: WarningJob, message: string, d
   // If the warning cannot be saved, report it anyway: the database being unreachable is when a warning matters most.
   let report = true;
   try {
-    const { data, error } = await supabaseAdmin.rpc("record_operational_warning", { target_job: job, target_message: message, target_details: details });
-    if (error) console.error("An operational warning could not be saved.", { job });
-    else report = data === true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("timed out")), SAVE_LIMIT_MS); });
+    try {
+      const { data, error } = await Promise.race([
+        supabaseAdmin.rpc("record_operational_warning", { target_job: job, target_message: message, target_details: details }),
+        limit,
+      ]);
+      if (error) console.error("An operational warning could not be saved.", { job });
+      else report = data === true;
+    } finally {
+      clearTimeout(timer);
+    }
   } catch {
     console.error("An operational warning could not be saved.", { job });
   }

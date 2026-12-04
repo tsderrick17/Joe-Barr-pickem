@@ -24,10 +24,35 @@ and add a row above. (It is read at the start of every change, so short is cheap
 
 ## 2026-12-04 - Type-checking, third batch: the operations code
 
-- Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email, integrity and backup-score helpers, 28 files in all. With the first two batches, that is every file in src/lib: once all three are in, the list becomes `src/lib/**/*.js`, so a new file is checked from its first commit.
+- Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email, integrity and backup-score helpers, 28 files in all. With the first two batches, that is every file in src/lib, so the list is now `src/lib/**/*.js`: a new file is checked from its first commit.
 - Type notes only. Before the Bowl Pool opens on Dec 7, no bowl or reminder rule changes; two spots that TypeScript could not follow get an equivalent form (`if (key && url)` in the read cache, where `key` already implies `url`; a cast on `reminderReadiness.detail`).
 - The watchdog's configuration checks carry an optional `detail`, which the alert already printed; its type now says so.
 
+## 2026-12-04 - Type-checking, second batch: the clubhouse, Big Board and Lab
+
+- Second of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json` (see the first, charts and stats). This one: the Big Board and both tickets (`board-view`, `clubhouse-ticket`, `bowl-ticket-view`), the room's feed, the chalkboard's Bowl chart, the Commissioner's wheel, the Workshop board and the Lab's samples, 30 files in all.
+- JSDoc notes only, plus guards that return what the code already returned. The Bowl Pool's read has no TypeScript contract, so `bowl-ticket-view.js` names the parts of it the clubhouse uses (`BowlRead`) and the chalkboard and room feed share that.
+- `team-logo-scale.js` is generated: its note is added in `scripts/measure-team-logos.mjs`, so a re-run keeps it.
+- A doc comment for the room's Bowl ticker had drifted above the plate's function; it is back on `bowlTickerGames`.
+
+## 2026-12-04 - Plain-JavaScript code gets type-checked, charts and stats first
+
+- The owner asked to revisit the cleanup work that had been put off. The largest item: 135 plain-JavaScript files in src/lib, and only 22 of them type-checked (`tsconfig.policy.json`). Checking all of them showed 971 errors in 75 files, nearly all missing type notes. They are brought under the check in three batches: charts and stats (this change), the clubhouse and Lab, then operations. Once all are in, the list becomes `src/lib/**/*.js`, so every new file is checked from the start.
+- This batch: the chart arithmetic, the Season Snapshot, group and all-time stats, the trophy table's sorting, the credit forecast, the polling tiers and the files they import. Type notes only, in JSDoc, plus the few guards the checker asked for, all of which return what the code already returned.
+- The check found one real bug. When score checks are paused for low credits, the Commissioner's recovery run still checks every due game, but on finding a final it asked the paused tier for the game's place on its list of check times. A paused tier has no list, so the run crashed after the games were graded and before it was recorded. Now a final found while paused is placed on Normal's list; its ladder name (`:paused`) keeps it off the rung chart as before. Test: test/score-tier-worker.test.mjs.
+- Also found: the trophy table's row type named `streaks` twice with two different shapes; it is now one shape.
+
+## 2026-12-04 - Health checks answer within 20 seconds and leave a record
+
+- The owner's UptimeRobot email: "PickemJB reminder workers" timed out from three US locations, 02:34-02:41 Pacific on Dec 4 (10:34-10:41 UTC), then recovered by itself. No deploy, GitHub job, Vercel or Supabase incident lines up, and Vercel's Hobby log keeps one hour, so the cause could not be found afterwards.
+- What it showed: no health check had a time limit, so a stalled database read just waits; UptimeRobot records only "Connection Timeout", and the function could sit for minutes.
+- Now every probe runs under one 20-second limit (`health-probe-limit.ts`, inside UptimeRobot's 30) and answers 503 if it is still waiting; each route also stops at 25 seconds (`maxDuration`). A failed or timed-out probe, and one slower than 5 seconds, is saved to `operational_warnings` (Commissioner → Automation, "Health checks") and sent to Sentry. A warning's own save now waits at most 3 seconds, so a database that does not answer cannot hold up the Sentry report.
+- A timeout is a 503 at once, not held by the ten-minute worker debounce: the probe could not read its own state, and the debounce only applies to an unhealthy reading.
+
+## 2026-12-04 - The Survivor practice ticket gets the Big Board under it
+
+- The owner is out of this season's Survivor, so the real Big Board shows them OUT and they cannot see the Survivor column go through a week. Under the practice ticket (Workshop -> Lab -> Survivor practice) is now this week's real Big Board with the practice team in their own Survivor cell: PICK while a team is owed, the team's logo before kickoff and while live, lit green or red once its game is final (straight up). Everyone else's row is the pool's own; nothing is saved or shown to anyone else (`practiceBoard`, src/lib/survivor-practice.js).
+- Checked in five states (no pick, before kickoff, live, won, lost) with a picture each and the cell checked in each; the rule in test/survivor-practice.test.mjs. The board is given the Lab stage's padding back so it is as wide as in the clubhouse (a six-letter name like CONNOR was clipped in the narrower Lab frame).
 ## 2026-12-04 - Bowl game days get a morning nudge
 
 - The owner asked whether a missed bowl pick should default to the favorite. It stays a loss: against the spread, favorites cover about half the time, so a player who never picked would finish mid-pack and could beat players who picked every game. Instead, one more reminder layer (owner: "One extra daily reminder layer for bowls would be excellent").
@@ -35,6 +60,7 @@ and add a row above. (It is read at the start of every change, so short is cheap
 - A day whose first game kicks off by 1 PM Eastern gets no morning nudge: that game's own reminder already lands by 10 AM.
 - It is a `bowl_pick_due` reminder keyed `bowl:<season>:morning:<day>` with all the day's games, so it needs no new category. A game's kickoff moving cancels it with the game's other reminders, and the next sweep queues it again for the day as it stands. Readiness and recipients now take several games: ready while any is open; a player is reminded when one open game has no pick from them (`entriesStillToPick`).
 - Tests: the timing and wording, readiness, recipients, the scheduler, and the December-to-January season rehearsal (one nudge per later-starting day, at 10 AM, queued before it is due, rebuilt for the rescheduled game's new day).
+
 ## 2026-12-04 - Lab try-out: who can still catch the leader, as reach bars
 
 - The owner asked for a way to see, in the playoffs, who is still alive and how far each player is from being out. Of three mocks they chose B, reach bars (owner: "B seems best to me"). It is a Lab try-out first, on sample players, and opens first on the shelf (Elimination).

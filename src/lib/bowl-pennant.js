@@ -6,13 +6,17 @@
 export const BOWL_NAVY = "#16223a";
 export const BOWL_GOLD = "#b38b4d";
 
-/** ESPN sends six hex digits with no "#". Return "#rrggbb" in lower case, or null. */
+/**
+ * ESPN sends six hex digits with no "#". Return "#rrggbb" in lower case, or null.
+ * @param {unknown} value
+ */
 export function normalizeHexColor(value) {
   if (typeof value !== "string") return null;
   const match = value.trim().match(/^#?([0-9a-f]{6})$/i);
   return match ? `#${match[1].toLowerCase()}` : null;
 }
 
+/** @param {string} hex */
 function luminance(hex) {
   const channels = [1, 3, 5].map((start) => {
     const value = parseInt(hex.slice(start, start + 2), 16) / 255;
@@ -21,18 +25,25 @@ function luminance(hex) {
   return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 }
 
-/** Whichever of white or near-black reads better on the given color. */
+/**
+ * Whichever of white or near-black reads better on the given color.
+ * @param {string} background
+ */
 export function readableInk(background) {
   return luminance(background) > 0.4 ? "#1d1d1f" : "#ffffff";
 }
 
+/** @param {{ primary_color?: string | null, secondary_color?: string | null } | null | undefined} team */
 export function bowlPennantColors(team) {
   const primary = normalizeHexColor(team?.primary_color) ?? BOWL_NAVY;
   const secondary = normalizeHexColor(team?.secondary_color) ?? BOWL_GOLD;
   return { primary, secondary, ink: readableInk(primary) };
 }
 
-/** Bowls span the turn of the year: the 2026 season is labeled "2026-27". */
+/**
+ * Bowls span the turn of the year: the 2026 season is labeled "2026-27".
+ * @param {number} seasonYear
+ */
 export function bowlSeasonLabel(seasonYear) {
   return `${seasonYear}-${String((seasonYear + 1) % 100).padStart(2, "0")}`;
 }

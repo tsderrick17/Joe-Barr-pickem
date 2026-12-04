@@ -1,23 +1,43 @@
+/**
+ * @typedef {{ job_type?: string | null, started_at: string, completed_at?: string | null, details?: unknown }} ProviderRun
+ */
+
+/**
+ * @param {unknown} value
+ * @returns {number | null}
+ */
 function wholeNumber(value) {
   if (value === null || value === undefined || value === "") return null;
   const numeric = typeof value === "number" ? value : Number(value);
   return Number.isFinite(numeric) && numeric >= 0 ? numeric : null;
 }
 
-function detailsFor(run) {
-  return run?.details && typeof run.details === "object" ? run.details : {};
+/**
+ * @param {ProviderRun | null | undefined} run
+ * @returns {Record<string, unknown>}
+ */
+export function detailsFor(run) {
+  return run?.details && typeof run.details === "object" ? /** @type {Record<string, unknown>} */ (run.details) : {};
 }
 
+/**
+ * @param {ProviderRun | null | undefined} run
+ */
 export function providerRequestCost(run) {
   const details = detailsFor(run);
   const reported = wholeNumber(details.requestsLast);
   if (reported !== null) return reported;
   if (run?.job_type === "scores" && details.providerChecked === true) return 2;
-  if (run?.job_type === "line_locks" && wholeNumber(details.dueGames) > 0) return 1;
+  if (run?.job_type === "line_locks" && (wholeNumber(details.dueGames) ?? 0) > 0) return 1;
   if (run?.job_type === "odds" && details.providerChecked !== false) return 1;
   return 0;
 }
 
+/**
+ * @param {ProviderRun[]} runs
+ * @param {Date} start
+ * @param {Date} end
+ */
 function scoreSlice(runs, start, end) {
   const rows = runs.filter((run) => {
     if (run.job_type !== "scores") return false;
@@ -29,6 +49,10 @@ function scoreSlice(runs, start, end) {
   return { credits, finals, creditsPerFinal: finals > 0 ? Number((credits / finals).toFixed(2)) : null };
 }
 
+/**
+ * @param {ProviderRun[]} runs
+ * @param {Date} [now]
+ */
 export function summarizeProviderEfficiency(runs, now = new Date()) {
   const scoreRuns = runs.filter((run) => run.job_type === "scores" && providerRequestCost(run) > 0);
   const totalCredits = runs.reduce((total, run) => total + providerRequestCost(run), 0);

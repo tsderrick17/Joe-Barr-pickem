@@ -1,4 +1,16 @@
-/** Fit the timeline to the chart: baseline at the left, latest week at the right. */
+/**
+ * @typedef {Array<{ scores: Array<{ playerId: string, wins: number }> }>} SnapshotWeeks
+ * @typedef {(value: number) => number} Scale
+ */
+
+/**
+ * Fit the timeline to the chart: baseline at the left, latest week at the right.
+ * @param {number} weekIndex
+ * @param {number} weekCount
+ * @param {number} [width]
+ * @param {number} [left]
+ * @param {number} [right]
+ */
 export function snapshotX(weekIndex, weekCount, width = 700, left = 48, right = 18) {
   return left + weekIndex * ((width - left - right) / Math.max(1, weekCount));
 }
@@ -25,12 +37,12 @@ export function snapshotStackOrder(weeks, players, baseline = {}) {
   for (const week of weeks) {
     const scores = new Map(week.scores.map((score) => [score.playerId, score.wins]));
     for (const player of players) {
-      const line = timelines.get(player.id);
-      line.push(scores.has(player.id) ? scores.get(player.id) : line[line.length - 1]);
+      const line = /** @type {number[]} */ (timelines.get(player.id));
+      line.push(scores.get(player.id) ?? line[line.length - 1]);
     }
   }
   return players
-    .map((player, index) => ({ player, index, line: timelines.get(player.id) }))
+    .map((player, index) => ({ player, index, line: /** @type {number[]} */ (timelines.get(player.id)) }))
     .sort((a, b) => {
       for (let week = a.line.length - 1; week >= 0; week -= 1) {
         if (a.line[week] !== b.line[week]) return b.line[week] - a.line[week];
@@ -54,7 +66,10 @@ export function snapshotWeekLines(label) {
   return words.length ? words.slice(0, 2).map((word) => word.toUpperCase()) : [label.slice(0, 10).toUpperCase()];
 }
 
-/** About how wide a word is in the 10px bold capitals under the chart, in pixels: enough to tell which names fit side by side. */
+/**
+ * About how wide a word is in the 10px bold capitals under the chart, in pixels: enough to tell which names fit side by side.
+ * @param {string} text
+ */
 const snapshotTextWidth = (text) => text.length * 6.8;
 
 /**
@@ -87,13 +102,20 @@ export function snapshotRoundLines(label, room, edgeRoom = Infinity) {
   return words.length > 1 && width + 12 <= room && width / 2 <= edgeRoom ? [words.join(" ")] : words;
 }
 
-/** Lower-ranked colors are painted widest first; leaders remain visible inside. */
+/**
+ * Lower-ranked colors are painted widest first; leaders remain visible inside.
+ * @param {SnapshotWeeks} weeks
+ * @param {Array<{ id: string }>} standings
+ * @param {Record<string, number>} [startWinsById]
+ */
 export function snapshotLayers(weeks, standings, startWinsById = {}) {
+  /** @type {Array<{ weekIndex: number, from: number, to: number, playerIds: string[] }>} */
   const segments = [];
   let previous = new Map(standings.map((player) => [player.id, startWinsById[player.id] ?? 0]));
 
   for (const [weekIndex, week] of weeks.entries()) {
     const current = new Map(week.scores.map((score) => [score.playerId, score.wins]));
+    /** @type {Map<string, string[]>} */
     const bySegment = new Map();
 
     for (const player of standings) {
@@ -128,15 +150,25 @@ export function snapshotLayers(weeks, standings, startWinsById = {}) {
  * Each week is one straight band between the player's lane at the start and at the end, so a line bends only at week boundaries.
  * At `start`, the first week the chart shows, every line begins from its score as a single point, so players who share a score fan out
  * of one point (the whole season: everyone from zero).
+ * @param {SnapshotWeeks} weeks
+ * @param {Array<{ id: string }>} standings
+ * @param {Record<string, number>} baseline
+ * @param {Scale} x
+ * @param {Scale} y
+ * @param {number} [thickness]
+ * @param {number} [start]
  */
 export function snapshotRibbons(weeks, standings, baseline, x, y, thickness = 3, start = 0) {
   const order = standings.map((player) => player.id);
+  /** A total or lane known to be there. @type {(map: Map<string, number>, id: string) => number} */
+  const known = (map, id) => /** @type {number} */ (map.get(id));
   const totals = [new Map(order.map((id) => [id, baseline[id] ?? 0])), ...weeks.map((week) => new Map(week.scores.map((score) => [score.playerId, score.wins])))];
-  const flat = (k, id) => k >= 0 && k < weeks.length && totals[k].has(id) && totals[k + 1].has(id) && totals[k].get(id) === totals[k + 1].get(id);
+  const flat = (/** @type {number} */ k, /** @type {string} */ id) => k >= 0 && k < weeks.length && totals[k].has(id) && totals[k + 1].has(id) && totals[k].get(id) === totals[k + 1].get(id);
   // The lanes nearest the total that are still free, top first; with nobody settled there, centered on it.
-  const allocate = (count, taken) => {
+  const allocate = (/** @type {number} */ count, /** @type {number[]} */ taken) => {
     if (count === 0) return [];
     if (taken.length === 0) return Array.from({ length: count }, (_, index) => index - (count - 1) / 2);
+    /** @type {number[]} */
     const free = [];
     for (let step = -60; step <= 60; step++) {
       const lane = taken[0] + step;
@@ -144,30 +176,33 @@ export function snapshotRibbons(weeks, standings, baseline, x, y, thickness = 3,
     }
     return free.sort((a, b) => Math.abs(a) - Math.abs(b) || a - b).slice(0, count).sort((a, b) => a - b);
   };
+  /** @type {Map<string, number>} */
   const settled = new Map();   // a player's lane while they stay on one total
   const lanes = totals.map((total, k) => {
+    /** @type {Map<number, string[]>} */
     const byWins = new Map();
-    for (const id of order) if (total.has(id)) byWins.set(total.get(id), [...(byWins.get(total.get(id)) ?? []), id]);
+    for (const id of order) if (total.has(id)) byWins.set(known(total, id), [...(byWins.get(known(total, id)) ?? []), id]);
+    /** @type {Map<string, number>} */
     const lane = new Map();
     for (const ids of byWins.values()) {
       // Whoever has been sitting on this total keeps their lane; a player settling here makes room only for those staying on too
       // (one on their way out just crosses at this point), so a line settles on its total itself when nobody else stays there.
       const sitting = ids.filter((id) => flat(k - 1, id) && settled.has(id));
-      sitting.forEach((id) => lane.set(id, settled.get(id)));
-      const taken = sitting.filter((id) => flat(k, id)).map((id) => settled.get(id));
+      sitting.forEach((id) => lane.set(id, known(settled, id)));
+      const taken = sitting.filter((id) => flat(k, id)).map((id) => known(settled, id));
       const arriving = ids.filter((id) => !lane.has(id) && flat(k, id));
       allocate(arriving.length, taken).forEach((at, index) => { lane.set(arriving[index], at); settled.set(arriving[index], at); taken.push(at); });
-      sitting.filter((id) => !flat(k, id)).forEach((id) => taken.push(settled.get(id)));
+      sitting.filter((id) => !flat(k, id)).forEach((id) => taken.push(known(settled, id)));
       const passing = ids.filter((id) => !lane.has(id));
       allocate(passing.length, taken).forEach((at, index) => lane.set(passing[index], at));
       for (const id of ids) if (!flat(k, id)) settled.delete(id);
     }
     return lane;
   });
-  const at = (k, id) => {
-    const middle = y(totals[k].get(id));
+  const at = (/** @type {number} */ k, /** @type {string} */ id) => {
+    const middle = y(known(totals[k], id));
     if (k === start) return { top: middle, bottom: middle };
-    const top = middle + lanes[k].get(id) * thickness - thickness / 2;
+    const top = middle + known(lanes[k], id) * thickness - thickness / 2;
     return { top, bottom: top + thickness };
   };
   return snapshotLayers(weeks, standings, baseline).segments.flatMap((segment) => [...segment.playerIds].reverse().map((playerId) => ({
@@ -177,14 +212,23 @@ export function snapshotRibbons(weeks, standings, baseline, x, y, thickness = 3,
   })));
 }
 
-/** A filled strip, including inset bevel strips that never extend outside it. */
+/**
+ * A filled strip, including inset bevel strips that never extend outside it.
+ * @param {Array<{ x: number, top: number, bottom: number }>} points
+ * @param {number} [upper]
+ * @param {number} [lower]
+ * @param {boolean} [round]
+ */
 export function snapshotRibbonPath(points, upper = 0, lower = 1, round = false) {
-  const edge = (fraction) => points.map((point) => [point.x, point.top + (point.bottom - point.top) * fraction]);
+  const edge = (/** @type {number} */ fraction) => points.map((point) => /** @type {[number, number]} */ ([point.x, point.top + (point.bottom - point.top) * fraction]));
   if (round) return `${roundedEdge(edge(upper), "M")} ${roundedEdge(edge(lower).reverse(), "L")} Z`;
-  const straight = (pairs) => pairs.map(([x, y]) => `${x},${y}`);
+  const straight = (/** @type {Array<[number, number]>} */ pairs) => pairs.map(([x, y]) => `${x},${y}`);
   return `M${straight(edge(upper)).join(" L")} L${straight(edge(lower).reverse()).join(" L")} Z`;
 }
 
+/**
+ * @param {number} value
+ */
 const r2 = (value) => Math.round(value * 100) / 100;
 
 /**
@@ -199,6 +243,7 @@ export function roundedEdge(pairs, lead) {
   if (n === 0) return "";
   const start = `${lead}${r2(pairs[0][0])},${r2(pairs[0][1])}`;
   if (n < 3) return [start, ...pairs.slice(1).map(([x, y]) => `L${r2(x)},${r2(y)}`)].join(" ");
+  /** @type {number[]} */
   const dx = [], slope = [];
   for (let i = 0; i < n - 1; i += 1) {
     dx.push(pairs[i + 1][0] - pairs[i][0]);
@@ -267,7 +312,7 @@ export function snapshotWindowRange(weeks, players, baseline, from, to) {
       const score = week.scores.find((entry) => entry.playerId === player.id);
       line.push(score ? score.wins : line[line.length - 1]);
     }
-    const at = (point) => {
+    const at = (/** @type {number} */ point) => {
       const below = Math.floor(point);
       const above = Math.min(last, below + 1);
       return line[below] + (line[above] - line[below]) * (point - below);
@@ -297,6 +342,9 @@ export function snapshotStretch(scrollLeft, step, weekCount, windowWeeks) {
 
 /** How many even gaps an axis may split into, most first: never more than six lines. */
 const GAP_COUNTS = [5, 4, 3, 2, 1];
+/**
+ * @param {number} span
+ */
 const gapsFor = (span) => GAP_COUNTS.find((gaps) => span % gaps === 0) ?? 1;
 
 /**
@@ -329,7 +377,7 @@ export const SNAPSHOT_ALL_UP_TO = 8;
 export function snapshotPreset(preset, ranked, viewerId, totals) {
   if (preset === "all") return new Set(ranked);
   if (preset === "none") return new Set();
-  const totalOf = (id) => (totals instanceof Map ? totals.get(id) : totals?.[id]);
+  const totalOf = (/** @type {string} */ id) => (totals instanceof Map ? totals.get(id) : totals?.[id]);
   const fifth = ranked.length > 5 ? totalOf(ranked[4]) : undefined;
   const top = new Set(fifth === undefined ? ranked.slice(0, 5) : ranked.filter((id, index) => index < 5 || totalOf(id) === fifth));
   if (preset === "me-top5" && viewerId && ranked.includes(viewerId)) top.add(viewerId);

@@ -11,7 +11,7 @@ const CHARTED_MAX_GAP_MINUTES = 10;
  */
 export function ladderChartData(items) {
   const total = items.reduce((sum, item) => sum + item.newFinals, 0);
-  const share = (count) => (total ? Math.round((count / total) * 1000) / 10 : 0);
+  const share = (/** @type {number} */ count) => (total ? Math.round((count / total) * 1000) / 10 : 0);
   const firstLong = items.findIndex((item) => item.windowMinutes > CHARTED_MAX_GAP_MINUTES || item.windowMinutes <= 0);
   const chartedCount = firstLong === -1 ? items.length : firstLong;
   const charted = items.slice(0, chartedCount);

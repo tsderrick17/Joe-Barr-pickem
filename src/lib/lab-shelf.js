@@ -23,7 +23,7 @@ export const LAB_SHELF = [
  * @returns {LabTryOut}
  */
 export function labChoice(asked, saved) {
-  const known = (id) => LAB_SHELF.some((item) => item.id === id);
+  const known = (/** @type {string | null | undefined} */ id) => LAB_SHELF.some((item) => item.id === id);
   if (known(asked)) return /** @type {LabTryOut} */ (asked);
   if (known(saved)) return /** @type {LabTryOut} */ (saved);
   return LAB_SHELF[0].id;

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { healthProbeCacheControl } from "@/lib/health-cache";
 import type { ProbeOutcome } from "@/lib/pool-integrity-probes";
+import { withinProbeLimit } from "@/lib/health-probe-limit";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
 
 /**
@@ -11,7 +12,7 @@ import { noteOperationalWarning } from "@/lib/operational-warnings";
 export async function poolIntegrityResponse(label: string, cdnSeconds: number, check: (now: Date) => Promise<ProbeOutcome>) {
   const checkedAt = new Date();
   try {
-    const outcome = await check(checkedAt);
+    const outcome = await withinProbeLimit(label, () => check(checkedAt));
     if (!outcome.healthy) await noteOperationalWarning("pool_integrity", `${label} is unhealthy.`, { reason: outcome.reason ?? null });
     return NextResponse.json(
       outcome.healthy ? { status: "ok", checkedAt: checkedAt.toISOString() } : { status: "unavailable", checkedAt: checkedAt.toISOString() },
