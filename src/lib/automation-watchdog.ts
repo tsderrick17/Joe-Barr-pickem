@@ -298,7 +298,7 @@ async function maybeRunOpeningReadiness(runId: string, now: Date, carried: { [ke
 }
 
 /**
- * Autopilot 2: ESPN's word on postponed, cancelled and rescheduled NFL games, read every 30 minutes (the watchdog runs every five; reading ESPN
+ * Autopilot 2: ESPN's word on postponed, cancelled and rescheduled NFL games, read every 30 minutes (the watchdog runs every fifteen; reading ESPN
  * on every run would cost the server for nothing). The time of the last read is kept on the watchdog run (details.nflDisruptions.checkedAt).
  * A failed read is a warning and never stops the watchdog.
  */

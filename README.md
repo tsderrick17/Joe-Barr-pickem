@@ -19,8 +19,8 @@ This repository is both the application and its operating record: source code, d
 | --- | --- |
 | Next.js on Vercel | Player and commissioner interfaces, authenticated API routes, email artwork, and public opaque health checks |
 | Supabase/Postgres | Durable pool records, row-level security, integrity constraints, atomic scoring and rollover, leases, audit events, and scheduled dispatch gates |
-| nflverse, The Odds API, ESPN | NFL schedule; NFL spreads/finals; Bowl schedule, preliminary lines, and finals respectively |
-| Brevo | Opt-in player email and actionable commissioner alerts |
+| nflverse, The Odds API, ESPN, CollegeFootballData.com | NFL schedule; NFL spreads/finals; Bowl schedule, preliminary lines, and finals; a second Bowl score source that must agree before a final is saved |
+| Brevo, Web Push | Opt-in player email and actionable commissioner alerts; phone notifications for the app on a Home Screen (the same alerts reach the Commissioner's phone) |
 | GitHub Actions | Quality checks, guarded migrations, isolated rehearsals, encrypted backups, and deployment smoke checks |
 
 The important design choice is to put competitive invariants in the database as well as the application. Gameweek pins, official lines, grade changes, and season transitions are not trusted to a browser or a single serverless invocation. Scheduled jobs and commissioner recovery controls share authentication, execution leases, quota protection, and the same atomic functions. Provider omissions are incomplete input, never an instruction to delete a game.

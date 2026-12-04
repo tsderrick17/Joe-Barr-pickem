@@ -79,5 +79,6 @@ they are handed straight back to the queue (status `scheduled`, no delay) instea
 Pure rules are in `src/lib/bowl-line-policy.ts` (half-point hooks, the favorite from ESPN's sign, the lock stamp, and
 when a line is due to lock). Stages, each with a checkpoint before it and each idempotent: annual schedule import,
 schedule and lines from the odds feed, scores, kickoff transitions, missing-pick losses, withdrawn-draft purge, grade
-final picks (grades and result receipts in one database call), champion refresh, season status. All three provider
-requests carry the cancellable signal.
+final picks (grades and result receipts in one database call), champion refresh, season status. An ESPN outage in the
+schedule or scores stage is recorded and the later stages still run; the run then reports ESPN unavailable. Every
+provider request (ESPN, The Odds API, and the CollegeFootballData.com score backup) carries the cancellable signal.

@@ -84,11 +84,11 @@ Still needs a person, and alerts the commissioner by email when it does:
 
 ## App read load
 
-The commissioner Grading page polls once per minute during live games, open
+The Commissioner grading dashboard (Game day) polls once per minute during live games, open
 attention items, or the 15 minutes around kickoff; otherwise it polls every 15
 minutes. The Standings page asks again every five minutes and the pool chat every
 three. Hidden tabs never poll. On return the Standings refresh if the last load was
-more than 30 seconds ago (at once while its error is showing) and the Grading page
+more than 30 seconds ago (at once while its error is showing) and the grading dashboard
 refreshes at once. Browser tests pin every cadence with a fake clock
 (`test/visual/polling.visual.spec.ts`).
 

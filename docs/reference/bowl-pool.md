@@ -45,7 +45,7 @@ Read before changing anything in the Bowl Pool: its lines, picks, schedule pull,
   contain the entire day's slate; immutable snapshots and keyed delivery
   receipts make retries safe and prevent duplicate messages.
 
-- Both Bowl Pool announcements (`bowl_pool_open` and `bowl_pool_last_call`) are previewable in the Email center (read-only entries of the email image studio) and can be
+- Both Bowl Pool announcements (`bowl_pool_open` and `bowl_pool_last_call`) are previewable on Messages (read-only entries of the Email image studio) and can be
   test-sent to the Commissioner alone: the preview and the test use `bowlInvitationMessage` (the real first game and championship date, the same words the sweep queues);
   their wording is never saved, so the template save and reset routes refuse them.
 - The Bowl Pool's last call (`bowl_pool_last_call`, same words file) is one email and one phone notification 24 hours before the first Bowl kickoff

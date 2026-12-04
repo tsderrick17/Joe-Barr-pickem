@@ -1,8 +1,29 @@
 # Commissioner controls
 
-Read before changing a Commissioner page (the Wheel and its spokes, Grading, Players, the numbers pages, Workshop, Email center).
+Read before changing a Commissioner page (the Wheel and its spokes: Game day, Health, Messages, Players, Bowl Pool, Season, the numbers pages, Workshop).
 
-The Grading page uses every data point recorded, not a window of recent rows. The
+## Where things are
+
+The Commissioner area opens on the Wheel (`/admin`); each spoke is a page (`SPOKES` in `src/lib/commissioner-wheel.js`). Older docs
+and decision-log entries name panels from before the Wheel: Automation Health is now **Health**, Connected Systems and the
+grading charts are **Odds credits**, Season Readiness is **Season**, and the Email center or Reminders view is **Messages**.
+
+| Spoke | Address | What is on it |
+| --- | --- | --- |
+| Game day | `/admin/gameday` | the operations map (Week handoff / Round handoff / Season finish gates), the week so far (grading dashboard), Checks and manual runs (line-lock check, score check, Launch preflight), Game exceptions, score corrections, final-score reconciliation, schedule reviews |
+| Health | `/admin/health` | What needs you, What runs by itself (workers), Check final scores, Emergency switches, the activity log, the weekly note preview, the Sentry check, sign-in protection |
+| Messages | `/admin/reminders` | messages at a glance, scheduled, delivery problems, not needed, the Email image studio, the selections email, a delivery test |
+| Players | `/admin/players` | every player (emails, the app, notifications, visits), Add a player, Extra picks, Clubhouse for everyone |
+| Bowl Pool | `/admin/bowl-pool` | the Bowl schedule, lines and fixes (Reschedule, a missing line) |
+| Season | `/admin/season` | Season readiness checks (with the Opening Week checklist), the odds feed, Import games (full season or a slate) |
+| Pool stats | `/admin/stats` | Pick'em records and splits, every season on record |
+| Odds credits | `/admin/odds` | credits this month, month-end forecast, credits per game (15- and 30-day averages), how fast finals arrive, the score-checking schedule in force |
+| Free limits | `/admin/limits` | every account the site runs on, against its free limit |
+| Workshop | `/admin/workshop` | the showroom of every custom piece, and the Lab |
+
+## Dashboards and pages
+
+The grading dashboard (Game day; its log is on Health) uses every data point recorded, not a window of recent rows. The
 polling histogram (new game finals by retry rung) reads every score run that
 recorded a rung on the current polling schedule (`SCORE_LADDER_VERSION`; a rung number means a
 different time after kickoff under a different schedule), in pages, and says which date it
@@ -55,14 +76,14 @@ The splits table and the five-team table each have an All-time / This season swi
 
 The Commissioner area is the operational control plane. Its intended order is:
 
-1. Read the quiet watchdog and Automation Health.
-2. Run Season Readiness, Opening Week Checklist, or Automation Preflight as
-   appropriate.
+1. Read the quiet watchdog and Health.
+2. Run Season readiness checks or the Opening Week checklist (Season), or Launch
+   preflight (Game day), as appropriate.
 3. Let scheduled automation run normally.
 4. Use the matching manual line, score, schedule, reminder, or watchdog control
    once when recovery is required.
 5. Use final-score reconciliation or Game Exceptions for verified anomalies.
-6. Confirm Season Readiness and every settled game and pick before a rare
+6. Confirm Season readiness and every settled game and pick before a rare
    lifecycle recovery.
 
 The Email image studio renders the same PNG artwork and HTML used by delivery,
@@ -75,7 +96,7 @@ Preview generation does not send mail, queue messages, or persist a recap
 snapshot. Saved data and fictional layout samples are explicitly distinguished
 when final data is unavailable. Grading remains the place to correct results.
 
-The Reminders view is an action queue, not a health score: it plainly lists
+The Messages page is an action queue, not a health score: it plainly lists
 automatic messages, items needing attention, and empty reveal windows intentionally
 suppressed. The Commissioner may edit
 standard future wording but cannot create an ad-hoc scheduled pool blast. The

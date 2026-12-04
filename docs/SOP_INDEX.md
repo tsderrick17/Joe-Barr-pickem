@@ -12,8 +12,8 @@ guarded recovery tools for a specific observed condition.
 
 | When | Expected automatic behavior | Human check |
 | --- | --- | --- |
-| Preseason | Create the new preseason, validate the complete feed, add any required regular weeks, then import and pin every game | Review Season Readiness and bootstrap status |
-| Before the first lock | Refresh schedule/spreads and prepare due official lines | Run Opening Week Checklist and Launch Preflight; confirm the production, heartbeat, line-lock, score, reminder, backup, and Bowl Pool monitors are green |
+| Preseason | Create the new preseason, validate the complete feed, add any required regular weeks, then import and pin every game | Review Season → Season readiness checks and bootstrap status |
+| Before the first lock | Refresh schedule/spreads and prepare due official lines | Run the Opening Week checklist (Season → Season readiness checks) and Launch preflight (Game day → Checks and manual runs); confirm the production, heartbeat, line-lock, score, reminder, backup, and Bowl Pool monitors are green |
 | At each line lock | Save the official spread for the due game | Act only if health or watchdog reports a missing line |
 | Three hours after kickoff onward | Poll eligible unfinished games and grade verified finals | Avoid repeated manual polling |
 | Daily | Recheck cron authorization, Odds access, Brevo sender, and Commissioner alert delivery configuration | Act only if the watchdog opens one drift incident |
@@ -62,7 +62,7 @@ Give extra picks: **Commissioner → Players →** the player's card **→ Extra
 
 ### An official line is missing
 
-Check Automation Health and the watchdog incident. Use **Check official spread
+Check Health and the watchdog incident. Use **Check official spread
 locks** once. Preserve a line that already locked; do not substitute a later
 market line after the deadline.
 
@@ -79,13 +79,13 @@ A run past its deadline stops at its next checkpoint; the database lease is kept
 
 ### A weekly or annual transition appears stuck
 
-Run the read-only Season Readiness check first. Confirm every game and
+Run the read-only Season readiness checks (Season) first. Confirm every game and
 applicable pick is settled before any corrective action. Never force a status past a pending line, grade, or
 disruption review.
 
 ### Automation or provider calls keep failing
 
-Read the quiet watchdog incident and Automation Health. Respect the displayed
+Read the quiet watchdog incident and Health. Respect the displayed
 cooldown. Emergency controls can bypass cooldown timing only; they retain the
 lease, quota, pin, and atomic safeguards. See [operations/watchdog-and-releases.md](operations/watchdog-and-releases.md).
 
@@ -140,11 +140,11 @@ UptimeRobot probes for individual workers and settlement freshness.
 ### The site works but automation heartbeat is down
 
 Open UptimeRobot's **PickemJB automation heartbeat** incident, then check
-**Commissioner → Automation Health** and the watchdog receipt. A non-200
+**Commissioner → Health** and the watchdog receipt. A non-200
 response at `/api/health/automation` means no authenticated, leased watchdog
 invocation has recorded its durable receipt within 35 minutes; it does not mean
 the player-facing site itself is unavailable. A diagnostic failure after that
-receipt appears in Automation Health as an actionable incident rather than
+receipt appears in Health as an actionable incident rather than
 turning the liveness monitor red.
 
 ### A specialized worker monitor is down

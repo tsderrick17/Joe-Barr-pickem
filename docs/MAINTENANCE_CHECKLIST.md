@@ -11,8 +11,10 @@ records.
   exception, before its review deadline.
 - Confirm UptimeRobot has exactly one monitor for production, automation
   heartbeat, line-lock workers, score workers, reminder workers, Bowl Pool,
-  critical workers, encrypted backup, settlement freshness, official lines,
-  weekly recap, week handoff, and home page content.
+  encrypted backup, settlement freshness, official lines, weekly recap, week
+  handoff, and home page content (the twelve in
+  [uptime-monitoring.md](uptime-monitoring.md); the aggregate
+  `/api/health/workers` is checked by the deployment smoke gate, not UptimeRobot).
 - Review unresolved Commissioner incidents; do not delete open or unresolved
   records.
 - Run `npm run test:all`, `npm run lint`, and `npm run build` before a release.
