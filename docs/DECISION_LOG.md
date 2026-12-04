@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - The project reference is an index plus twelve topic files
+
+- `docs/PROJECT_REFERENCE.md` had grown to 97 KB, read in full before every change, and had drifted out of order: phone notifications, haptics, the clubhouse, the Commissioner area, the autopilot checks and Add to Home Screen had all been appended under "NCAA Bowl Pool". It is now a 5 KB index (product, topic table, terminology, sources of truth, maintenance contract) and `docs/reference/` holds twelve topic files, each saying when to read it. A change reads the index and only the files it touches.
+- Text moved verbatim; only headings were added, and the misfiled paragraphs went to their topic (`notifications.md`, `automation.md`, `commissioner.md`, `pages-and-ui.md`, `architecture.md`). Accuracy passes on each topic file follow separately.
+- Supersedes the maintenance contract's "this project reference": a rule change updates the topic file that covers it, and a new topic gets its own file and a row in the index. The documentation tests read the index and the topic files together (`test/helpers/project-reference.mjs`).
+
 ## 2026-12-04 - Type-checking, third batch: the operations code
 
 - Third of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json`: the email plan, Season and opening-week readiness, the reminder rules, ESPN status and score corrections, the full-schedule import, the watchdog's rules and heartbeats, and the Bowl schedule, email, integrity and backup-score helpers, 28 files in all. With the first two batches, that is every file in src/lib, so the list is now `src/lib/**/*.js`: a new file is checked from its first commit.
