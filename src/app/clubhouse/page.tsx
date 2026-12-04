@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { unzoom } from "@/lib/unzoom";
 import { useRouter } from "next/navigation";
 import { Sheet } from "@/components/commissioner/wheel-parts";
+import type { BowlRead } from "@/lib/bowl-ticket-view.js";
 import { BoardPopup, BowlPopup, ClubChat, prefetchBowlPool, prefetchPoolChat, prefetchTrophyRoom, DeckTabs, savedTime, SurvivorPopup, TicketPanel, TrophyPopup, UnsentPicks, type DeckTab } from "@/components/clubhouse/popups";
 import { Constitution } from "@/components/clubhouse/constitution";
 import { RoomScene, warmRoomPicture } from "@/components/clubhouse/room-scene";
@@ -166,8 +167,7 @@ export default function ClubhousePage() {
   const tabs: DeckTab[] = [{ pane: "bowl", label: "Bowl Pool" }, { pane: "survivor", label: "Survivor" }, ...(view ? [{ pane: "standings", label: "Big Board" }, { pane: "slate", label: "Ticket" }] : [])];
   // The Bowl Pool's read, fetched ahead once its spot is in the room, so its ticket opens already full.
   const bowlInRoom = Boolean(room?.feed.bowl);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the Bowl Pool's read, as the classic page takes it
-  const [bowlRead, setBowlRead] = useState<any>(null);
+  const [bowlRead, setBowlRead] = useState<BowlRead>(null);
   useEffect(() => { if (bowlInRoom) void prefetchBowlPool().then(setBowlRead); }, [bowlInRoom]);
   // Out of bowl season the room does not need the Bowl Pool, but its tab sits beside the ticket and Survivor: read it ahead as soon as
   // any of those pop-ups opens, so the Bowl Pool tab opens already full instead of on "Loading".
