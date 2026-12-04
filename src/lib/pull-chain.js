@@ -26,9 +26,13 @@ const CHAIN_YARDS = 10;              // a first-down chain is ten yards long: it
 const BALL = { length: 44, height: 24 };   // px: about 1.8 long to 1 across, a full-bodied football
 const NOSE_INCHES = 2.5;             // how far the ball's nose is past the pole's far edge: a couple of inches
 
+/** @typedef {ReturnType<typeof layout>} PullLayout @typedef {{ x: number, y: number }} Point */
+
+/** @type {(from: number, to: number, amount: number) => number} */
 const lerp = (from, to, amount) => from + (to - from) * amount;
 
 /** Where everything stands for a page this wide: three yards across, the lead pole planted toward the right, the chain's fixed end ten yards behind it. */
+/** @param {number} width */
 export function layout(width) {
   const yard = width / 3;
   const leadTo = Math.round(width * 0.74);
@@ -36,22 +40,24 @@ export function layout(width) {
 }
 
 /** The whole height of a drawn pole, foot included, in px: far taller than the header, whose top it is cropped by. */
-export const poleLength = (lay) => (POLE + FOOT) * lay.zoom;
+export const poleLength = (/** @type {PullLayout} */ lay) => (POLE + FOOT) * lay.zoom;
 
 /** The y of the ground line the poles' feet stand on. */
-export const groundOf = (headerHeight) => headerHeight - 3;
+export const groundOf = (/** @type {number} */ headerHeight) => headerHeight - 3;
 
 /**
  * The chain as a line of links, plus the spot for the clip at its middle. It lies on the turf, paying out from a heap far off to the left: the
  * part still on the ground lies in tight humps (more slack, more humps, never taller than a few pixels), and the rest runs straight from where
  * it leaves the turf up to the lead pole's ring. As the pole moves out the slack is used up and the lifted part grows until the chain is a
  * straight, taut line. `twang` (px) bows the taut chain like a plucked string. `clipBack` (px) is how far back along the chain from the lead pole the flag hangs.
+ * @param {Point} from @param {Point} to
+ * @param {{ chainLength: number, groundY: number, linkZoom?: number, twang?: number, clipBack?: number }} options
  * @returns {{ links: { x: number, y: number, angle: number, edge: boolean }[], clip: { x: number, y: number, angle: number }, slack: number, taut: boolean }}
  */
 export function chainLinks(from, to, { chainLength, groundY, linkZoom = LINK_ZOOM, twang = 0, clipBack = 120 }) {
   const floorY = groundY - FLOOR * linkZoom;
   const height = Math.max(0, floorY - to.y);
-  const through = (leaves) => (leaves - from.x) + Math.hypot(to.x - leaves, height);   // chain used if it leaves the turf at x = leaves
+  const through = (/** @type {number} */ leaves) => (leaves - from.x) + Math.hypot(to.x - leaves, height);   // chain used if it leaves the turf at x = leaves
   const straight = Math.hypot(to.x - from.x, to.y - from.y);
   const taut = straight >= chainLength - 1e-6;
   let leaves = from.x;
@@ -61,6 +67,7 @@ export function chainLinks(from, to, { chainLength, groundY, linkZoom = LINK_ZOO
     for (let step = 0; step < 40; step += 1) { const mid = (low + high) / 2; if (through(mid) < wanted) low = mid; else high = mid; }
     leaves = (low + high) / 2;
   }
+  /** @type {Point[]} */
   const points = [];
   const run = leaves - from.x;
   const slack = taut ? 0 : Math.max(0, chainLength - through(leaves));
@@ -83,7 +90,7 @@ export function chainLinks(from, to, { chainLength, groundY, linkZoom = LINK_ZOO
   const lengths = [0];
   for (let i = 1; i < points.length; i += 1) lengths.push(lengths[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y));
   const total = lengths[lengths.length - 1];
-  const at = (distance) => {
+  const at = (/** @type {number} */ distance) => {
     let index = 1;
     while (index < points.length - 1 && lengths[index] < distance) index += 1;
     const span = lengths[index] - lengths[index - 1] || 1, t = (distance - lengths[index - 1]) / span;
@@ -101,6 +108,7 @@ export function chainLinks(from, to, { chainLength, groundY, linkZoom = LINK_ZOO
 /**
  * The spotted football, lying on the field a little behind the sideline the poles stand on, pointing toward the defense: the lead pole stands in
  * front of its nose, and the tip pokes out a couple of inches past the pole's foot. Past the line to gain, by inches: a first down.
+ * @param {PullLayout} lay @param {number} headerHeight
  */
 export function ballSpot(lay, headerHeight) {
   const nose = lay.leadTo + TIP_HALF * lay.zoom + NOSE_INCHES * lay.inch;
@@ -108,10 +116,16 @@ export function ballSpot(lay, headerHeight) {
 }
 
 /** The yard lines (every five yards), hash marks (every yard in between), and the mowing stripes (one band per five yards, alternate bands darker, as on a
- *  real field) across the page. */
+ *  real field) across the page.
+ * @param {PullLayout} lay */
 export function fieldMarks(lay) {
   const offset = lay.yard * 0.35;   // the poles are not on a line
-  const lines = [], hashes = [], stripes = [];
+  /** @type {number[]} */
+  const lines = [];
+  /** @type {number[]} */
+  const hashes = [];
+  /** @type {Array<{ x: number, width: number, dark: boolean }>} */
+  const stripes = [];
   for (let k = -2; k <= Math.ceil(lay.width / lay.yard) + 6; k += 1) {
     const x = lay.leadTo - offset + (k - 6) * lay.yard;
     (k % 5 === 0 ? lines : hashes).push(x);
@@ -121,7 +135,7 @@ export function fieldMarks(lay) {
     const x = lay.leadTo - offset + (k - 6) * lay.yard;
     if (x + 5 * lay.yard > 0 && x < lay.width) stripes.push({ x, width: 5 * lay.yard, dark: (((k / 5) % 2) + 2) % 2 === 0 });
   }
-  const inView = (x) => x > -2 && x < lay.width + 2;
+  const inView = (/** @type {number} */ x) => x > -2 && x < lay.width + 2;
   return { lines: lines.filter(inView), hashes: hashes.filter(inView), stripes };
 }
 
@@ -138,20 +152,23 @@ const TWANG_PX = 2.2;                // the slightest boing of the chain as it c
 const TWANG_MS = 85;                 // one wobble of it
 
 export { STRETCH_END };
-const clamp01 = (value) => Math.min(1, Math.max(0, value));
-const smooth = (value) => value * value * (3 - 2 * value);
+const clamp01 = (/** @type {number} */ value) => Math.min(1, Math.max(0, value));
+const smooth = (/** @type {number} */ value) => value * value * (3 - 2 * value);
 
-/** The two stages of a pull of `progress` (0 to 1): how far the pole has come down (0 to 1, landed at 1), and how far the counter has turned (0 to 1). */
+/**
+ * The two stages of a pull of `progress` (0 to 1): how far the pole has come down (0 to 1, landed at 1), and how far the counter has turned (0 to 1).
+ * @param {number} progress
+ */
 export function pullStages(progress) {
   const pull = clamp01(progress);
   return { descent: clamp01(pull / PUFF_AT), counter: clamp01((pull - PUFF_AT) / (1 - PUFF_AT)) };
 }
 
 /** The fixed end of the chain: at the left edge of the page, at the height of a pole's ring when it stands on the ground. */
-export const chainAnchor = (lay, groundY) => ({ x: lay.anchorX, y: groundY - RING * lay.zoom });
+export const chainAnchor = (/** @type {PullLayout} */ lay, /** @type {number} */ groundY) => ({ x: lay.anchorX, y: groundY - RING * lay.zoom });
 
 /** The chain's length: exactly the reach to the ring of a pole standing at the ball, so the chain is straight when the pole has landed. */
-export const chainReach = (lay) => lay.leadTo - lay.anchorX;
+export const chainReach = (/** @type {PullLayout} */ lay) => lay.leadTo - lay.anchorX;
 
 /**
  * The pole while it is coming down (`descent` 0 to 1). First the slack chain is drawn out: the pole moves outward at one height, leaning with its foot
@@ -159,6 +176,7 @@ export const chainReach = (lay) => lay.leadTo - lay.anchorX;
  * stays taut: it rises `CHAIN_START_DEGREES` where the drop begins and lies flat at the ring's own height when the foot lands, and the pole straightens
  * as it lowers. Returns the ring (where the chain is fastened), the pole's top (which the drawing turns about) and its foot, and `lean` (degrees, the foot
  * ahead of the top when positive).
+ * @param {number} descent @param {PullLayout} lay @param {number} groundY
  */
 export function descentPose(descent, lay, groundY) {
   const anchor = chainAnchor(lay, groundY), reach = chainReach(lay);
@@ -171,18 +189,25 @@ export function descentPose(descent, lay, groundY) {
   return poseFromRing(ring, lean, lay);
 }
 
-/** The slight boing of the chain `since` ms after it came taut (px of bow at its middle): one small wobble that dies away, at the instant it is fully stretched. */
+/**
+ * The slight boing of the chain `since` ms after it came taut (px of bow at its middle): one small wobble that dies away, at the instant it is fully stretched.
+ * @param {number} since
+ */
 export function chainTwang(since) {
   if (since <= 0) return 0;
   return TWANG_PX * Math.exp(-since / (TWANG_MS * 1.6)) * Math.sin((Math.PI * 2 * since) / TWANG_MS);
 }
 
-/** The pole once its foot has landed: upright, its foot exactly where it touched down, and it stays there. */
+/**
+ * The pole once its foot has landed: upright, its foot exactly where it touched down, and it stays there.
+ * @param {PullLayout} lay @param {number} groundY
+ */
 export function plantedPose(lay, groundY) {
   const foot = { x: lay.leadTo, y: groundY };
   return poseFromRing({ x: foot.x, y: foot.y - RING * lay.zoom }, 0, lay);
 }
 
+/** @param {Point} ring @param {number} lean @param {PullLayout} lay */
 function poseFromRing(ring, lean, lay) {
   const radians = (lean * Math.PI) / 180, direction = { x: Math.sin(radians), y: Math.cos(radians) };
   const along = poleLength(lay) - RING * lay.zoom;
@@ -195,7 +220,8 @@ function poseFromRing(ring, lean, lay) {
 }
 
 /** How far each slat of the down counter has slid (0 to 1) when the counter has turned `progress` of the way: every other slat leads, the ones
- *  between follow once it is done, so halfway there the panel reads 1, 4, 1, 4 down its height. */
+ *  between follow once it is done, so halfway there the panel reads 1, 4, 1, 4 down its height.
+ * @param {number} progress @param {number} slats */
 export function slatOffsets(progress, slats) {
   const turned = clamp01(progress);
   return Array.from({ length: slats }, (_, index) => (index % 2 === 1 ? smooth(clamp01(turned / 0.5)) : smooth(clamp01((turned - 0.5) / 0.5))));
@@ -204,7 +230,10 @@ export function slatOffsets(progress, slats) {
 /** The down counter is 130 units tall: a 104-unit marker on a 26-unit pole. */
 export const COUNTER_TALL = 130;
 
-/** Where the down counter stands: well to the right of the ball, small for being far away, with its pole planted just off the field, on the sideline. */
+/**
+ * Where the down counter stands: well to the right of the ball, small for being far away, with its pole planted just off the field, on the sideline.
+ * @param {PullLayout} lay @param {number} headerHeight
+ */
 export function counterSpot(lay, headerHeight) {
   const ground = headerHeight - TURF;
   const scale = Math.min(0.5, (ground - 1.5) / COUNTER_TALL);

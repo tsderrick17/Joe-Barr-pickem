@@ -6,18 +6,36 @@
  *
  * @typedef {import("./board-view.js").BoardView} BoardView
  * @typedef {{ id: string, name: string, about: string, view: BoardView, ticket: import("../components/clubhouse/room-ticket").RoomTicketData }} LabGameState
+ * @typedef {import("./board-view.js").BoardGame} BoardGame
+ * @typedef {import("./board-view.js").BoardRow} BoardRow
+ * @typedef {import("./board-view.js").Slat} Slat
+ * @typedef {import("./board-view.js").SurvivorCell} SurvivorCell
+ * @typedef {import("./board-view.js").PlayoffRace} PlayoffRace
+ * @typedef {import("../components/clubhouse/room-ticket").RoomTicketData["places"][number]} TicketPlace
+ * @typedef {"W" | "L" | null} Mark
  */
 
 const NAMES = { BUF: "Bills", KC: "Chiefs", DAL: "Cowboys", PHI: "Eagles", GB: "Packers", DET: "Lions", MIA: "Dolphins", NYJ: "Jets" };
 
-/** One game of the sample week. */
+/**
+ * One game of the sample week.
+ * @param {string} id @param {string} kickoff @param {boolean} kickedOff @param {string} away @param {string} home @param {string} awayLine @param {string} homeLine
+ * @param {BoardGame["results"]} [results]
+ * @returns {BoardGame}
+ */
 const game = (id, kickoff, kickedOff, away, home, awayLine, homeLine, results = {}) => ({
   id, kickoff, kickedOff, action: true, away, home, awayLine, homeLine, lineFinal: true, results,
 });
+/** @type {(ats: Mark, su: Mark, score: number, margin: number) => import("./board-view.js").TeamResult} */
 const side = (ats, su, score, margin) => ({ ats, su, score, margin, pickers: [] });
+/** @type {(team: string | null, line: string | null, result?: Mark, hidden?: boolean) => Slat} */
 const slat = (team, line, result = null, hidden = false) => ({ hidden, team: hidden ? null : team, line: hidden ? null : line, result });
 
-/** A regular week's view, with what differs in each state. */
+/**
+ * A regular week's view, with what differs in each state.
+ * @param {{ status?: string, games: BoardGame[], rows: BoardRow[], mine: BoardView["mine"], survivor?: BoardView["survivor"], canPick?: boolean }} week
+ * @returns {BoardView}
+ */
 function regular({ status = "", games, rows, mine, survivor = { playing: true, out: false, outWeek: null, left: 6, teams: {} }, canPick = true }) {
   return {
     week: "WEEK 12", status, maxPicks: 2, pickLimit: 2, columns: 2, canPick, weekId: "w12", weeks: [{ id: "w11", name: "Week 11", status: "complete" }, { id: "w12", name: "Week 12", status: "active" }], poolAction: false,
@@ -25,17 +43,24 @@ function regular({ status = "", games, rows, mine, survivor = { playing: true, o
   };
 }
 
+/** @type {(wins: number, slats: Array<Slat | null>, survivor: SurvivorCell) => BoardRow} */
 const you = (wins, slats, survivor) => ({ id: "you", name: "Tyler", wins, you: true, slats, slots: slats.length, survivor });
+/** @type {(id: string, name: string, wins: number, slats: Array<Slat | null>, survivor: SurvivorCell, extra?: Partial<BoardRow>) => BoardRow} */
 const other = (id, name, wins, slats, survivor, extra = {}) => ({ id, name, wins, you: false, slats, slots: slats.length, survivor, ...extra });
 const hiddenBoth = [slat(null, null, null, true), slat(null, null, null, true)];
 
 const SUN = game("g1", "SUN 1:00", false, "BUF", "KC", "+2.5", "-2.5");
 const SNF = game("g2", "SUN 8:20", false, "DAL", "PHI", "+3.5", "-3.5");
 const MNF = game("g3", "MON 8:15", false, "GB", "DET", "+6.5", "-6.5");
+/** @type {(g: BoardGame, away: number, home: number, awayAts: "W" | "L", homeAts: "W" | "L") => BoardGame} */
 const done = (g, away, home, awayAts, homeAts) => ({ ...g, kickedOff: true, results: { [g.away]: side(awayAts, awayAts === "W" ? "W" : "L", away, away - home), [g.home]: side(homeAts, homeAts === "W" ? "W" : "L", home, home - away) } });
-const live = (g) => ({ ...g, kickedOff: true });
+const live = (/** @type {BoardGame} */ g) => ({ ...g, kickedOff: true });
 
-/** The playoff round: a pick for every game, a column a game, the race to catch the leader. */
+/**
+ * The playoff round: a pick for every game, a column a game, the race to catch the leader.
+ * @param {{ kicked: number, race: PlayoffRace, rows: BoardRow[], mine: BoardView["mine"] }} round
+ * @returns {BoardView}
+ */
 function playoff({ kicked, race, rows, mine }) {
   const games = [
     kicked >= 1 ? done(game("p1", "SAT 4:30", true, "BUF", "KC", "+2.5", "-2.5"), 24, 27, "W", "L") : game("p1", "SAT 4:30", false, "BUF", "KC", "+2.5", "-2.5"),
@@ -50,13 +75,17 @@ function playoff({ kicked, race, rows, mine }) {
   };
 }
 
+/** @type {(team: string, line: string, state: TicketPlace["state"], note: string, extra?: Partial<TicketPlace>) => TicketPlace} */
 const place = (team, line, state, note, extra = {}) => ({ team, line, label: team, note, state, ...extra });
+/** @type {(label: string) => TicketPlace} */
 const open = (label) => ({ label, note: "Open", state: "off" });
+/** @type {(label: string) => TicketPlace} */
 const miss = (label) => ({ label, note: "No pick", state: "missed" });
 
 /** @returns {LabGameState[]} */
 export function labGameStates() {
   const oneRace = { leaders: ["Dana"], leaderWins: 2, toPlay: 3, you: { back: 1, out: false, forfeited: false, forfeitAvailable: true } };
+  /** @type {LabGameState[]} */
   const states = [
     {
       id: "owed", name: "Picks owed", about: "Before kickoff, nothing picked yet: the board's PICK rings, the ticket's open places and a count on its stub.",

@@ -54,9 +54,12 @@ export function bowlReceiptSummary({ selectedCount = 0, totalGames = 0, tiebreak
   };
 }
 
-/** Compare selections by game/value rather than object insertion order. */
+/**
+ * Compare selections by game/value rather than object insertion order.
+ * @param {Record<string, unknown>} [first] @param {Record<string, unknown>} [second]
+ */
 export function bowlSelectionsEqual(first = {}, second = {}) {
-  const canonicalize = (values) => Object.fromEntries(
+  const canonicalize = (/** @type {Record<string, unknown>} */ values) => Object.fromEntries(
     Object.entries(values).sort(([firstId], [secondId]) => firstId.localeCompare(secondId)),
   );
   return JSON.stringify(canonicalize(first)) === JSON.stringify(canonicalize(second));

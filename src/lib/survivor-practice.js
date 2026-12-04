@@ -7,7 +7,10 @@ import { gradeSurvivorPick } from "./survivor-grading.js";
  * @typedef {{ weekId: string, week: string, teamId: string, team: string, result: "W" | "L" | null }} PracticePick
  */
 
-/** "Week 12" -> 12, for the ticket's "USED WK 12". */
+/**
+ * "Week 12" -> 12, for the ticket's "USED WK 12".
+ * @param {string | null | undefined} name
+ */
 function weekNumber(name) {
   const found = /(\d+)/.exec(name ?? "");
   return found ? Number(found[1]) : null;
@@ -23,12 +26,13 @@ function weekNumber(name) {
 export function practiceView(view, picks) {
   const thisWeek = picks.find((pick) => pick.weekId === view.weekId) ?? null;
   const usedBefore = new Map(picks.filter((pick) => pick.weekId !== view.weekId).map((pick) => [pick.teamId, weekNumber(pick.week)]));
+  /** @type {import("./board-view.js").BoardView["survivor"]["teams"]} */
   const teams = {};
   for (const [abbr, { gameId, teamId }] of Object.entries(view.ids)) {
     const game = view.games.find((item) => item.id === gameId);
     const locked = Boolean(game?.kickedOff) || (Boolean(game?.postponed) && abbr !== thisWeek?.team);
     const used = usedBefore.has(teamId);
-    teams[abbr] = { free: !locked && !used, usedWeek: used ? usedBefore.get(teamId) : null, used, locked };
+    teams[abbr] = { free: !locked && !used, usedWeek: used ? usedBefore.get(teamId) ?? null : null, used, locked };
   }
   return {
     ...view,

@@ -29,6 +29,7 @@ export const LAB_PLAYERS = ["Walt", "Rosie", "Hank", "Dottie", "Gus", "Marge", "
  * Each player's Survivor run, week 1 onward: [team, result]. The sample season runs to week 12, when the last player standing wins. "W" won, "L" lost (the run ends there). Runs are as long as the
  * player lasted; a run with no "L" is still alive after the last week shown.
  */
+/** @type {Record<string, Array<[string, "W" | "L"]>>} */
 export const LAB_SURVIVOR = {
   Walt: [["BUF", "W"], ["DET", "W"], ["KC", "W"], ["PHI", "W"], ["BAL", "W"], ["SF", "W"], ["GB", "W"], ["HOU", "W"], ["LAR", "W"], ["DEN", "W"], ["NYJ", "L"]],
   Rosie: [["KC", "W"], ["BUF", "W"], ["DET", "W"], ["SF", "W"], ["PHI", "W"], ["MIN", "W"], ["CIN", "W"], ["PIT", "W"], ["TB", "W"], ["WAS", "W"], ["ATL", "W"], ["CAR", "L"]],
@@ -45,6 +46,7 @@ export const LAB_SURVIVOR = {
 /**
  * The Survivor table as of a week (1-based, at most the longest run): each seat's weeks so far, whether the seat is still in,
  * and the team on the felt this week. A run that ended before this week stays out; one that ends this week shows its loss.
+ * @param {number} week
  */
 export function labSurvivorAt(week) {
   return LAB_PLAYERS.map((name) => {
@@ -60,13 +62,18 @@ export function labSurvivorAt(week) {
 /** The last week of the sample Survivor season: by its end one player is left, the champion. */
 export const LAB_SURVIVOR_LAST_WEEK = 12;
 
-/** The champion once the season is decided: the only seat still in after the last week, else null. */
+/**
+ * The champion once the season is decided: the only seat still in after the last week, else null.
+ * @param {number} week
+ */
 export function labSurvivorChampion(week) {
   const alive = labSurvivorAt(week).filter((seat) => !seat.out);
   return week >= LAB_SURVIVOR_LAST_WEEK && alive.length === 1 ? alive[0].name : null;
 }
 
 /** A sample week's games for the betting slip: favourite first, the line on the favourite, a final score once graded. */
+/** @typedef {{ id: string, away: string, home: string, favourite: string, line: number, kickoff: string, final: Record<string, number> }} LabSlateGame */
+/** @type {LabSlateGame[]} */
 export const LAB_SLATE = [
   { id: "g1", away: "PIT", home: "CLE", favourite: "PIT", line: -2.5, kickoff: "Thu 8:15 PM", final: { PIT: 17, CLE: 14 } },
   { id: "g2", away: "IND", home: "WAS", favourite: "IND", line: -3.5, kickoff: "Sun 1:00 PM", final: { IND: 24, WAS: 19 } },
@@ -74,14 +81,20 @@ export const LAB_SLATE = [
   { id: "g4", away: "SF", home: "DEN", favourite: "SF", line: -3, kickoff: "Sun 4:25 PM", final: { SF: 20, DEN: 20 } },
 ];
 
-/** The line as a pick of `team` reads it: "-3.5" for the favourite, "+3.5" for the other side, "PK" for none. */
+/**
+ * The line as a pick of `team` reads it: "-3.5" for the favourite, "+3.5" for the other side, "PK" for none.
+ * @param {LabSlateGame} game @param {string} team
+ */
 export function labLineFor(game, team) {
   if (!game.line) return "PK";
   const value = team === game.favourite ? game.line : -game.line;
   return `${value > 0 ? "+" : ""}${value}`;
 }
 
-/** An against-the-spread result for a pick of `team` in a finished game: "W" covers, anything else (a push too) is "L". */
+/**
+ * An against-the-spread result for a pick of `team` in a finished game: "W" covers, anything else (a push too) is "L".
+ * @param {LabSlateGame} game @param {string} team
+ */
 export function labAtsResult(game, team) {
   const other = team === game.home ? game.away : game.home;
   const margin = game.final[team] - game.final[other];

@@ -21,6 +21,10 @@
  *   ids: Record<string, { gameId: string, teamId: string }>,
  *   playoff?: PlayoffRace | null,   // a playoff round: a pick for every game, one column a game, and the race to catch the leader
  * }} BoardView
+ * @typedef {import("./api-contracts").SlateGame} SlateGame
+ * @typedef {import("./api-contracts").StandingsResponse} StandingsResponse
+ * @typedef {import("./api-contracts").SlateResponse} SlateResponse
+ * @typedef {{ hidden: boolean, team: string | null, line: string | null, result: "W" | "L" | null, kickoffAt?: string | null }} PlacedPick
  */
 import { coverMargin, kickoffLabel, lineFor } from "./game-lines.js";
 import { venueLabel } from "./international-venues.js";
@@ -29,13 +33,17 @@ import { survivorStillShown } from "./clubhouse-feed.js";
 export { coverMargin };
 import { selectAvailableScoringPeriods, selectDefaultScoringPeriod } from "./scoring-period.js";
 
+/** @type {(value: unknown) => "W" | "L" | null} */
 const mark = (value) => (value === "W" || value === "win" ? "W" : value === "L" || value === "loss" ? "L" : null);
 // The week's word beside its name on the Big Board: none for the week in play (it goes without saying), else upcoming or final.
+/** @type {Record<string, string>} */
 const STATUS = { upcoming: "UPCOMING", active: "", complete: "FINAL" };
 
 /**
  * Whether the new board and ticket cover this week: a regular week (one or two picks) or a playoff round (a pick for every game, no
  * Survivor).
+ * @param {StandingsResponse | null | undefined} home
+ * @param {SlateResponse | null | undefined} board
  */
 export function boardViewSupported(home, board) {
   if (!home || (board?.games?.length ?? 0) === 0 || !board?.bootstrap || !(home.maxPicks >= 1)) return false;
@@ -53,19 +61,24 @@ export function boardViewSupported(home, board) {
 export function realBoardView({ home, board }, { weekId = null, totals = null, past = false } = {}) {
   const now = Date.parse(board.serverTime ?? home.serverTime ?? new Date().toISOString());
   const games = [...(board.games ?? [])].sort((a, b) => Date.parse(a.kickoffAt) - Date.parse(b.kickoffAt));
+  /** @type {Record<string, string>} */
   const names = {};
+  /** @type {Record<string, { gameId: string, teamId: string }>} */
   const ids = {};
   const allWeeks = board.bootstrap?.weeks ?? [];
   const defaultWeek = selectDefaultScoringPeriod(allWeeks);
   const shownWeek = (weekId && allWeeks.find((period) => period.id === weekId)) || defaultWeek;
   const lookBack = Boolean(shownWeek && (past || (defaultWeek && shownWeek.id !== defaultWeek.id)));
+  /** @type {(game: SlateGame, side: "away" | "home") => "W" | "L" | null} */
   const finalWinner = (game, side) => {
     if (game.status !== "final" || game.awayScore === null || game.homeScore === null) return null;
     const mine = side === "away" ? game.awayScore : game.homeScore;
     const theirs = side === "away" ? game.homeScore : game.awayScore;
     return mine > theirs ? "W" : "L";   // a tie is a loss in Survivor
   };
+  /** @type {(game: SlateGame, side: "away" | "home") => number | null} */
   const finalScore = (game, side) => (game.status === "final" && game.awayScore !== null && game.homeScore !== null ? (side === "away" ? game.awayScore : game.homeScore) : null);
+  /** @type {BoardGame[]} */
   const boardGames = games.map((game) => {
     names[game.awayTeamAbbreviation] = game.awayTeam;
     names[game.homeTeamAbbreviation] = game.homeTeam;
@@ -95,11 +108,14 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
     };
   });
   const gameById = new Map(boardGames.map((game, index) => [game.id, { view: game, raw: games[index] }]));
+  /** A game known to be on the board (every id here came from it). */
+  const gameAt = (/** @type {string} */ id) => /** @type {{ view: BoardGame, raw: SlateGame }} */ (gameById.get(id));
+  /** @type {(raw: SlateGame, teamId: string) => string} */
   const abbreviationOf = (raw, teamId) => (teamId === raw.awayTeamId ? raw.awayTeamAbbreviation : raw.homeTeamAbbreviation);
 
   // The viewer's own picks, in kickoff order, as the Slate holds them.
   const myPicks = (board.myPicks ?? []).filter((pick) => gameById.has(pick.gameId))
-    .map((pick) => ({ pick, ...gameById.get(pick.gameId) }))
+    .map((pick) => ({ pick, ...gameAt(pick.gameId) }))
     .sort((a, b) => boardGames.indexOf(a.view) - boardGames.indexOf(b.view));
   const mineTeams = myPicks.map(({ pick, raw }) => abbreviationOf(raw, pick.teamId));
   const mySlats = myPicks.map(({ pick, raw, view }) => {
@@ -109,16 +125,18 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
 
   // A playoff round has a pick for every game, so each game is a column: a pick sits under its own game, not in the order it was made.
   const playoff = !lookBack && Boolean(home.isPlayoff);
-  const maxPicks = playoff ? boardGames.length : lookBack ? Math.min(2, shownWeek.max_picks ?? home.maxPicks) : home.maxPicks;
+  const maxPicks = playoff ? boardGames.length : lookBack ? Math.min(2, shownWeek?.max_picks ?? home.maxPicks) : home.maxPicks;
   // Extra picks the Commissioner gave players: optional on top of the week's limit, the current week only.
-  const extraFor = (playerId) => (playoff || lookBack ? 0 : home.extraPicks?.[playerId] ?? 0);
+  const extraFor = (/** @type {string} */ playerId) => (playoff || lookBack ? 0 : home.extraPicks?.[playerId] ?? 0);
   const pickLimit = maxPicks + extraFor(home.viewerPlayerId);
-  const byGame = (picks) => {
+  const byGame = (/** @type {PlacedPick[]} */ picks) => {
+    /** @type {Array<PlacedPick | null>} */
     const columns = boardGames.map(() => null);
     for (const pick of picks) {
       // A shown pick goes under its team's game; a hidden one under the first open game that kicks off when it does (it never says which).
       let index = pick.team ? boardGames.findIndex((game) => game.away === pick.team || game.home === pick.team) : -1;
-      if (index < 0 && pick.kickoffAt) index = boardGames.findIndex((game, at) => columns[at] === null && Date.parse(games[at].kickoffAt) === Date.parse(pick.kickoffAt));
+      const kickoffAt = pick.kickoffAt;
+      if (index < 0 && kickoffAt) index = boardGames.findIndex((game, at) => columns[at] === null && Date.parse(games[at].kickoffAt) === Date.parse(kickoffAt));
       if (index < 0) index = columns.findIndex((column) => column === null);
       if (index >= 0 && columns[index] === null) columns[index] = pick;
     }
@@ -137,14 +155,16 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
 
   // Another week: each player's picks are the ones the Slate names under each team of a game that has kicked off. Their wins are the pool's
   // standing at the end of that week (every week's wins added up through it), or just that week's when no running totals were read.
-  const slatePicks = (name) => boardGames.flatMap((view, index) => [["away", view.away, view.awayLine], ["home", view.home, view.homeLine]].flatMap(([side, team, line]) => (games[index][`${side}Pickers`] ?? []).includes(name) ? [{ hidden: false, team, line, result: view.results[team].ats }] : []));
+  /** @type {(name: string) => PlacedPick[]} */
+  const slatePicks = (name) => boardGames.flatMap((view, index) => [[games[index].awayPickers, view.away, view.awayLine], [games[index].homePickers, view.home, view.homeLine]].flatMap(([pickers, team, line]) => (/** @type {string[] | undefined} */ (pickers) ?? []).includes(name) ? [{ hidden: false, team: /** @type {string} */ (team), line: /** @type {string} */ (line), result: view.results[/** @type {string} */ (team)].ats }] : []));
   const sourceRows = lookBack
     ? (home.rows ?? []).map((row) => ({ ...row, picks: undefined, slate: slatePicks(row.firstName), wins: totals ? totals[row.id] ?? 0 : slatePicks(row.firstName).filter((pick) => pick.result === "W").length }))
     : (home.rows ?? []);
   const leaderWins = Math.max(0, ...(home.rows ?? []).map((row) => row.wins));
   const rows = [...sourceRows].sort((a, b) => b.wins - a.wins || a.firstName.localeCompare(b.firstName)).map((row) => {
     const you = row.id === home.viewerPlayerId;
-    const base = you ? mySlats : lookBack ? row.slate : (row.picks ?? []).map((pick) => (pick.isHidden ? { hidden: true, team: null, line: null, result: null, kickoffAt: pick.kickoffAt ?? null } : { hidden: false, team: pick.abbreviation ?? pick.label ?? null, line: pick.spread ?? null, result: mark(pick.resultMark) }));
+    /** @type {PlacedPick[]} */
+    const base = you ? mySlats : lookBack ? ("slate" in row ? row.slate : []) : (row.picks ?? []).map((pick) => (pick.isHidden ? { hidden: true, team: null, line: null, result: null, kickoffAt: pick.kickoffAt ?? null } : { hidden: false, team: pick.abbreviation ?? pick.label ?? null, line: pick.spread ?? null, result: mark(pick.resultMark) }));
     const slats = (playoff ? byGame(base) : Array.from({ length: lookBack ? maxPicks : Math.max(maxPicks, base.length) }, (_, index) => base[index] ?? null))
       .map((slat) => (slat ? { hidden: slat.hidden, team: slat.team, line: slat.line, result: slat.result } : null));
     const seat = lookBack ? undefined : survivorRows.get(row.id);
@@ -163,22 +183,23 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
   if (!playoff) for (const row of rows) while (row.slats.length < columns) row.slats.push(null);
 
   const used = new Set((survivor?.usedTeamIds ?? []).filter((teamId) => teamId !== survivor?.pick?.selected_team_id));
+  /** @type {Record<string, { free: boolean, usedWeek: number | null, used: boolean, locked: boolean }>} */
   const teams = {};
   for (const [abbr, { gameId, teamId }] of Object.entries(ids)) {
-    const view = gameById.get(gameId).view;
+    const view = gameAt(gameId).view;
     // On a postponed game only the team already picked stays open (to keep it, or swap off it); nobody newly picks a postponed game.
-    const locked = view.kickedOff || (view.postponed && abbr !== mySurvivorTeam);
+    const locked = view.kickedOff || (Boolean(view.postponed) && abbr !== mySurvivorTeam);
     teams[abbr] = { free: playing && !out && !locked && !used.has(teamId), usedWeek: null, used: used.has(teamId), locked };
   }
 
   // The ticket opens only while the viewer has something left to do: a pick still owed, or a pick (or Survivor team) whose game has not
   // kicked off yet. Once every pick is in and locked, there is nothing to change, so the bar and the ticket go.
-  const notStarted = (team) => { const ref = ids[team]; return Boolean(ref) && !gameById.get(ref.gameId).view.kickedOff; };
+  const notStarted = (/** @type {string} */ team) => { const ref = ids[team]; return Boolean(ref) && !gameAt(ref.gameId).view.kickedOff; };
   const raceOver = playoff && Boolean(board.pickem?.playoffEliminated || board.pickem?.forfeit?.forfeited);
   // An extra pick still unused keeps the ticket open (it is not owed, so it is not counted as owed).
   const hasRoom = mineTeams.length < pickLimit;
   const owesSurvivor = playing && !out && !mySurvivorTeam && Object.values(teams).some((team) => team.free);
-  const changeable = hasRoom || owesSurvivor || mineTeams.some(notStarted) || (playing && Boolean(mySurvivorTeam) && notStarted(mySurvivorTeam));
+  const changeable = hasRoom || owesSurvivor || mineTeams.some(notStarted) || (playing && Boolean(mySurvivorTeam) && notStarted(/** @type {string} */ (mySurvivorTeam)));
   const open = !lookBack && !raceOver && home.weekStatus !== "complete" && home.seasonPhase !== "off_season" && boardGames.some((game) => !game.kickedOff) && changeable;
   const me = rows.find((row) => row.you);
   const contenders = rows.filter((row) => !row.out && !row.forfeited);
@@ -192,8 +213,8 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
   const pickable = selectAvailableScoringPeriods(allWeeks, { now, nextWeekAvailableAt: board.bootstrap?.nextWeekAvailableAt ? Date.parse(board.bootstrap.nextWeekAvailableAt) : null })
     .filter((period) => period.period_type === "regular" && period.max_picks <= 2);
   return {
-    week: String(lookBack ? shownWeek.display_name : home.week ?? "").toUpperCase(),
-    status: lookBack ? STATUS[shownWeek.status] ?? "" : STATUS[home.weekStatus] ?? "",
+    week: String(lookBack ? shownWeek?.display_name : home.week ?? "").toUpperCase(),
+    status: lookBack ? STATUS[shownWeek?.status ?? ""] ?? "" : STATUS[home.weekStatus] ?? "",
     maxPicks,
     pickLimit,
     columns,

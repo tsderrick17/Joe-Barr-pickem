@@ -22,6 +22,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Type-checking, second batch: the clubhouse, Big Board and Lab
+
+- Second of three batches bringing src/lib's plain-JavaScript files under `tsconfig.policy.json` (see the first, charts and stats). This one: the Big Board and both tickets (`board-view`, `clubhouse-ticket`, `bowl-ticket-view`), the room's feed, the chalkboard's Bowl chart, the Commissioner's wheel, the Workshop board and the Lab's samples, 30 files in all.
+- JSDoc notes only, plus guards that return what the code already returned. The Bowl Pool's read has no TypeScript contract, so `bowl-ticket-view.js` names the parts of it the clubhouse uses (`BowlRead`) and the chalkboard and room feed share that.
+- `team-logo-scale.js` is generated: its note is added in `scripts/measure-team-logos.mjs`, so a re-run keeps it.
+- A doc comment for the room's Bowl ticker had drifted above the plate's function; it is back on `bowlTickerGames`.
+
 ## 2026-12-04 - Plain-JavaScript code gets type-checked, charts and stats first
 
 - The owner asked to revisit the cleanup work that had been put off. The largest item: 135 plain-JavaScript files in src/lib, and only 22 of them type-checked (`tsconfig.policy.json`). Checking all of them showed 971 errors in 75 files, nearly all missing type notes. They are brought under the check in three batches: charts and stats (this change), the clubhouse and Lab, then operations. Once all are in, the list becomes `src/lib/**/*.js`, so every new file is checked from the start.

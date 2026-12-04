@@ -4,6 +4,8 @@
  * id to break a tie. Both are public facts about the game, so the order never
  * depends on when a pick was submitted or edited, on whether it has been
  * revealed yet, or on whether it won. A pick keeps its column.
+ * @param {{ kickoffAt?: string | null, gameId?: string | null }} first
+ * @param {{ kickoffAt?: string | null, gameId?: string | null }} second
  */
 export function comparePickColumns(first, second) {
   const firstKickoff = first.kickoffAt ? new Date(first.kickoffAt).getTime() : Number.MAX_SAFE_INTEGER;
