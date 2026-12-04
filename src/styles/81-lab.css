@@ -44,6 +44,8 @@
 .lab-practice-season { display: grid; gap: 4px; justify-self: center; list-style: none; margin: 0; padding: 0; }
 .lab-practice-season li { align-items: center; display: grid; font: 700 13px/1.4 Arial, sans-serif; gap: 10px; grid-template-columns: 6.5em 5em auto; }
 .lab-practice-season b { align-items: center; display: inline-flex; gap: 6px; }
+/* Under the practice ticket, this week's Big Board with the practice team in your Survivor cell. */
+.lab-practice-board { margin: 6px -12px 0; }   /* the stage's padding given back, so the board is as wide as in the clubhouse and a six-letter name fits */
 
 /* ---- Elimination: reach bars on the Big Board's felt (design B, owner 2026-12-04) ----
    A row a player: name, a dark track, wins in gold, the picks still to play as a dashed reach, wins at the right. One white line down

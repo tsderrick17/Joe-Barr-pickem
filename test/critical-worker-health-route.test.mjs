@@ -24,6 +24,7 @@ registerHooks({
 process.env.NEXT_PUBLIC_SUPABASE_URL = "https://fixture.invalid";
 process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "fixture-publishable-key";
 const { GET } = await import("../src/app/api/health/workers/route.ts");
+const { resetOperationalWarningMemo } = await import("../src/lib/operational-warnings.ts");
 const PROBLEMS = [{ jobName: "line_locks", reason: "stale" }];
 const check = async ({ healthy = true, since = null, failState = null } = {}) => {
   health = { healthy, problems: healthy ? [] : PROBLEMS };
@@ -72,4 +73,31 @@ test("an error reading the saved state is an unavailable answer, never a healthy
   assert.equal(result.status, 503);
   assert.deepEqual(result.body, { status: "unavailable", checkedAt: NOW.toISOString() });
   assert.equal(result.cache, "no-store, max-age=0");
+});
+
+test("a worker check that never answers is stopped at 20 seconds: a 503 the monitor can read, and a warning saved for the Commissioner", async () => {
+  resetOperationalWarningMemo();
+  database = recordingDatabase(respond); workerHealthFixture.database = database;
+  workerHealthFixture.check = () => new Promise(() => {});
+  mock.method(console, "error", () => {});
+  mock.method(console, "warn", () => {});
+  mock.timers.enable({ apis: ["Date", "setTimeout"], now: NOW });
+  try {
+    const pending = GET();
+    mock.timers.tick(19_999);
+    let settled = false;
+    pending.then(() => { settled = true; });
+    await Promise.resolve();
+    assert.equal(settled, false, "it waits the full 20 seconds");
+    mock.timers.tick(1);
+    const response = await pending;
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { status: "unavailable", checkedAt: NOW.toISOString() });
+    assert.equal(response.headers.get("cache-control"), "no-store, max-age=0");
+    const saved = database.rpcCalls.filter((call) => call.name === "record_operational_warning").map((call) => call.args);
+    assert.deepEqual(saved.map((args) => [args.target_job, args.target_message, args.target_details.name]), [["pool_integrity", "Health check (all workers) could not be completed.", "HealthProbeTimeout"]]);
+  } finally {
+    mock.timers.reset(); mock.restoreAll();
+    workerHealthFixture.check = async () => health;
+  }
 });

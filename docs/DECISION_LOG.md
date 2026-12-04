@@ -29,6 +29,17 @@ and add a row above. (It is read at the start of every change, so short is cheap
 - The check found one real bug. When score checks are paused for low credits, the Commissioner's recovery run still checks every due game, but on finding a final it asked the paused tier for the game's place on its list of check times. A paused tier has no list, so the run crashed after the games were graded and before it was recorded. Now a final found while paused is placed on Normal's list; its ladder name (`:paused`) keeps it off the rung chart as before. Test: test/score-tier-worker.test.mjs.
 - Also found: the trophy table's row type named `streaks` twice with two different shapes; it is now one shape.
 
+## 2026-12-04 - Health checks answer within 20 seconds and leave a record
+
+- The owner's UptimeRobot email: "PickemJB reminder workers" timed out from three US locations, 02:34-02:41 Pacific on Dec 4 (10:34-10:41 UTC), then recovered by itself. No deploy, GitHub job, Vercel or Supabase incident lines up, and Vercel's Hobby log keeps one hour, so the cause could not be found afterwards.
+- What it showed: no health check had a time limit, so a stalled database read just waits; UptimeRobot records only "Connection Timeout", and the function could sit for minutes.
+- Now every probe runs under one 20-second limit (`health-probe-limit.ts`, inside UptimeRobot's 30) and answers 503 if it is still waiting; each route also stops at 25 seconds (`maxDuration`). A failed or timed-out probe, and one slower than 5 seconds, is saved to `operational_warnings` (Commissioner → Automation, "Health checks") and sent to Sentry. A warning's own save now waits at most 3 seconds, so a database that does not answer cannot hold up the Sentry report.
+- A timeout is a 503 at once, not held by the ten-minute worker debounce: the probe could not read its own state, and the debounce only applies to an unhealthy reading.
+
+## 2026-12-04 - The Survivor practice ticket gets the Big Board under it
+
+- The owner is out of this season's Survivor, so the real Big Board shows them OUT and they cannot see the Survivor column go through a week. Under the practice ticket (Workshop -> Lab -> Survivor practice) is now this week's real Big Board with the practice team in their own Survivor cell: PICK while a team is owed, the team's logo before kickoff and while live, lit green or red once its game is final (straight up). Everyone else's row is the pool's own; nothing is saved or shown to anyone else (`practiceBoard`, src/lib/survivor-practice.js).
+- Checked in five states (no pick, before kickoff, live, won, lost) with a picture each and the cell checked in each; the rule in test/survivor-practice.test.mjs. The board is given the Lab stage's padding back so it is as wide as in the clubhouse (a six-letter name like CONNOR was clipped in the narrower Lab frame).
 ## 2026-12-04 - Bowl game days get a morning nudge
 
 - The owner asked whether a missed bowl pick should default to the favorite. It stays a loss: against the spread, favorites cover about half the time, so a player who never picked would finish mid-pack and could beat players who picked every game. Instead, one more reminder layer (owner: "One extra daily reminder layer for bowls would be excellent").

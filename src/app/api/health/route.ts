@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { noteProbeFailure, withinProbeLimit } from "@/lib/health-probe-limit";
 
 export const dynamic = "force-dynamic";
+// A probe stops itself after 20 seconds (health-probe-limit.ts); this is the backstop if anything still hangs.
+export const maxDuration = 25;
 export const revalidate = 0;
 
 /**
@@ -13,10 +16,10 @@ export const revalidate = 0;
  */
 export async function GET() {
   try {
-    const [playerAccess, serverAccess] = await Promise.all([
+    const [playerAccess, serverAccess] = await withinProbeLimit("Health check (production)", () => Promise.all([
       supabase.from("seasons").select("id").limit(1),
       supabaseAdmin.from("seasons").select("id").limit(1),
-    ]);
+    ]));
 
     if (playerAccess.error) throw playerAccess.error;
     if (serverAccess.error) throw serverAccess.error;
@@ -33,6 +36,7 @@ export async function GET() {
       name: error instanceof Error ? error.name : "UnknownError",
       message: error instanceof Error ? error.message : String(error),
     });
+    await noteProbeFailure("Health check (production)", error);
     return NextResponse.json(
       { status: "unavailable", checkedAt: new Date().toISOString() },
       {
