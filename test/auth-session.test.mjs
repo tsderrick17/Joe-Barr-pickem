@@ -118,3 +118,28 @@ test("switching players clears what the last one read: the next profile read goe
   await fetchWithSession("/api/profile");
   assert.deepEqual(sent.map((entry) => entry.token), ["Bearer token-player-a", "Bearer token-player-b"]);
 });
+
+test("a read that meets a passing outage waits and tries once more with the same token", async () => {
+  reset();
+  session = sessionFor("a");
+  const statuses = [503, 200];
+  globalThis.fetch = async (input, init) => {
+    sent.push({ url: String(input), token: new Headers(init.headers).get("Authorization"), method: init.method ?? "GET" });
+    return new Response("{}", { status: statuses.shift() ?? 200 });
+  };
+  assert.equal((await fetchWithSession("/api/standings")).status, 200);
+  assert.deepEqual(sent.map((entry) => entry.token), ["Bearer token-a", "Bearer token-a"]);
+  assert.equal(refreshCalls, 0);
+});
+
+test("a request made with a session about to expire goes out with the renewed token", async () => {
+  reset();
+  session = sessionFor("a", 20);
+  refreshResult = { data: { session: sessionFor("a-renewed") }, error: null };
+  globalThis.fetch = async (input, init) => {
+    sent.push({ url: String(input), token: new Headers(init.headers).get("Authorization"), method: init.method ?? "GET" });
+    return new Response("{}", { status: 200 });
+  };
+  await fetchWithSession("/api/slate");
+  assert.deepEqual(sent.map((entry) => entry.token), ["Bearer token-a-renewed"]);
+});

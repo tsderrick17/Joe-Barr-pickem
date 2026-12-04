@@ -22,6 +22,15 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Tests run the code instead of reading it, second slice: the Bowl page, Bowl emails, reveal receipts, sign-in
+
+- `test/bowl-pool-route-picks.test.mjs` runs the Bowl Pool page's real GET and POST over a scripted database: a pick on a game still to come shows only as a marker (never the team), and only to the player who made it or the Commissioner; standings are most wins, then the guess closest to the championship total; the Commissioner's picks on a game with no teams yet are saved apart from team picks and come back to them; only the Commissioner may pick a side, and only on such a game.
+- `test/bowl-email-delivery.test.mjs` sends Bowl emails through the real delivery code: this season's active entries with emails on, and for a pick reminder only those still missing a pick; the recap and lines emails freeze their picture first.
+- `test/score-workers-separate.test.mjs` loads the NFL score worker and records every module it pulls in: the Bowl sync is never one of them.
+- `test/playoff-email-policy.test.mjs` now builds the playoff and featured-game reveal receipts for real: each shows only the kickoff its email was scheduled for, even when sent after a later game started; a player with no pick on a playoff game shows "NO PICK — LOSS".
+- Sign-in: a request goes out with the renewed token when the session is about to expire, a read retries once after a passing outage (auth-session test); the Commissioner gate rides out a passing profile-read failure and turns away an ordinary player (authenticate-active-player test).
+- Existing tests tightened: the Bowl line-lock fake now applies the "only if still unlocked" guard only when the code asks for it, so a lost race is really tested; the Bowl readiness page treats teams not yet known as setup before the first bowl and as a problem after it.
+- The matching source-text checks are gone from bowl-rules, bowl-pool-foundation, authenticated-request and fail-loud-reads. Text checks of SQL migrations stay (the migration is the thing tested). The fail-loud-reads rule that every Bowl sync read checks its error stays for now as a code rule. Every new test was checked by breaking the code it guards (34 breaks, all caught). Tests only: no app code changed.
 ## 2026-12-04 - Tests run the code instead of reading it, first slice: Sentry, email rules, the watchdog, health checks
 
 - Seven test files that checked how source code was written now run the code and check what it does. Text checks: 443 in 58 files before, 390 in 51 after (the running count is kept in the cleanup tracker).
