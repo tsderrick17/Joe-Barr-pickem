@@ -22,6 +22,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Lamp-lit clubhouse pop-ups; the send button counts the picks still owed
+
+Owner (2026-12-03): "A for the lamp. Make the submitted change."
+
+- Lamp-lit (mock A, soft lamp): one warm lamp hangs over an open clubhouse sheet. By night the room behind falls darker, its corners into shadow, with a pool of lamp light high over the sheet. On the Big Board, the ticket and every other sheet, the light lands on the top and fades down, and a soft warm glow sits around the sheet (an extra layer of the sheets' one shadow, so scrolling paints nothing new). By day the sheet gets the same lamp; the room behind is unchanged.
+- The ticket's send button no longer says "Submitted ✓" while picks are still owed: it reads "2 of 4 in · 2 to pick" (a playoff round) or "1 of 2 in · 1 to pick" (a week), counted as the ticket bar counts what is owed (a game already kicked off is no longer owed; Survivor counts while you are still in it). Once all are in it says "Submitted ✓". Out of the race or forfeited, nothing is owed.
+
 ## 2026-12-03 - The room's ticket and its arrow tab are one piece you can pull
 
 Owner (on an iPhone): "when I pull down on the ticket it separated from the minimize arrow slightly. They act disconnected."

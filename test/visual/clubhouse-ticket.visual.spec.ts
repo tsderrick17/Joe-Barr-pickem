@@ -651,3 +651,24 @@ test("without an extra pick the ticket stops at two", async ({ page }) => {
   await expect(form.getByRole("list", { name: "Your picks" })).not.toContainText("P3");
   await expect(form.getByRole("button", { name: /Pick’em: pick 2 vs. the spread/ })).toBeVisible();
 });
+
+// Sent but not all in (owner, 2026-12-03): the send button counts what is still owed instead of saying "Submitted ✓".
+for (const [scenario, says] of [
+  ["upcoming-no-survivor", "1 of 2 in · 1 to pick"],
+  ["playoff-divisional-upcoming", "2 of 4 in · 2 to pick"],
+  ["upcoming-picked", "Submitted ✓"],
+] as const) {
+  test(`the ticket's send button says "${says}" (${scenario})`, async ({ page }) => {
+    await openClubhouse(page, { scenarios: [scenario], at: "/clubhouse#slate", homeExtra: scenario.startsWith("playoff") ? homeResponse("playoff-divisional") : {} });
+    const ticket = page.getByRole("dialog", { name: "Your ticket" });
+    const button = ticket.locator(".club-window-submit");
+    await expect(button).toHaveText(says, { timeout: 30_000 });
+    await expect(button).toBeDisabled();   // nothing changed, so nothing to send
+    if (scenario === "playoff-divisional-upcoming") {
+      await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+      await button.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      await expect(ticket.locator(".club-savebar")).toHaveScreenshot("clubhouse-ticket-owed-phone-390.png", { maxDiffPixels: 20 });
+    }
+  });
+}
