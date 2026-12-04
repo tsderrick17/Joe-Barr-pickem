@@ -362,6 +362,7 @@ export type Database = {
           bowl_name: string
           created_at: string
           espn_cancelled_seen_at: string | null
+          espn_final_seen_at: string | null
           finalized_at: string | null
           home_score: number | null
           home_team_id: string | null
@@ -385,6 +386,7 @@ export type Database = {
           bowl_name: string
           created_at?: string
           espn_cancelled_seen_at?: string | null
+          espn_final_seen_at?: string | null
           finalized_at?: string | null
           home_score?: number | null
           home_team_id?: string | null
@@ -408,6 +410,7 @@ export type Database = {
           bowl_name?: string
           created_at?: string
           espn_cancelled_seen_at?: string | null
+          espn_final_seen_at?: string | null
           finalized_at?: string | null
           home_score?: number | null
           home_team_id?: string | null
@@ -2520,6 +2523,10 @@ export type Database = {
           passed: boolean
         }[]
       }
+      bowl_sync_interval: {
+        Args: { evaluated_at?: string; target_season_id: string }
+        Returns: string
+      }
       bowl_window_open: { Args: { evaluated_at?: string }; Returns: boolean }
       claim_automation_execution_lease: {
         Args: { lease_seconds?: number; target_job_name: string }
@@ -2910,6 +2917,7 @@ export type Database = {
           bowl_name: string
           created_at: string
           espn_cancelled_seen_at: string | null
+          espn_final_seen_at: string | null
           finalized_at: string | null
           home_score: number | null
           home_team_id: string | null

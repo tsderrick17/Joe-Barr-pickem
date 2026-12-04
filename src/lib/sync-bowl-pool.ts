@@ -15,6 +15,11 @@ import { bowlPoolLaunchAt } from "@/lib/bowl-pool.js";
 type ProviderEvent = { id: string; commence_time: string; home_team: string; away_team: string; completed?: boolean; scores?: Array<{ name: string; score: string | number | null }>; bookmakers?: Array<{ markets?: Array<{ key: string; outcomes?: Array<{ name: string; point?: number }> }> }> };
 import type { EspnEvent } from "@/lib/bowl-pool-espn-schedule.js";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
+import { backupPostseasonGames } from "@/lib/bowl-score-backup";
+import { backupVerdict } from "@/lib/bowl-score-backup-match.js";
+
+/** How long a final ESPN calls waits for the backup to have it too before ESPN's score is saved alone (owner, 2026-12-03). */
+export const BACKUP_WAIT_MINUTES = 30;
 
 async function providerEvents(path: string, query: Record<string, string>) {
   // The Odds API's free plan does not include college-football markets. Keep
@@ -263,12 +268,19 @@ export async function syncScheduleAndLines(now: Date) {
  * left to the Commissioner; the overdue-final alert names it.
  */
 async function syncScores(now: Date) {
-  const { data: games, error: gamesReadError } = await supabaseAdmin.from("bowl_pool_games").select("id, provider_game_id, espn_cancelled_seen_at").in("status", ["scheduled", "live"]);
+  const { data: games, error: gamesReadError } = await supabaseAdmin.from("bowl_pool_games").select("id, bowl_name, provider_game_id, espn_cancelled_seen_at, espn_final_seen_at").in("status", ["scheduled", "live"]);
   if (gamesReadError) throw new Error("Bowl Pool games awaiting scores could not be loaded.");
-  if (!games?.length) return { finalized: 0, cancelled: 0 };
-  // ESPN is the no-cost source of truth for bowl results, and the only one: a score settles a game only when ESPN says it is final.
+  const tally = { finalized: 0, cancelled: 0, heldForBackup: 0, savedOnEspnAlone: 0, disagreements: 0 };
+  if (!games?.length) return tally;
+  // ESPN says when a game is final. Its score is saved once the second source, CollegeFootballData, has the same game final with the same score
+  // for each side (owner, 2026-12-03); with no backup set up, ESPN's final stands alone. The backup is read at most once a run, only when needed.
   const espnEvents = await espnPostseasonEvents(seasonYearAt(now), "scores");
-  let finalized = 0; let cancelled = 0;
+  let backup: Awaited<ReturnType<typeof backupPostseasonGames>> | undefined;
+  const backupGames = async () => (backup === undefined ? (backup = await backupPostseasonGames(seasonYearAt(now))) : backup);
+  const markFinalSeen = async (gameId: string, value: string | null) => {
+    const { error } = await supabaseAdmin.from("bowl_pool_games").update({ espn_final_seen_at: value }).eq("id", gameId);
+    if (error) await noteOperationalWarning("bowl_scores", "A Bowl Pool game's wait for the score backup could not be saved.", { gameId, code: error.code });
+  };
   for (const game of games) {
     const espnEvent = espnEvents.find((candidate) => `espn:${candidate.id}` === game.provider_game_id);
     if (espnEvent && espnGameIsCancelled(espnEvent)) {
@@ -279,7 +291,7 @@ async function syncScores(now: Date) {
       } else {
         const { error } = await supabaseAdmin.rpc("record_bowl_game_cancelled_by_espn", { target_game_id: game.id });
         if (error) await noteOperationalWarning("bowl_scores", "A Bowl Pool game ESPN lists as cancelled could not be cancelled.", { gameId: game.id, code: error.code });
-        else cancelled += 1;
+        else tally.cancelled += 1;
       }
       continue;
     }
@@ -294,11 +306,31 @@ async function syncScores(now: Date) {
     const home = competitors.find((competitor) => competitor.homeAway === "home") ?? competitors[1];
     const awayScore = parseScore(away?.score);
     const homeScore = parseScore(home?.score);
-    if (!completed || awayScore === null || homeScore === null) continue;
+    if (!completed || awayScore === null || homeScore === null) {
+      // ESPN took its final back: the wait for the backup starts again when it says final again.
+      if (espnEvent && game.espn_final_seen_at) await markFinalSeen(game.id, null);
+      continue;
+    }
+    const verdict = backupVerdict(espnEvent!, await backupGames());
+    const firstSeen = game.espn_final_seen_at ? Date.parse(game.espn_final_seen_at) : null;
+    if (verdict.state === "disagree") {
+      // Two sources, two scores: nothing is graded until they agree. The Commissioner is told, and the overdue-final alert follows at six hours.
+      tally.disagreements += 1;
+      if (firstSeen === null) await markFinalSeen(game.id, now.toISOString());
+      await noteOperationalWarning("bowl_scores", "ESPN and CollegeFootballData disagree on a bowl's final score; it is not graded until they agree.", { bowl: game.bowl_name, gameId: game.id, espn: `${awayScore}-${homeScore}`, backup: `${verdict.backup!.away}-${verdict.backup!.home}` });
+      continue;
+    }
+    if (verdict.state === "pending") {
+      if (firstSeen === null) { await markFinalSeen(game.id, now.toISOString()); tally.heldForBackup += 1; continue; }
+      if (now.getTime() - firstSeen < BACKUP_WAIT_MINUTES * 60 * 1000) { tally.heldForBackup += 1; continue; }
+      // The backup never had it final within the wait: ESPN's final is saved alone, as it was before there was a backup, and the Commissioner is told.
+      tally.savedOnEspnAlone += 1;
+      await noteOperationalWarning("bowl_scores", "A bowl was graded on ESPN's score alone: CollegeFootballData did not have it final within the wait.", { bowl: game.bowl_name, waitMinutes: BACKUP_WAIT_MINUTES, gameId: game.id, espn: `${awayScore}-${homeScore}` });
+    }
     const { error } = await supabaseAdmin.from("bowl_pool_games").update({ status: "final", away_score: awayScore, home_score: homeScore, finalized_at: now.toISOString() }).eq("id", game.id);
-    if (!error) finalized += 1;
+    if (!error) tally.finalized += 1;
   }
-  return { finalized, cancelled };
+  return tally;
 }
 
 async function refreshSeasonStatus(now: Date) {
@@ -333,7 +365,7 @@ export async function syncBowlPool(now = new Date()) {
   checkpoint("schedule and lines");
   const provider = await syncScheduleAndLines(now);
   checkpoint("scores");
-  const scores = await whenEspnAnswers({ finalized: 0, cancelled: 0 }, () => syncScores(now));
+  const scores = await whenEspnAnswers({ finalized: 0, cancelled: 0, heldForBackup: 0, savedOnEspnAlone: 0, disagreements: 0 }, () => syncScores(now));
   checkpoint("kickoff transitions");
   const { data: scheduled, error: scheduleError } = await supabaseAdmin.from("bowl_pool_games").select("id").eq("status", "scheduled").lte("kickoff_at", evaluatedAt);
   if (scheduleError) throw new Error("Bowl Pool kickoff transitions could not be loaded.");
@@ -363,5 +395,5 @@ export async function syncBowlPool(now = new Date()) {
   }
   await refreshSeasonStatus(now);
   if (espnProblems.length) throw new ProviderUnavailable("ESPN", [...new Set(espnProblems.map((problem) => problem.message))].join(" "));
-  return { checkedAt: evaluatedAt, scheduleImported, gamesStarted: scheduled?.length ?? 0, missingPickLosses: Number(missing ?? 0), picksGraded, finalizedGames: scores.finalized, gamesCancelled: scores.cancelled, ...provider };
+  return { checkedAt: evaluatedAt, scheduleImported, gamesStarted: scheduled?.length ?? 0, missingPickLosses: Number(missing ?? 0), picksGraded, finalizedGames: scores.finalized, gamesCancelled: scores.cancelled, heldForScoreBackup: scores.heldForBackup, savedOnEspnAlone: scores.savedOnEspnAlone, scoreDisagreements: scores.disagreements, ...provider };
 }
