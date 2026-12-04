@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { fetchWithSession } from "@/lib/auth-session";
-import { ChoiceChips } from "@/components/commissioner/choice-chips";
+import { ChoiceChips, Stepper } from "@/components/commissioner/choice-chips";
 import { Line, Plate, State, Switch, Titled } from "@/components/commissioner/desk-kit";
 
 type GameException = {
@@ -23,6 +23,7 @@ export default function GameExceptions() {
   const [isLoading, setIsLoading] = useState(true);
   const [recordableGames, setRecordableGames] = useState<RecordableGame[]>([]);
   const [selectedGameId, setSelectedGameId] = useState("");
+  const [disruptionWeek, setDisruptionWeek] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [manualFinalGames, setManualFinalGames] = useState<RecordableGame[]>([]);
@@ -106,6 +107,10 @@ export default function GameExceptions() {
       setIsLoading(false);
     }
   }
+
+  // The weeks with a game still to play, in kickoff order (the games come sorted by kickoff); the week shown is the one picked, else the nearest.
+  const weeks = [...new Set(recordableGames.map((game) => game.week))];
+  const shownWeek = weeks.includes(disruptionWeek) ? disruptionWeek : weeks[0] ?? "";
 
   async function recordDisruption(status: "postponed" | "cancelled" | "no_contest") {
     if (!selectedGameId) return;
@@ -212,7 +217,9 @@ export default function GameExceptions() {
 
       {recordableGames.length ? <div className="cd-block">
         <div className="cd-sub-titled"><Titled info="Postponed opens every pick on the game again (players keep theirs unless they change it); if it is not played this week, its picks are void at the handoff. Cancelled and no contest void the pending picks at once." title="Record a disruption" /></div>
-        <ChoiceChips label="Game" onChange={setSelectedGameId} options={recordableGames.map((game) => ({ value: game.id, label: `${game.awayTeam} at ${game.homeTeam}`, note: game.week }))} value={selectedGameId} />
+        {/* One week at a time (owner, 2026-12-03: the whole rest of the season in one list was too much), the nearest week first. */}
+        {weeks.length > 1 ? <Stepper items={weeks.map((week) => ({ value: week, label: week }))} label="Week" onChange={(week) => { setDisruptionWeek(week); setSelectedGameId(""); }} value={shownWeek} /> : null}
+        <ChoiceChips label="Game" onChange={setSelectedGameId} options={recordableGames.filter((game) => game.week === shownWeek).map((game) => ({ value: game.id, label: `${game.awayTeam} at ${game.homeTeam}`, note: new Date(game.kickoffAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }) }))} value={selectedGameId} />
         <div className="cd-actions cd-row-actions">
           <Switch disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("postponed")}>Postponed</Switch>
           <Switch disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("cancelled")}>Cancelled</Switch>

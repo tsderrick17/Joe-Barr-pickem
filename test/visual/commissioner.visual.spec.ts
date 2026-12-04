@@ -301,6 +301,56 @@ test("Commissioner last-resort final asks first, then sends the scores and the n
   expect(sent).toEqual({ gameId: "g-overdue", awayScore: 20, homeScore: 17, source: "NFL.com box score" });
 });
 
+// Record a disruption shows one week at a time, the nearest first (owner, 2026-12-03: the rest of the season in one list was too much).
+const REMAINING_GAMES = [
+  { id: "r1", awayTeam: "Kansas City Chiefs", homeTeam: "Los Angeles Rams", week: "Week 13", kickoffAt: "2026-12-04T01:15:00Z" },
+  { id: "r2", awayTeam: "Detroit Lions", homeTeam: "Atlanta Falcons", week: "Week 13", kickoffAt: "2026-12-06T18:00:00Z" },
+  { id: "r3", awayTeam: "Green Bay Packers", homeTeam: "New Orleans Saints", week: "Week 13", kickoffAt: "2026-12-06T21:25:00Z" },
+  { id: "r4", awayTeam: "Philadelphia Eagles", homeTeam: "Arizona Cardinals", week: "Week 14", kickoffAt: "2026-12-11T01:15:00Z" },
+  { id: "r5", awayTeam: "Miami Dolphins", homeTeam: "Buffalo Bills", week: "Week 14", kickoffAt: "2026-12-13T18:00:00Z" },
+  { id: "r6", awayTeam: "Dallas Cowboys", homeTeam: "New York Giants", week: "Week 15", kickoffAt: "2026-12-20T18:00:00Z" },
+];
+
+async function openDisruptions(page: Page) {
+  await page.route("**/api/admin/game-exceptions", (route) => route.fulfill({ json: { exceptions: [], recordableGames: REMAINING_GAMES, manualFinalGames: [] } }));
+  await settle(page, ".cw-page-head", "/admin/gameday");
+  const block = page.locator(".cd-block").filter({ hasText: "Record a disruption" });
+  await expect(block).toBeVisible({ timeout: 30_000 });
+  return block;
+}
+
+test("Record a disruption shows one week's games at a time, the nearest week first, and the arrows step through the weeks", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 860 });
+  await signIn(page, "day");
+  await serve(page, "healthy");
+  const block = await openDisruptions(page);
+  const games = block.getByRole("group", { name: "Game" }).getByRole("button");
+  const week = block.getByRole("group", { name: "Week" });
+  await expect(week.locator("b")).toHaveText("Week 13");
+  await expect(games).toHaveCount(3);
+  await expect(games.first()).toContainText("Kansas City Chiefs at Los Angeles Rams");
+  await games.nth(1).click();
+  await expect(block.getByRole("button", { name: "Postponed" })).toBeEnabled();
+  await week.getByRole("button", { name: "Next: Week 14" }).click();
+  await expect(week.locator("b")).toHaveText("Week 14");
+  await expect(games).toHaveCount(2);
+  await expect(block.getByRole("button", { name: "Postponed" }), "a game picked in another week is let go").toBeDisabled();
+  await week.getByRole("button", { name: "Next: Week 15" }).click();
+  await expect(games).toHaveCount(1);
+  await expect(week.getByRole("button", { name: "Next: none" })).toBeDisabled();
+});
+
+for (const { theme, label, width } of shots()) {
+  test(`Commissioner record a disruption by week ${theme} at ${label}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await signIn(page, theme);
+    await serve(page, "healthy");
+    const block = await openDisruptions(page);
+    await page.waitForTimeout(600);
+    await expect(block).toHaveScreenshot(`commissioner-disruption-by-week-${theme}-${label}.png`);
+  });
+}
+
 // The wheel has ten spokes, each opening its own page; the old tabs' tools are all still there, as plain sections (no fold-down drawers).
 test("Commissioner wheel: ten spokes, each opens its page, and the tools are in view", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });

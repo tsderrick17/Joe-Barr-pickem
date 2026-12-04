@@ -22,6 +22,12 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-03 - Record a disruption: one week at a time
+
+- Game day's "Record a disruption" listed every game left in the season in one long run of chips (owner: "I hate how all remaining games are just listed. Can we organize it by week?").
+- It now shows one week at a time behind the ‹ Week › arrows the desk already uses (no drop-down or fold), the nearest week with a game to play first. Each game shows its day and time instead of the week. Changing week lets go of a game picked in another week, so a button never acts on a game out of sight.
+- The Bowl Pool's own disruption list is unchanged.
+
 ## 2026-12-03 - A redeploy of the same commit is no longer refused
 
 - Redeploying production after adding `CFBD_API_KEY` failed: "A deployment with the user-configured deploymentId already exists". Each build's id was the commit alone (#710), so a second build of the same commit repeated it, and Vercel refuses a repeat.
