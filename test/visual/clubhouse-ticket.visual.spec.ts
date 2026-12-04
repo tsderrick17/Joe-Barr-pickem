@@ -174,6 +174,17 @@ test("pulling the ticket moves it and its arrow tab as one: down tucks it away, 
   await expect(ticket.locator(".slip")).not.toHaveClass(/is-tucked/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(Math.abs((await ticket.boundingBox())!.y - start.y)).toBeLessThanOrEqual(1);
+  // Pulled far down (owner, 2026-12-03: it could be dragged clear off the bottom): it follows only so far and stays on the screen.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 600, { steps: 12 });
+  const far = (await ticket.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(far.y - start.y, "held back past its reach").toBeLessThanOrEqual(92 + 1);
+  expect((await tab.boundingBox())!.y, "the tab is still on the screen").toBeLessThan(viewport.height - 20);
+  await page.mouse.move(x, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(ticket.locator(".slip")).not.toHaveClass(/is-tucked/);
   // Pulled down past the mark: tucked away.
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -186,7 +197,8 @@ test("pulling the ticket moves it and its arrow tab as one: down tucks it away, 
   const low = (await ticket.boundingBox())!;
   await page.mouse.move(x, low.y + low.height / 2);
   await page.mouse.down();
-  await page.mouse.move(x, low.y + low.height / 2 - 70, { steps: 6 });
+  await page.mouse.move(x, low.y + low.height / 2 - 300, { steps: 12 });
+  expect(low.y - (await ticket.boundingBox())!.y, "pulled far up, held back too").toBeLessThanOrEqual(92 + 1);
   await page.mouse.up();
   await expect(ticket.locator(".slip")).not.toHaveClass(/is-tucked/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
