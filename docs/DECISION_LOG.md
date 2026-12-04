@@ -28,6 +28,11 @@ and add a row above. (It is read at the start of every change, so short is cheap
 - By day: no lamp. The room behind an open sheet is plain dim, the sheet has its usual shadow, no glow.
 - By night: the room much darker with its corners in deep shadow and a warm glow from above; the sheet's shadow deeper and its top edge catching the light; a warm pool of light on the top of the Big Board and the ticket, laid over in screen so the cells and their words lighten instead of fogging.
 - All of it is tokens (`--lamp-room`, `--lamp-sheet-drop`, `--lamp-light`, `--lamp-rim`), plain in `:root` and lit in the night block, so the night-rule budget is unchanged.
+## 2026-12-03 - The room ticket stays on the screen when pulled
+
+- The room ticket (pull down to tuck, up to open, #954) followed the finger without limit, so it could be dragged clear off the bottom of the screen (owner).
+- It now follows the finger for 72px (twice the 36px pull that tucks or opens it), then gives a quarter as much, at most 20px more. However far the finger goes it stays on the screen; letting go still tucks or opens it as before.
+- Behaviour test: pulled 600px down it moves no more than 92px and its tab stays on the screen; pulled far up when tucked, the same.
 
 ## 2026-12-03 - Record a disruption: one week at a time
 
