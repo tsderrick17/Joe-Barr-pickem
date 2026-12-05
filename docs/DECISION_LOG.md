@@ -24,6 +24,7 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+<<<<<<< HEAD
 ## 2026-12-05 - Lighter first load: the chat loads last, the browser carries only Supabase's sign-in part (owner)
 
 - The owner: "Chat can be last to load!" The chat dock's code is now fetched only after the page has finished loading
@@ -44,6 +45,20 @@ at the start of every change, so short is cheaper.)
 - `src/lib/bowl-pool-integrity.ts` only re-exported `bowl-pool-integrity.js` with types written out again. The
   JavaScript is type-checked (`tsconfig.policy.json`) and carries the same shapes in JSDoc, so the wrapper is deleted
   and the readiness route and Bowl health import the JavaScript directly. Same code runs; audit finding CLEAN (item H).
+=======
+## 2026-12-05 - The error recorder (Sentry) loads after the page, not before it (owner)
+
+- Owner: "Let's deal with the Sentry component." Sentry was the biggest single piece of every page's first download
+  (about 78 KB gzipped). It now loads once the page has appeared and the browser is idle, like the screen recording
+  already did; the recording now follows on the next idle moment after it.
+- Nothing is lost: an error before Sentry starts (a thrown error, a failed promise, the error page) is kept in a small
+  list on the page (`src/lib/early-errors.ts`, at most 20) and sent the moment Sentry starts; Sentry then listens
+  itself. Such an early report has no breadcrumbs or recording. The settings (5% traces, recording only around an
+  error, every data category off, the privacy filter) are unchanged and still tested (`test/sentry-setup.test.mjs`).
+- Measured (production build with a DSN, gzipped JavaScript up front): Slate 372.3 -> 293.9 KB, Bowl Pool
+  363.7 -> 285.3 KB, sign-in 349.4 -> 271.0 KB, Survivor 249.5 -> 171.1 KB. With the chat and sign-in change (#1004)
+  the Slate is about 254 KB, a third less than this morning.
+>>>>>>> 1eb115a3 (Sentry loads after the page has appeared, keeping early errors)
 
 ## 2026-12-05 - TypeScript 6.0; ESLint 10 and TypeScript 7 wait on Next's lint config
 
