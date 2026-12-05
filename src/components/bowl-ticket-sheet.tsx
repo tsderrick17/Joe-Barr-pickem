@@ -1,0 +1,111 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+import BowlScoreTile from "@/components/bowl-score-tile";
+import { YearChoice, type YearPick } from "@/components/clubhouse/big-board";
+import { Lamp } from "@/components/clubhouse/lamps";
+import PlayerTrophyName from "@/components/player-trophy-name";
+
+// The Bowl ticket's Standings page: the whole Bowl Pool on one sheet. The ticket itself is src/components/bowl-ticket.tsx.
+
+export type BowlSheetCell = { kind: "pick"; team: string; result: "W" | "L" | null } | { kind: "hidden" } | { kind: "none"; result: "W" | "L" | null; missed?: boolean };
+export type BowlSheetData = {
+  games: Array<{ id: string; name: string; day: string; locked: boolean; matchup: Array<{ team: string; line: string }> }>;
+  todayIndex: number;
+  rows: Array<{ id: string; name: string; trophies?: string[]; holdsTrophy?: boolean; wins: number; losses: number; place: number; tied: boolean; tiebreaker?: number | null; you: boolean; cells: BowlSheetCell[] }>;
+};
+/**
+ * The whole Bowl Pool on one sheet (the classic Bowl Card), in the ticket's navy: a row per player in standings order with their record,
+ * a column per bowl under its short name and day. It scrolls sideways with the record and name held still, and opens on today's bowls.
+ * A kicked-off bowl shows each player's school in the result's colour; before kickoff a lit lamp means a pick is in, unlit means none
+ * yet (nobody else's pick is shown before kickoff). Your own row always shows your picks.
+ */
+export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPick }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = scroller.current;
+    if (!node || sheet.todayIndex < 1) return;
+    const column = node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-game")[sheet.todayIndex];
+    const held = node.querySelector<HTMLElement>("thead th.club-bowl-sheet-game");
+    if (column && held) node.scrollLeft = column.offsetLeft - held.offsetLeft;
+  }, [sheet.todayIndex]);
+  // Up and down, the rows stop on a whole name the way a swipe stops on a whole bowl (owner, 2026-11-28): the stylesheet snaps the rows
+  // under the header that stays at the top, so it needs the header's height, which follows the bowl names' wrapping.
+  useLayoutEffect(() => {
+    const node = scroller.current, head = node?.querySelector("thead");
+    if (!node || !head) return;
+    // The Sheet is only ever as tall as the header and a whole number of rows, so its foot never cuts a row in half (owner, 2026-11-28),
+    // whatever the screen: it measures the room below it and keeps the rows that fit whole.
+    const area = node.closest<HTMLElement>(".club-window-scroll");
+    const fit = () => {
+      const headHeight = head.getBoundingClientRect().height;
+      node.style.setProperty("--sheet-head", `${Math.round(headHeight)}px`);
+      const row = node.querySelector("tbody tr")?.getBoundingClientRect().height ?? 0;
+      if (!area || row <= 0) return;
+      const chrome = (node.offsetHeight - node.clientHeight) + parseFloat(getComputedStyle(node).paddingBottom || "0");   // the sideways bar and the room kept for it
+      const room = area.getBoundingClientRect().bottom - node.getBoundingClientRect().top - chrome - headHeight;
+      const rows = Math.max(1, Math.floor(room / row + 0.01));
+      node.style.maxHeight = `${headHeight + rows * row + chrome}px`;
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(head);
+    if (area) watch.observe(area);
+    return () => watch.disconnect();
+  }, []);
+  // The bowls clumped by day, in order: each day's label and how many bowls it has, and which columns start a day.
+  const days = sheet.games.reduce<Array<{ label: string; start: number; count: number }>>((list, game, index) => {
+    const last = list.at(-1);
+    if (last && last.label === game.day) last.count += 1;
+    else list.push({ label: game.day, start: index, count: 1 });
+    return list;
+  }, []);
+  const dayStart = new Set(days.map((day) => day.start));
+  const cell = (value: BowlSheetCell, player: string, bowl: string) => {
+    if (value.kind === "hidden") return <Lamp label={`${player}, ${bowl}: pick in, hidden until kickoff`} state="in" />;
+    if (value.kind === "pick") return <b aria-label={`${player}, ${bowl}: ${value.team}${value.result === "W" ? ", won" : value.result === "L" ? ", lost" : ""}`} className={`club-bowl-sheet-pick is-${value.result ? value.result.toLowerCase() : "open"}`}>{value.team}</b>;
+    if (value.result === "L") return <b aria-label={`${player}, ${bowl}: no pick, a loss`} className="club-bowl-sheet-pick is-l">—</b>;
+    if (value.missed) return <b aria-label={`${player}, ${bowl}: no pick`} className="club-bowl-sheet-pick is-missed">—</b>;
+    return <Lamp label={`${player}, ${bowl}: no pick`} state="off" />;
+  };
+  return (
+    <section aria-label="Bowl sheet" className="club-window-part club-bowl-sheet">
+      <div aria-label="Bowl sheet, scrolls sideways" className="club-bowl-sheet-scroll" ref={scroller} role="region" tabIndex={0}>
+        <table style={{ width: `calc(8.7rem + ${sheet.games.length} * 6.6rem + 6.2rem)` }}>
+          <colgroup><col className="club-bowl-sheet-col-rec" /><col className="club-bowl-sheet-col-name" />{sheet.games.map((game) => <col className="club-bowl-sheet-col-game" key={game.id} />)}<col className="club-bowl-sheet-col-tb" /></colgroup>
+          <thead>
+            {/* Three heading rows: each day over its bowls (as the classic Bowl Card clumps them), the bowl names (centred on one line with
+                each other however many lines each takes), then each bowl's schools and spreads. */}
+            <tr>
+              {/* With the year list, the corner over Wins and Player holds the year, centred (owner, 2026-11-29); Wins and Player drop to the last row. */}
+              {year ? <td className="club-bowl-sheet-year" colSpan={2} rowSpan={2}><YearChoice pick={year} /></td> : <>
+                <th className="club-bowl-sheet-rec" rowSpan={3} scope="col">Wins</th>
+                <th className="club-bowl-sheet-name" rowSpan={3} scope="col">Player</th>
+              </>}
+              {days.map((day) => <th className="club-bowl-sheet-day is-day-start" colSpan={day.count} key={day.start} scope="colgroup"><span>{day.label}</span></th>)}
+              {/* Last, as on the classic Bowl Card: each player's guess of the total points in the title game. */}
+              <th className="club-bowl-sheet-tb" rowSpan={3} scope="col">Tiebreaker</th>
+            </tr>
+            <tr>
+              {sheet.games.map((game, index) => <th className={`club-bowl-sheet-game${dayStart.has(index) ? " is-day-start" : ""}`} key={game.id} scope="col">{game.name}</th>)}
+            </tr>
+            <tr>
+              {year ? <><th className="club-bowl-sheet-rec" scope="col">Wins</th><th className="club-bowl-sheet-name" scope="col">Player</th></> : null}
+              {sheet.games.map((game, index) => <th className={`club-bowl-sheet-lines${dayStart.has(index) ? " is-day-start" : ""}`} key={game.id}><span className="club-bowl-sheet-matchup">{game.matchup.every((side) => side.team === "TBD") ? <span className="is-tbd">Teams TBD</span> : game.matchup.map((side, index) => <span key={index}><b>{side.team}</b> <i>{side.line}</i></span>)}</span></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {sheet.rows.map((row, rowIndex) => (
+              <tr className={row.you ? "is-you" : undefined} key={row.id}>
+                <td className="club-bowl-sheet-rec"><BowlScoreTile landDelay={(rowIndex + 1) * 90} settled value={row.wins} /></td>
+                <th className="club-bowl-sheet-name" scope="row"><PlayerTrophyName name={row.name} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></th>
+                {row.cells.map((value, index) => <td className={dayStart.has(index) ? "is-day-start" : undefined} key={sheet.games[index].id}>{cell(value, row.name, sheet.games[index].name)}</td>)}
+                <td aria-label={`${row.name}, tiebreaker: ${row.tiebreaker ?? "none yet"}`} className="club-bowl-sheet-tb">{row.tiebreaker ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
