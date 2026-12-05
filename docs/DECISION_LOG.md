@@ -24,9 +24,43 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
+## 2026-12-05 - iPhone: the strip above the page is solid header-black, not a blurred fade (owner)
+
+- Owner, with a screenshot of the top of the clubhouse on an iPhone: "I really hate this blurry top line." Safari 26
+  ignores `theme-color` and colours the strip above the page (around the clock and the camera) from a solid,
+  full-width bar fixed to the top of the page; with none, it used the page's light background and faded it into the
+  dark header. (#826 only moved the header's top line out of that band.)
+- `layout.tsx` now has an empty `.safari-top-tint` bar in the header's colour (`--ink-black`). It paints nothing (its
+  background is clipped to text it does not have), takes no taps and is 0px tall except on iPhones and iPads, where it
+  is 12px so Safari reads it (WebKit needs more than 10px, the front-most spot and full opacity). The header looks the
+  same by day and night, so one colour covers both. Not testable outside a real iPhone: checked on the owner's phone.
+
+## 2026-12-05 - Clubhouse text pass: nothing a player reads is under 11px on a phone (owner)
+
+- Owner: "Let's do a text pass on just the clubhouse view. We want to focus our improvements there going forward."
+  Measured in a real browser at phone width (390px) on every clubhouse screen (the room, Big Board, ticket, Survivor,
+  Trophy Room, Bowl Pool, rules, notifications, chat, Season Snapshot), in an upcoming and a live week: 40 kinds of
+  text were drawn at 7.7-10.9px (the Trophy Room's column names and plaque labels at 7.7px, "Hide chat" at 8px).
+- The floor now: labels, column names and tags (W, PICK, IN/OUT, "On this phone") at least 11px (.6875rem);
+  sentences (the ticket's note, chat lines, the snapshot's names) 12px (.75rem). Every size was raised in place in
+  the clubhouse stylesheets; where a style is shared with a classic page (Trophy Room table, chat), a clubhouse-only
+  rule sets it, so the classic pages are unchanged. Re-measured after: nothing under 11px but the site header's
+  "Joe Barr Memorial" line (shared header, not part of this pass) and the snapshot chart's axis numbers.
+- Workshop Lab try-outs (`lab-` pieces not shown in the clubhouse) are not part of the pass.
+
+## 2026-12-05 - The error recorder (Sentry) loads after the page, not before it (owner)
+
+- Owner: "Let's deal with the Sentry component." Sentry was the biggest single piece of every page's first download
+  (about 78 KB gzipped). It now loads once the page has appeared and the browser is idle, like the screen recording
+  already did; the recording now follows on the next idle moment after it.
+- Nothing is lost: an error before Sentry starts (a thrown error, a failed promise, the error page) is kept in a small
+  list on the page (`src/lib/early-errors.ts`, at most 20) and sent the moment Sentry starts; Sentry then listens
+  itself. Such an early report has no breadcrumbs or recording. The settings (5% traces, recording only around an
+  error, every data category off, the privacy filter) are unchanged and still tested (`test/sentry-setup.test.mjs`).
+- Measured (production build with a DSN, gzipped JavaScript up front): Slate 372.3 -> 293.9 KB, Bowl Pool
+  363.7 -> 285.3 KB, sign-in 349.4 -> 271.0 KB, Survivor 249.5 -> 171.1 KB. With the chat and sign-in change (#1004)
+  the Slate is about 254 KB, a third less than this morning.
+
 ## 2026-12-05 - Lighter first load: the chat loads last, the browser carries only Supabase's sign-in part (owner)
 
 - The owner: "Chat can be last to load!" The chat dock's code is now fetched only after the page has finished loading
@@ -47,46 +81,6 @@ at the start of every change, so short is cheaper.)
 - `src/lib/bowl-pool-integrity.ts` only re-exported `bowl-pool-integrity.js` with types written out again. The
   JavaScript is type-checked (`tsconfig.policy.json`) and carries the same shapes in JSDoc, so the wrapper is deleted
   and the readiness route and Bowl health import the JavaScript directly. Same code runs; audit finding CLEAN (item H).
-=======
-## 2026-12-05 - The error recorder (Sentry) loads after the page, not before it (owner)
-
-- Owner: "Let's deal with the Sentry component." Sentry was the biggest single piece of every page's first download
-  (about 78 KB gzipped). It now loads once the page has appeared and the browser is idle, like the screen recording
-  already did; the recording now follows on the next idle moment after it.
-- Nothing is lost: an error before Sentry starts (a thrown error, a failed promise, the error page) is kept in a small
-  list on the page (`src/lib/early-errors.ts`, at most 20) and sent the moment Sentry starts; Sentry then listens
-  itself. Such an early report has no breadcrumbs or recording. The settings (5% traces, recording only around an
-  error, every data category off, the privacy filter) are unchanged and still tested (`test/sentry-setup.test.mjs`).
-- Measured (production build with a DSN, gzipped JavaScript up front): Slate 372.3 -> 293.9 KB, Bowl Pool
-  363.7 -> 285.3 KB, sign-in 349.4 -> 271.0 KB, Survivor 249.5 -> 171.1 KB. With the chat and sign-in change (#1004)
-  the Slate is about 254 KB, a third less than this morning.
->>>>>>> 1eb115a3 (Sentry loads after the page has appeared, keeping early errors)
-=======
-## 2026-12-05 - Clubhouse text pass: nothing a player reads is under 11px on a phone (owner)
-
-- Owner: "Let's do a text pass on just the clubhouse view. We want to focus our improvements there going forward."
-  Measured in a real browser at phone width (390px) on every clubhouse screen (the room, Big Board, ticket, Survivor,
-  Trophy Room, Bowl Pool, rules, notifications, chat, Season Snapshot), in an upcoming and a live week: 40 kinds of
-  text were drawn at 7.7-10.9px (the Trophy Room's column names and plaque labels at 7.7px, "Hide chat" at 8px).
-- The floor now: labels, column names and tags (W, PICK, IN/OUT, "On this phone") at least 11px (.6875rem);
-  sentences (the ticket's note, chat lines, the snapshot's names) 12px (.75rem). Every size was raised in place in
-  the clubhouse stylesheets; where a style is shared with a classic page (Trophy Room table, chat), a clubhouse-only
-  rule sets it, so the classic pages are unchanged. Re-measured after: nothing under 11px but the site header's
-  "Joe Barr Memorial" line (shared header, not part of this pass) and the snapshot chart's axis numbers.
-- Workshop Lab try-outs (`lab-` pieces not shown in the clubhouse) are not part of the pass.
->>>>>>> 0e878a29 (Clubhouse text pass: labels at least 11px, sentences 12px on a phone)
-=======
-## 2026-12-05 - iPhone: the strip above the page is solid header-black, not a blurred fade (owner)
-
-- Owner, with a screenshot of the top of the clubhouse on an iPhone: "I really hate this blurry top line." Safari 26
-  ignores `theme-color` and colours the strip above the page (around the clock and the camera) from a solid,
-  full-width bar fixed to the top of the page; with none, it used the page's light background and faded it into the
-  dark header. (#826 only moved the header's top line out of that band.)
-- `layout.tsx` now has an empty `.safari-top-tint` bar in the header's colour (`--ink-black`). It paints nothing (its
-  background is clipped to text it does not have), takes no taps and is 0px tall except on iPhones and iPads, where it
-  is 12px so Safari reads it (WebKit needs more than 10px, the front-most spot and full opacity). The header looks the
-  same by day and night, so one colour covers both. Not testable outside a real iPhone: checked on the owner's phone.
->>>>>>> bda91cbb (iPhone: solid header-black strip above the page instead of Safari's fade)
 
 ## 2026-12-05 - TypeScript 6.0; ESLint 10 and TypeScript 7 wait on Next's lint config
 
