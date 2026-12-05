@@ -36,5 +36,5 @@
 }
 .club-lamps { align-items: start; display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: flex-end; list-style: none; margin: 0; max-width: 60%; padding: 0; }
 .club-bigboard .club-lamps li { border: 0; display: grid; gap: 4px; grid-template-columns: auto; justify-items: center; padding: 0; }
-.club-lamps small { color: rgba(240, 180, 41, .8); font-size: .56rem; letter-spacing: .1em; }
+.club-lamps small { color: rgba(240, 180, 41, .8); font-size: .6875rem; letter-spacing: .1em; }
 .club-lamps .club-lamp { height: 1.05rem; width: 1.05rem; }

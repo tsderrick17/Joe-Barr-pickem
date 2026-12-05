@@ -8,16 +8,18 @@
 .club-chat .pool-chat .pool-chat-input:focus { border-color: var(--cw-gold-lt); }
 .club-chat .pool-chat-composer button[type="submit"] { background: var(--cw-gold); border-radius: 4px; color: rgb(14 14 12); font-family: "Courier New", monospace; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
 .club-chat .pool-chat-composer button[type="submit"]:disabled { background: rgba(201, 164, 95, .3); color: rgba(14, 14, 12, .6); }
-.club-chat .pool-chat-note, .club-chat .pool-chat-empty { color: rgba(240, 236, 226, .65); }
-.club-chat .pool-chat-hide { color: var(--cw-gold-lt); }
+.club-chat .pool-chat-note, .club-chat .pool-chat-empty { color: rgba(240, 236, 226, .65); font-size: .75rem; }
+/* Text pass (owner, 2026-12-05): the chat's small print reads at 11-12px in the clubhouse. */
+.club-chat .pool-chat-message-meta { font-size: .75rem; }
+.club-chat .pool-chat-hide { color: var(--cw-gold-lt); font-size: .75rem; }
 .club-chat .pool-chat-message { background: rgb(8 10 9); border: 0; border-radius: 3px; margin-bottom: 4px; padding: .5rem .65rem; }
 .club-chat .pool-chat-message.is-moderator { box-shadow: inset 3px 0 0 var(--cw-gold); }
 .club-chat .pool-chat-message.is-deleted .pool-chat-body { color: rgba(240, 236, 226, .45); }
 .club-chat .pool-chat-body { color: rgb(240 236 226); }
 .club-chat .pool-chat-message-meta strong { color: rgb(255 176 46); font-family: "Courier New", monospace; letter-spacing: .06em; text-transform: uppercase; }
 .club-chat .pool-chat-message-meta time { color: rgba(240, 236, 226, .5); }
-.club-chat .pool-chat-message-meta span { color: var(--cw-gold-lt); }
-.club-chat .pool-chat-message-meta button { color: rgba(240, 236, 226, .55); }
+.club-chat .pool-chat-message-meta span { color: var(--cw-gold-lt); font-size: .6875rem; }
+.club-chat .pool-chat-message-meta button { color: rgba(240, 236, 226, .55); font-size: .6875rem; }
 
 /* Notifications opens like every other clubhouse pop-up (a floating panel that rises and slides away), dressed like your ticket: warm
    card paper in dark ink, brass rules, cognac accents and a walnut button. The page's own settings, re-dressed here only (the
@@ -30,10 +32,10 @@
   color: var(--notify-ink); margin: 0 auto; max-width: 560px; padding: 18px 16px 16px; width: 100%;
 }
 .club-notify-head { border-bottom: 1px solid var(--notify-rule); display: grid; gap: 1px; margin-bottom: 14px; padding: 0 4px 10px; }
-.club-notify-head i { color: var(--notify-soft); font-size: .6rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.club-notify-head i { color: var(--notify-soft); font-size: .6875rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .club-notify-head h3 { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; letter-spacing: .16em; line-height: 1.1; margin: 0; }
 .club-notify-section { display: grid; gap: 8px; margin-top: 16px; }
-.club-notify-section h4 { color: var(--notify-soft); font-size: .6rem; font-weight: 800; letter-spacing: .16em; margin: 0 4px; text-transform: uppercase; }
+.club-notify-section h4 { color: var(--notify-soft); font-size: .6875rem; font-weight: 800; letter-spacing: .16em; margin: 0 4px; text-transform: uppercase; }
 .club-notify-section h5 { font-family: var(--font-serif); font-size: .92rem; font-weight: 700; margin: 10px 4px 0; }
 .club-notify-list { background: var(--notify-panel); border: 1px solid var(--notify-rule); border-radius: 12px; overflow: hidden; }
 .club-notify-phone { --color-green-700: rgb(28 98 56); --color-green-800: rgb(28 98 56); background: var(--notify-panel); border: 1px solid var(--notify-rule); border-radius: 12px; overflow: hidden; padding: 4px 14px 12px; }   /* the sheet is cream by night too, so its green stays dark green (night mode turns green text mint) */

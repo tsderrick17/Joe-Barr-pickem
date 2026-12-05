@@ -19,7 +19,7 @@
 /* The chalkboard's players (owner, 2026-11-28, a trial): a legend in the chart's top left (owner, 2026-11-28: clear of the leaders' lines) names who is drawn, and a Players drop-down
    under the chart holds the names to tick and the quick choices, so a pool of any size fits. */
 .is-chalkboard .season-snapshot-layout { position: relative; }
-.season-snapshot-legend { background: rgb(33 43 38 / .82); border: 1px solid var(--chalk-faint); border-radius: 8px; color: var(--chalk); font: 700 .68rem/1.25 Arial, sans-serif; padding: 5px 8px; position: relative; }   /* one running list, the leader first (owner, 2026-11-29) */
+.season-snapshot-legend { background: rgb(33 43 38 / .82); border: 1px solid var(--chalk-faint); border-radius: 8px; color: var(--chalk); font: 700 .75rem/1.25 Arial, sans-serif; padding: 5px 8px; position: relative; }   /* one running list, the leader first (owner, 2026-11-29) */
 .season-snapshot-legend ol { display: grid; gap: 1px; list-style: none; margin: 0; padding: 0; }
 .season-snapshot-legend-open { align-items: center; border-top: 1px solid var(--chalk-faint); color: var(--chalk-dim); display: flex; font: inherit; gap: 6px; justify-content: flex-end; margin-top: 4px; padding-top: 3px; width: 100%; }
 .season-snapshot-legend-open::before { content: ""; inset: 0; position: absolute; }   /* the whole list is the way to choose who is drawn */
@@ -37,7 +37,7 @@
 .is-chalkboard .season-snapshot-row svg line { stroke: var(--chalk-faint); }
 .is-chalkboard .season-snapshot-start circle { stroke: rgb(33 43 38); }
 .is-chalkboard .season-snapshot-range { border-color: var(--chalk-dim); }
-.is-chalkboard .season-snapshot-range button { background: transparent; color: var(--chalk); }
+.is-chalkboard .season-snapshot-range button { background: transparent; color: var(--chalk); font-size: .75rem; }
 .is-chalkboard .season-snapshot-range button + button { border-left-color: var(--chalk-dim); }
 .is-chalkboard .season-snapshot-range button[aria-pressed="true"] { background: var(--chalk); color: rgb(33 43 38); }
 .is-chalkboard .season-snapshot-key-row { background: rgb(246 243 234 / .06); border-color: var(--chalk-faint); color: var(--chalk); }
@@ -47,4 +47,3 @@
 .is-chalkboard .season-snapshot-show-all[aria-pressed="true"] { background: var(--chalk); color: rgb(33 38 36); }
 .is-chalkboard .season-snapshot-count { color: var(--chalk-dim); }
 .is-chalkboard .season-snapshot-message { color: var(--chalk-dim); }
-
