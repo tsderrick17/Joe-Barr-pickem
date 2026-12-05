@@ -24,6 +24,12 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 — Clubhouse Notifications: smaller phone buttons
+
+- Owner (from the phone): "These buttons are way too big" about "Send me a test" and "Turn off on this phone" in the clubhouse Notifications sheet.
+- In the sheet's phone panel the shared buttons now sit at 40px tall with .86rem text and 16px side padding, and lose the classic page's teal under-shadow. That matches the sheet's own plan choices (40px) instead of a page's 48px call to action. Before: 48px tall, 16px text.
+- Clubhouse only (the classic Profile page keeps its buttons). 40px still meets the touch-target floor.
+
 ## 2026-12-05 - Bowl ticket: the day's calendar leaf redrawn (option C3, gold band) (owner)
 
 - Owner: "I love the idea of these calendar widgets but the execution is horrid." The date was in Georgia, whose
