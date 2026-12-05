@@ -52,3 +52,27 @@ test("cron/maintain-reminders does load the schedule makers, so the check above 
   const loaded = reachable(url);
   for (const name of ["email-plan", "weekly-recap", "bowl-pool-emails"]) assert.ok(loaded.some((item) => item.endsWith(`/src/lib/automatic-${name}.ts`)), name);
 });
+
+// A player's save never waits on pool-wide upkeep: the picks and Survivor routes do not even load the jobs that void disrupted picks or
+// eliminate Survivor entries with no pick (the database voids only the saving player's own disrupted picks, in the save itself).
+for (const route of ["picks", "survivor"]) {
+  test(`${route} route saves without loading the pool-wide upkeep jobs`, async () => {
+    const url = new URL(`../src/app/api/${route}/route.ts`, import.meta.url).href;
+    await import(url);
+    const loaded = reachable(url);
+    assert.deepEqual(loaded.filter((item) => /\/src\/lib\/(void-disrupted-picks|eliminate-survivor-no-picks)\.ts$/.test(item)), []);
+  });
+}
+
+test("the Commissioner reminders route only reads: hand-scheduled messages are no longer accepted", async () => {
+  const route = await import("../src/app/api/admin/reminders/route.ts");
+  assert.equal(typeof route.GET, "function");
+  assert.equal(route.POST, undefined);
+});
+
+test("the score worker does load both upkeep jobs, so the check above is looking for the right files", async () => {
+  const url = new URL("../src/app/api/cron/sync-scores/route.ts", import.meta.url).href;
+  await import(url);
+  const loaded = reachable(url);
+  for (const name of ["void-disrupted-picks", "eliminate-survivor-no-picks"]) assert.ok(loaded.some((item) => item.endsWith(`/src/lib/${name}.ts`)), name);
+});
