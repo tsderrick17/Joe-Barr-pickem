@@ -22,6 +22,19 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Large files split by concern, first pair: Workshop pieces, Grading dashboard
+
+- `src/components/workshop-pieces.tsx` (35 KB) is now three files: `workshop/settings.ts` (every knob, choice,
+  sample value, live value and the saved-copy rules), `workshop/controls.tsx` (the settings-panel controls and the
+  pull-to-refresh demo) and `workshop-pieces.tsx` (the pieces themselves). Every line of code is unchanged; only
+  imports and exports moved.
+- The Grading dashboard route's arithmetic (game state, settling minutes, the score-polling ladder) moved to
+  `src/lib/grading-dashboard-figures.ts`, which reads nothing. The route keeps the reads and the answer. Its
+  whole answer and every database read were compared before and after on a three-week fixture: identical.
+- `test/grading-dashboard-figures.test.mjs` runs the moved figures (5 deliberate breaks, all caught). Settling
+  minutes are counted from each game's own kickoff, as before.
+- Commissioner-only pages; nothing a player sees changes.
+
 ## 2026-12-04 - Tests run the code instead of reading it, sixth slice: route guards, Slate privacy, co-champions, probe caching
 
 - `test/automation-route-guards.test.mjs` runs all seven scheduled routes and the four Commissioner recovery controls: no work without the automation secret (an unset secret is a 500, never an open door), only the Commissioner may run a recovery, and every one runs under its own job's shared lease.
