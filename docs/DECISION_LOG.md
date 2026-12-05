@@ -24,6 +24,12 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 — The clubhouse's front door: sign-in redrawn (option A)
+
+- Owner picked A of three clubhouse sign-in designs: a card of the ticket's paper over the clubhouse room, blurred, with the PIN as four big boxes and a walnut "Come in" button.
+- It shows on any device whose clubhouse switch is up (the before-paint script marks `<html data-clubhouse-mode>`, so there is no flash). Today that is the Commissioner and the beta players; from Aug 1 2027 every player who uses the clubhouse. With the switch down the classic sign-in is unchanged.
+- One form either way: the PIN is still a single field (the phone's number pad, password managers and the unseen username keep working), laid over the four boxes. The room behind is a 588-byte blurred picture, so sign-in stays light. The extra "Forgot it?" line from the mock-up was left out (not asked for).
+
 ## 2026-12-05 — Clubhouse: Get the app from the name menu (option C1)
 
 - Owner picked C ("in your name menu") of three ways to offer the Home Screen app in the clubhouse, then C1 for the mark: a gold dot before the name, not over it.

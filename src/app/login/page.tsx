@@ -109,35 +109,41 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-(color:--page-cream) px-4 py-8 text-(color:--themed-text-31) sm:px-6 sm:py-12">
-      <div className="mx-auto max-w-sm">
-        <p className="text-sm font-semibold tracking-[0.2em] text-(color:--themed-text-28)">
+    // On a device whose clubhouse switch is up the same page is the clubhouse's front door (owner, 2026-12-05, option A): a card of the ticket's
+    // paper over the room, blurred, with the PIN in four big boxes. The look comes from 81o-clubhouse-door.css under <html data-clubhouse-mode>,
+    // set before the first paint, so there is one form either way (the PIN is still one field, for the phone's number pad and password managers).
+    <main className="club-door min-h-screen bg-(color:--page-cream) px-4 py-8 text-(color:--themed-text-31) sm:px-6 sm:py-12">
+      <div aria-hidden="true" className="club-door-room" />
+      <div className="club-door-card mx-auto max-w-sm">
+        <p className="club-door-kicker text-sm font-semibold tracking-[0.2em] text-(color:--themed-text-28)">
           JOE BARR MEMORIAL
         </p>
 
-        <h1 className="mt-2 font-serif text-4xl font-bold leading-tight">
+        <h1 className="club-door-title mt-2 font-serif text-4xl font-bold leading-tight">
           Lead Pipe Locks
         </h1>
 
-        <p className="mt-3 text-(color:--themed-text-29)">
+        <p className="club-door-intro mt-3 text-(color:--themed-text-29)">
           Enter your private PIN to log in and make selections.
         </p>
 
         <form
-          className="mt-10 border-y-2 border-zinc-900 py-8"
+          className="club-door-form mt-10 border-y-2 border-zinc-900 py-8"
           onSubmit={handleSubmit}
         >
           <label
-            className="block text-sm font-bold tracking-wide"
+            className="club-door-label block text-sm font-bold tracking-wide"
             htmlFor="pin"
           >
-            FOUR-DIGIT PIN
+            <span className="club-door-classic">FOUR-DIGIT PIN</span>
+            <span className="club-door-only">Your four-digit PIN</span>
           </label>
 
           {/* Players sign in with a PIN alone, but Apple Passwords and other password managers insist on a username to save one.
               This unseen field gives them the same one for everybody, so nothing is asked and the PIN is offered at the next sign-in. */}
           <input aria-hidden="true" autoComplete="username" className="absolute h-px w-px overflow-hidden opacity-0" name="username" readOnly tabIndex={-1} type="text" value="Lead Pipe Locks" />
 
+          <div className="club-door-pin">
           <input
             id="pin"
             name="password"
@@ -158,9 +164,14 @@ export default function LoginPage() {
             }
             className="mt-3 min-h-14 w-full border border-zinc-500 bg-(color:--themed-bg-26) px-4 py-3 text-center text-3xl tracking-[0.5em] outline-none focus:border-zinc-900"
           />
+          {/* The front door's four boxes: a picture of the one field above, which sits over them unseen and takes every tap. */}
+          <div aria-hidden="true" className="club-door-cells">
+            {[0, 1, 2, 3].map((place) => <span className={place === pin.length ? "is-next" : undefined} key={place}>{place < pin.length ? "•" : ""}</span>)}
+          </div>
+          </div>
 
           {errorMessage && (
-            <p className="mt-3 text-sm font-semibold text-red-700">
+            <p className="club-door-error mt-3 text-sm font-semibold text-red-700">
               {errorMessage}
             </p>
           )}
@@ -168,9 +179,9 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={pin.length !== 4 || isSubmitting}
-            className="mt-6 min-h-12 w-full bg-(color:--themed-bg-27) px-4 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="club-door-button mt-6 min-h-12 w-full bg-(color:--themed-bg-27) px-4 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isSubmitting ? "Signing in..." : "Enter Lead Pipe Locks"}
+            {isSubmitting ? "Signing in..." : <><span className="club-door-classic">Enter Lead Pipe Locks</span><span className="club-door-only">Come in</span></>}
           </button>
         </form>
 

@@ -1,0 +1,23 @@
+/* ---- The clubhouse's front door (src/app/login/page.tsx; owner, 2026-12-05, option A). On a device whose clubhouse switch is up
+   (<html data-clubhouse-mode>, set before the first paint by nav-tabs.ts) the sign-in page is a card of the ticket's paper over the
+   room, blurred: the pool's name, the PIN as four big boxes (a picture of the one real field, which sits over them unseen), and a walnut
+   Come in button like the Notifications sheet's Save. Everywhere else these pieces are hidden and the classic page is unchanged. */
+.club-door-room, .club-door-only, .club-door-cells { display: none; }
+[data-clubhouse-mode] .club-door-classic, [data-clubhouse-mode] .club-door-intro { display: none; }
+[data-clubhouse-mode] .club-door-only { display: inline; }
+[data-clubhouse-mode] .club-door { background: rgb(20 18 16); overflow: hidden; padding: 9vh 22px 40px; position: relative; }
+[data-clubhouse-mode] .club-door-room { background: url("/lab/clubhouse/room-day-door.webp") center 40% / cover; display: block; filter: blur(14px) brightness(.55) saturate(1.1); inset: -40px; position: fixed; }
+[data-clubhouse-mode] .club-door-card { background: linear-gradient(180deg, var(--ticket-card), var(--ticket-card-2)); border-radius: 16px; box-shadow: 0 0 0 1px rgba(176, 134, 52, .6), 0 14px 34px rgba(0, 0, 0, .6); color: rgb(33 29 23); max-width: 380px; padding: 26px 22px 22px; position: relative; text-align: center; }
+[data-clubhouse-mode] .club-door-kicker { color: rgb(120 84 40); font-family: var(--font-serif); font-size: .6875rem; font-weight: 700; letter-spacing: .22em; }
+[data-clubhouse-mode] .club-door-title { font-size: 1.9rem; margin-top: 6px; }
+[data-clubhouse-mode] .club-door-form { border-bottom: 0; border-top: 1px solid rgba(176, 134, 52, .5); margin-top: 16px; padding: 16px 0 0; }
+[data-clubhouse-mode] .club-door-label { color: rgb(96 86 70); font-size: .6875rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+[data-clubhouse-mode] .club-door-pin { height: 62px; margin: 12px auto 0; position: relative; width: 244px; }
+/* The real field: over the boxes, unseen, still the one a tap, the phone's number pad and a password manager fill. 16px text keeps an
+   iPhone from zooming in on it. */
+[data-clubhouse-mode] .club-door-pin input { font-size: 16px; height: 100%; inset: 0; margin: 0; min-height: 0; opacity: 0; position: absolute; width: 100%; z-index: 1; }
+[data-clubhouse-mode] .club-door-cells { display: flex; gap: 12px; justify-content: center; }
+.club-door-cells span { background: rgb(255 253 248); border: 1.5px solid rgba(125, 101, 56, .45); border-radius: 12px; color: rgb(33 29 23); display: grid; font-size: 1.9rem; font-weight: 700; height: 62px; place-items: center; width: 52px; }
+.club-door-pin:focus-within .club-door-cells .is-next { border: 2.5px solid rgb(176 134 52); box-shadow: 0 0 0 4px rgba(214, 176, 98, .25); }
+[data-clubhouse-mode] .club-door-error { color: rgb(160 47 34); text-align: center; }
+[data-clubhouse-mode] .club-door-button { background: linear-gradient(180deg, rgb(92 58 36), rgb(58 34 20)); border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 220, 170, .3); color: rgb(255 248 234); font-family: var(--font-serif); font-size: 1rem; letter-spacing: .2em; margin-top: 18px; min-height: 52px; text-transform: uppercase; }
