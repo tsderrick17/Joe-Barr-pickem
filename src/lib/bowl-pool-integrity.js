@@ -2,7 +2,7 @@ import { dateFormat } from "./date-format.js";
 import { FINAL_OVERDUE_HOURS, finalIsOverdue } from "./final-overdue.js";
 
 /**
- * The same shapes as bowl-pool-integrity.ts gives its callers.
+ * The shapes its callers (the readiness route and Bowl health) pass in.
  * @typedef {{ id: string, kickoff_at: string, line_lock_at?: string | null, order_index: number, status: string, away_team_id: string | null,
  *   home_team_id: string | null, bowl_name?: string | null, is_cfp?: boolean | null }} IntegrityGame
  * @typedef {{ kind: "structure" | "teams" | "line" | "lock" | "final", message: string }} IntegrityIssue
