@@ -1,5 +1,6 @@
 // Measures the stylesheet: how many rules, how many selectors are defined more than once,
-// how many `!important`, how many selectors that pick an element by its position (`:nth-child(3)`, not odd/even striping), how many hard-coded
+// how many of those have two or more rules of their own (repeatedRules; the rest are a shared group rule plus the selector's own
+// rule, which is intended), how many `!important`, how many selectors that pick an element by its position (`:nth-child(3)`, not odd/even striping), how many hard-coded
 // hex colors outside the token file, and which
 // media widths are in use. Reads src/app/globals.css plus every file under src/styles/.
 //
@@ -29,8 +30,9 @@ function mediaContext(node) {
 export function measure() {
   const perFile = {};
   const definitions = new Map();
+  const ownRules = new Map();
   const widths = new Map();
-  const totals = { rules: 0, duplicateSelectors: 0, important: 0, hexColors: 0, nightRules: 0, indexSelectors: 0 };
+  const totals = { rules: 0, duplicateSelectors: 0, repeatedRules: 0, important: 0, hexColors: 0, nightRules: 0, indexSelectors: 0 };
 
   for (const file of stylesheetFiles()) {
     const css = readFileSync(file, "utf8");
@@ -48,6 +50,7 @@ export function measure() {
           if (/:nth-(?:last-)?(?:child|of-type)\((?!\s*(?:odd|even|n)\s*\))[^)]*\)/.test(normalized)) entry.indexSelectors += 1;
           const key = `${context}::${normalized}`;
           definitions.set(key, (definitions.get(key) ?? 0) + 1);
+          if (node.selectors.length === 1) ownRules.set(key, (ownRules.get(key) ?? 0) + 1);
         }
       } else if (node.type === "decl") {
         if (node.important) entry.important += 1;
@@ -60,6 +63,7 @@ export function measure() {
     for (const key of ["rules", "important", "hexColors", "nightRules", "indexSelectors"]) totals[key] += entry[key];
   }
   totals.duplicateSelectors = [...definitions.values()].filter((count) => count > 1).length;
+  totals.repeatedRules = [...ownRules.values()].filter((count) => count > 1).length;
   return { totals, perFile, widths: Object.fromEntries([...widths].sort()), duplicates: [...definitions].filter(([, count]) => count > 1).map(([key, count]) => ({ key, count })) };
 }
 

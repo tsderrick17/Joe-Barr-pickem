@@ -1,7 +1,7 @@
 .survivor-poker-chip-wrap {
-  --chip-primary: #1d1d1f;
+  --chip-primary: var(--poker-chip-primary);
   --chip-secondary: var(--sand-93);
-  --chip-tertiary: #c99b3f;
+  --chip-tertiary: var(--poker-chip-tertiary);
   display: inline-grid;
   flex: 0 0 auto;
   height: 3.2rem;
@@ -54,7 +54,7 @@
     var(--chip-secondary) 90deg 94deg, var(--chip-primary) 94deg 102deg, var(--chip-tertiary) 102deg 106deg, var(--sand-84) 106deg 180deg,
     var(--chip-secondary) 180deg 184deg, var(--chip-primary) 184deg 192deg, var(--chip-tertiary) 192deg 196deg, var(--sand-84) 196deg 270deg,
     var(--chip-secondary) 270deg 274deg, var(--chip-primary) 274deg 282deg, var(--chip-tertiary) 282deg 286deg, var(--sand-84) 286deg 360deg);
-  border: 2px solid color-mix(in srgb, var(--chip-primary) 34%, #77726a);
+  border: 2px solid color-mix(in srgb, var(--chip-primary) 34%, var(--poker-chip-rim));
   border-radius: 50%;
   box-shadow: inset 0 2px 1px rgba(255,255,255,.82), inset 0 -2px 2px rgba(23,23,25,.2), 0 2px 4px rgba(23,23,25,.28);
   inset: 0;
@@ -96,7 +96,7 @@
 
 .survivor-poker-chip-face {
   align-items: center;
-  background: radial-gradient(circle at 35% 27%, var(--gray-100) 0 12%, color-mix(in srgb, var(--chip-secondary) 8%, var(--pool-surface)) 54%, color-mix(in srgb, var(--chip-primary) 7%, #f1eee7) 100%);
+  background: radial-gradient(circle at 35% 27%, var(--gray-100) 0 12%, color-mix(in srgb, var(--chip-secondary) 8%, var(--pool-surface)) 54%, color-mix(in srgb, var(--chip-primary) 7%, var(--poker-chip-face)) 100%);
   border: 1px solid rgba(23,23,25,.34);
   border-radius: 50%;
   display: flex;
@@ -132,7 +132,7 @@
   background:
     linear-gradient(90deg, rgba(16,14,12,var(--seg-dark-a)), rgba(16,14,12,var(--seg-dark-b))),
     linear-gradient(180deg, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 30%, rgba(16,14,12,0) 70%, rgba(16,14,12,.28) 100%),
-    #cdc7bb;
+    var(--poker-chip-edge-segment);
   content: "";
   height: var(--chip-t);
   left: 50%;
@@ -156,11 +156,11 @@
   font-weight: 900;
   line-height: 1;
   text-shadow: 0 1px 0 color-mix(in srgb, var(--chip-secondary) 75%, var(--pool-surface)), 0 2px 2px rgba(23, 23, 25, .22);
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--chip-secondary) 64%, #171719);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--chip-secondary) 64%, var(--ink-black));
 }
 
 .survivor-poker-chip-pick-mark {
-  background: color-mix(in srgb, var(--chip-primary) 86%, #171719);
+  background: color-mix(in srgb, var(--chip-primary) 86%, var(--ink-black));
   border: 1px solid color-mix(in srgb, var(--chip-secondary) 72%, var(--pool-surface));
   border-radius: 999px;
   bottom: -.32rem;
@@ -186,7 +186,7 @@
 }
 
 .survivor-poker-chip[data-state="picked"] { --chip-rest: -1px; box-shadow: 0 0 0 3px rgba(238,183,65,.35), 0 0 14px rgba(222,158,30,.5); transform: translateY(-1px); }
-.survivor-poker-chip[data-state="picked"] .survivor-poker-chip-side { border-color: #d69a20; }
+.survivor-poker-chip[data-state="picked"] .survivor-poker-chip-side { border-color: var(--poker-chip-picked-rim); }
 
 .survivor-poker-chip[data-animate="toss"]:not(.survivor-poker-chip-summary) {
   /* A real toss: the chip spins at a steady rate while it rises and falls
@@ -262,11 +262,11 @@
 
 .survivor-poker-chip-seal {
   align-items: center;
-  background: #e5f5f1;
+  background: var(--poker-chip-seal-face);
   border: 2px solid var(--teal-26);
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(15, 118, 110, .28), inset 0 1px 0 rgba(255,255,255,.86);
-  color: #08645f;
+  color: var(--poker-chip-seal-ink);
   display: flex;
   font-size: .68rem;
   font-weight: 900;
@@ -467,7 +467,7 @@
   background: var(--pool-surface);
   border: 1px solid var(--sand-60);
   border-radius: 999px;
-  color: #40516a;
+  color: var(--pad-control-ink);
   display: inline-flex;
   flex: 0 0 auto;
   height: 1.9rem;

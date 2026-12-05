@@ -344,6 +344,69 @@
     rgba(250, 113, 182, .43) 8%,
     rgba(255, 151, 204, .39) 14%,
     rgba(255, 174, 216, .37) 100%);
+  /* Fixed colours: the same by day and by night (nothing redefines them). Each is named for the piece that uses it. */
+  /* The theme switch (01-base.css) */
+  --toggle-edge: #87cfc5;
+  --toggle-face-light: #36565d;
+  --toggle-face-dark: #20343d;
+  --toggle-ink: #effdf9;
+  --toggle-ledge: #0e161a;
+  --toggle-edge-hover: #b1f1e6;
+  --toggle-face-light-hover: #4b747a;
+  --toggle-face-dark-hover: #28434c;
+  --toggle-edge-on: #a6f0e5;
+  --toggle-face-light-on: #5fcfc0;
+  --toggle-face-dark-on: #2c847e;
+  --toggle-ink-on: #071418;
+  /* The Slate's mini nav (10-slate.css) */
+  --mini-nav-divider: #b7aea0;
+  --mini-nav-hover-bg: #ede6d8;
+  --ink-black: #171719;
+  /* The Slate receipt's stub and print key (11-slate-receipt.css) */
+  --receipt-stub-note-ink: #857c6d;
+  --print-key-top: #f7f7f6;
+  --print-key-middle: #e8e9e7;
+  --print-key-bottom: #c8cbc9;
+  --print-key-edge: #f9f9f9;
+  --print-key-ink: #15191b;
+  --printing-status-ink: #657080;
+  --printing-mark: #007e72;
+  --printing-status-ink-busy: #17675f;
+  --print-key-pressed-shade: #686d6d;
+  /* The Survivor poker chip and the Pad's buttons (12-survivor-chip.css) */
+  --poker-chip-primary: #1d1d1f;
+  --poker-chip-tertiary: #c99b3f;
+  --poker-chip-rim: #77726a;
+  --poker-chip-face: #f1eee7;
+  --poker-chip-edge-segment: #cdc7bb;
+  --poker-chip-picked-rim: #d69a20;
+  --poker-chip-seal-face: #e5f5f1;
+  --poker-chip-seal-ink: #08645f;
+  --pad-control-ink: #40516a;
+  /* The Pick'em Pad and Season Snapshot (13-pickem-pad.css) */
+  --ledger-masthead-rule: #bdb3a3;
+  --snapshot-axis-ink: #536077;
+  --snapshot-key-edge: #e2dacb;
+  --snapshot-note-ink: #57637a;
+  --snapshot-button-off-edge: #c9c2b5;
+  --snapshot-button-off-ink: #a39c90;
+  --survivor-title-hover-bg: #e4eee9;
+  --survivor-title-hover-ink: #0b625b;
+  /* The Slate rows (14-slate-rows.css) */
+  --slate-picked-team-ink: #3f6867;
+  --selection-chip-rail: #ad235f;
+  /* The ticket (20-ticket.css) */
+  --ticket-result-win: #16834e;
+  --ticket-result-loss: #bd3028;
+  /* Pool chat (42-pickem-ledger.css) */
+  --chat-meta-ink: #69707a;
+  --chat-hide-ink: #7f858d;
+  /* The clubhouse trophy wall (81m-clubhouse-finishing.css) */
+  --trophy-wall-paper: #13221e;
+  --trophy-wall-paper-2: #182a25;
+  --trophy-wall-line: #2c453d;
+  --trophy-wall-ink: #efe6d2;
+  --trophy-wall-muted: #a8b4ab;
 }
 
 html[data-theme="night"] {

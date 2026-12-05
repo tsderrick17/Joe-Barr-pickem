@@ -22,6 +22,27 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Stylesheet leftovers, first pass (everything outside the Bowl Pool's styles), unchanged on screen
+
+- Two repeated rules merged (`.slate-receipt-pool > em`, `.pickem-ledger-pick`), each checked first that no rule in between
+  sets the moved properties; a selector listed twice in one group (`.my-ticket-brand p`) listed once.
+- Three `!important` replaced by specificity with the same result: the Pad's wins column padding
+  (`.pickem-ledger-row .pickem-ledger-wins`, and the dense playoff one) and the receipt chip's left rail
+  (`.selection-chip.slate-receipt-selection-chip`). The rail keeps its one colour on every chip, as before: the
+  receipt's own draft and sealed rail tokens are still overridden (raised with the owner, not changed here).
+- Every hard-coded colour outside the token file and the Bowl Pool's styles (61) is now a named token in
+  `00-tokens.css`, under "Fixed colours", with the same value; nothing redefines them at night, so night is unchanged too.
+- The Grading dashboard's old rules (`[aria-labelledby="grading-dashboard-title"]`, 28 lines, nine of them picking
+  table columns by position) matched nothing since the Control Desk redesign (#922) and are deleted.
+- The Slate row's team cells are picked by a class (`slate-team-side--left/--right`) instead of their place in the row,
+  at the same specificity; the receipt's three printing dots are staggered with `i + i` instead of `:nth-child`.
+- `scripts/css-report.mjs` now also counts `repeatedRules`: selectors with two or more rules of their own. The rest of
+  `duplicateSelectors` is a shared group rule plus the selector's own rule, which is intended and stays.
+- Budget after: duplicateSelectors 57 -> 54, repeatedRules 19, important 8 -> 5, hexColors 102 -> 41,
+  indexSelectors 16 -> 1, nightRules 6 (stay). What is left is all in the Bowl Pool's styles (60-bowl-pool.css,
+  30-bowl-card.css, the Bowl receipt rules and the Bowl ticket sheet), done after Dec 7.
+- No screenshot baseline changed.
+
 ## 2026-12-05 - Large files split by concern, third set: reminder emails, Bowl ticket (pure moves before Dec 7)
 
 - `src/lib/email-reminders.ts` (34 KB) keeps sending (the delivery record, retries, phone mirror, test send).

@@ -26,8 +26,7 @@
 }
 .my-ticket-brand p,
 .my-ticket-brand span,
-.my-ticket-section-heading,
-.my-ticket-brand p {
+.my-ticket-section-heading {
   font-size: .52rem;
   font-weight: 900;
   letter-spacing: .2em;
@@ -158,8 +157,8 @@
   top: -.1rem;
   vertical-align: middle;
 }
-.my-ticket-result.is-w { color: #16834e; }
-.my-ticket-result.is-l { color: #bd3028; }
+.my-ticket-result.is-w { color: var(--ticket-result-win); }
+.my-ticket-result.is-l { color: var(--ticket-result-loss); }
 .my-ticket-selection small {
   color: var(--ticket-small-ink);
   font: 700 .55rem/1.2 Arial, sans-serif;

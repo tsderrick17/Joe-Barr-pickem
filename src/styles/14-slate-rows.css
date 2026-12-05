@@ -286,12 +286,12 @@ button.slate-team-side:not(:disabled)::after {
     width: auto;
   }
 
-  .slate-game-row.no-survivor-layout > :nth-child(2) {
+  .slate-game-row.no-survivor-layout > .slate-team-side--left {
     justify-self: end;
     width: min(100%, 25rem);
   }
 
-  .slate-game-row.no-survivor-layout > :nth-child(4) {
+  .slate-game-row.no-survivor-layout > .slate-team-side--right {
     justify-self: start;
     width: min(100%, 25rem);
   }
@@ -430,7 +430,7 @@ button.slate-team-side:not(:disabled)::after {
 }
 
 .slate-team-selection .is-picked {
-  color: #3f6867;
+  color: var(--slate-picked-team-ink);
 }
 
 /* Survivor chips sit inside the matchup, on either side of the spread. Their
@@ -501,11 +501,14 @@ button.slate-team-side:not(:disabled)::after {
 
 .selection-chip {
   border-color: var(--themed-border-1);
-  border-left-color: #ad235f !important;
   background: var(--themed-bg-2);
   color: var(--themed-text-3);
   box-shadow: var(--themed-shadow-2);
 }
+
+/* The chip's left rail: the receipt's own draft and sealed rails (.slate-receipt-selection-chip.is-draft/.is-sealed) are beaten on
+   specificity and order, so every chip keeps this one colour. */
+.selection-chip.slate-receipt-selection-chip { border-left-color: var(--selection-chip-rail); }
 
 .selection-chip button {
   color: var(--themed-text-4);
@@ -562,6 +565,6 @@ button.slate-team-side:not(:disabled)::after {
    (not padding, so it is not part of either button) keeps a clear gap between the two targets. */
 @media (max-width: 767px) {
   /* The button's invisible tap zone reaches .35rem past its edge, so the gap is a little wider than that. */
-  .slate-game-row.has-survivor-layout > .slate-team-side:nth-child(2) { margin-right: .5rem; width: auto; }
-  .slate-game-row.has-survivor-layout > .slate-team-side:nth-child(6) { margin-left: .5rem; width: auto; }
+  .slate-game-row.has-survivor-layout > .slate-team-side.slate-team-side--left { margin-right: .5rem; width: auto; }
+  .slate-game-row.has-survivor-layout > .slate-team-side.slate-team-side--right { margin-left: .5rem; width: auto; }
 }

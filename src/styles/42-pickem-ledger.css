@@ -52,7 +52,7 @@
 
 .pool-chat-message-meta {
   align-items: baseline;
-  color: #69707a;
+  color: var(--chat-meta-ink);
   display: flex;
   font-size: .62rem;
   gap: .45rem;
@@ -66,7 +66,7 @@
 .pool-chat-message-meta button:hover { color: var(--red-39); text-decoration: underline; }
 
 .pool-chat-hide {
-  color: #7f858d;
+  color: var(--chat-hide-ink);
   font-size: .5rem;
   font-weight: 800;
   letter-spacing: .08em;
