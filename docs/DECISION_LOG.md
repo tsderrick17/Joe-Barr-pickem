@@ -24,6 +24,19 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Clubhouse text pass: nothing a player reads is under 11px on a phone (owner)
+
+- Owner: "Let's do a text pass on just the clubhouse view. We want to focus our improvements there going forward."
+  Measured in a real browser at phone width (390px) on every clubhouse screen (the room, Big Board, ticket, Survivor,
+  Trophy Room, Bowl Pool, rules, notifications, chat, Season Snapshot), in an upcoming and a live week: 40 kinds of
+  text were drawn at 7.7-10.9px (the Trophy Room's column names and plaque labels at 7.7px, "Hide chat" at 8px).
+- The floor now: labels, column names and tags (W, PICK, IN/OUT, "On this phone") at least 11px (.6875rem);
+  sentences (the ticket's note, chat lines, the snapshot's names) 12px (.75rem). Every size was raised in place in
+  the clubhouse stylesheets; where a style is shared with a classic page (Trophy Room table, chat), a clubhouse-only
+  rule sets it, so the classic pages are unchanged. Re-measured after: nothing under 11px but the site header's
+  "Joe Barr Memorial" line (shared header, not part of this pass) and the snapshot chart's axis numbers.
+- Workshop Lab try-outs (`lab-` pieces not shown in the clubhouse) are not part of the pass.
+
 ## 2026-12-05 - TypeScript 6.0; ESLint 10 and TypeScript 7 wait on Next's lint config
 
 - TypeScript 5.9.3 -> 6.0.3 (pinned exactly, as before). TypeScript 6 no longer loads every `@types` package by

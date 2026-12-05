@@ -2,12 +2,12 @@
    numbered list. The contents at the top jump straight to an article. */
 .club-rules { background: var(--club-paper); border: 1px solid var(--club-line); border-radius: 10px; box-shadow: inset 0 0 0 4px var(--club-paper), inset 0 0 0 5px var(--club-gold); color: var(--club-ink); padding: 22px 18px 18px; }
 .club-rules header { border-bottom: 1px solid var(--club-gold); padding-bottom: 12px; text-align: center; }
-.club-rules header p { color: var(--club-gold-dk); font-size: .66rem; font-weight: 800; letter-spacing: .16em; margin: 0; }
+.club-rules header p { color: var(--club-gold-dk); font-size: .6875rem; font-weight: 800; letter-spacing: .16em; margin: 0; }
 .club-rules header h4 { font-family: var(--font-serif); font-size: 1.6rem; margin: 4px 0; }
 .club-rules header small { color: var(--club-muted); font-size: .8rem; }
 /* The contents: one column, each part in small capitals over its articles, a row each: the numeral beside the title, an arrow at the right. */
 .club-rules-index { margin: 12px 0 2px; }
-.club-rules-index p { color: var(--club-gold-dk); font-size: .62rem; font-weight: 800; letter-spacing: .18em; margin: 12px 0 2px; }
+.club-rules-index p { color: var(--club-gold-dk); font-size: .6875rem; font-weight: 800; letter-spacing: .18em; margin: 12px 0 2px; }
 .club-rules-index > div:first-child p { margin-top: 0; }
 .club-rules-index a { align-items: baseline; border-bottom: 1px solid var(--club-line); color: var(--club-ink); display: flex; font-size: .95rem; font-weight: 700; gap: 10px; min-height: 44px; padding: 12px 2px 8px; text-decoration: none; }
 .club-rules-index a i { color: var(--club-gold-dk); font-style: normal; font-weight: 800; margin-left: auto; }
