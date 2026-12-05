@@ -183,6 +183,7 @@ export default function LoginPage() {
           >
             {isSubmitting ? "Signing in..." : <><span className="club-door-classic">Enter Lead Pipe Locks</span><span className="club-door-only">Come in</span></>}
           </button>
+          <p className="club-door-hint">Forgot it? Ask Tyler.</p>
         </form>
 
       </div>

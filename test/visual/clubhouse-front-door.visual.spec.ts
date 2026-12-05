@@ -30,6 +30,7 @@ for (const [theme, label, width] of [["day", "phone-390", 390], ["night", "phone
 test("the front door's four boxes are the one PIN field: a tap on a box types into it, each digit fills a box, the fourth opens Come in", async ({ page }) => {
   await openDoor(page, "day", 390);
   await expect(page.getByText("Enter Lead Pipe Locks")).toBeHidden();
+  await expect(page.getByText("Forgot it? Ask Tyler.")).toBeVisible();
   const boxes = page.locator(".club-door-cells span");
   await expect(boxes).toHaveCount(4);
   const third = (await boxes.nth(2).boundingBox())!;
@@ -51,4 +52,5 @@ test("with the clubhouse switch down the sign-in page is the classic one", async
   await expect(page.getByRole("button", { name: "Enter Lead Pipe Locks" })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Come in")).toBeHidden();
   await expect(page.locator(".club-door-cells")).toBeHidden();
+  await expect(page.getByText("Forgot it? Ask Tyler.")).toBeHidden();
 });

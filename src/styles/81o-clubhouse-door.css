@@ -2,7 +2,7 @@
    (<html data-clubhouse-mode>, set before the first paint by nav-tabs.ts) the sign-in page is a card of the ticket's paper over the
    room, blurred: the pool's name, the PIN as four big boxes (a picture of the one real field, which sits over them unseen), and a walnut
    Come in button like the Notifications sheet's Save. Everywhere else these pieces are hidden and the classic page is unchanged. */
-.club-door-room, .club-door-only, .club-door-cells { display: none; }
+.club-door-room, .club-door-only, .club-door-cells, .club-door-hint { display: none; }
 [data-clubhouse-mode] .club-door-classic, [data-clubhouse-mode] .club-door-intro { display: none; }
 [data-clubhouse-mode] .club-door-only { display: inline; }
 [data-clubhouse-mode] .club-door { background: rgb(20 18 16); overflow: hidden; padding: 9vh 22px 40px; position: relative; }
@@ -21,3 +21,5 @@
 .club-door-pin:focus-within .club-door-cells .is-next { border: 2.5px solid rgb(176 134 52); box-shadow: 0 0 0 4px rgba(214, 176, 98, .25); }
 [data-clubhouse-mode] .club-door-error { color: rgb(160 47 34); text-align: center; }
 [data-clubhouse-mode] .club-door-button { background: linear-gradient(180deg, rgb(92 58 36), rgb(58 34 20)); border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 220, 170, .3); color: rgb(255 248 234); font-family: var(--font-serif); font-size: 1rem; letter-spacing: .2em; margin-top: 18px; min-height: 52px; text-transform: uppercase; }
+/* Who to ask for a forgotten PIN (owner, 2026-12-05: keep the line). */
+[data-clubhouse-mode] .club-door-hint { color: rgb(96 86 70); display: block; font-size: .8125rem; margin: 12px 0 0; }
