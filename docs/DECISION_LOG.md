@@ -22,6 +22,19 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Large files split by concern, second set: Pad skin art, clubhouse room, Season Snapshot
+
+- `src/components/pad-skin-art.tsx` (28 KB) is now a folder by holiday: `pad-skin-art/shared.tsx` (one-decimal
+  numbers, gradient ids, gradient and glow), `christmas.tsx`, `halloween.tsx` and `thanksgiving.tsx`.
+- `src/components/clubhouse/room-scene.tsx` (31 KB) keeps the room (spots, lamps, bottles, day/night, the stage);
+  what is drawn on its screens (the Big Board, the spreads board, the chalk sketch, the perspective fit) moved to
+  `clubhouse/room-boards.tsx`, which also owns the `RoomFeed` type.
+- `src/components/season-snapshot.tsx` (35 KB) keeps loading, the switches and the key; the chart itself moved to
+  `season-snapshot-plot.tsx`.
+- Every line of code is unchanged in all three (a sorted-line comparison shows only the new file comments); only
+  imports and exports moved. The existing screenshot states for the holiday skins, the clubhouse room and the
+  Season Snapshot are the proof that nothing a player sees changed: no baseline was updated.
+
 ## 2026-12-04 - Large files split by concern, first pair: Workshop pieces, Grading dashboard
 
 - `src/components/workshop-pieces.tsx` (35 KB) is now three files: `workshop/settings.ts` (every knob, choice,

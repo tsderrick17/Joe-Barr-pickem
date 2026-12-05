@@ -1,96 +1,12 @@
-import { useId } from "react";
+import { fixed, Gradient, Glow, type Point, type Ids } from "./shared";
 
-/** The pieces the Pick'em Pad's holiday skins are drawn from (src/components/pad-skins.tsx puts them together). Decoration only. */
-
-type Point = [number, number];
-export const fixed = (value: number) => value.toFixed(1);
-
-/** Short needles along a run of points, both sides of the line, for fir garland and the wreath. */
-function needles(points: Array<{ at: Point; angle: number }>, length: number, spreads: number[]) {
-  let path = "";
-  for (const { at: [x, y], angle } of points) {
-    for (const side of [-1, 1]) {
-      for (const spread of spreads) {
-        const direction = angle + side * spread;
-        path += `M${fixed(x)} ${fixed(y)}l${fixed(Math.cos(direction) * length)} ${fixed(Math.sin(direction) * length)}`;
-      }
-    }
-  }
-  return path;
-}
-
-/** Points along a quadratic swag, with the direction of the line at each. */
-function swagPoints(start: Point, control: Point, end: Point, steps: number) {
-  return Array.from({ length: steps + 1 }, (_, index) => {
-    const t = index / steps;
-    const at: Point = [
-      (1 - t) ** 2 * start[0] + 2 * t * (1 - t) * control[0] + t ** 2 * end[0],
-      (1 - t) ** 2 * start[1] + 2 * t * (1 - t) * control[1] + t ** 2 * end[1],
-    ];
-    const dx = 2 * (1 - t) * (control[0] - start[0]) + 2 * t * (end[0] - control[0]);
-    const dy = 2 * (1 - t) * (control[1] - start[1]) + 2 * t * (end[1] - control[1]);
-    return { at, angle: Math.atan2(dy, dx) };
-  });
-}
-
-export const SWAGS = Array.from({ length: 6 }, (_, index) => {
-  const left = index * 80;
-  return { start: [left, 4] as Point, control: [left + 40, 34] as Point, end: [left + 80, 4] as Point };
-});
-export const GARLAND_LINE = "M0 4" + SWAGS.map(({ control, end }) => `Q${control[0]} ${control[1]} ${end[0]} ${end[1]}`).join("");
-const GARLAND_POINTS = SWAGS.flatMap(({ start, control, end }) => swagPoints(start, control, end, 16));
-export const GARLAND_DARK = needles(GARLAND_POINTS, 6.5, [0.75, 1.3, 2.1]);
-export const GARLAND_LIGHT = needles(GARLAND_POINTS.filter((_, index) => index % 2 === 0), 4.5, [1, 1.7]);
-export const BEADS = "M0 6" + SWAGS.map(({ start }) => `Q${start[0] + 40} 40 ${start[0] + 80} 6`).join("");
-
-const WREATH_POINTS = [9, 12.5, 16].flatMap((radius, ring) => Array.from({ length: 30 }, (_, index) => {
-  const angle = (index / 30) * Math.PI * 2 + ring * 0.2;
-  return { at: [22 + Math.cos(angle) * radius, 27 + Math.sin(angle) * radius] as Point, angle: angle + Math.PI / 2 };
-}));
-export const WREATH_DARK = needles(WREATH_POINTS, 5, [0.5, 1.2]);
-export const WREATH_LIGHT = needles(WREATH_POINTS.filter((_, index) => index % 3 === 0), 3.5, [0.8]);
-
-/** A corner web: seven threads out from the corner and six sagging rings, with a few drops of dew. */
-export const WEB_SIZE = 54;
-const WEB_ANGLES = Array.from({ length: 7 }, (_, index) => (index * 15 * Math.PI) / 180);
-const webAt = (radius: number, angle: number): Point => [radius * Math.cos(angle), radius * Math.sin(angle)];
-export const WEB_PATH = WEB_ANGLES.map((angle) => `M0 0L${webAt(WEB_SIZE, angle).map(fixed).join(" ")}`).join("")
-  + [0.2, 0.36, 0.52, 0.68, 0.84, 0.98].map((share) => WEB_ANGLES.slice(0, -1).map((angle, index) => {
-    const radius = WEB_SIZE * share;
-    const from = webAt(radius, angle).map(fixed).join(" ");
-    const bend = webAt(radius * 0.86, (angle + WEB_ANGLES[index + 1]) / 2).map(fixed).join(" ");
-    const to = webAt(radius, WEB_ANGLES[index + 1]).map(fixed).join(" ");
-    return `M${from}Q${bend} ${to}`;
-  }).join("")).join("");
-export const DEW: Point[] = [webAt(WEB_SIZE * 0.52, WEB_ANGLES[2]), webAt(WEB_SIZE * 0.84, WEB_ANGLES[4]), webAt(WEB_SIZE * 0.36, WEB_ANGLES[5]), webAt(WEB_SIZE * 0.68, WEB_ANGLES[1])];
+/** The Thanksgiving skin's art: autumn leaves, the farm at golden hour, the horn of plenty, the turkey, the pie, acorns and wheat. Decoration only. */
 
 const MAPLE = "M12 1L13.6 5.6L16.4 4.2L15.8 9L20.6 7.4L19 10.6L23 12L18.6 14.4L19.6 16.8L14.6 15.8L13 21L12.4 21L12.4 17.4L11.6 17.4L11.6 21L11 21L9.4 15.8L4.4 16.8L5.4 14.4L1 12L5 10.6L3.4 7.4L8.2 9L7.6 4.2L10.4 5.6Z";
 const MAPLE_VEINS = "M12 20V6M12 15L5 11M12 15L19 11M12 15L8 7M12 15L16 7";
 const MAPLE_HALF = "M12 1L13.6 5.6L16.4 4.2L15.8 9L20.6 7.4L19 10.6L23 12L18.6 14.4L19.6 16.8L14.6 15.8L13 21L12 21Z";
 const OAK_HALF = "M12 2C14 3 13 5 15 6C17 6 17 8 16 9C18 10 18 12 16 13C18 14 17 16 15 16C15 18 13 18 12.5 21H12Z";
 const OAK = "M12 2C14 3 13 5 15 6C17 6 17 8 16 9C18 10 18 12 16 13C18 14 17 16 15 16C15 18 13 18 12.5 21H11.5C11 18 9 18 9 16C7 16 6 14 8 13C6 12 6 10 8 9C7 8 7 6 9 6C11 5 10 3 12 2Z";
-
-type Ids = (name: string) => string;
-export const useIds = (): Ids => {
-  const base = useId().replace(/:/g, "");
-  return (name) => `${base}-${name}`;
-};
-
-function Gradient({ id, stops, x2 = "0", y2 = "1" }: { id: string; stops: string[]; x2?: string; y2?: string }) {
-  return (
-    <linearGradient id={id} x1="0" x2={x2} y1="0" y2={y2}>
-      {stops.map((color, index) => <stop key={index} offset={stops.length === 1 ? 0 : index / (stops.length - 1)} stopColor={color} />)}
-    </linearGradient>
-  );
-}
-
-function Glow({ id, stops }: { id: string; stops: Array<[string, number]> }) {
-  return (
-    <radialGradient cx="50%" cy="45%" fx="40%" fy="35%" id={id} r="60%">
-      {stops.map(([color, opacity], index) => <stop key={index} offset={index / (stops.length - 1)} stopColor={color} stopOpacity={opacity} />)}
-    </radialGradient>
-  );
-}
 
 export function Leaf({ x, y, size, angle, fill, oak = false, edge, stem = false }: { x: number; y: number; size: number; angle: number; fill: string; oak?: boolean; edge?: string; stem?: boolean }) {
   return (
@@ -286,52 +202,6 @@ export function Wheat({ x, y, angle, length }: { x: number; y: number; angle: nu
   );
 }
 
-export function JackOLantern({ x, y, r, ids, glow = true }: { x: number; y: number; r: number; ids: Ids; glow?: boolean }) {
-  const h = r * 0.82;
-  return (
-    <g>
-      {glow ? <circle cx={x} cy={y} fill={`url(#${ids("halo")})`} r={r * 1.9} /> : null}
-      <path d={`M${x} ${y - h - 1}q1 -5 4 -6.5`} fill="none" stroke="#4d6b1f" strokeLinecap="round" strokeWidth={Math.max(2, r * 0.18)} />
-      <ellipse cx={x - r * 0.45} cy={y} fill={`url(#${ids("pumpkin")})`} rx={r * 0.6} ry={h} />
-      <ellipse cx={x + r * 0.45} cy={y} fill={`url(#${ids("pumpkin")})`} rx={r * 0.6} ry={h} />
-      <ellipse cx={x} cy={y} fill={`url(#${ids("pumpkin")})`} rx={r * 0.58} ry={h * 1.02} />
-      <path d={`M${x - r * 0.12} ${y - h}Q${x - r * 0.3} ${y} ${x - r * 0.12} ${y + h}M${x + r * 0.12} ${y - h}Q${x + r * 0.3} ${y} ${x + r * 0.12} ${y + h}`} fill="none" stroke="#a8480c" strokeOpacity=".55" strokeWidth=".8" />
-      <path d={`M${x - r * 0.55} ${y - r * 0.12}l${r * 0.2} ${-r * 0.32}l${r * 0.2} ${r * 0.32}zM${x + r * 0.15} ${y - r * 0.12}l${r * 0.2} ${-r * 0.32}l${r * 0.2} ${r * 0.32}zM${x - r * 0.08} ${y + r * 0.05}l${r * 0.08} ${-r * 0.14}l${r * 0.08} ${r * 0.14}zM${x - r * 0.55} ${y + r * 0.22}q${r * 0.55} ${r * 0.5} ${r * 1.1} 0l${-r * 0.16} ${r * 0.08}l${-r * 0.1} ${-r * 0.1}l${-r * 0.12} ${r * 0.14}l${-r * 0.12} ${-r * 0.14}l${-r * 0.12} ${r * 0.14}l${-r * 0.1} ${-r * 0.12}z`} fill={`url(#${ids("candle")})`} />
-      <ellipse cx={x - r * 0.62} cy={y - h * 0.45} fill="#fff" opacity=".22" rx={r * 0.14} ry={h * 0.3} />
-    </g>
-  );
-}
-
-export function Bat({ x, y, scale }: { x: number; y: number; scale: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <path d="M0 2C3-3 7-3 9 1C10-1 11-1 11.5 0.5C12-1 13-1 14 1C16-3 20-3 23 2C20 1.5 18 3 17.5 5C16 3.5 14 4 12.5 6.5L11.5 7.5L10.5 6.5C9 4 7 3.5 5.5 5C5 3 3 1.5 0 2Z" fill="#0a0710" />
-      <circle cx="10.6" cy="2.4" fill="#f6c453" r=".45" /><circle cx="12.4" cy="2.4" fill="#f6c453" r=".45" />
-    </g>
-  );
-}
-
-export function Snowflake({ x, y, r, opacity = 0.85 }: { x: number; y: number; r: number; opacity?: number }) {
-  const arms = [0, 60, 120].map((degrees) => (degrees * Math.PI) / 180);
-  const d = arms.map((angle) => `M${fixed(x - Math.cos(angle) * r)} ${fixed(y - Math.sin(angle) * r)}L${fixed(x + Math.cos(angle) * r)} ${fixed(y + Math.sin(angle) * r)}`).join("");
-  return <path d={d} opacity={opacity} stroke="#fff" strokeLinecap="round" strokeWidth=".9" />;
-}
-
-export function HalloweenDefs({ ids }: { ids: Ids }) {
-  return (
-    <defs>
-      <radialGradient cx="45%" cy="40%" id={ids("pumpkin")} r="70%"><stop offset="0" stopColor="#ffb54d" /><stop offset=".6" stopColor="#ef7a1a" /><stop offset="1" stopColor="#a8480c" /></radialGradient>
-      <Gradient id={ids("candle")} stops={["#fff6c2", "#ffc233", "#ff8a00"]} />
-      <Glow id={ids("halo")} stops={[["#ff9a1f", 0.5], ["#ff9a1f", 0.12], ["#ff9a1f", 0]]} />
-      <Glow id={ids("moon")} stops={[["#fffdf0", 1], ["#f8e6a8", 1], ["#e9c86a", 1]]} />
-      <Glow id={ids("moonglow")} stops={[["#f8e6a8", 0.35], ["#f8e6a8", 0.08], ["#f8e6a8", 0]]} />
-      <Gradient id={ids("stone")} stops={["#7d6c9a", "#4b3d66"]} />
-      <Gradient id={ids("body")} stops={["#4d3a6b", "#0a0710"]} />
-      <Gradient id={ids("fog")} stops={["#cdb8f0", "#cdb8f0"]} x2="1" y2="0" />
-    </defs>
-  );
-}
-
 function Shade({ id, stops }: { id: string; stops: [string, string, string] }) {
   return <radialGradient cx="38%" cy="32%" id={id} r="75%"><stop offset="0" stopColor={stops[0]} /><stop offset=".6" stopColor={stops[1]} /><stop offset="1" stopColor={stops[2]} /></radialGradient>;
 }
@@ -373,33 +243,5 @@ export function ThanksgivingDefs({ ids }: { ids: Ids }) {
       <Gradient id={ids("ground")} stops={["#a66e2c", "#623a14"]} />
       <clipPath id={ids("pie-top")}><ellipse cx="276" cy="53" rx="24" ry="9.200" /></clipPath>
     </defs>
-  );
-}
-
-export function ChristmasDefs({ ids }: { ids: Ids }) {
-  return (
-    <defs>
-      <radialGradient cx="35%" cy="30%" id={ids("red")} r="70%"><stop offset="0" stopColor="#ff8a80" /><stop offset=".55" stopColor="#d62828" /><stop offset="1" stopColor="#7d0f14" /></radialGradient>
-      <radialGradient cx="35%" cy="30%" id={ids("gold")} r="70%"><stop offset="0" stopColor="#fff2b8" /><stop offset=".55" stopColor="#f2c94c" /><stop offset="1" stopColor="#a97c14" /></radialGradient>
-      <radialGradient cx="35%" cy="30%" id={ids("silver")} r="70%"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#bcd3e0" /><stop offset="1" stopColor="#6d8796" /></radialGradient>
-      <Gradient id={ids("bow")} stops={["#ef4444", "#9d0208"]} />
-      <Gradient id={ids("tree")} stops={["#4fae6d", "#1f5a30"]} />
-      <Gradient id={ids("snow")} stops={["#ffffff", "#dfe9f0"]} />
-      <Gradient id={ids("box-red")} stops={["#e63946", "#a4161a"]} x2="1" y2="0" />
-      <Gradient id={ids("box-gold")} stops={["#f6d26b", "#c9971f"]} x2="1" y2="0" />
-      <Gradient id={ids("box-white")} stops={["#ffffff", "#d7e3ea"]} x2="1" y2="0" />
-      <Glow id={ids("starglow")} stops={[["#fff2b8", 0.7], ["#f2c94c", 0.15], ["#f2c94c", 0]]} />
-    </defs>
-  );
-}
-
-export function Bauble({ x, y, r, fill }: { x: number; y: number; r: number; fill: string }) {
-  return (
-    <g>
-      <path d={`M${x} ${y - r - 3}V${y - r}`} stroke="#c9a227" strokeWidth=".6" />
-      <rect fill="#c9a227" height="2.2" rx=".5" width={r * 0.9} x={x - r * 0.45} y={y - r - 1.6} />
-      <circle cx={x} cy={y} fill={fill} r={r} />
-      <circle cx={x - r * 0.35} cy={y - r * 0.35} fill="#fff" opacity=".55" r={r * 0.22} />
-    </g>
   );
 }
