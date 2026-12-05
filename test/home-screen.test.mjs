@@ -1,7 +1,7 @@
 import "./helpers/typescript-renderer.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BANNER_QUIET_DAYS, androidBrowser, homeScreenBannerVisible, homeScreenHelp } from "../src/lib/home-screen.js";
+import { BANNER_QUIET_DAYS, androidBrowser, getTheAppOffered, homeScreenBannerVisible, homeScreenHelp } from "../src/lib/home-screen.js";
 
 // What a visitor needs in order to put the pool on their Home Screen: which kind of phone and browser it is, when the slim banner shows, and the
 // manifest every phone reads when it installs the app. The browser names are real ones as each browser sends them.
@@ -90,6 +90,11 @@ const visible = (kind, rest = {}) => homeScreenBannerVisible({ help: kind, dismi
 test("the banner shows on every phone and Chromebook that needs it, never on a computer, the installed app or a tab on a phone known to have it", () => {
   for (const kind of ["iphone-safari", "iphone-browser", "iphone-in-app", "android-prompt", "android-steps", "android-in-app", "chromebook-prompt", "chromebook-steps"]) assert.equal(visible(kind), true, kind);
   for (const kind of ["installed", "installed-tab", "none"]) assert.equal(visible(kind), false, kind);
+});
+
+test("the clubhouse offers Get the app on every phone and Chromebook without it, never on a computer, in the app, or where the app is known to be", () => {
+  for (const help of ["iphone-safari", "iphone-browser", "iphone-in-app", "android-prompt", "android-steps", "android-in-app", "chromebook-prompt", "chromebook-steps"]) assert.equal(getTheAppOffered(help), true, help);
+  for (const help of ["installed", "installed-tab", "none"]) assert.equal(getTheAppOffered(help), false, help);
 });
 
 test("'Not now' keeps the banner away for two weeks, then it comes back", () => {

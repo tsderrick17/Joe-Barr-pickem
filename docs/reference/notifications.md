@@ -78,3 +78,8 @@ Read before changing email plans, reminders and reveals, phone (Web Push) notifi
   app being removed), and in other browsers a note left when the app was last opened counts (the app and the browser share storage on Android; an iPhone's
   Safari cannot see its Home Screen app, so there the ✕ is the answer). The Notifications page carries the same help as a card for everyone, always. The
   manifest (`src/app/manifest.ts`) states `id: "/"`, the identity browsers already computed for earlier installs. Nothing records who has installed it.
+- In the clubhouse (owner, 2026-12-05, option C1) the slim banner does not show. Instead, on the same devices (`getTheAppOffered`), a small gold dot sits
+  before the player's name and "Get the app" is first in the name menu; it opens the Get the app pop-up (`#app`,
+  `src/components/clubhouse/get-the-app.tsx`): the same steps for that phone and browser, one numbered card a tap, each with a plain drawing of what
+  the phone shows and the button to tap ringed in gold. There is no "Not now": the dot and the item simply go once the app is on the device. On a
+  computer neither shows, and the pop-up (if opened by its address) says the app is for phones.
