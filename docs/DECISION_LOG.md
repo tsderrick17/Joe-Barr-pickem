@@ -22,6 +22,13 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Receipt chips keep one left-rail colour; the unused draft and sealed rails are removed
+
+- Owner decision: every picked chip on the Pick'em receipt keeps the one raspberry left rail (`--selection-chip-rail`),
+  saved or not, as it has looked for months. Locked chips already differ by their paper, edge and shadow.
+- The draft and sealed rail colours (`--receipt-chip-draft-rail`, `--receipt-sealed-rail`, day and night) were always
+  overridden by that rule, so they and the two rules that used them are deleted. Unchanged on screen.
+
 ## 2026-12-05 - Stylesheet leftovers, second pass (the Bowl Pool's styles), unchanged on screen
 
 - Done now rather than after Dec 7 (owner: "Can't we just tackle them now?"): every change below leaves each page

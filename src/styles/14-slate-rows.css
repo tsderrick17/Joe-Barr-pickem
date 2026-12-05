@@ -506,8 +506,7 @@ button.slate-team-side:not(:disabled)::after {
   box-shadow: var(--themed-shadow-2);
 }
 
-/* The chip's left rail: the receipt's own draft and sealed rails (.slate-receipt-selection-chip.is-draft/.is-sealed) are beaten on
-   specificity and order, so every chip keeps this one colour. */
+/* Every picked chip on the receipt keeps one left-rail colour, saved or not (owner, 2026-12-05); locked chips differ by paper and edge. */
 .selection-chip.slate-receipt-selection-chip { border-left-color: var(--selection-chip-rail); }
 
 .selection-chip button {
