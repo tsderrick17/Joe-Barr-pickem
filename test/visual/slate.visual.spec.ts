@@ -236,12 +236,13 @@ for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as con
     await page.goto("/board");
     const receipt = page.locator(".slate-receipt-strip");
     await expect(receipt.locator(".slate-receipt-selection-chip")).toHaveCount(2, { timeout: 30_000 });
+    // The chat loads last (once the page is idle) and lengthens the page, which moves what shows through the ticket's
+    // cut corners: wait for it before scrolling, so the picture is taken from the same spot every time.
+    await expect(page.locator(".pool-chat-dock")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await receipt.getByRole("button", { name: /^Remove / }).click();
     await page.locator(".slate-game-row button.slate-team-side:not([disabled])").filter({ hasText: /mia$/ }).first().click();
     await expect(receipt.locator(".slate-receipt-pickem > em")).toHaveText("2/2 · CHANGED");
-    // The chat loads last (after the page is idle); its dock sits behind the ticket's cut corners, so wait for it.
-    await expect(page.locator(".pool-chat-dock")).toBeVisible();
     await page.mouse.move(0, 0);
     await page.waitForTimeout(600);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
