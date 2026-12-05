@@ -96,6 +96,12 @@ body {
 /* iPhone Safari (iOS 26) softens whatever sits just under the clock and battery; the header's top line would sit in that band, so on an
    iPhone the header starts a little lower. (-webkit-touch-callout is iOS only.) */
 @supports (-webkit-touch-callout: none) { .mobile-account-nav > div { padding-top: 20px; } }   /* the room below gives up that much floor */
+/* The strip above the page on an iPhone (owner, 2026-12-05: "I really hate this blurry top line"). Safari 26 ignores theme-color and colours
+   that strip from a solid, full-width bar fixed to the top of the page; with none it used the page's light background and faded it into the
+   dark header. This bar has the header's colour but paints nothing: its background is clipped to text it does not have. Safari reads the
+   colour (it needs more than 10px of height, the front-most place and full opacity); nobody sees it or touches it. Only on iPhones and iPads. */
+.safari-top-tint { background-clip: text; -webkit-background-clip: text; background-color: var(--ink-black); height: 0; left: 0; pointer-events: none; position: fixed; right: 0; top: 0; z-index: 2147483647; }
+@supports (-webkit-touch-callout: none) { @media (hover: none) and (pointer: coarse) { .safari-top-tint { height: 12px; } } }
 .mobile-account-nav > div > div { min-height: 2.75rem; }
 
 /* The account menu: your name opens Notifications and Sign out (which asks first). Large targets for every finger. */
