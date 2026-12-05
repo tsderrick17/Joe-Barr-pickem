@@ -16,12 +16,12 @@
   transition: background-color 160ms ease, color 160ms ease;
 }
 
-.slate-mini-nav a + a { border-left: 1px solid #b7aea0; }
+.slate-mini-nav a + a { border-left: 1px solid var(--mini-nav-divider); }
 
 .slate-mini-nav a:hover,
 .slate-mini-nav a:focus-visible {
-  background: #ede6d8;
-  color: #171719;
+  background: var(--mini-nav-hover-bg);
+  color: var(--ink-black);
 }
 
 .slate-mini-nav > a > span {

@@ -11,7 +11,7 @@
 .clubhouse-page .club-wall-table > section[aria-labelledby="all-time"] { padding-top: 0; }
 .clubhouse-page .club-wall-table > section:last-child { padding-bottom: 0; }   /* the scroll bar stops where the last table does (owner, 2026-11-28: it ran on past it) */
 .clubhouse-page .club-wall-table .trophy-table-wrap { margin-top: 8px; }
-.clubhouse-page .trophy-table-wrap { --club-paper: #13221e; --club-paper-2: #182a25; --club-line: #2c453d; --club-ink: #efe6d2; --club-muted: #a8b4ab; border: 0; border-radius: 8px; color: var(--club-ink); }
+.clubhouse-page .trophy-table-wrap { --club-paper: var(--trophy-wall-paper); --club-paper-2: var(--trophy-wall-paper-2); --club-line: var(--trophy-wall-line); --club-ink: var(--trophy-wall-ink); --club-muted: var(--trophy-wall-muted); border: 0; border-radius: 8px; color: var(--club-ink); }
 
 /* What the ticket's line colours mean, while any line can still move. */
 .club-line-key { color: rgba(246, 242, 232, .82); font-size: .78rem; line-height: 1.35; margin: 0 0 2px; text-align: center; text-wrap: balance; }   /* two lines at most on a phone */

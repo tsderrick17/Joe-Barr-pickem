@@ -92,50 +92,9 @@
   color: var(--club-ink);
 }
 
-/* Grading dashboard cards should behave like dashboard tiles, not rigid text
-   columns. Keep long labels inside their lanes and give the lower operational
-   panels a clear visual rhythm on both desktop and mobile. */
-[aria-labelledby="grading-dashboard-title"] .grid > * { min-width: 0; }
-[aria-labelledby="grading-dashboard-title"] .grid.grid-cols-2 > * { min-width: 0; }
-[aria-labelledby="grading-dashboard-title"] .grid p,
-[aria-labelledby="grading-dashboard-title"] dd,
-[aria-labelledby="grading-dashboard-title"] td,
-[aria-labelledby="grading-dashboard-title"] li { overflow-wrap: anywhere; }
-[aria-labelledby="grading-dashboard-title"] table {
-  border-collapse: separate;
-  border-spacing: 0 .35rem;
-  table-layout: fixed;
-}
-[aria-labelledby="grading-dashboard-title"] table thead th { padding-bottom: .35rem; }
-[aria-labelledby="grading-dashboard-title"] table tbody tr { background: #fafafa; }
-[aria-labelledby="grading-dashboard-title"] table tbody td { border-top: 1px solid var(--gray-95); border-bottom: 1px solid var(--gray-95); padding-top: .7rem; padding-bottom: .7rem; }
-[aria-labelledby="grading-dashboard-title"] table tbody td:first-child { border-left: 1px solid var(--gray-95); border-radius: .55rem 0 0 .55rem; padding-left: .75rem; }
-[aria-labelledby="grading-dashboard-title"] table tbody td:last-child { border-right: 1px solid var(--gray-95); border-radius: 0 .55rem .55rem 0; padding-right: .75rem; }
-[aria-labelledby="grading-dashboard-title"] table tbody td:nth-child(2) { border-radius: 999px; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
-[aria-labelledby="grading-dashboard-title"] table th,
-[aria-labelledby="grading-dashboard-title"] table td { white-space: nowrap; }
-[aria-labelledby="grading-dashboard-title"] table th:nth-child(1),
-[aria-labelledby="grading-dashboard-title"] table td:nth-child(1) { width: 18%; }
-[aria-labelledby="grading-dashboard-title"] table th:nth-child(2),
-[aria-labelledby="grading-dashboard-title"] table td:nth-child(2) { width: 16%; }
-[aria-labelledby="grading-dashboard-title"] table th:nth-child(3),
-[aria-labelledby="grading-dashboard-title"] table td:nth-child(3),
-[aria-labelledby="grading-dashboard-title"] table th:nth-child(4),
-[aria-labelledby="grading-dashboard-title"] table td:nth-child(4) { width: 33%; }
-[aria-labelledby="grading-dashboard-title"] h3 { text-wrap: balance; }
-
 /* The desk's own controls and notices, used by every tool on the Season, Bowl Pool, Players and Email screens: a forest button, a quiet
    paper panel, and status boxes that mark ok / warning / alert with a left bar in the desk's three signal colours. */
 .desk-rule-bottom { border-bottom: 1px solid var(--club-gold-dk); }
-@media (max-width: 900px) {
-  [aria-labelledby="grading-dashboard-title"] .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 1100px) and (min-width: 640px) {
-  /* Give the two operational panels a full reading rail before their inner
-     metric tiles become too narrow for labels and values. */
-  [aria-labelledby="grading-dashboard-title"] .grid.md\:grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
-  [aria-labelledby="grading-dashboard-title"] .grid.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
 /* Compact the commissioner subpages while preserving comfortable form targets. */
 .commissioner-subpage > div > header { padding-bottom: 1.2rem; }
@@ -145,10 +104,6 @@
 .commissioner-subpage > div > section.grid { padding-top: 1.15rem; padding-bottom: 1.15rem; }
 .commissioner-subpage > div > section.grid > div.border { padding: .75rem; }
 
-@media (max-width: 639px) {
-  [aria-labelledby="grading-dashboard-title"] .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
-
-}
 
 /* The Bowl receipt has a deliberately wide desktop layout, but its flexible
    pool lane must never retain the desktop minimum on a phone. */

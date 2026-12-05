@@ -1,7 +1,8 @@
 {
-  "duplicateSelectors": 57,
-  "important": 8,
-  "hexColors": 102,
+  "duplicateSelectors": 54,
+  "repeatedRules": 19,
+  "important": 5,
+  "hexColors": 41,
   "nightRules": 6,
-  "indexSelectors": 16
+  "indexSelectors": 1
 }

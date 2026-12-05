@@ -7,10 +7,10 @@ body {
 .official-line-color { color: var(--official-line-color); }
 
 .theme-toggle {
-  border: 1px solid #87cfc5;
-  background: linear-gradient(145deg, #36565d, #20343d);
-  color: #effdf9;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 #0e161a;
+  border: 1px solid var(--toggle-edge);
+  background: linear-gradient(145deg, var(--toggle-face-light), var(--toggle-face-dark));
+  color: var(--toggle-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 var(--toggle-ledge);
   transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
@@ -46,8 +46,8 @@ body {
 
 /* The button never moves in the bar: hover lightens it and a press sinks it in place. */
 .theme-toggle:hover {
-  border-color: #b1f1e6;
-  background: linear-gradient(145deg, #4b747a, #28434c);
+  border-color: var(--toggle-edge-hover);
+  background: linear-gradient(145deg, var(--toggle-face-light-hover), var(--toggle-face-dark-hover));
 }
 
 .theme-toggle:active {
@@ -56,10 +56,10 @@ body {
 }
 
 .theme-toggle[data-active="true"] {
-  border-color: #a6f0e5;
-  background: linear-gradient(145deg, #5fcfc0, #2c847e);
-  color: #071418;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 0 #0e161a, 0 0 12px rgba(104, 229, 211, 0.35);
+  border-color: var(--toggle-edge-on);
+  background: linear-gradient(145deg, var(--toggle-face-light-on), var(--toggle-face-dark-on));
+  color: var(--toggle-ink-on);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 0 var(--toggle-ledge), 0 0 12px rgba(104, 229, 211, 0.35);
 }
 
 /* The moon and the sun are different widths: each sits in the same square, so the switch never shifts. */
