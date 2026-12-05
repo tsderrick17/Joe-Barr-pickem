@@ -24,6 +24,12 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Playwright 1.63 -> 1.65 (test tooling only)
+
+- The package and the three `mcr.microsoft.com/playwright` container tags (quality, visual baselines, logo refresh) move
+  together to 1.65.2, as the Playwright rule requires. No player-facing code changes; the screenshots must match as
+  they are (no re-recording) or this waits until after Dec 7.
+
 ## 2026-12-05 - Bowl sync: failed reads proven by running it, and the file split by concern (before Dec 7, owner)
 
 - Owner: "Can we not handle everything right now?" Both changes leave the Bowl sync doing exactly what it did, so they are

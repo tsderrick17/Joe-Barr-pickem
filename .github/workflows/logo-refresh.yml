@@ -128,7 +128,7 @@ jobs:
     if: needs.refresh.outputs.branch != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    container: mcr.microsoft.com/playwright:v1.65.2-noble
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     outputs:
