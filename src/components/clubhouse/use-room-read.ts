@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PULL_REFRESH_EVENT } from "@/components/pull-to-refresh";
-import type { RoomFeed } from "@/components/clubhouse/room-scene";
+import type { RoomFeed } from "@/components/clubhouse/room-boards";
 import type { RoomTicketData } from "@/components/clubhouse/room-ticket";
 import type { SlateResponse, StandingsResponse } from "@/lib/api-contracts";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
