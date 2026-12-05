@@ -47,6 +47,7 @@ test("healthy workers answer 200 with only a status and a time, and clear any re
   assert.equal(result.body.status, "ok");
   assert.equal(saved()[0].unhealthy_since, null, "trouble is forgotten once the workers are healthy");
   assert.equal(saved()[0].probe_name, "critical_workers");
+  assert.equal(result.cache, "public, max-age=0, s-maxage=600", "a monitor may reuse a healthy answer for ten minutes");
 });
 
 test("the first sign of trouble is remembered but still answers 200: one delayed worker is not an outage", async () => {

@@ -2,7 +2,7 @@ import "./typescript-renderer.mjs";
 import { registerHooks } from "node:module";
 import { createFakeDatabase } from "./fake-pool-database.mjs";
 
-// Runs the real /api/home and /api/board handlers against a fake database and reports what they cost.
+// Runs the real /api/home, /api/board and /api/survivor handlers against a fake database and reports what they cost.
 globalThis.routeCostPlayer = null;
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -19,6 +19,7 @@ process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??= "fixture-publishable-key";
 const handlers = {
   home: () => import("../../src/app/api/home/route.ts"),
   board: () => import("../../src/app/api/board/route.ts"),
+  survivor: () => import("../../src/app/api/survivor/route.ts"),
 };
 
 /** One route read: the response size and status, and every database request it made. */

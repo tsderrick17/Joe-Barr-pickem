@@ -53,11 +53,11 @@ test("the layered project reference is linked, local, and within the Codex instr
   }
 });
 
+// The code behind each rule is run in its own test: the Tuesday 6:30 AM recap in weekly-recap-timing.test.mjs, the Wednesday 3 AM handoff in
+// week-rollover.test.mjs, and a full season being required in full-schedule-provider.test.mjs. Here the reference is held to those rules and
+// to the database's own.
 test("durable lifecycle rules remain anchored to executable implementation", async () => {
   const reference = await readProjectReference(repositoryRoot);
-  const recapTiming = await repositoryFile("src/lib/weekly-recap-timing.js");
-  const weekRollover = await repositoryFile("src/lib/week-rollover.js");
-  const scheduleProvider = await repositoryFile("src/lib/full-schedule-provider.js");
   // The live schedule reconciliation (the old JS reconciler was never wired in).
   const reconciliation = await repositoryFile("supabase/migrations/20261002020000_adaptive_regular_season_length.sql");
   const playoffEligibility = await repositoryFile(
@@ -66,15 +66,10 @@ test("durable lifecycle rules remain anchored to executable implementation", asy
   const migrationPolicy = await repositoryFile("docs/supabase-github-cutover.md");
 
   assert.match(reference, /Tuesday at 6:30 AM Eastern/);
-  assert.match(recapTiming, /getUTCDate\(\), 6, 30\)\.toISOString\(\)/);
 
   assert.match(reference, /Wednesday at 3:00 AM Eastern/);
-  assert.match(weekRollover, /getUTCDate\(\),\s*3,\s*\)\.toISOString\(\)/);
-  assert.match(weekRollover, /oneDayMilliseconds/);
 
   assert.match(reference, /every game and\s+week validates/);
-  assert.match(scheduleProvider, /games\.length < MIN_REGULAR_SEASON_GAMES/);
-  assert.match(scheduleProvider, /games\.length !== shape\.gamesPerTeam \* 16/);
 
   assert.match(reference, /omitted by the provider is reported but never deleted/);
   assert.match(reconciliation, /Schedule review required: the provider no longer matches the canonical game identity set/);

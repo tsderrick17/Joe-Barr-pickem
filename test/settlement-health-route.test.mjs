@@ -43,7 +43,7 @@ test("all settled: ok, and a monitor may cache it", async () => {
   assert.equal(status, 200);
   assert.deepEqual(Object.keys(body).sort(), ["checkedAt", "status"]);
   assert.equal(body.status, "ok");
-  assert.doesNotMatch(cache, /no-store/);
+  assert.equal(cache, "public, max-age=0, s-maxage=3600", "a monitor may reuse a healthy answer for an hour");
 });
 
 test("a game still unsettled past the grace: unavailable, never cached, and nothing about which game", async () => {
