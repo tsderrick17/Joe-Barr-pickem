@@ -2,15 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("player submissions do not wait for a pool-wide maintenance RPC", async () => {
-  const [picks, survivor] = await Promise.all([
-    readFile(new URL("../src/app/api/picks/route.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/app/api/survivor/route.ts", import.meta.url), "utf8"),
-  ]);
-
-  assert.doesNotMatch(picks, /voidDisruptedPicks/);
-  assert.doesNotMatch(survivor, /voidDisruptedPicks|eliminateSurvivorNoPicks/);
-});
+// The picks and Survivor routes never loading the pool-wide upkeep jobs is checked on their import graphs in dashboard-bundle.test.mjs.
 
 test("database replacements void only the submitter's disrupted receipts atomically", async () => {
   const migration = await readFile(new URL("../supabase/migrations/20260916010000_decouple_player_saves_from_global_maintenance.sql", import.meta.url), "utf8");

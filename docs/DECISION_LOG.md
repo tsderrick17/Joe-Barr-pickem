@@ -22,6 +22,18 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Tests run the code instead of reading it, fifth slice: worker health, reminder runs, Bowl stages, recap audience
+
+- `test/critical-worker-health-check.test.mjs` runs the worker check: a passed lock time is work only while the game has no official line, score work is due 195 minutes after kickoff unless its next check is still ahead, a reminder due in the last day is work, and only the week in play's scheduled or live games are read.
+- `test/final-overdue.test.mjs` now shows old records counted by when each was made (a run by its start, a reminder receipt by its delivery attempt, 180 days back) and the 20,000 warning.
+- `test/reminder-worker-run.test.mjs` runs the reminder worker: a run stopped mid-delivery or mid-readiness still finishes that reminder and hands the rest back; a stopped run never reads the next reminder's readiness; a Pick Due with no one left ends suppressed. Replaces `pick-due-empty-audience.test.mjs` (the delivery side was already run in `email-delivery-plan.test.mjs`).
+- `test/bowl-espn-final-and-cancellation.test.mjs` runs the Bowl sync with every provider on: it stops to check its deadline before each of its eight stages, and cancelling the run drops every ESPN, odds and score-backup request. Test-only; no Bowl code changed.
+- `test/playoff-recap-audience.test.mjs`: a playoff day recap goes to weekly-recap or playoff-recap subscribers, never to someone who chose neither.
+- `test/dashboard-bundle.test.mjs`: the picks and Survivor routes never load the pool-wide upkeep jobs (the score worker does, as a control), and the Commissioner reminders route has no POST.
+- The Sentry recorder coming from the one SDK was already run in `sentry-setup.test.mjs`; its text check is gone.
+- Checked by breaking the code 21 times; 20 were caught. The miss added a second deadline check just before a reminder's readiness, which changes nothing a player or the Commissioner sees.
+- Measured on this branch: 42 -> 38 files and 251 -> 223 checks that read code as text.
+
 ## 2026-12-04 - Tests run the code instead of reading it, fourth slice: the watchdog's alerts, the server key, line locks, run receipts
 
 - `test/watchdog-run.test.mjs` now runs the watchdog's incidents: a new incident is opened, its attempt time saved, and only then sent; if the attempt time cannot be saved the alert is not sent (an unrecorded send would repeat every run), and a refused refresh or close is counted and raised without stopping the other incidents or the run.

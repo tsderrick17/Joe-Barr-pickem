@@ -57,13 +57,5 @@ test("the preference migration preserves the old reminder choice and supports ex
   assert.match(migration, /'suppressed'/);
 });
 
-test("the Commissioner email route no longer accepts hand-scheduled messages", async () => {
-  const route = await readFile(new URL("../src/app/api/admin/reminders/route.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(route, /export async function POST/);
-});
-
-test("playoff recap delivery honors weekly recap subscribers as well as the dedicated playoff choice", async () => {
-  const source = await readFile(new URL("../src/lib/email-reminders.ts", import.meta.url), "utf8");
-  assert.match(source, /email_weekly_recap_enabled, email_playoff_day_recap_enabled/);
-  assert.match(source, /email_weekly_recap_enabled === true \|\| player\.email_playoff_day_recap_enabled === true/);
-});
+// The Commissioner reminders route having no POST is checked in dashboard-bundle.test.mjs, and a playoff day recap's audience (weekly or
+// playoff-day recap subscribers) is run in playoff-recap-audience.test.mjs.

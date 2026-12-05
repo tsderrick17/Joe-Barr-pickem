@@ -1,7 +1,6 @@
 import "./helpers/typescript-renderer.mjs";
 import { registerHooks } from "node:module";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const updates = [];
@@ -100,13 +99,7 @@ test("a stopped reminder run hands every claimed reminder back untouched, and de
   }
 });
 
-test("no reminder is interrupted once it starts: the checkpoint sits before readiness, not inside delivery", async () => {
-  const source = await readFile(new URL("../src/lib/reminder-worker.ts", import.meta.url), "utf8");
-  const loop = source.slice(source.indexOf("for (const [index, reminder]"));
-  assert.equal((loop.match(/checkpoint\(/g) ?? []).length, 1);
-  assert.ok(loop.indexOf("checkpoint(") < loop.indexOf("reminderReadiness("));
-  assert.ok(loop.indexOf("checkpoint(") < loop.indexOf("deliverEmailReminder("));
-});
+// Where a reminder run may stop (between reminders, before readiness, never inside a delivery) is run in reminder-worker-run.test.mjs.
 
 test("the Bowl worker stops before touching the database or a provider once past its deadline", async () => {
   process.env.ODDS_API_KEY = "fixture-key";
@@ -125,13 +118,5 @@ test("the Bowl worker stops before touching the database or a provider once past
   }
 });
 
-test("every Bowl stage has a checkpoint and every Bowl provider request carries the cancellable signal", async () => {
-  const source = await readFile(new URL("../src/lib/sync-bowl-pool.ts", import.meta.url), "utf8");
-  for (const stage of ["annual schedule", "schedule and lines", "scores", "kickoff transitions", "missing-pick losses", "withdrawn drafts", "grade final picks", "champion refresh"]) {
-    assert.ok(source.includes(`checkpoint("${stage}")`), stage);
-  }
-  assert.equal(source.match(/AbortSignal\.timeout\(/g), null, "no request uses a bare timeout that a cancelled run would ignore");
-  const requests = (source.match(/fetch\(/g) ?? []).length;
-  assert.ok(requests > 0);
-  assert.equal((source.match(/providerSignal\(/g) ?? []).length, requests, "every request carries the cancellable signal");
-});
+// Every Bowl stage stopping to check its deadline, and every Bowl request being dropped with a cancelled run, is run in
+// bowl-espn-final-and-cancellation.test.mjs.

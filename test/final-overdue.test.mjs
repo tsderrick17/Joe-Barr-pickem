@@ -57,6 +57,7 @@ const GAMES = [
   { id: "abandoned", status: "scheduled", kickoff_at: hoursAgo(80), line_lock_at: hoursAgo(100), away_team_id: "t3", home_team_id: "t2" },
   { id: "done", status: "final", kickoff_at: hoursAgo(26), line_lock_at: hoursAgo(50), away_team_id: "t1", home_team_id: "t2" },
 ];
+let oldRecords = {};
 const respond = (table, calls) => {
   const arg = (method) => calls.find(([name]) => name === method)?.[1];
   if (table === "games") {
@@ -69,7 +70,7 @@ const respond = (table, calls) => {
   }
   if (table === "teams") return { data: [{ id: "t1", abbreviation: "NYJ" }, { id: "t2", abbreviation: "BUF" }, { id: "t3", abbreviation: "DAL" }], error: null };
   if (table === "provider_failure_circuits") return { data: null, error: null };
-  if (["schedule_change_reviews", "sync_runs", "email_reminder_deliveries", "push_reminder_deliveries"].includes(table) && calls.some(([name, args]) => name === "select" && args[1]?.head)) return { count: 0, data: null, error: null };
+  if (["schedule_change_reviews", "sync_runs", "email_reminder_deliveries", "push_reminder_deliveries"].includes(table) && calls.some(([name, args]) => name === "select" && args[1]?.head)) return { count: oldRecords[table] ?? 0, data: null, error: null };
   return { data: [], error: null };
 };
 globalThis.nflHealthFixture = { database: recordingDatabase(respond) };
@@ -95,4 +96,24 @@ test("NFL health names every game with no final long after kickoff, and counts a
   assert.equal(health.scoreCandidates, 2, "the abandoned game is past the polling limit: it is raised as overdue, not counted as a pending check");
   assert.ok(health.problems.includes(`2 games have no final score yet, more than ${FINAL_OVERDUE_HOURS} hours after kickoff.`));
   assert.equal(health.status, "attention");
+});
+
+test("old records are counted by when each was made: a run by its start, a reminder receipt by its delivery attempt, 180 days back", async () => {
+  oldRecords = { sync_runs: 7, email_reminder_deliveries: 11, push_reminder_deliveries: 13 };
+  const database = globalThis.nflHealthFixture.database = recordingDatabase(respond);
+  try {
+    const health = await checkAutomationHealth(NOW);
+    const cutoff = new Date(NOW.getTime() - 180 * 24 * 3_600_000).toISOString();
+    const olderThan = (table) => database.queries.filter((query) => query.table === table).flatMap((query) => query.calls).filter(([name]) => name === "lt").map(([, args]) => args);
+    assert.deepEqual(olderThan("sync_runs"), [["started_at", cutoff]]);
+    assert.deepEqual(olderThan("email_reminder_deliveries"), [["attempted_at", cutoff]]);
+    assert.deepEqual(olderThan("push_reminder_deliveries"), [["attempted_at", cutoff]]);
+    assert.deepEqual(health.retention, { cutoff, syncRuns: 7, emailDeliveries: 11, pushDeliveries: 13, candidates: 31 });
+    assert.equal(health.problems.some((problem) => /older than 180 days/.test(problem)), false, "a few old records are no problem");
+
+    oldRecords = { sync_runs: 10_000, email_reminder_deliveries: 10_000, push_reminder_deliveries: 1 };
+    globalThis.nflHealthFixture.database = recordingDatabase(respond);
+    const crowded = await checkAutomationHealth(NOW);
+    assert.ok(crowded.problems.includes("20,001 operational records are older than 180 days; review archival storage before the database grows further."));
+  } finally { oldRecords = {}; }
 });

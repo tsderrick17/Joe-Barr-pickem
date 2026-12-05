@@ -16,9 +16,14 @@ const respond = (table, calls) => {
   if (table === "bowl_pool_game_lines") return { data: [], error: null };
   throw new Error(`unexpected table ${table}`);
 };
-globalThis.bowlStatusFixture = { database: null };
+globalThis.bowlStatusFixture = { database: null, stages: [] };
+// The real run context, with each stage the worker stops to check recorded.
+const executionContext = `export * from ${JSON.stringify(new URL("../src/lib/execution-context.ts", import.meta.url).href)};
+import { checkpoint as realCheckpoint } from ${JSON.stringify(new URL("../src/lib/execution-context.ts", import.meta.url).href)};
+export const checkpoint = (stage, now) => { globalThis.bowlStatusFixture.stages.push(stage); return realCheckpoint(stage, now); };`;
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "@/lib/execution-context") return { url: `data:text/javascript,${encodeURIComponent(executionContext)}`, shortCircuit: true };
     if (specifier === "@/lib/supabase-admin") return { url: "data:text/javascript,export const supabaseAdmin = new Proxy({}, { get: (_, name) => (...args) => globalThis.bowlStatusFixture.database[name](...args) });", shortCircuit: true };
     return nextResolve(specifier, context);
   },
@@ -27,6 +32,7 @@ process.env.NEXT_PUBLIC_SUPABASE_URL = "https://fixture.invalid";
 process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "fixture-publishable-key";
 delete process.env.BOWL_POOL_ODDS_API_ENABLED;
 const { syncBowlPool } = await import("../src/lib/sync-bowl-pool.ts");
+const { runInExecutionContext } = await import("../src/lib/execution-context.ts");
 const { ProviderUnavailable } = await import("../src/lib/provider-unavailable.ts");
 const { resetOperationalWarningMemo } = await import("../src/lib/operational-warnings.ts");
 
@@ -67,6 +73,30 @@ test("a final is graded by the one database function, never by writing picks or 
     assert.ok(database.rpcCalls.some((call) => call.name === "grade_bowl_pool_final_picks"), "graded through the database function");
     const years = database.queries.filter((query) => query.table === "bowl_pool_seasons").flatMap((query) => query.calls).filter(([name, args]) => name === "eq" && args[0] === "season_year").map(([, args]) => args[1]);
     assert.ok(years.length > 0 && years.every((year) => year === 2026), `${now.toISOString()} reads the 2026 bowls (read ${years})`);
+  }
+});
+
+test("the worker stops to check its deadline before every stage, and every provider request is dropped the moment the run is cancelled", async () => {
+  const signals = [];
+  const espn = EVENT("STATUS_FINAL", { away: "24", home: "17", completed: true });
+  game = { id: "game-1", provider_game_id: "espn:401", odds_event_id: null, kickoff_at: "2026-12-20T17:00:00Z", line_lock_at: "2026-12-20T13:00:00Z", away_team_id: "a", home_team_id: "b", status: "live", order_index: 1, espn_cancelled_seen_at: null };
+  resetOperationalWarningMemo();
+  database = bowlStatusFixture.database = recordingDatabase(respond);
+  bowlStatusFixture.stages = [];
+  const hosts = new Set();
+  globalThis.fetch = async (url, options = {}) => { signals.push(options.signal); hosts.add(new URL(url).host); return { ok: true, json: async () => (String(url).includes("espn") ? { events: [espn] } : []) }; };
+  Object.assign(process.env, { BOWL_POOL_ODDS_API_ENABLED: "true", ODDS_API_KEY: "fixture-odds-key", CFBD_API_KEY: "fixture-cfbd-key" });   // every provider the worker can ask
+  try {
+    const run = runInExecutionContext(60_000, () => syncBowlPool(NOW));
+    await run.result;
+    assert.deepEqual(bowlStatusFixture.stages, ["annual schedule", "schedule and lines", "scores", "kickoff transitions", "missing-pick losses", "withdrawn drafts", "grade final picks", "champion refresh"]);
+    assert.ok(signals.length > 0 && signals.every((signal) => signal && !signal.aborted), "every request carries a live signal");
+    run.cancel(new Error("deadline"));
+    assert.ok(signals.every((signal) => signal.aborted), "cancelling the run drops every request it made");
+    assert.deepEqual([...hosts].sort(), ["api.collegefootballdata.com", "api.the-odds-api.com", "site.api.espn.com"], "ESPN, the odds and the score backup were all asked");
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const key of ["BOWL_POOL_ODDS_API_ENABLED", "ODDS_API_KEY", "CFBD_API_KEY"]) delete process.env[key];
   }
 });
 
