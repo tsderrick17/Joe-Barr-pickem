@@ -2,7 +2,9 @@
 
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { gridArea, layoutPlaces, mergeSaved, nextInRipple, WORKSHOP_BEAT_MS, WORKSHOP_LAYOUTS, WORKSHOP_ORDER, WORKSHOP_RIPPLE, WORKSHOP_SAVED_KEY } from "@/lib/workshop-board.js";
-import { changedSummary, defaultSettings, KNOBS, knobsFor, liveEase, liveKnobs, pieceById, SAVED_RULES, ZoomControl, type Piece, type Settings } from "@/components/workshop-pieces";
+import { pieceById } from "@/components/workshop-pieces";
+import { knobsFor, ZoomControl } from "@/components/workshop/controls";
+import { changedSummary, defaultSettings, KNOBS, liveEase, liveKnobs, SAVED_RULES, type Piece, type Settings } from "@/components/workshop/settings";
 import { Sheet } from "@/components/commissioner/wheel-parts";
 import { WorkshopTabs } from "@/components/workshop-tabs";
 
