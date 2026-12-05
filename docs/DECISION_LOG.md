@@ -24,6 +24,17 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - iPhone: the strip above the page is solid header-black, not a blurred fade (owner)
+
+- Owner, with a screenshot of the top of the clubhouse on an iPhone: "I really hate this blurry top line." Safari 26
+  ignores `theme-color` and colours the strip above the page (around the clock and the camera) from a solid,
+  full-width bar fixed to the top of the page; with none, it used the page's light background and faded it into the
+  dark header. (#826 only moved the header's top line out of that band.)
+- `layout.tsx` now has an empty `.safari-top-tint` bar in the header's colour (`--ink-black`). It paints nothing (its
+  background is clipped to text it does not have), takes no taps and is 0px tall except on iPhones and iPads, where it
+  is 12px so Safari reads it (WebKit needs more than 10px, the front-most spot and full opacity). The header looks the
+  same by day and night, so one colour covers both. Not testable outside a real iPhone: checked on the owner's phone.
+
 ## 2026-12-05 - TypeScript 6.0; ESLint 10 and TypeScript 7 wait on Next's lint config
 
 - TypeScript 5.9.3 -> 6.0.3 (pinned exactly, as before). TypeScript 6 no longer loads every `@types` package by
