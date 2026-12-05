@@ -220,9 +220,6 @@ body:has(.pickem-scoreboard-ledger) .pool-chat-dock > div:not(.pool-chat) {
 /* The four pieces of the Standings page are one reading surface: ticket,
    Pick'em Pad, Survivor Table, and pool chat. Keep their outer edges aligned
    instead of letting each component choose a different card width. */
-:root {
-  --standings-module-width: 39.6rem;
-}
 
 /* The Pick'em Pad is a two-sided card for commissioners: the scorepad on the
    front, the Season Snapshot on the back. Both faces share one grid cell, so

@@ -5,14 +5,13 @@
 .bowl-receipt-frame-inner { box-sizing: border-box; flex: 0 0 auto; padding-inline: 17px; width: min(64rem, calc(100% + 1rem)); }
 @media (min-width: 640px) { .bowl-receipt-frame-inner { padding-inline: 21px; width: min(64rem, calc(100% + 3rem)); } }
 @media (min-width: 768px) { .bowl-receipt-frame-inner { padding-inline: 41px; } }
-.bowl-receipt-strip { align-items: stretch; }
 .bowl-receipt-strip .slate-receipt-ticket { --receipt-paper: var(--bowl-slip-stub); --receipt-label-ink: var(--bowl-slip-stub-ink); justify-content: space-between; min-width: 0; }
-.bowl-receipt-strip .slate-receipt-print { margin-bottom: auto; margin-top: auto; }
-.bowl-receipt-strip .slate-receipt-pool { min-width: 0; }
+.bowl-receipt-strip .slate-receipt-pool { grid-template-rows: .72rem minmax(0, 1fr) minmax(.68rem, auto); min-width: 0; }
 .bowl-receipt-strip .slate-receipt-pool > span { align-self: center; }
 .bowl-receipt-strip .slate-receipt-pool > em { align-self: center; justify-self: start; margin-left: 0; }
 
 .bowl-card-section {
+  background: transparent;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -31,7 +30,7 @@
 }
 
 .bowl-card-section .bowl-standings-games-row .bowl-standings-game-cell {
-  background: linear-gradient(180deg, #f8f0da, #fcf8ec);
+  background: linear-gradient(180deg, var(--bowl-game-cell-top), var(--bowl-game-cell-bottom));
 }
 .bowl-card-section .bowl-standings-head-row > .bowl-standings-head-end,
 .bowl-card-section .bowl-standings-tiebreaker-header {
@@ -44,9 +43,6 @@
   min-height: 2.7rem;
 }
 
-.bowl-card-section .bowl-standings-player-row > .bowl-standings-sticky[title] {
-  justify-content: flex-start;
-}
 
 /* Keep the selected Bowl player treatment continuous across the fixed
    identity columns, game results, and tiebreaker. The first cell carries the
@@ -60,7 +56,6 @@
    Collapsed, each is exactly as wide as the pad and centered on it; expanded, it grows to
    the page rail (and the Bowl Card further, on a wide screen). The width glides between the
    two over the same time and curve as the blind that rolls the table up or down. */
-:root { --pad-width: 30rem; --rail-width: 59rem; --section-glide: 420ms cubic-bezier(.65, 0, .35, 1); }
 .bowl-card-section,
 .survivor-ledger {
   margin-left: auto;

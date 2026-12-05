@@ -103,7 +103,7 @@
 /* The Bowl sheet: everyone's picks on every bowl, scrolling sideways under held record and name columns. */
 .club-bowl-sheet-scroll { overflow-x: auto; overscroll-behavior-x: contain; padding: 0 0 6px; scroll-padding-left: 8.7rem; scroll-padding-top: var(--sheet-head, 0px); scroll-snap-type: both mandatory; scrollbar-color: rgba(179, 139, 77, .5) transparent; scrollbar-width: thin; }
 .club-bowl-sheet table { border-collapse: separate; border-spacing: 0; min-width: 100%; table-layout: fixed; }   /* every bowl column the same width */
-.club-bowl-sheet :is(thead th.club-bowl-sheet-game, tbody td:nth-child(n+3)) { scroll-snap-align: start; }   /* a swipe stops with a bowl's column framed just past the held record and name, as on the Bowl Card; up and down, a row stops just under the header */
+.club-bowl-sheet :is(thead th.club-bowl-sheet-game, tbody td.club-bowl-sheet-game, tbody td.club-bowl-sheet-tb) { scroll-snap-align: start; }   /* a swipe stops with a bowl's column framed just past the held record and name, as on the Bowl Card; up and down, a row stops just under the header */
 .club-bowl-sheet-col-rec { width: 3.2rem; }
 .club-bowl-sheet-col-name { width: 5.5rem; }
 .club-bowl-sheet-col-game { width: 6.6rem; }
