@@ -60,13 +60,8 @@ import { gradeSurvivorPick } from "../src/lib/survivor-grading.js";
     assert.match(sql, /create trigger crown_survivor_champion_after_pick_graded/);
   });
 
-  test("every place that names the Survivor champion names all co-champions", async () => {
-    for (const file of ["src/app/api/home/route.ts", "src/app/api/survivor/route.ts", "src/lib/weekly-recap.ts"]) {
-      const source = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
-      assert.match(source, /championNames\(/, file);
-      assert.match(source, /pool === "survivor"|\.eq\("pool", "survivor"\)/, file);
-    }
-  });
+  // Every place that names the Survivor champion naming all co-champions is run in survivor-co-champions.test.mjs.
+
 }
 
 // survivor-grading

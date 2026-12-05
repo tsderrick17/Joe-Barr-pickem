@@ -22,6 +22,19 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-04 - Tests run the code instead of reading it, sixth slice: route guards, Slate privacy, co-champions, probe caching
+
+- `test/automation-route-guards.test.mjs` runs all seven scheduled routes and the four Commissioner recovery controls: no work without the automation secret (an unset secret is a 500, never an open door), only the Commissioner may run a recovery, and every one runs under its own job's shared lease.
+- `test/slate-read-path.test.mjs` now runs the real Slate read over the shared fake pool in every scenario: no pool-wide upkeep while a player waits, the visit recorded only after answering, other players' picks on games still to come neither shown nor read, and Survivor never read in a playoff round.
+- `test/survivor-co-champions.test.mjs`: the Standings, the Survivor page and the weekly recap all name both co-champions (and a Pick'em title is not mistaken for a Survivor one). The fake-pool route harness can now also run `/api/survivor`.
+- `test/featured-reveal-rule.test.mjs`: the featured-game reveal's send check and its saved receipt both use the email plan's featured rule; a plain Sunday 1 PM game neither triggers it nor shows its picks.
+- `test/survivor-save-body.test.mjs`: a missing, malformed or half-filled Survivor save is a 400 before the pick is touched.
+- `test/pool-chat-deleted-visibility.test.mjs` and `test/server-client-boundary.test.mjs` now run the Rail route (deleted notes hidden for the Commissioner too) and load the server client through Next's client-side guard (it throws).
+- Health probes: each cached probe's exact window is checked on its real answer (automation 20 minutes, Bowl Pool, settlement 1 hour, backup 6 hours, workers 10 minutes) in `test/health-probe-cache.test.mjs` and the existing route tests. The app manifest's icons are read from the running manifest.
+- Kept as text on purpose: architecture rules across many files (every admin route uses the Commissioner check, no bare `request.json()`, typed database clients, no old access helpers, `finishSyncRun`), the CI workflow and doc checks, and the Bowl sync's read-error rule until after Dec 7.
+- Checked by breaking the code 24 times; all 24 were caught.
+- Measured on this branch: 38 -> 34 files and 223 -> 189 checks that read code as text; the rest are migrations, workflows, docs and the rules kept above.
+
 ## 2026-12-04 - Tests run the code instead of reading it, fifth slice: worker health, reminder runs, Bowl stages, recap audience
 
 - `test/critical-worker-health-check.test.mjs` runs the worker check: a passed lock time is work only while the game has no official line, score work is due 195 minutes after kickoff unless its next check is still ahead, a reminder due in the last day is work, and only the week in play's scheduled or live games are read.

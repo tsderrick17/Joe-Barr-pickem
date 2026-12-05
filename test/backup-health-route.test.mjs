@@ -31,13 +31,14 @@ async function check({ token, replies }) {
   mock.timers.enable({ apis: ["Date"], now: NOW });
   try {
     const response = await GET();
-    return { status: response.status, body: await response.json(), requests };
+    return { status: response.status, body: await response.json(), requests, cache: response.headers.get("cache-control") };
   } finally { mock.timers.reset(); mock.restoreAll(); delete process.env.GITHUB_USAGE_TOKEN; }
 }
 
 test("a recent successful backup run: ok, read from the backup workflow with the token", async () => {
-  const { status, body, requests } = await check({ token: "token-1", replies: [answer(200)] });
+  const { status, body, requests, cache } = await check({ token: "token-1", replies: [answer(200)] });
   assert.equal(status, 200);
+  assert.equal(cache, "public, max-age=0, s-maxage=21600", "a monitor may reuse a healthy answer for six hours");
   assert.deepEqual(body, { status: "ok", checkedAt: NOW.toISOString() }, "nothing about the run or the token");
   assert.equal(requests.length, 1);
   assert.ok(requests[0].url.includes("/actions/workflows/database-backup.yml/runs"));

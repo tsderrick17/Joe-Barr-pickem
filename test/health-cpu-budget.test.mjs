@@ -29,17 +29,8 @@ test("a healthy probe answer may sit in the CDN for its own window; a failing on
   assert.ok(HEALTH_CDN_SECONDS.weekHandoff < 2 * 3600);
 });
 
-test("rule: every cached probe takes its Cache-Control from the shared helper with its own window", () => {
-  const probes = {
-    "src/app/api/health/automation/route.ts": "HEALTH_CDN_SECONDS.automation",
-    "src/app/api/health/settlement/route.ts": "HEALTH_CDN_SECONDS.settlement",
-    "src/app/api/health/bowl-pool/route.ts": "HEALTH_CDN_SECONDS.bowlPool",
-    "src/app/api/health/backup/route.ts": "HEALTH_CDN_SECONDS.backup",
-    "src/lib/critical-worker-health-route.ts": "criticalWorkerCdnSeconds(worker)",
-    "src/lib/pool-integrity-route.ts": "healthProbeCacheControl(outcome.healthy, cdnSeconds)",
-  };
-  for (const [file, key] of Object.entries(probes)) assert.ok(read(file).includes(`healthProbeCacheControl(`) && read(file).includes(key), file);
-});
+// Each cached probe answering with its own window when healthy, and never cached when not, is run in health-probe-cache.test.mjs and in the
+// settlement, backup, worker and pool-integrity route tests.
 
 test("the core availability probe always runs live: its answer is never cached, healthy or not", async () => {
   globalThis.healthProbeOutcome = { error: null };

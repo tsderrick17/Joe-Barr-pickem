@@ -122,13 +122,7 @@ for (const [path, method, badFields] of routes) {
   });
 }
 
-test("the Survivor save reads and checks its body before it can touch a pick", async () => {
-  const source = await readFile(new URL("../src/app/api/survivor/route.ts", import.meta.url), "utf8");
-  const post = source.slice(source.indexOf("export async function POST"));
-  assert.ok(post.indexOf("parseSurvivorSubmission(input)") > 0);
-  assert.ok(post.indexOf("parseSurvivorSubmission(input)") < post.indexOf('.rpc("replace_unlocked_survivor_pick"'));
-  assert.doesNotMatch(post, /request\.json\(\)/);
-});
+// The Survivor save refusing a bad body before it can touch a pick is run in survivor-save-body.test.mjs.
 
 test("no route reads its body with a bare request.json() that a null body could break", async () => {
   const { readdir } = await import("node:fs/promises");
