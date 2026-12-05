@@ -1,7 +1,7 @@
 "use client";
 
-import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabase";
+import type { Session } from "@supabase/auth-js";
+import { supabaseAuth } from "@/lib/supabase-auth";
 import { executeAuthenticatedRequest } from "@/lib/authenticated-request";
 import { createSharedReadCache } from "@/lib/shared-read-cache";
 import { takeEarlyRead, untilAborted } from "@/lib/early-read.js";
@@ -49,7 +49,7 @@ async function loadFreshSession(): Promise<Session | null> {
   // handoff a short, bounded window so a newly signed-in player is never
   // redirected just because the next route rendered a fraction too quickly.
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    const result = await supabase.auth.getSession();
+    const result = await supabaseAuth.getSession();
     session = result.data.session;
     // A just-created browser session may briefly report a storage/read-lock
     // error while the auth client finishes persisting it. Treat that exactly
@@ -68,7 +68,7 @@ async function loadFreshSession(): Promise<Session | null> {
   const {
     data: { session: refreshedSession },
     error: refreshError,
-  } = await supabase.auth.refreshSession();
+  } = await supabaseAuth.refreshSession();
 
   if (refreshError || !refreshedSession) return null;
   return refreshedSession;
@@ -133,7 +133,7 @@ async function fetchWithSessionOnce(
     init,
     getSession: getFreshSession,
     refreshSession: async () => {
-      const { data: { session }, error } = await supabase.auth.refreshSession();
+      const { data: { session }, error } = await supabaseAuth.refreshSession();
       return { session, error };
     },
     send: (accessToken) => {
@@ -149,4 +149,4 @@ async function fetchWithSessionOnce(
 }
 
 // Signing in or out must never leave one player's shared reads for the next.
-if (typeof window !== "undefined") supabase.auth.onAuthStateChange(() => sharedReads.clear());
+if (typeof window !== "undefined") supabaseAuth.onAuthStateChange(() => sharedReads.clear());

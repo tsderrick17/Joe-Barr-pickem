@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabaseAuth } from "@/lib/supabase-auth";
 import { fetchWithSession } from "@/lib/auth-session";
 import { ChoiceChips, Stepper } from "@/components/commissioner/choice-chips";
 import { Line, Plate, State, Switch, Titled } from "@/components/commissioner/desk-kit";
@@ -36,7 +36,7 @@ export default function GameExceptions() {
   async function requestExceptions() {
     const {
       data: { session },
-    } = await supabase.auth.getSession();
+    } = await supabaseAuth.getSession();
 
     if (!session) {
       throw new Error("Please sign in before viewing game exceptions.");
@@ -121,7 +121,7 @@ export default function GameExceptions() {
     setSuccessMessage("");
     setIsRecording(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await supabaseAuth.getSession();
       if (!session) throw new Error("Please sign in before recording a game disruption.");
       const response = await fetch("/api/admin/game-disruptions", {
         method: "POST",
@@ -170,7 +170,7 @@ export default function GameExceptions() {
     setSuccessMessage("");
     setIsSavingFinal(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await supabaseAuth.getSession();
       if (!session) throw new Error("Please sign in before entering a final score.");
       const response = await fetch("/api/admin/verified-final", {
         method: "POST",
