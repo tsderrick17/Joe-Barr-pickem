@@ -38,6 +38,7 @@ at the start of every change, so short is cheaper.)
 - Not changed: the "Get the app" banner still loads up front, because it must be listening when the browser offers
   its one-time install; the error recorder (Sentry, about 100 KB) still starts first so a crash while a page loads
   is still reported.
+
 ## 2026-12-05 - The Bowl integrity checks are one file
 
 - `src/lib/bowl-pool-integrity.ts` only re-exported `bowl-pool-integrity.js` with types written out again. The
