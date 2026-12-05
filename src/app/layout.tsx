@@ -59,6 +59,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: earlyReadScript(sessionStorageKey(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")) }} />
       </head>
       <body className={`${architectsDaughter.variable} ${graduate.variable} ${cormorant.variable}`}>
+        {/* Tells iPhone Safari the colour of the strip above the page (see .safari-top-tint in 01-base.css). Paints nothing. */}
+        <div aria-hidden="true" className="safari-top-tint" />
         <FootballWarmup />
         <PullToRefresh />
         <StuckLinkGuard />
