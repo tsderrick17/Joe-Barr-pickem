@@ -40,11 +40,11 @@
 .club-bowl-day { background: rgba(240, 232, 214, .035); border: 1px solid rgba(179, 139, 77, .32); border-radius: 12px; display: grid; gap: 2px; overflow: hidden; padding: 0 10px 2px; }
 .club-bowl-day h4 { align-items: center; background: rgba(8, 14, 28, .45); border-bottom: 1px solid rgba(179, 139, 77, .35); color: var(--bowl-gold-lt); display: flex; font-size: .9rem; gap: 10px; letter-spacing: .12em; margin: 0 -10px; padding: 8px 12px; }
 .club-bowl-day h4 small { color: rgba(240, 232, 214, .55); font-size: .6875rem; letter-spacing: .14em; margin-left: auto; }
-/* The day's calendar leaf (owner, 2026-12-03): a small tear-off page, the month on a red strip, the date large, the weekday under it;
-   beside it the day spelled out in the serif, and the count of games under that. Each day reads as a new page of the calendar. */
-.club-bowl-leaf { background: rgb(240 232 214); border-radius: 5px; box-shadow: 0 2px 4px rgba(0, 0, 0, .5); color: rgb(18 28 50); display: grid; flex: none; overflow: hidden; text-align: center; width: 34px; }
-.club-bowl-leaf b { background: rgb(176 52 44); color: var(--gray-100); font: 700 .5rem/1 system-ui, sans-serif; letter-spacing: .14em; padding: 2px 0; }
-.club-bowl-leaf strong { font: 700 1.05rem/1.1 Georgia, serif; letter-spacing: 0; padding: 1px 0 2px; }
+/* The day's calendar leaf (owner, 2026-12-03; redrawn 2026-12-05, option C3 "gold band"): a navy leaf edged in gold, the month on a
+   brushed-gold band in the varsity letters, the date large in the Bowl serif with lining figures (so no digit drops below the line). */
+.club-bowl-leaf { background: rgb(12 20 40); border-radius: 6px; box-shadow: 0 0 0 1px rgba(214, 176, 98, .9), 0 4px 8px rgba(0, 0, 0, .55); color: rgb(244 238 224); display: grid; flex: none; grid-template-rows: 16px 27px; overflow: hidden; text-align: center; width: 42px; }
+.club-bowl-leaf b { background: linear-gradient(rgb(240 210 140), rgb(196 152 72)); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .35); color: rgb(14 22 44); font: 400 .6875rem/16px var(--font-graduate), Georgia, serif; letter-spacing: .1em; padding-left: .1em; }
+.club-bowl-leaf strong { font: 700 1.5rem/27px var(--font-cormorant), Georgia, serif; font-variant-numeric: lining-nums; letter-spacing: 0; }
 .club-bowl-dayname { align-items: baseline; color: rgb(240 232 214); display: flex; flex: 1; font: 700 1rem/1.15 Georgia, serif; gap: 10px; letter-spacing: .04em; min-width: 0; }
 .club-bowl-day h4 .club-bowl-dayname small { margin-left: auto; white-space: nowrap; }
 .club-bowl-day h4:has(.club-bowl-leaf) { gap: 10px; padding-block: 5px; }
