@@ -24,6 +24,12 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - The Bowl integrity checks are one file
+
+- `src/lib/bowl-pool-integrity.ts` only re-exported `bowl-pool-integrity.js` with types written out again. The
+  JavaScript is type-checked (`tsconfig.policy.json`) and carries the same shapes in JSDoc, so the wrapper is deleted
+  and the readiness route and Bowl health import the JavaScript directly. Same code runs; audit finding CLEAN (item H).
+
 ## 2026-12-05 - TypeScript 6.0; ESLint 10 and TypeScript 7 wait on Next's lint config
 
 - TypeScript 5.9.3 -> 6.0.3 (pinned exactly, as before). TypeScript 6 no longer loads every `@types` package by
