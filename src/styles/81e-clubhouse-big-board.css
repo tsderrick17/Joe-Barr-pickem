@@ -11,7 +11,7 @@
 .club-tote header .club-survivor-pick { align-items: center; background: var(--cw-gold); border: 0; border-radius: 999px; color: rgb(14 14 12); cursor: pointer; display: inline-flex; font: inherit; font-size: .74rem; font-weight: 800; gap: 4px; letter-spacing: .04em; min-height: 32px; padding: 0 12px; }
 .club-tote header .club-survivor-pick span { color: inherit; font-size: 1rem; letter-spacing: 0; }
 .club-survivor-pick:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
-.club-tote header span { color: rgba(240, 236, 226, .75); font-size: .66rem; font-weight: 800; letter-spacing: .14em; }
+.club-tote header span { color: rgba(240, 236, 226, .75); font-size: .6875rem; font-weight: 800; letter-spacing: .14em; }
 /* The week is a button: the phone's own week list is a select laid, unseen, over the words. */
 .club-tote-week { align-items: center; border: 1px solid rgba(201, 164, 95, .55); border-radius: 999px; cursor: pointer; display: inline-flex; min-height: 32px; padding: 0 11px; position: relative; }
 .club-tote header .club-tote-week span { color: rgb(240 236 226); }
@@ -30,10 +30,10 @@
 /* The year on the Bowl Pool's Sheet: centred in the corner over Wins and Player, and kept there as the bowls slide by (owner, 2026-11-29). */
 .club-bowl-sheet thead .club-bowl-sheet-year { background: rgb(18 28 50); box-shadow: 4px 0 6px -4px rgba(0, 0, 0, .6); left: 0; padding: 4px; position: sticky; text-align: center; vertical-align: middle; z-index: 3; }
 .club-bowl-year { display: flex; justify-content: center; padding: 10px 0 2px; }   /* alone over a note, when there is no Sheet to carry it */
-:is(.club-bowl-sheet-year, .club-bowl-year) .club-tote-week span { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .66rem; font-weight: 800; letter-spacing: .14em; }
+:is(.club-bowl-sheet-year, .club-bowl-year) .club-tote-week span { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .6875rem; font-weight: 800; letter-spacing: .14em; }
 .club-tote table { border-collapse: separate; border-spacing: 0 4px; table-layout: fixed; width: 100%; }
 .club-tote th, .club-tote td { font-size: .8rem; padding: 0 4px; text-align: left; vertical-align: middle; }
-.club-tote thead th { color: rgba(240, 236, 226, .75); font-size: .56rem; font-weight: 800; letter-spacing: .14em; padding-bottom: 2px; }
+.club-tote thead th { color: rgba(240, 236, 226, .75); font-size: .6875rem; font-weight: 800; letter-spacing: .14em; padding-bottom: 2px; }
 .club-tote thead th:first-child { text-align: center; }
 .club-tote tbody th, .club-tote tbody td { background: rgb(8 10 9); border-radius: 5px; border-right: 2px solid rgb(18 40 30); height: 2.4rem; }   /* soft tiles, the felt between them */
 .club-tote-col-wins { width: 2rem; }
@@ -67,7 +67,7 @@
 /* Survivor: the real chip, centred in its column, its W or L lamp beside it. */
 .club-tote .club-tote-surv { text-align: center; }
 /* The chip's W or L sits on a small black lamp at its lower right, inside the column. */
-.club-tote-out { color: rgba(240, 236, 226, .35); font-size: .6rem; font-weight: 800; letter-spacing: .12em; }
+.club-tote-out { color: rgba(240, 236, 226, .35); font-size: .6875rem; font-weight: 800; letter-spacing: .12em; }
 /* Sealed: a small gold seal stamped over the panel. */
 /* Face down: the panel turned over, its back in the Survivor chip's pattern. */
 /* The Survivor table in the same housing: it scrolls sideways, the status and the name stay put, and each week's team has the lit ring a win or a loss gets on the board. */
@@ -94,7 +94,7 @@
 .club-window { gap: 10px; }   /* tighter (owner, 2026-11-25: trim excess space) */
 .club-window-part { display: grid; gap: 6px; }
 .club-window-part h4 { color: var(--cw-gold-lt); font-size: .8rem; letter-spacing: .16em; margin: 0; }
-.club-window-part h4 small { color: rgba(240, 180, 41, .7); font-size: .66rem; letter-spacing: .06em; margin-left: 6px; }
+.club-window-part h4 small { color: rgba(240, 180, 41, .7); font-size: .6875rem; letter-spacing: .06em; margin-left: 6px; }
 .club-window-out { color: var(--cw-cream); font-size: .8rem; margin: 0; }
 .club-window-problem { color: rgb(255 130 110); font-size: .8rem; font-weight: 700; margin: 6px 0 0; }
 .club-window-ticket { border-top: 1px dashed rgba(240, 180, 41, .4); display: grid; gap: 10px; padding-top: 10px; }
@@ -140,7 +140,7 @@
 .club-tote-mine { background: transparent; border: 0; color: inherit; cursor: pointer; display: block; font: inherit; margin: -4px; min-height: 44px; padding: 4px; text-align: inherit; width: calc(100% + 8px); }
 .club-tote-mine:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: -2px; }
 .club-tote-owed { animation: owed-breathe 7.6s ease-in-out infinite; border: 1px dashed rgb(255 176 46); border-radius: 3px; color: rgb(255 176 46); display: inline-block; font-family: "Courier New", monospace; font-size: .74rem; font-weight: 800; letter-spacing: .1em; padding: 3px 7px; }
-.club-tote-won { color: rgb(255 176 46); font-size: .66rem; font-weight: 800; letter-spacing: .12em; }
+.club-tote-won { color: rgb(255 176 46); font-size: .6875rem; font-weight: 800; letter-spacing: .12em; }
 /* The way to your ticket under the Big Board: a small ticket of the same card as the one at the foot of the clubhouse, its words on the
    cream and the verb on a dark stub across a notched perforation, so the way to your ticket looks the same on the board and in the room. */
 .club-tote-ticket {
@@ -150,7 +150,7 @@
 }
 .club-tote-ticket-body { align-items: center; display: flex; gap: 12px; justify-content: space-between; min-width: 0; padding: 9px 14px 9px 16px; }
 .club-tote-ticket-title { display: grid; gap: 2px; min-width: 0; }
-.club-tote-ticket-title i, .club-tote-ticket-note i { color: rgb(128 117 98); font-size: .6rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.club-tote-ticket-title i, .club-tote-ticket-note i { color: rgb(128 117 98); font-size: .6875rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .club-tote-ticket-title b { align-items: center; color: rgb(33 29 23); display: flex; font-family: var(--font-serif); font-size: 1rem; font-weight: 700; gap: 8px; letter-spacing: .16em; line-height: 1.1; white-space: nowrap; }
 /* Picks still owed: the count in a red seal, the words in ink. */
 .club-tote-ticket-title em { background: rgb(172 42 34); border-radius: 999px; box-shadow: inset 0 -1px rgb(0 0 0 / .25); color: rgb(252 246 234); display: grid; font: 800 .8rem/1 Arial, sans-serif; height: 22px; letter-spacing: 0; min-width: 22px; padding: 0 6px; place-items: center; }
@@ -159,7 +159,7 @@
 .club-tote-ticket-stub::before { border-left: 2px dotted rgba(248, 243, 231, .7); bottom: 8px; content: ""; left: -1px; position: absolute; top: 8px; }
 .club-tote-ticket-stub i { border-right: 2px solid rgb(224 192 128); border-top: 2px solid rgb(224 192 128); height: 6px; transform: rotate(45deg); width: 6px; }
 .club-tote-ticket:focus-visible { outline: 3px solid var(--cw-gold-lt); outline-offset: 2px; }
-.club-board-used { color: rgba(240, 180, 41, .8); font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-align: right; }
+.club-board-used { color: rgba(240, 180, 41, .8); font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-align: right; }
 .club-board-cell.is-survivor.is-picked .club-board-used { color: rgb(190 240 200); }
 
 /* The Survivor table, kept simple: one row a player. Top line: the name and this week's team. Bottom line: the teams used before, and how many are left. */
@@ -173,11 +173,11 @@
 /* One ticket, one list: a two-way switch at the top says what is being picked; Survivor on the board is plain text like a pick. */
 .club-ticket-switch { display: grid; gap: 8px; grid-auto-columns: 1fr; grid-auto-flow: column; }   /* two or three halves, side by side */
 .club-ticket-switch button { border-radius: 8px; display: grid; gap: 1px; justify-items: center; min-height: 52px; padding: 4px 8px; }
-.club-ticket-switch button small { font-size: .64rem; font-weight: 600; opacity: .85; }
+.club-ticket-switch button small { font-size: .6875rem; font-weight: 600; opacity: .85; }
 /* All games | Pool action: one touching switch, like the chart's All | 6 Wk, in the left half of the row (owner, 2026-11-25). */
 .club-window:not(.club-bowl-ticket) .club-ticket-switch.club-ticket-action { border: 1px solid rgba(201, 164, 95, .6); border-radius: 999px; gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; }   /* two even halves even when the words would push one wider */
 .club-ticket-switch.club-ticket-action button { min-height: 32px; }
-.club-window:not(.club-bowl-ticket) .club-ticket-switch.club-ticket-action button { border: 0; border-radius: 0; font-size: .66rem; letter-spacing: 0; padding: 2px 2px; white-space: nowrap; }
+.club-window:not(.club-bowl-ticket) .club-ticket-switch.club-ticket-action button { border: 0; border-radius: 0; font-size: .6875rem; letter-spacing: 0; padding: 2px 2px; white-space: nowrap; }
 .club-window:not(.club-bowl-ticket) .club-ticket-switch.club-ticket-action button + button { box-shadow: inset 1px 0 0 rgba(201, 164, 95, .6); }   /* the divider drawn inside, so the two halves stay the same width whatever the switch's width */
 /* The ticket's one row of switches (owner, 2026-12-03): Pick'em | Survivor, one switch with a gold knob that slides across with a small
    overshoot as it lands, each half saying how far along it is; then Pool action, a small on/off toggle, at the end of the row. */
@@ -198,7 +198,7 @@
   .club-pool-filter button { gap: 6px; padding: 0 9px 0 7px; }
   .club-seg button em { padding: 3px 4px; }
 }
-.club-pool-filter button { align-items: center; background: none; border: 1px solid rgba(201, 164, 95, .45); border-radius: 999px; color: rgba(240, 232, 214, .8); cursor: pointer; display: flex; flex: none; font: 600 .68rem/1 system-ui, sans-serif; gap: 7px; min-height: 34px; padding: 0 11px 0 8px; white-space: nowrap; }
+.club-pool-filter button { align-items: center; background: none; border: 1px solid rgba(201, 164, 95, .45); border-radius: 999px; color: rgba(240, 232, 214, .8); cursor: pointer; display: flex; flex: none; font: 600 .75rem/1 system-ui, sans-serif; gap: 7px; min-height: 34px; padding: 0 11px 0 8px; white-space: nowrap; }
 .club-pool-filter button:active { scale: .96; }
 .club-pool-filter i { background: rgba(0, 0, 0, .45); border-radius: 999px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .7); height: 16px; position: relative; transition: background .2s; width: 28px; }
 .club-pool-filter i::after { background: rgb(150 140 120); border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .5); content: ""; height: 12px; left: 2px; position: absolute; top: 2px; transition: translate .3s cubic-bezier(.34, 1.45, .55, 1), background .2s; width: 12px; }
