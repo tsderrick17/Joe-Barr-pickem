@@ -24,6 +24,15 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Runtime updates and the Node 24 pin, before Dec 7 (owner)
+
+- Owner (2026-12-05): "Can you take care of them now?" The updates held for after the Bowl launch ship now:
+  Next 16.4.6 -> 16.5.0 (still pinned exactly) with eslint-config-next 16.5.0, Sentry 11.14 -> 11.23, supabase-js
+  2.119 -> 2.120, sharp 0.35.5 -> 0.35.6, speed-insights 2.1.0 -> 2.1.1. This supersedes the 2026-10-31 deferral.
+- `engines.node` is `24.x`, the version every CI workflow already runs, so Vercel builds and runs on the same Node.
+- The lockfile is written with npm 11, which keeps the Linux `libc` fields an older npm drops.
+- Majors (ESLint 10, TypeScript 7) are not part of this; they are judged separately.
+
 ## 2026-12-05 - Playwright 1.63 -> 1.65 (test tooling only)
 
 - The package and the three `mcr.microsoft.com/playwright` container tags (quality, visual baselines, logo refresh) move
