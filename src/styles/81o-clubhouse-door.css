@@ -5,9 +5,10 @@
 .club-door-room, .club-door-only, .club-door-cells, .club-door-hint { display: none; }
 [data-clubhouse-mode] .club-door-classic, [data-clubhouse-mode] .club-door-intro { display: none; }
 [data-clubhouse-mode] .club-door-only { display: inline; }
-[data-clubhouse-mode] .club-door { background: rgb(20 18 16); overflow: hidden; padding: 9vh 22px 40px; position: relative; }
+/* The card sits in the middle of the screen, a touch above centre (owner, 2026-12-05: "more central"). */
+[data-clubhouse-mode] .club-door { background: rgb(20 18 16); display: flex; flex-direction: column; justify-content: center; min-height: 100dvh; overflow: hidden; padding: 24px 22px 8vh; position: relative; }
 [data-clubhouse-mode] .club-door-room { background: url("/lab/clubhouse/room-day-door.webp") center 40% / cover; display: block; filter: blur(14px) brightness(.55) saturate(1.1); inset: -40px; position: fixed; }
-[data-clubhouse-mode] .club-door-card { background: linear-gradient(180deg, var(--ticket-card), var(--ticket-card-2)); border-radius: 16px; box-shadow: 0 0 0 1px rgba(176, 134, 52, .6), 0 14px 34px rgba(0, 0, 0, .6); color: rgb(33 29 23); max-width: 380px; padding: 26px 22px 22px; position: relative; text-align: center; }
+[data-clubhouse-mode] .club-door-card { background: linear-gradient(180deg, var(--ticket-card), var(--ticket-card-2)); border-radius: 16px; box-shadow: 0 0 0 1px rgba(176, 134, 52, .6), 0 14px 34px rgba(0, 0, 0, .6); color: rgb(33 29 23); max-width: 380px; padding: 26px 22px 22px; position: relative; text-align: center; width: 100%; }
 [data-clubhouse-mode] .club-door-kicker { color: rgb(120 84 40); font-family: var(--font-serif); font-size: .6875rem; font-weight: 700; letter-spacing: .22em; }
 [data-clubhouse-mode] .club-door-title { font-size: 1.9rem; margin-top: 6px; }
 [data-clubhouse-mode] .club-door-form { border-bottom: 0; border-top: 1px solid rgba(176, 134, 52, .5); margin-top: 16px; padding: 16px 0 0; }
