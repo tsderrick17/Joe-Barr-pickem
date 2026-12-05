@@ -6,7 +6,7 @@ import { setSiteTheme } from "@/lib/site-theme.js";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
-import { supabase } from "@/lib/supabase";
+import { supabaseAuth } from "@/lib/supabase-auth";
 import { forgetTabs, rememberTabs } from "@/lib/nav-tabs";
 import { HapticTap } from "@/components/haptic-tap";
 import { haptic } from "@/lib/haptics-client";
@@ -114,7 +114,7 @@ export default function SiteNav() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
+    } = supabaseAuth.onAuthStateChange(() => {
       window.setTimeout(() => {
         if (active) {
           void loadNavigation();
@@ -205,9 +205,9 @@ export default function SiteNav() {
     setIsSigningOut(true);
 
     try {
-      const { error } = await supabase.auth.signOut();
+      const { error } = await supabaseAuth.signOut();
       if (error) {
-        await supabase.auth.signOut({ scope: "local" });
+        await supabaseAuth.signOut({ scope: "local" });
       }
     } finally {
       setPlayerName("");

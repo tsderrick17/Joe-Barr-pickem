@@ -4,14 +4,17 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import PoolChat from "@/components/pool-chat";
 import { fetchWithSession } from "@/lib/auth-session";
+import { chatShownOn } from "@/lib/pool-chat-pages.js";
 
-// The chat is shared across player-facing pool pages. Login, rehearsal, and
-// commissioner controls stay focused on their respective jobs.
+// The chat is shared across player-facing pool pages (which ones: pool-chat-pages.js). It loads last, through
+// pool-chat-later.tsx, and asks for the player's chat setting only on a page that shows it.
 export default function PoolChatDock() {
   const pathname = usePathname();
+  const onChatPage = chatShownOn(pathname);
   const [showChat, setShowChat] = useState<boolean | null>(null);
 
   useEffect(() => {
+    if (!onChatPage || showChat !== null) return;
     let current = true;
     void (async () => {
       try {
@@ -23,7 +26,7 @@ export default function PoolChatDock() {
       }
     })();
     return () => { current = false; };
-  }, []);
+  }, [onChatPage, showChat]);
 
   useEffect(() => {
     const syncVisibility = (event: Event) => {
@@ -52,7 +55,7 @@ export default function PoolChatDock() {
     if (response.ok) setShowChat(false);
   }
 
-  if (pathname === "/login" || pathname.startsWith("/admin") || pathname.startsWith("/clubhouse") || pathname.startsWith("/profile")) return null;
+  if (!onChatPage) return null;
   if (showChat === null) return null;
   if (!showChat) return <div className="pool-chat-dock pool-chat-dock--collapsed"><div className="mx-auto flex max-w-5xl justify-end"><button className="pool-display-toggle" onClick={() => void restoreChat()} type="button">Show Chat</button></div></div>;
   return <div className="pool-chat-dock"><PoolChat onHide={() => void hideChat()} /></div>;

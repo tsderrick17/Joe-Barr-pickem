@@ -16,7 +16,7 @@ globalThis.sessionFixtureAuth = {
 globalThis.window = { location: { origin: "http://localhost" }, setTimeout: (callback) => { callback(); return 0; }, clearTimeout() {} };
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === "@/lib/supabase") return { url: "data:text/javascript,export const supabase = { auth: globalThis.sessionFixtureAuth };", shortCircuit: true };
+    if (specifier === "@/lib/supabase-auth") return { url: "data:text/javascript,export const supabaseAuth = globalThis.sessionFixtureAuth;", shortCircuit: true };
     return nextResolve(specifier, context);
   },
 });
