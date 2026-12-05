@@ -23,6 +23,6 @@ test("the NFL score worker never loads the Bowl Pool sync", async () => {
   const { POST } = await import("../src/app/api/cron/sync-scores/route.ts");
   assert.equal(typeof POST, "function");
   assert.ok([...loaded].some((url) => url.endsWith("/src/lib/sync-final-scores.ts")), "the NFL sync is loaded");
-  const bowlSync = [...loaded].filter((url) => /\/src\/lib\/sync-bowl-pool\.ts$/.test(url));
+  const bowlSync = [...loaded].filter((url) => /\/src\/lib\/(?:sync-bowl-pool|bowl-sync-[a-z-]+)\.ts$/.test(url));
   assert.deepEqual(bowlSync, []);
 });
