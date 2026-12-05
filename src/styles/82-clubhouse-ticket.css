@@ -21,10 +21,10 @@
 .slip-head { align-items: flex-end; border-bottom: 1px solid var(--slip-hair); display: flex; gap: 10px; justify-content: space-between; padding: 0 2px 8px; }
 .slip-title { display: grid; flex: none; gap: 1px; }
 .slip-title b { font-family: var(--font-serif); font-size: 1rem; font-weight: 700; letter-spacing: .16em; line-height: 1.1; }
-.slip-title i { color: var(--slip-soft); font-size: .6rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.slip-title i { color: var(--slip-soft); font-size: .6875rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .slip-status { color: var(--slip-soft); display: grid; font-size: .76rem; font-weight: 800; gap: 1px; line-height: 1.2; min-width: 0; text-align: right; white-space: nowrap; }
 .slip-status > * { overflow: hidden; text-overflow: ellipsis; }
-.slip-status i { font-size: .6rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.slip-status i { font-size: .6875rem; font-style: normal; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .slip-status.is-saved { color: var(--slip-won); }
 .slip-status.is-saved i::before { content: "\2713\00a0"; }
 .slip-places { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); margin-top: 10px; }
@@ -50,19 +50,19 @@
 .slip-pick b { font-weight: 800; letter-spacing: .02em; }
 .slip-pick.is-label { font-weight: 700; }
 .slip-place.is-off .slip-pick, .slip-place.is-missed .slip-pick { color: var(--slip-soft); }
-.slip-place small { color: var(--slip-soft); font-size: .6rem; font-weight: 700; letter-spacing: .1em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.slip-place small { color: var(--slip-soft); font-size: .6875rem; font-weight: 700; letter-spacing: .1em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .slip-place.is-won small { color: var(--slip-won); }
 .slip-place.is-lost small { color: var(--slip-lost); }
 /* The stub: dark card across a perforation, the one thing to press. A small brass word over the verb says how things stand. */
 .slip-stub { align-content: center; background: linear-gradient(180deg, rgb(48 41 32), rgb(27 23 18)); color: var(--slip-paper); display: grid; gap: 3px; justify-items: center; padding: 10px 6px; position: relative; transition: background .15s; }
 .slip-stub::before { border-left: 2px dotted rgba(248, 243, 231, .7); bottom: 9px; content: ""; left: -1px; position: absolute; top: 9px; }
-.slip-stub small { color: rgb(224 192 128); font-size: .56rem; font-weight: 800; letter-spacing: .16em; padding-left: .16em; }
+.slip-stub small { color: rgb(224 192 128); font-size: .6875rem; font-weight: 800; letter-spacing: .16em; padding-left: .16em; }
 .slip-stub b { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; letter-spacing: .14em; padding-left: .14em; }
 .slip-stub i { border-right: 2px solid rgb(224 192 128); border-top: 2px solid rgb(224 192 128); height: 7px; margin-top: 2px; transform: rotate(45deg); width: 7px; }
 /* A playoff round keeps the ticket to one row (so it never grows over the room): four places tighten their type, and on a phone five or six
    show each place as its logo or ring with the line under it, the matchups and kickoffs left to the Big Board (still read aloud). */
 .slip-places.is-four .slip-pick { font-size: .72rem; }
-.slip-places.is-four .slip-place small { font-size: .56rem; letter-spacing: .06em; }
+.slip-places.is-four .slip-place small { font-size: .6875rem; letter-spacing: .06em; }
 @media (max-width: 899px) {
   .slip-places.is-many .slip-place { padding: 0 2px; }
   .slip-places.is-many .slip-pick { font-size: .72rem; }
@@ -110,7 +110,7 @@
   .slip.is-tucked .slip-mark .club-room-logo { height: 20px; width: 20px; }
   .slip.is-tucked .slip-pick { font-size: .68rem; }
   .slip.is-tucked .slip-pick b { letter-spacing: 0; }
-  .slip.is-tucked .slip-place small { font-size: .55rem; letter-spacing: .04em; }
+  .slip.is-tucked .slip-place small { font-size: .6875rem; letter-spacing: .04em; }
 }
 @media (prefers-reduced-motion: reduce) { .slip, .club-ticket-arrow, .club-ticket-tab { transition: none; } }
 .club-room-ticket:hover .slip-stub { background: linear-gradient(180deg, rgb(60 51 40), rgb(34 29 22)); }

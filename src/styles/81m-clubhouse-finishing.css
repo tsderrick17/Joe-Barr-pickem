@@ -53,7 +53,7 @@
 .club-bowl-ticket .club-savebar.is-pinned { background: linear-gradient(180deg, rgba(18, 28, 50, 0), rgb(18 28 50) 28%); }
 /* A full ticket asked to take one more team: which pick it replaces, pinned with the send button so it is in view (as the Slate asks). */
 .club-ticket-swap { align-items: center; background: rgb(30 28 22); border: 1px solid rgba(240, 180, 41, .55); border-radius: 6px; color: rgb(246 242 232); display: grid; gap: 6px 10px; grid-column: 1 / -1; grid-template-columns: 1fr auto; padding: 8px 10px 10px; }
-.club-ticket-swap > span { color: var(--cw-gold-lt); font-size: .66rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.club-ticket-swap > span { color: var(--cw-gold-lt); font-size: .6875rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .club-ticket-swap p { font-size: .9rem; font-weight: 700; grid-column: 1 / -1; margin: 0; }
 .club-ticket-swap-cancel { background: none; border: 0; color: rgba(246, 242, 232, .8); cursor: pointer; font: inherit; font-size: .7rem; font-weight: 800; letter-spacing: .12em; min-height: 32px; padding: 0 2px; text-transform: uppercase; }
 .club-ticket-swap-choices { display: grid; gap: 8px; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
@@ -91,5 +91,5 @@
 /* The ticket's week bubble: the Big Board's, the same words, size and place (owner, 2026-11-27); your lamps on its left. */
 .club-bigboard.club-window header { align-items: center; }
 .club-bigboard.club-window header .club-lamps { justify-content: flex-start; }
-.club-bigboard.club-window header .club-tote-week span, .club-bigboard.club-window header .club-ticket-week { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .66rem; font-weight: 800; letter-spacing: .14em; line-height: normal; }
+.club-bigboard.club-window header .club-tote-week span, .club-bigboard.club-window header .club-ticket-week { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .6875rem; font-weight: 800; letter-spacing: .14em; line-height: normal; }
 .club-bigboard.club-window header > .club-tote-when { align-self: flex-start; margin: -4px -2px 0 0; }   /* lands on the Big Board's bubble to the pixel (a test holds it there) */

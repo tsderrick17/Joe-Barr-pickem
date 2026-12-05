@@ -10,7 +10,7 @@
   .clubhouse-page .club-tote tbody th, .clubhouse-page .club-tote tbody td { font-size: .98rem; height: 2.9rem; }
   .clubhouse-page .club-tote-slip { font-size: 1.25rem; }
   .clubhouse-page .club-tote-slip small { font-size: .98rem; }
-  .clubhouse-page .club-tote thead th { font-size: .64rem; }
+  .clubhouse-page .club-tote thead th { font-size: .6875rem; }
   /* The ticket's games stand two across. The Bowl ticket keeps one bowl a row (its days are short), in a narrower sheet. */
   .clubhouse-page .cw-sheet:has(.club-bowl-ticket) { max-width: 720px; }
   .clubhouse-page .cw-sheet:has(.club-wall-table) { max-width: 760px; }   /* the Trophy Room as wide as its trophies, so its scroll bar runs down its own edge */
@@ -74,7 +74,7 @@
   .clubhouse-page .club-case-shelf > .club-plaque { flex: 0 1 calc((100% - 16px) / 3); max-width: 7.5rem; min-width: 0; }
   .clubhouse-page .club-plaque-season { font-size: .92rem; }
   .clubhouse-page .club-plaque dl div { display: grid; gap: 0; justify-items: center; text-align: center; }
-  .clubhouse-page .club-plaque dt { font-size: .48rem; justify-content: center; }
+  .clubhouse-page .club-plaque dt { font-size: .6875rem; justify-content: center; }
   .clubhouse-page .club-plaque dt::after { display: none; }
   .clubhouse-page .club-plaque dd { font-size: .78rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
