@@ -22,6 +22,18 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Large files split by concern, third set: reminder emails, Bowl ticket (pure moves before Dec 7)
+
+- `src/lib/email-reminders.ts` (34 KB) keeps sending (the delivery record, retries, phone mirror, test send).
+  What an email says moved to `email-reminder-message.ts` (also the `Reminder` type), who it goes to to
+  `email-reminder-recipients.ts`, and its pictures to `email-artwork-urls.ts`. `messageHtml` and
+  `bowlLastCallRecipients` are still exported from `email-reminders.ts`, so no caller changed.
+- `src/components/bowl-ticket.tsx` (32 KB) keeps the ticket; the Standings sheet moved to `bowl-ticket-sheet.tsx`
+  and the pennants and season gauge to `bowl-ticket-marks.tsx`.
+- Bowl Pool and reminder code must not change behaviour before Dec 7, so these are pure moves: every code line is
+  unchanged (a sorted-line comparison shows only import lines and the new file comments). The email tests and the
+  Bowl ticket's screenshot states pass with no baseline updated. `sync-bowl-pool.ts` waits until after Dec 7.
+
 ## 2026-12-04 - Large files split by concern, second set: Pad skin art, clubhouse room, Season Snapshot
 
 - `src/components/pad-skin-art.tsx` (28 KB) is now a folder by holiday: `pad-skin-art/shared.tsx` (one-decimal
