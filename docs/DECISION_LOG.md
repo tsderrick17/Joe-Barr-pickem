@@ -24,6 +24,20 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Bowl sync: failed reads proven by running it, and the file split by concern (before Dec 7, owner)
+
+- Owner: "Can we not handle everything right now?" Both changes leave the Bowl sync doing exactly what it did, so they are
+  done before the Bowl Pool opens. The runtime library updates and the Node `engines` pin stay after Dec 7 (they change
+  what production runs; the 2026-10-31 entry already deferred the pin).
+- The last code-text check from the 2026-12-04 test work ("every Bowl sync read checks its error") is now run:
+  `bowl-sync-read-failures.test.mjs` fails each of the game-day run's database reads in turn, and
+  `bowl-schedule-sync.test.mjs` each of the import's; the run must stop naming the read. Turning off any one of the
+  ten checks fails a test.
+- `sync-bowl-pool.ts` (32.9 KB) keeps the run (`syncBowlPool`, the season status); the sources (ESPN, the Odds API,
+  team rows) moved to `bowl-sync-sources.ts`, the annual import to `bowl-sync-schedule.ts`, lines and scores to
+  `bowl-sync-lines-and-scores.ts`. Every code line is unchanged (sorted-line comparison); the old file still exports
+  `syncAnnualSchedule`, `syncScheduleAndLines` and `BACKUP_WAIT_MINUTES`. The NFL worker test now also refuses the new files.
+
 ## 2026-12-05 - Big docs: view states split by area, decision log archived
 
 - `docs/VIEW_STATES.md` (62 KB) keeps its rules (widths, themes, refreshing baselines) and an index; each area's
