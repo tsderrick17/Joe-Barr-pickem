@@ -20,6 +20,7 @@ For the Commissioner and the players let into the clubhouse beta. Pictured on a 
 - The ceiling light (and on a desktop the bar lamp) switches day and night (behavior test).
 - On a desktop a game beside a taller final starts level with it.
 - Notifications is a plate up in the thatch at the right that opens the player's notification settings in place, and in the clubhouse the name menu leaves Notifications out (behavior test).
+- Get the app (`clubhouse-get-the-app.visual.spec.ts`): an iPhone in Safari has a gold dot before the name, "Get the app" first in the name menu (pictured open, phone-390) and no navy Home Screen bar; the pop-up's picture steps for an iPhone (phone-390 by day and night, top and end) and for Chrome on Android (phone-390); a computer gets no dot, no menu item, and a pop-up that says the app is for phones (desktop-1280).
 - The Survivor table's Make pick opens your ticket on Survivor (behavior test).
 - The Bowl ticket's game days are cards with a gold weekday tab and its gauge is the moon waxing new to full.
 - Every bowl logo is the same size on a clear canvas (unit test).

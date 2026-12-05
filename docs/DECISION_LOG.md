@@ -24,6 +24,12 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 — Clubhouse: Get the app from the name menu (option C1)
+
+- Owner picked C ("in your name menu") of three ways to offer the Home Screen app in the clubhouse, then C1 for the mark: a gold dot before the name, not over it.
+- In the clubhouse the navy "Add to your Home Screen" bar (and its ✕) no longer shows. On any phone or Chromebook without the app, a gold dot sits before the name and "Get the app" is first in the name menu. It opens a new pop-up (`#app`) with the same steps as before, one numbered card a tap, each with a drawing of what the phone shows and the button to tap ringed in gold (iPhone Safari and other iPhone browsers, links opened inside other apps, Android Chrome/Samsung/Firefox, Chromebook, and the one-tap Install where the phone offers it).
+- No "Not now": the dot and the item go once the app is on the device. The classic pages keep the bar, and the Notifications sheet keeps its steps card.
+
 ## 2026-12-05 — Clubhouse Notifications: smaller phone buttons
 
 - Owner (from the phone): "These buttons are way too big" about "Send me a test" and "Turn off on this phone" in the clubhouse Notifications sheet.

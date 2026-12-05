@@ -1,12 +1,13 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import { androidBrowser, homeScreenBannerVisible, homeScreenHelp } from "@/lib/home-screen.js";
+import { androidBrowser, getTheAppOffered, homeScreenBannerVisible, homeScreenHelp } from "@/lib/home-screen.js";
 import { turnOnAfterInstall } from "@/lib/phone-push-client";
 
 /** The browser's own one-tap Install (Chrome and most Android browsers hand it over once the page qualifies). */
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
-type Help = ReturnType<typeof homeScreenHelp>;
+export type Help = ReturnType<typeof homeScreenHelp>;
 
 const DISMISSED_KEY = "pickem-home-screen-dismissed";
 const INSTALLED_KEY = "pickem-home-screen-installed";
@@ -76,7 +77,8 @@ const currentOffer = () => offered;
 const currentRelated = () => related;
 const nothing = () => null;
 
-function useHomeScreen() {
+/** This device's home-screen facts, shared by the banner, the Notifications card, the clubhouse name menu and its Get the app pop-up. */
+export function useHomeScreen() {
   const offer = useSyncExternalStore(subscribe, currentOffer, nothing);
   const phone = useSyncExternalStore(subscribe, readFacts, nothing);
   const remembered = useSyncExternalStore(subscribe, readQuiet, nothing);
@@ -113,6 +115,7 @@ function useHomeScreen() {
     install,
     dismiss,
     bannerVisible: ready && homeScreenBannerVisible({ help, dismissedAt: remembered.dismissedAt, now: phone.now }),
+    offered: ready && getTheAppOffered(help),
   };
 }
 
@@ -125,7 +128,7 @@ function ShareIcon() {
   return <svg aria-label="(a box with an arrow pointing up)" className="mx-0.5 inline-block h-[1.15em] w-[1.15em] -translate-y-0.5" fill="none" role="img" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" /></svg>;
 }
 
-function CopyLink({ className }: { className: string }) {
+export function CopyLink({ className }: { className: string }) {
   const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
   const address = typeof window === "undefined" ? "" : `${window.location.origin}/`;
   async function copy() {
@@ -189,12 +192,14 @@ function Steps({ help, userAgent, copyClass }: { help: Help; userAgent: string; 
 /**
  * Helps every player put the pool on their phone's Home Screen (or a Chromebook's launcher), where it opens like an app and can send notifications.
  * `banner` is the slim bar under the header of every page; it shows on any phone or Chromebook that is not running the app (and not known to have it),
- * and stays away 14 days after its ✕ (the only way to close it). `card` is the always-there version on the Notifications page. Where the browser offers
+ * and stays away 14 days after its ✕ (the only way to close it); not in the clubhouse, which offers it from the name menu instead. `card` is the always-there version on the Notifications page. Where the browser offers
  * its own one-tap Install (Android, Chromebook) that is the button; everyone else gets one tap on "Show me how", which gives way to three steps.
  */
 export function AddToHomeScreen({ variant }: { variant: "banner" | "card" }) {
   const { help, userAgent, install, dismiss, bannerVisible } = useHomeScreen();
   const [open, setOpen] = useState(false);
+  // The clubhouse has its own way in (owner, 2026-12-05, option C1): a gold dot before your name and "Get the app" in your name menu.
+  const inClubhouse = usePathname().startsWith("/clubhouse");
   const device = isChromebook(help) ? "Chromebook" : "phone";
 
   if (variant === "card") {
@@ -212,7 +217,7 @@ export function AddToHomeScreen({ variant }: { variant: "banner" | "card" }) {
     </section>;
   }
 
-  if (!bannerVisible) return null;
+  if (!bannerVisible || inClubhouse) return null;
   return <section aria-label="Get the app" className="home-screen-banner border-b-2 border-[#b38b4d] bg-[#16223a] px-4 py-3 text-[#fbf8f1]" data-home-screen="banner" data-home-screen-help={help}>
     <div className="mx-auto flex max-w-3xl items-center gap-3">
       <p className="min-w-0 flex-1 text-[15px] font-bold leading-5">{isChromebook(help) ? "Get Lead Pipe Locks as an app on this Chromebook" : "Add Lead Pipe Locks to your Home Screen"}</p>

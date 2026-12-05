@@ -10,7 +10,7 @@ const MODE_KEY = "pickem-clubhouse-mode";
 /** The real page each pane shows, by its path. */
 /** @type {Record<string, string>} */
 const PANE_PATHS = { "/": "standings", "/board": "slate", "/trophy-room": "trophies", "/bowl-pool": "bowl", "/profile": "notifications" };
-const PANES = ["standings", "slate", "survivor", "trophies", "bowl", "rules", "notifications", "snapshot"];
+const PANES = ["standings", "slate", "survivor", "trophies", "bowl", "rules", "notifications", "snapshot", "app"];
 
 /**
  * The pane a link opens in place (Notifications is the cloud's pop-up), or null when it is a link out of the clubhouse (the Commissioner's pages).

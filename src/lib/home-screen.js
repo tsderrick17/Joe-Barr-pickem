@@ -54,6 +54,15 @@ export function androidBrowser(userAgent) {
   return "chrome";
 }
 
+/**
+ * Whether the clubhouse offers "Get the app" (a gold dot before your name and an item in your name menu): any phone or Chromebook that is not
+ * running the app and not known to have it. There is no "Not now" for this one; it simply goes once the app is on the device.
+ * @param {ReturnType<typeof homeScreenHelp>} help
+ */
+export function getTheAppOffered(help) {
+  return help !== "installed" && help !== "installed-tab" && help !== "none";
+}
+
 /** Whether a "Not now" tapped at `at` still keeps a banner away. @param {number | null} at @param {number} now @param {number} days */
 export function stillQuiet(at, now, days) {
   if (at === null) return false;

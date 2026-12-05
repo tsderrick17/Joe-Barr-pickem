@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AccountMenu from "@/components/account-menu";
+import { useHomeScreen } from "@/components/add-to-home-screen";
 import { setSiteTheme } from "@/lib/site-theme.js";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -160,6 +161,8 @@ export default function SiteNav() {
   // site as it is (classic, switch down) and the clubhouse (switch up). It carries no label. Other players never see it. The switch is a mode, remembered on this device: with
   // it up, opening the app (the Standings address) lands in the clubhouse, until it is put back down.
   const inClubhouse = pathname.startsWith("/clubhouse");
+  // In the clubhouse, a device without the app is offered it from the name menu (a gold dot before the name), not the navy bar.
+  const getTheApp = useHomeScreen().offered && inClubhouse;
   // Straight from the remembered switch, without waiting for the account to be read, so the classic Standings never flash first; the
   // clubhouse checks access itself and puts the switch down for anyone it sends back.
   useEffect(() => {
@@ -273,7 +276,7 @@ export default function SiteNav() {
           </button>
           {viewSwitch("is-large")}
 
-          {playerName ? <div className="border-l border-zinc-500 pl-3 sm:pl-4"><AccountMenu isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /></div> : null}
+          {playerName ? <div className="border-l border-zinc-500 pl-3 sm:pl-4"><AccountMenu getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /></div> : null}
         </div>
       </div>
     </nav>
@@ -298,7 +301,7 @@ export default function SiteNav() {
             <HapticTap />
           </button>
           {viewSwitch("is-small")}
-          {playerName ? <AccountMenu compact isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /> : null}
+          {playerName ? <AccountMenu compact getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /> : null}
           </div>
         </div>
       </div>

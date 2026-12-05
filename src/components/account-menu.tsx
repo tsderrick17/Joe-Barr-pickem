@@ -6,14 +6,16 @@ import { useEffect, useRef, useState } from "react";
 /**
  * The signed-in player's menu: tap your name for Notifications (and the Commissioner desk on a phone) and Sign out.
  * Sign out asks once before it happens, so a stray tap never logs anyone out. In the clubhouse Notifications is the cloud in the room,
- * so the menu leaves it out there.
+ * so the menu leaves it out there. Also in the clubhouse, a device without the app gets "Get the app" (with a gold dot before the name).
  */
-export default function AccountMenu({ playerName, isCommissioner, showCommissionerLink, showTrophyRoom = false, showNotifications = true, isSigningOut, onSignOut, compact = false }: {
+export default function AccountMenu({ playerName, isCommissioner, showCommissionerLink, showTrophyRoom = false, showNotifications = true, getTheApp = false, isSigningOut, onSignOut, compact = false }: {
   playerName: string;
   isCommissioner: boolean;
   showCommissionerLink: boolean;
   showTrophyRoom?: boolean;
   showNotifications?: boolean;
+  /** The clubhouse on a device without the app: a gold dot before the name, and "Get the app" first in the menu (opens its pop-up). */
+  getTheApp?: boolean;
   isSigningOut: boolean;
   onSignOut: () => void;
   compact?: boolean;
@@ -37,6 +39,7 @@ export default function AccountMenu({ playerName, isCommissioner, showCommission
     <div className={`account-menu ${compact ? "is-compact" : ""}`} ref={box}>
       <button aria-expanded={open} aria-haspopup="menu" className="account-menu-button" onClick={() => { setOpen((current) => !current); setConfirming(false); }} type="button">
         {compact ? null : <span className="account-menu-signed">Signed in as</span>}
+        {getTheApp ? <span aria-hidden="true" className="club-app-dot" /> : null}
         <strong>{playerName}</strong>
         <span aria-hidden="true" className="account-menu-caret">▾</span>
       </button>
@@ -50,6 +53,7 @@ export default function AccountMenu({ playerName, isCommissioner, showCommission
             </div>
           ) : (
             <>
+              {getTheApp ? <a className={`${item} club-app-item`} href="/clubhouse#app" onClick={() => setOpen(false)} role="menuitem"><span aria-hidden="true" className="club-app-dot" />Get the app</a> : null}
               {showTrophyRoom ? <Link className={item} href="/trophy-room" onClick={() => setOpen(false)} role="menuitem">Trophy Room</Link> : null}
               {showNotifications ? <Link className={item} href="/profile" onClick={() => setOpen(false)} role="menuitem">Notifications</Link> : null}
               {isCommissioner && showCommissionerLink ? <Link className={item} href="/admin" onClick={() => setOpen(false)} role="menuitem">Commissioner</Link> : null}
