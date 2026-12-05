@@ -22,6 +22,25 @@ Add new entries at the top of this file. When it passes about 60 KB, move
 everything older than about two weeks into a new file under `docs/decisions/`
 and add a row above. (It is read at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Stylesheet leftovers, second pass (the Bowl Pool's styles), unchanged on screen
+
+- Done now rather than after Dec 7 (owner: "Can't we just tackle them now?"): every change below leaves each page
+  pixel-identical, so it is safe before the Bowl Pool opens. The screenshot set is the proof; no picture changed.
+- Repeated rules: 19 to 0. Each pair was checked first, element by element, that no rule in between sets a moved
+  property on the same element. Where an earlier value was always overridden by a later one it is deleted, not moved:
+  the phone metric height (2.45rem, beaten by 1.9rem), the phone stub's left padding (.5rem, beaten by .45rem), the
+  phone `hyphens: auto` on bowl names (beaten by `none`), the flap halves' `scaleY` transforms (beaten by the
+  `rotateX` rule) and a phone `min-width: 0` the base rule already set. The layout sizes kept on their own
+  `:root` rules (`--standings-module-width`, `--pad-width`, `--rail-width`, `--section-glide`) moved into `00-tokens.css`.
+- `!important`: 5 to 0. The Bowl Card's bowl-name and team colours and its player-row rule were only up against
+  Tailwind utilities (which sit in a lower layer) and lower-specificity rules, so the flag did nothing.
+- Hard-coded colours: 41 to 0. The Bowl palette (day roles and the night palette) moved as it was into
+  `00-tokens.css`, after the existing tokens, so it still wins in the same order; four one-off colours became fixed
+  tokens (`--bowl-pick-hover-paper`, `--bowl-count-tile-bg`, `--bowl-game-cell-top/-bottom`). Night rules stay at 6.
+- The clubhouse Bowl sheet's game cells carry `club-bowl-sheet-game` (as the header cells already did), so the
+  swipe stop picks them and the tiebreaker by class instead of `td:nth-child(n+3)`. Index selectors: 1 to 0.
+- Budget lowered to match: repeated rules 0, `!important` 0, hex colours 0, index selectors 0, shared selectors 43.
+
 ## 2026-12-05 - Stylesheet leftovers, first pass (everything outside the Bowl Pool's styles), unchanged on screen
 
 - Two repeated rules merged (`.slate-receipt-pool > em`, `.pickem-ledger-pick`), each checked first that no rule in between

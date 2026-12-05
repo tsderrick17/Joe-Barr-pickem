@@ -407,6 +407,16 @@
   --trophy-wall-line: #2c453d;
   --trophy-wall-ink: #efe6d2;
   --trophy-wall-muted: #a8b4ab;
+  /* The Bowl Pool (60-bowl-pool.css, 30-bowl-card.css) */
+  --bowl-pick-hover-paper: #fffaf0;
+  --bowl-count-tile-bg: #0f1830;
+  --bowl-game-cell-top: #f8f0da;
+  --bowl-game-cell-bottom: #fcf8ec;
+  /* Layout widths: the standings module, and the Pick'em Pad and page rail the Survivor Table and Bowl Card share. */
+  --standings-module-width: 39.6rem;
+  --pad-width: 30rem;
+  --rail-width: 59rem;
+  --section-glide: 420ms cubic-bezier(.65, 0, .35, 1);
 }
 
 html[data-theme="night"] {
@@ -753,3 +763,85 @@ html[data-theme="night"] {
   --skin-out-ink: #9fbfa9;
   --skin-ground: #fbfbf7;
 }
+
+/* ==== Bowl Pool palette (read by 60-bowl-pool.css and 30-bowl-card.css) */
+/* The roles are set on the page root too, so a Bowl piece shown outside the Bowl pages (the clubhouse's Claim your seat ticket)
+   has them by day and takes the night palette from the root by night. */
+/* The Bowl Pool is its own event: navy and old gold on cream, varsity
+   lettering for names and lines, and megaphones in each school's colors.
+   Pick'em keeps its newsprint and Survivor its poker felt. */
+.bowl-pool-page,
+.bowl-card-section,
+:root,
+.workshop .workshop-stage {
+  --bowl-navy: #16223a;
+  --bowl-navy-lift: #1f2f50;
+  --bowl-gold: #b38b4d;
+  --bowl-gold-soft: #e6d6b4;
+  --bowl-paper: #fbf8f1;
+  --bowl-paper-alt: #f4efe2;
+  --bowl-rule: #cbbf9f;
+  --bowl-muted: #6d6656;
+  /* Roles: what the Bowl pages paint with, so night only has to redefine these (see the night palette below). */
+  --bowl-ink: var(--bowl-navy);
+  --bowl-subtitle: var(--bowl-muted);
+  --bowl-cta-bg: var(--bowl-navy);
+  --bowl-row-line: #ece3c8;
+  --bowl-board-bg: var(--bowl-paper);
+  --bowl-board-edge: var(--bowl-rule);
+  --bowl-pick-edge: var(--bowl-gold-soft);
+  --bowl-pick-on: #fbf4e4;
+  --bowl-pick-on-hover: #fffaf0;
+  --bowl-tile-bg: var(--bowl-paper);
+  --bowl-tile-edge: var(--bowl-gold-soft);
+  --bowl-tile-seam: rgba(22, 34, 58, .14);
+  --bowl-head-edge: var(--bowl-navy);
+  --bowl-head-ink: var(--bowl-gold-soft);
+  --bowl-cell-ink: var(--sand-91);
+  --bowl-name-rule: #b8c0ca;
+  --bowl-line-ink: var(--bowl-gold-soft);
+  --bowl-row-bg: var(--bowl-paper);
+  --bowl-row-alt-bg: var(--bowl-paper-alt);
+  --bowl-win-ink: var(--color-green-800);
+  --bowl-loss-ink: var(--color-red-700);
+  --bowl-locked-ink: var(--color-slate-500);
+  --bowl-open-ink: var(--bowl-rule);
+  --bowl-pick-ink: var(--color-slate-950);
+  --bowl-scroll-thumb: #a69f93;
+  --bowl-scroll-hover: var(--themed-bg-4);
+}
+
+/* Night palette: the roles the Bowl rules read. The page-wide block also covers the Bowl pieces on the Assets page, which sit outside both scopes. */
+html[data-theme="night"],
+html[data-theme="night"] .bowl-pool-page,
+html[data-theme="night"] .bowl-card-section {
+  --bowl-ink: var(--sand-91);
+  --bowl-subtitle: #b9b19c;
+  --bowl-cta-bg: var(--bowl-gold);
+  --bowl-row-line: var(--blue-40);
+  --bowl-board-bg: #1b1a16;
+  --bowl-board-edge: #7a6a3a;
+  --bowl-pick-edge: #4d4a3e;
+  --bowl-pick-on: #2d2a1e;
+  --bowl-pick-on-hover: #2d2a1e;
+  --bowl-tile-bg: #232838;
+  --bowl-tile-edge: #4d4a3e;
+  --bowl-tile-seam: rgba(255, 255, 255, .12);
+  --bowl-megaphone-glow: drop-shadow(0 0 1px rgba(244, 236, 217, .7));
+  --bowl-head-edge: #6b8790;
+  --bowl-head-ink: #dcebed;
+  --bowl-cell-ink: #dcebed;
+  --bowl-name-rule: #637b84;
+  --bowl-line-ink: #e3bf91;
+  --bowl-row-bg: var(--blue-14);
+  --bowl-row-alt-bg: #20253a;
+  --bowl-win-ink: #80e4ac;
+  --bowl-loss-ink: #ffaaa6;
+  --bowl-locked-ink: #aebfca;
+  --bowl-open-ink: #aebfca;
+  --bowl-pick-ink: #e9f1f3;
+  --bowl-scroll-thumb: #708090;
+  --bowl-scroll-hover: #708090;
+}
+html[data-theme="night"] .bowl-claim,
+html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--blue-14); --bowl-paper-alt: #20253a; --bowl-rule: #4d4a3e; --bowl-muted: #b9b19c; }

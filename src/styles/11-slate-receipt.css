@@ -99,6 +99,8 @@
   justify-content: flex-start;
   padding-left: .68rem;
   position: relative;
+  text-align: center;
+  align-items: center;
 }
 
 .slate-receipt-pool > span { align-self: start; }
@@ -112,7 +114,7 @@
   font-weight: 900;
   letter-spacing: .14em;
 }
-.slate-receipt-ticket > span { align-items: baseline; display: flex; gap: .32rem; }
+.slate-receipt-ticket > span { align-items: baseline; display: flex; gap: .32rem; justify-content: center; }
 .slate-receipt-ticket > span small {
   color: var(--receipt-stub-note-ink);
   font-family: "Courier New", monospace;
@@ -229,15 +231,18 @@
 .receipt-printing-status.is-printing .receipt-printing-marks i + i + i { animation-delay: .3s; }
 /* The printer line and the hint share one row, so there is no empty reserved
    line under Submit: "PRINTING" takes the hint's place while a save runs. */
-.slate-receipt-ticket > .slate-receipt-footnote { align-items: center; align-self: stretch; display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); letter-spacing: 0; width: 100%; }
+.slate-receipt-ticket > .slate-receipt-footnote { align-items: center; align-self: stretch; display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); letter-spacing: 0; margin-top: auto; width: 100%; }
 .slate-receipt-footnote > * { grid-area: 1 / 1; margin-top: 0; }
 .slate-receipt-footnote .receipt-printing-status { justify-content: center; min-height: 0; }
 .slate-receipt-footnote .receipt-printing-status.is-printing ~ .slate-receipt-submit-hint { visibility: hidden; }
 .slate-receipt-submit-hint {
   color: var(--gray-40);
   display: block;
+  font-size: .48rem;
   font-weight: 900;
   letter-spacing: .08em;
+  line-height: 1.25;
+  margin-top: 0;
   text-align: center;
 }
 
@@ -388,7 +393,8 @@
   flex-direction: column;
   gap: .1rem;
   justify-content: center;
-  padding: .3rem .45rem;
+  min-height: 1.9rem;
+  padding: .2rem .45rem;
   text-align: center;
 }
 .bowl-receipt-metric + .bowl-receipt-metric { border-left: 1px dashed var(--receipt-metric-divider); }
@@ -474,8 +480,9 @@
   .slate-receipt-strip > * { padding: .3rem .34rem; }
   .slate-receipt-ticket {
     gap: .14rem;
-    padding-left: .5rem;
+    padding-inline: .45rem;
   }
+  .slate-receipt-ticket > .slate-receipt-footnote { margin-inline: -.45rem; width: calc(100% + .9rem); }
   .slate-receipt-ticket > span,
   .slate-receipt-pool > span { font-size: .46rem; }
   /* On a phone the stub link is "FULL TICKET": one line instead of two, and
@@ -496,9 +503,8 @@
   .slate-receipt-selection-chip button { font-size: .84rem; }
   .slate-receipt-lock-mark { font-size: .56rem; }
   .slate-receipt-pool > em { font-size: .4rem; margin-left: .34rem; }
-  .bowl-receipt-strip .slate-receipt-pool { min-width: 0; }
   .bowl-receipt-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-  .bowl-receipt-metric { min-height: 2.45rem; padding-inline: .24rem; }
+  .bowl-receipt-metric { overflow: hidden; padding-inline: .24rem; }
   .bowl-receipt-metric strong { font-size: .72rem; }
   .bowl-receipt-metric small { font-size: .36rem; letter-spacing: .08em; }
   /* Give the Survivor chip the unused middle of the receipt instead of
