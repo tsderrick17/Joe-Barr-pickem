@@ -1,50 +1,4 @@
-/* ==== Bowl Pool ==== */
-/* The roles are set on the page root too, so a Bowl piece shown outside the Bowl pages (the clubhouse's Claim your seat ticket)
-   has them by day and takes the night palette from the root by night. */
-/* The Bowl Pool is its own event: navy and old gold on cream, varsity
-   lettering for names and lines, and megaphones in each school's colors.
-   Pick'em keeps its newsprint and Survivor its poker felt. */
-.bowl-pool-page,
-.bowl-card-section,
-:root,
-.workshop .workshop-stage {
-  --bowl-navy: #16223a;
-  --bowl-navy-lift: #1f2f50;
-  --bowl-gold: #b38b4d;
-  --bowl-gold-soft: #e6d6b4;
-  --bowl-paper: #fbf8f1;
-  --bowl-paper-alt: #f4efe2;
-  --bowl-rule: #cbbf9f;
-  --bowl-muted: #6d6656;
-  /* Roles: what the Bowl pages paint with, so night only has to redefine these (see the night palette below). */
-  --bowl-ink: var(--bowl-navy);
-  --bowl-subtitle: var(--bowl-muted);
-  --bowl-cta-bg: var(--bowl-navy);
-  --bowl-row-line: #ece3c8;
-  --bowl-board-bg: var(--bowl-paper);
-  --bowl-board-edge: var(--bowl-rule);
-  --bowl-pick-edge: var(--bowl-gold-soft);
-  --bowl-pick-on: #fbf4e4;
-  --bowl-pick-on-hover: #fffaf0;
-  --bowl-tile-bg: var(--bowl-paper);
-  --bowl-tile-edge: var(--bowl-gold-soft);
-  --bowl-tile-seam: rgba(22, 34, 58, .14);
-  --bowl-head-edge: var(--bowl-navy);
-  --bowl-head-ink: var(--bowl-gold-soft);
-  --bowl-cell-ink: var(--sand-91);
-  --bowl-name-rule: #b8c0ca;
-  --bowl-line-ink: var(--bowl-gold-soft);
-  --bowl-row-bg: var(--bowl-paper);
-  --bowl-row-alt-bg: var(--bowl-paper-alt);
-  --bowl-win-ink: var(--color-green-800);
-  --bowl-loss-ink: var(--color-red-700);
-  --bowl-locked-ink: var(--color-slate-500);
-  --bowl-open-ink: var(--bowl-rule);
-  --bowl-pick-ink: var(--color-slate-950);
-  --bowl-scroll-thumb: #a69f93;
-  --bowl-scroll-hover: var(--themed-bg-4);
-}
-
+/* ==== Bowl Pool ==== (its palette is in 00-tokens.css) */
 .bowl-crest { text-align: center; }
 .bowl-crest-ornament { align-items: center; display: flex; gap: .9rem; justify-content: center; }
 .bowl-crest-ornament span { background: var(--bowl-gold); flex: 1; height: 1px; max-width: 9rem; }
@@ -56,6 +10,9 @@
 .bowl-crest-ornament i { color: var(--bowl-gold); font-size: .72rem; font-style: normal; letter-spacing: .5em; padding-left: .5em; }
 .bowl-crest-title {
   align-items: center;
+  display: grid;
+  gap: 0;
+  grid-template-columns: 1fr auto 1fr;
   justify-content: center;
   margin-top: .55rem;
   position: relative;
@@ -178,12 +135,11 @@
 }
 .bowl-pool-page #bowl-selections .bowl-selection-game-row { background-color: var(--bowl-paper); }
 .bowl-pool-page #bowl-selections .bowl-selection-game-row:nth-child(odd) { background-color: var(--bowl-paper-alt); }
-.bowl-pool-page .bowl-game-name { color: var(--bowl-ink); font-family: var(--font-graduate), Georgia, serif; font-weight: 400; letter-spacing: .04em; }
+.bowl-pool-page .bowl-game-name { color: var(--bowl-ink); font-family: var(--font-graduate), Georgia, serif; font-weight: 400; hyphens: none; letter-spacing: .04em; overflow-wrap: normal; word-break: normal; }
 .bowl-pool-page .bowl-game-line { color: var(--bowl-ink); font-family: var(--font-graduate), Georgia, serif; font-size: 1rem; letter-spacing: .03em; }
 .bowl-pool-page .bowl-game-line.is-official { color: var(--official-teal); }
 
 /* ---- Standings: the Bowl Card */
-.bowl-card-section { background: transparent; }
 .bowl-card-section .bowl-crest { margin-bottom: .7rem; }
 .bowl-card-section .survivor-title-toggle { background: transparent; border-color: var(--bowl-gold); color: var(--bowl-gold); }
 .bowl-card-section .bowl-standings-scroll { border-bottom: 2px solid var(--bowl-navy); box-shadow: none; }
@@ -203,8 +159,8 @@
   font-size: .69rem;
 }
 /* min-width 0: a heading with a long word ("Championship") must not stretch its column wider than the cell and run under the next one; the word spills evenly into the cell's side padding. */
-.bowl-card-section .bowl-standings-bowl-name { color: var(--bowl-gold-soft) !important; font-family: var(--font-graduate), Georgia, serif; font-size: .8rem; font-weight: 400; letter-spacing: .06em; line-height: 1.1rem; min-width: 0; }
-.bowl-card-section .bowl-standings-team { color: var(--sand-91) !important; }
+.bowl-card-section .bowl-standings-bowl-name { color: var(--bowl-gold-soft); font-family: var(--font-graduate), Georgia, serif; font-size: .8rem; font-weight: 400; letter-spacing: .06em; line-height: 1.1rem; min-width: 0; }
+.bowl-card-section .bowl-standings-team { color: var(--sand-91); }
 .bowl-card-section .bowl-standings-games-row .bowl-standings-line { color: var(--bowl-line-ink); font-family: var(--font-graduate), Georgia, serif; font-weight: 400; letter-spacing: .03em; }
 .bowl-card-section .bowl-standings-summary-cell { color: var(--bowl-head-ink); }
 .bowl-card-section .bowl-standings-head-row > .bowl-standings-head-end { background: transparent; }
@@ -223,49 +179,6 @@
   font-weight: 400;
   color: var(--bowl-ink);
   font-size: 1rem;
-}
-/* Night palette: the roles the rules above read. The page-wide block also covers the Bowl pieces on the Assets page, which sit outside both scopes. */
-html[data-theme="night"],
-html[data-theme="night"] .bowl-pool-page,
-html[data-theme="night"] .bowl-card-section {
-  --bowl-ink: var(--sand-91);
-  --bowl-subtitle: #b9b19c;
-  --bowl-cta-bg: var(--bowl-gold);
-  --bowl-row-line: var(--blue-40);
-  --bowl-board-bg: #1b1a16;
-  --bowl-board-edge: #7a6a3a;
-  --bowl-pick-edge: #4d4a3e;
-  --bowl-pick-on: #2d2a1e;
-  --bowl-pick-on-hover: #2d2a1e;
-  --bowl-tile-bg: #232838;
-  --bowl-tile-edge: #4d4a3e;
-  --bowl-tile-seam: rgba(255, 255, 255, .12);
-  --bowl-megaphone-glow: drop-shadow(0 0 1px rgba(244, 236, 217, .7));
-  --bowl-head-edge: #6b8790;
-  --bowl-head-ink: #dcebed;
-  --bowl-cell-ink: #dcebed;
-  --bowl-name-rule: #637b84;
-  --bowl-line-ink: #e3bf91;
-  --bowl-row-bg: var(--blue-14);
-  --bowl-row-alt-bg: #20253a;
-  --bowl-win-ink: #80e4ac;
-  --bowl-loss-ink: #ffaaa6;
-  --bowl-locked-ink: #aebfca;
-  --bowl-open-ink: #aebfca;
-  --bowl-pick-ink: #e9f1f3;
-  --bowl-scroll-thumb: #708090;
-  --bowl-scroll-hover: #708090;
-}
-html[data-theme="night"] .bowl-claim,
-html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--blue-14); --bowl-paper-alt: #20253a; --bowl-rule: #4d4a3e; --bowl-muted: #b9b19c; }
-@media (max-width: 639px) {
-  .bowl-pool-page .bowl-game-name {
-    line-height: 1.15;
-    overflow: visible;
-    text-overflow: clip;
-    white-space: normal;
-    hyphens: auto;
-  }
 }
 
 /* ---- Bowl Pool: opt out, instructions, names, and the player rows */
@@ -301,15 +214,12 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
 }
 .bowl-claim-main p.bowl-claim-note { border-top: 1px dotted var(--bowl-rule); color: var(--bowl-ink); font-size: .78rem; font-weight: 700; margin: .6rem 0 0; padding-top: .5rem; }
 /* The title stays centered; the show/hide control sits just beside it. */
-.bowl-crest-title { display: grid; gap: 0; grid-template-columns: 1fr auto 1fr; }
 .bowl-crest-title > button { grid-column: 3; justify-self: start; margin-left: .6rem; }
 /* Day dividers are old gold. */
 
 /* Your row: the name area stays quiet, and your score sits in a small navy tile. */
-/* Bowl names wrap only between words, never mid-word. */
-.bowl-pool-page .bowl-game-name { hyphens: none; overflow-wrap: normal; word-break: normal; }
 /* On a phone the bowl name is set in the plain bold face at a readable size; the varsity lettering stays for wider screens. */
-@media (max-width: 639px) { .bowl-pool-page .bowl-game-name { font-family: inherit; font-size: .8rem; font-weight: 700; letter-spacing: 0; } }
+@media (max-width: 639px) { .bowl-pool-page .bowl-game-name { font-family: inherit; font-size: .8rem; font-weight: 700; letter-spacing: 0; line-height: 1.15; overflow: visible; text-overflow: clip; white-space: normal; } }
 @media (max-width: 639px) { .bowl-pool-page .bowl-selection-game-row small { overflow: visible; text-overflow: clip; white-space: normal; } }
 /* The Bowl receipt's text and metrics box sit a touch further in from both edges. */
 .bowl-receipt-strip > .slate-receipt-pool { padding-inline: .9rem; }
@@ -321,10 +231,9 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
 @media (max-width: 379px) { .slate-receipt-ticket > span { letter-spacing: .08em; } }
 /* The footnote ("ALL PICKS SAVED") is pinned to the stub's bottom line, level
    with the status line in the next section. */
-.slate-receipt-ticket > .slate-receipt-footnote { margin-top: auto; }
 /* The Bowl receipt is exactly the Pick'em receipt's height. */
-.bowl-receipt-metric { min-height: 1.9rem; padding-block: .2rem; }
 .bowl-receipt-strip {
+  align-items: stretch;
   min-height: 5.394rem;
   --receipt-paper: var(--bowl-slip-paper);
   --receipt-rule: var(--bowl-slip-gold);
@@ -338,26 +247,18 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
   --receipt-note-ink: var(--bowl-slip-label);
 }
 @media (max-width: 767px) { .bowl-receipt-strip { min-height: 4.594rem; } }
-.bowl-receipt-strip .slate-receipt-pool { grid-template-rows: .72rem minmax(0, 1fr) minmax(.68rem, auto); }
 @media (max-width: 767px) { .bowl-receipt-strip .slate-receipt-pool { grid-template-rows: .58rem minmax(0, 1fr) minmax(.58rem, auto); } }
 /* The stub's footnote matches the status line beside it in size and line box,
    and both sit on the same bottom edge, so they read as one line. */
-.slate-receipt-submit-hint { font-size: .48rem; line-height: 1.25; margin-top: 0; }
 @media (max-width: 767px) { .slate-receipt-submit-hint { font-size: .5rem; letter-spacing: .04em; } }
 /* Everything in the stub is centered horizontally in the stub, at every width. */
-.slate-receipt-ticket { align-items: center; text-align: center; }
-.slate-receipt-ticket > span { justify-content: center; }
 .slate-receipt-ticket a, .slate-receipt-print { align-self: center; justify-self: center; }
-@media (max-width: 767px) {
-  .slate-receipt-ticket { padding-inline: .45rem; }
-  .slate-receipt-ticket > .slate-receipt-footnote { margin-inline: -.45rem; width: calc(100% + .9rem); }
-}
 /* The link and Submit share one column exactly as wide as "VIEW FULL TICKET":
    the button never stretches wider than the link above it. */
 .slate-receipt-actions { display: grid; gap: inherit; justify-items: stretch; max-width: 100%; width: max-content; }
 .slate-receipt-actions .slate-receipt-print { margin-inline: 0; width: 100%; }
 .slate-receipt-actions a { justify-self: center; }
-.bowl-receipt-strip .slate-receipt-print { width: 13.9rem; max-width: 100%; }
+.bowl-receipt-strip .slate-receipt-print { margin-bottom: auto; margin-top: auto; max-width: 100%; width: 13.9rem; }
 @media (max-width: 767px) { .bowl-receipt-strip .slate-receipt-print { width: 4.4rem; } }
 
 /* ---- Bowl Card: flip-tile scores and one consistent row style */
@@ -366,7 +267,7 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
    hairlines top and bottom, and a quiet gold edge where the games begin. */
 .bowl-card-section .bowl-standings-player-row > .bowl-standings-sticky { background: var(--bowl-row-bg); box-shadow: none; }
 .bowl-card-section .bowl-standings-player-row.is-alt > .bowl-standings-sticky { background: var(--bowl-row-alt-bg); }
-.bowl-card-section .bowl-standings-player-row > .bowl-standings-sticky[title] { box-shadow: inset -1px 0 0 var(--bowl-gold-soft); }
+.bowl-card-section .bowl-standings-player-row > .bowl-standings-sticky[title] { box-shadow: inset -1px 0 0 var(--bowl-gold-soft); justify-content: flex-start; }
 
 /* ---- Bowl Card score tiles as split-flap digits, like a stadium board */
 .bowl-score-tile { display: inline-flex; gap: .12rem; perspective: 10rem; --flap-bg: var(--bowl-tile-bg); --flap-ink: var(--bowl-ink); --flap-edge: var(--bowl-tile-edge); --flap-seam: var(--bowl-tile-seam); }
@@ -412,20 +313,12 @@ html[data-theme="night"] .bowl-pool-page #bowl-selections { --bowl-paper: var(--
 .bowl-flap-half.is-top > span { top: 0; }
 .bowl-flap-half.is-bottom { border-radius: 0 0 .16rem .16rem; bottom: 0; transform-origin: 50% 0; }
 .bowl-flap-half.is-bottom > span { bottom: 0; }
-/* The moving flaps: hidden between flips, animated by the browser. The top
-   flap falls away and the next card's lower half lands over the old one. */
-.bowl-flap-half.is-folding {
-  will-change: transform;
-  z-index: 2;
-  transform: scaleY(0);
-  visibility: visible;
-}
 .bowl-card-section .bowl-standings-player-row .bowl-standings-sticky .bowl-score-tile .bowl-flap-half > span,
 .workshop-stage .bowl-score-tile .bowl-flap-half > span { color: var(--flap-ink); }
 /* The moving flaps stay put between flips: the falling flap rests folded flat
    and the landed flap shows the same number as the card beneath it. The
    falling flap carries a fixed shadow toward its hinge. */
-.bowl-flap-half.is-dropping { will-change: transform; z-index: 3; transform: scaleY(1); visibility: visible; }
+.bowl-flap-half.is-dropping { will-change: transform; z-index: 3; visibility: visible; }
 
 /* ---- Standings: one gap between every section (header, ticket, Pick'em Pad,
    Survivor Table, Bowl Card), the same at the top and bottom of the page. */
@@ -449,7 +342,7 @@ section.pickem-ledger.bowl-card-section .bowl-standings-row > .bowl-first-game {
 section.pickem-ledger.bowl-card-section .bowl-standings-summary-cell { box-shadow: inset -1px 0 0 var(--bowl-gold); }
 section.pickem-ledger.bowl-card-section .bowl-standings-player-row > .bowl-standings-sticky[title] { box-shadow: inset -1px 0 0 var(--bowl-gold); }
 /* Row rules. */
-section.pickem-ledger.bowl-card-section .bowl-standings-scroll .bowl-standings-player-row { border-width: 0 0 1px !important; border-style: solid !important; border-color: var(--bowl-gold) !important; }
+section.pickem-ledger.bowl-card-section .bowl-standings-scroll .bowl-standings-player-row { border-width: 0 0 1px; border-style: solid; border-color: var(--bowl-gold); }
 
 /* A live game keeps the date column's width: the LIVE badge fits inside it. */
 .slate-live-badge { max-width: 100%; white-space: nowrap; }
@@ -465,7 +358,8 @@ section.pickem-ledger.bowl-card-section .bowl-standings-scroll .bowl-standings-p
 .bowl-flap.is-moving { perspective: 4.2rem; }
 .bowl-flap-half.is-folding,
 .bowl-flap-half.is-dropping { backface-visibility: hidden; transform: rotateX(90deg); }
-.bowl-flap-half.is-folding { background-image: linear-gradient(rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .14)); transform: rotateX(-90deg); }
+/* The top flap falls away and the next card's lower half lands over the old one. */
+.bowl-flap-half.is-folding { background-image: linear-gradient(rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .14)); transform: rotateX(-90deg); visibility: visible; will-change: transform; z-index: 2; }
 .bowl-flap-shade { background: linear-gradient(rgba(10, 14, 24, .55), rgba(10, 14, 24, .85)); inset: 0; opacity: 0; pointer-events: none; position: absolute; }
 .bowl-flap-half.is-bottom .bowl-flap-shade { background: linear-gradient(rgba(10, 14, 24, .85), rgba(10, 14, 24, .5)); }
 
@@ -474,7 +368,6 @@ section.pickem-ledger.bowl-card-section .bowl-standings-scroll .bowl-standings-p
 
 /* ---- Bowl Pool picks page: the receipt sits right under the menu, Opt out is
    a small link in the board's corner, and each team is a large boxed target. */
-.bowl-pool-page .bowl-receipt-frame { margin-top: 0; }
 .bowl-pool-page .bowl-pool-board { position: relative; }
 /* Opt out sits right under the instructions, lined up with their text. */
 .bowl-pool-page .bowl-optout { margin: .45rem auto 0; max-width: 28rem; padding-left: 1.1rem; text-align: left; }
@@ -494,7 +387,7 @@ section.pickem-ledger.bowl-card-section .bowl-standings-scroll .bowl-standings-p
   padding: .3rem .35rem;
   transition: border-color .15s ease, background-color .15s ease;
 }
-.bowl-pool-page #bowl-selections .bowl-pick-box:not(:disabled):hover { background: #fffaf0; border-color: var(--bowl-gold); }
+.bowl-pool-page #bowl-selections .bowl-pick-box:not(:disabled):hover { background: var(--bowl-pick-hover-paper); border-color: var(--bowl-gold); }
 .bowl-pool-page #bowl-selections .bowl-pick-box[aria-pressed="true"] { background: var(--bowl-pick-on); border: 2px solid var(--bowl-gold); padding: calc(.3rem - 1px) calc(.35rem - 1px); }
 .bowl-pool-page #bowl-selections .bowl-pick-box[aria-pressed="true"]:not(:disabled):hover { background: var(--bowl-pick-on-hover); }
 .bowl-pool-page #bowl-selections .bowl-pick-box:disabled { cursor: not-allowed; }
@@ -516,13 +409,13 @@ section.pickem-ledger.bowl-card-section .bowl-standings-scroll .bowl-standings-p
 .slate-game-row.is-final .slate-team-result-mark { text-align: left; }
 /* The Bowl receipt stays in view while the schedule scrolls. It is the frame, not the
    strip inside it, that sticks, because a sticky element only travels within its parent. */
-.bowl-pool-page .bowl-receipt-frame { position: sticky; top: 0; z-index: 40; }
+.bowl-pool-page .bowl-receipt-frame { margin-top: 0; position: sticky; top: 0; z-index: 40; }
 @media (max-width: 767px) { .bowl-pool-page .bowl-receipt-frame { top: var(--site-nav-height, 0px); } }
 .bowl-pool-page .bowl-receipt-frame .slate-mini-nav { position: relative; top: auto; }
 /* Fav, Line and Dog sit at the vertical middle of the legend bar, beside the two-line labels. */
 /* The games-remaining counter is the same split-flap tile, drawn larger, and lands first. */
 .bowl-score-tile.is-large {
-  --flap-bg: #0f1830;
+  --flap-bg: var(--bowl-count-tile-bg);
   --flap-ink: var(--bowl-gold-soft);
   --flap-edge: var(--bowl-gold);
   --flap-seam: rgba(255, 255, 255, .18);

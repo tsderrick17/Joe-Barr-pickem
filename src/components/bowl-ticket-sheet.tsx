@@ -99,7 +99,7 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
               <tr className={row.you ? "is-you" : undefined} key={row.id}>
                 <td className="club-bowl-sheet-rec"><BowlScoreTile landDelay={(rowIndex + 1) * 90} settled value={row.wins} /></td>
                 <th className="club-bowl-sheet-name" scope="row"><PlayerTrophyName name={row.name} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></th>
-                {row.cells.map((value, index) => <td className={dayStart.has(index) ? "is-day-start" : undefined} key={sheet.games[index].id}>{cell(value, row.name, sheet.games[index].name)}</td>)}
+                {row.cells.map((value, index) => <td className={`club-bowl-sheet-game${dayStart.has(index) ? " is-day-start" : ""}`} key={sheet.games[index].id}>{cell(value, row.name, sheet.games[index].name)}</td>)}
                 <td aria-label={`${row.name}, tiebreaker: ${row.tiebreaker ?? "none yet"}`} className="club-bowl-sheet-tb">{row.tiebreaker ?? "—"}</td>
               </tr>
             ))}
