@@ -290,3 +290,27 @@ function easternAt(iso, hour) {
   const [year, month, date] = day.split("-").map(Number);
   return easternDateTimeToUtc(year, month, date, hour).toISOString();
 }
+
+// A failed read never looks like an empty schedule or a new team: each read the selection-day import makes is failed in turn, and the import
+// must stop naming it rather than add duplicate games or teams. (The game-day run's reads are failed in bowl-sync-read-failures.test.mjs.)
+test("every database read in the import stops it when it fails", async () => {
+  const events = withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars", { odds: [{ spread: -3.5, provider: { name: "Caesars" } }] });
+  const isRead = (calls) => !calls.some(([name]) => ["insert", "update", "upsert", "delete"].includes(name));
+  const attempt = async (failAt) => {
+    reset();
+    const reads = []; let failed = null;
+    bowlSyncFixture.database = recordingDatabase((table, calls) => {
+      if (isRead(calls) && reads.push(table) - 1 === failAt) { failed = `${table}: ${calls.map(([name]) => name).join(".")}`; return { data: null, error: { code: "57014" } }; }
+      return respond(table, calls);
+    });
+    try { return { reads, failed, count: await pull(events) }; } catch (error) { return { reads, failed, error }; }
+  };
+  const clean = await attempt(-1);
+  assert.equal(clean.error, undefined);
+  assert.ok(clean.reads.includes("bowl_pool_teams") && clean.reads.includes("bowl_pool_games"), `the import reads teams and games (${clean.reads.join(", ")})`);
+  for (let index = 0; index < clean.reads.length; index += 1) {
+    const { failed, error, count } = await attempt(index);
+    assert.ok(error, `${failed}: a failed read let the import finish (${count} games)`);
+    assert.match(error.message, /could not be loaded/, `${failed}: the import stops naming what could not be read`);
+  }
+});

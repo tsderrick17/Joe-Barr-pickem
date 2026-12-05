@@ -6,13 +6,8 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 // A failed scoring-period read answering 503, not 404, runs in picks-route-read-failures.test.mjs; a sign-in that cannot clear old PIN attempts still succeeds but
 // reports it, in pin-login-route.test.mjs; what the gate answers for an outage or an ordinary player runs in player-access-result.test.mjs, and the
-// Commissioner gate riding out a passing profile-read failure in authenticate-active-player.test.mjs.
-
-test("the Bowl sync stops on a failed database read instead of looking like an empty season", async () => {
-  const bowl = await read("src/lib/sync-bowl-pool.ts");
-  assert.doesNotMatch(bowl, /const \{ data: [a-zA-Z]+ \} = await supabaseAdmin/);
-  assert.equal((bowl.match(/ReadError\) throw new Error\(/g) ?? []).length, 6);
-});
+// Commissioner gate riding out a passing profile-read failure in authenticate-active-player.test.mjs. The Bowl sync stopping on every failed read runs in
+// bowl-sync-read-failures.test.mjs (game day) and bowl-schedule-sync.test.mjs (the import).
 
 test("react and react-dom are the same version", async () => {
   const pkg = JSON.parse(await read("package.json"));
