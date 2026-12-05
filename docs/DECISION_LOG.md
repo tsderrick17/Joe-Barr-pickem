@@ -24,6 +24,16 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - TypeScript 6.0; ESLint 10 and TypeScript 7 wait on Next's lint config
+
+- TypeScript 5.9.3 -> 6.0.3 (pinned exactly, as before). TypeScript 6 no longer loads every `@types` package by
+  default, so the policy check (`tsconfig.policy.json`, the JavaScript in `src/lib`) names `"types": ["node"]`.
+  Typecheck, lint, the unit suite and the production build pass; nothing that runs in production changes.
+- ESLint 10: still not possible. eslint-plugin-react 7.37.5, eslint-plugin-import 2.32.0 and eslint-plugin-jsx-a11y
+  6.10.2 (bundled by eslint-config-next 16.5) support ESLint up to 9; the existing Dependabot ignore stays.
+- TypeScript 7: not possible yet. typescript-eslint 8.74 (inside eslint-config-next) supports TypeScript below 6.1.
+  Dependabot now ignores TypeScript majors with that reason; revisit when typescript-eslint supports 7.
+
 ## 2026-12-05 - Runtime updates and the Node 24 pin, before Dec 7 (owner)
 
 - Owner (2026-12-05): "Can you take care of them now?" The updates held for after the Bowl launch ship now:
