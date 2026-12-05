@@ -24,6 +24,21 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Lighter first load: the chat loads last, the browser carries only Supabase's sign-in part (owner)
+
+- The owner: "Chat can be last to load!" The chat dock's code is now fetched only after the page has finished loading
+  and the browser is idle (`pool-chat-later.tsx`). The dock asks for the player's chat setting only on a page that
+  shows the chat; which pages those are lives in one place (`src/lib/pool-chat-pages.js`, tested).
+- Measured (production build, gzipped JavaScript the page asks for up front): the chat itself was small (about 1 KB).
+  The real weight was the whole supabase-js kit, although the browser only ever uses its sign-in part (every read goes
+  through the app's /api routes). The browser now loads `@supabase/auth-js` alone (`src/lib/supabase-auth.ts`), built
+  exactly as supabase-js builds its `auth` (same address, headers and saved-session key, proven by a test), so nobody
+  is signed out. The server's health check keeps the full client.
+- Slate (/board) 372.3 -> 332.0 KB, Bowl Pool 363.7 -> 323.5 KB, sign-in 349.4 -> 309.2 KB (about 11% less on each).
+- Not changed: the "Get the app" banner still loads up front, because it must be listening when the browser offers
+  its one-time install; the error recorder (Sentry, about 100 KB) still starts first so a crash while a page loads
+  is still reported.
+
 ## 2026-12-05 - The Bowl integrity checks are one file
 
 - `src/lib/bowl-pool-integrity.ts` only re-exported `bowl-pool-integrity.js` with types written out again. The

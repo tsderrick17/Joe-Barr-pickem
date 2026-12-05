@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getFreshSession } from "@/lib/auth-session";
-import { supabase } from "@/lib/supabase";
+import { supabaseAuth } from "@/lib/supabase-auth";
 import { haptic } from "@/lib/haptics-client";
 
 export default function LoginPage() {
@@ -37,7 +37,7 @@ export default function LoginPage() {
         }
 
         if (response.status === 401) {
-          await supabase.auth.signOut({ scope: "local" });
+          await supabaseAuth.signOut({ scope: "local" });
         }
       } catch {
         // Keep the login form available during a temporary profile outage.
@@ -75,7 +75,7 @@ export default function LoginPage() {
       // The server verifies the PIN without persisting a browser session.
       // Save the returned session before navigating so slow browsers cannot
       // bounce a newly signed-in player back to this screen.
-      const { error: sessionError } = await supabase.auth.setSession({
+      const { error: sessionError } = await supabaseAuth.setSession({
         access_token: result.session.access_token,
         refresh_token: result.session.refresh_token,
       });
