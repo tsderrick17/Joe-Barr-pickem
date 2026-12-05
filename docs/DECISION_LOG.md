@@ -24,6 +24,14 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 - Bowl ticket: the day's calendar leaf redrawn (option C3, gold band) (owner)
+
+- Owner: "I love the idea of these calendar widgets but the execution is horrid." The date was in Georgia, whose
+  old-style figures drop the 4 below the line; the month strip was 8px and cramped. Of four looks (tear-off pad,
+  navy and gold, phone calendar) the owner liked navy and gold, "elevated slightly"; of four dressed-up versions they
+  chose C3: a navy leaf edged in gold, the month on a brushed-gold band in the Bowl's varsity letters (Graduate, 11px),
+  the date in the Bowl serif (Cormorant 700, 24px) with lining figures. 42px wide instead of 34px; clubhouse only.
+
 ## 2026-12-05 - iPhone: the strip above the page is solid header-black, not a blurred fade (owner)
 
 - Owner, with a screenshot of the top of the clubhouse on an iPhone: "I really hate this blurry top line." Safari 26
