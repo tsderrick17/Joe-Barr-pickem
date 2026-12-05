@@ -75,5 +75,6 @@
 .club-notify-phone > * + * { border-top: 1px solid var(--notify-rule); }
 .club-notify-phone > :empty { display: none; }
 .club-notify-phone [class*="bg-(color"], .club-notify-phone [class*="bg-[#"] { background: transparent; color: inherit; }
-.club-notify-phone button { border-radius: 10px; }
+/* Its buttons sized like the sheet's choices, not a page's big call to action (owner, 2026-12-05: "way too big"). */
+.club-notify-phone button { border-radius: 10px; box-shadow: none; font-size: .86rem; min-height: 40px; padding: 8px 16px; }
 .club-notify-phone [class*="rounded-full"][class*="bg-[#"], .club-notify-phone button[class*="bg-[#"] { background: var(--notify-cognac); color: rgb(255 248 234); }
