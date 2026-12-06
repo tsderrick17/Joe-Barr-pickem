@@ -24,6 +24,21 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-06 — The playoff Big Board: centred lamps, a PICK ring that fits, six games on any phone
+
+- **Owner's ask:**
+  - The dots weren't centred.
+  - PICK didn't fit its little circle.
+  - Is there room for a playoff round's extra games?
+- **Decision:**
+  - In a playoff round, hidden and empty picks sit in the middle of their game's column, like the logos.
+  - The PICK ring is 30px, a little wider than a logo, with its word sized to sit inside it.
+- **Room for the Wild Card's six games:**
+  - They fit as they are on a 390 phone.
+  - On a narrow 360 phone, the game columns and logos give a little, so every name and race word still fits. A test now checks that no name is cut off.
+  - The later rounds (4, 2 and 1 games) have room to spare.
+- **Check:** two new pictures of the Wild Card board, at 390 and 360.
+
 ## 2026-12-06 — Survivor on the ticket is a face-off
 
 - **Owner's ask (2026-12-06):**
