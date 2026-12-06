@@ -38,7 +38,11 @@ at the start of every change, so short is cheaper.)
 - **Where else it shows:**
   - The Slate's chips keep their SURVIVOR pill.
   - The Commissioner's Survivor practice in the Workshop Lab wears the same felt and face-off, so the practice matches the real ticket.
-- **Check:** the picture `clubhouse-ticket-survivor-felt-phone-390` is re-recorded.
+- **Same day, the Survivor spade lamp:**
+  - Its edge was made by shrinking a square, so it ran thick on the lobes, thin at the tip, and filled the stem.
+  - It is now the same spade drawn with a stroke, so the edge is one even width all round, stem included.
+  - It stays the size of the round lamps beside it.
+- **Check:** pictures with the Survivor lamp or the felt are re-recorded.
 
 ## 2026-12-06 — The Bowl sheet settles snappier
 

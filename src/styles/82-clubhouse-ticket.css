@@ -44,7 +44,7 @@
 .slip-mark .club-lamp.is-in { box-shadow: 0 0 0 2px var(--slip-paper), 0 0 3px rgba(255, 176, 50, .3); }
 .slip-mark .club-lamp.is-won { box-shadow: 0 0 0 2px var(--slip-paper), 0 0 3px rgba(60, 180, 100, .25); }
 .slip-mark .club-lamp.is-lost { box-shadow: 0 0 0 2px var(--slip-paper), 0 0 3px rgba(210, 60, 50, .25); }
-.slip-mark .club-lamp.is-survivor { background: var(--slip-paper); border-radius: 50%; position: absolute; box-shadow: 0 0 0 1.5px var(--slip-paper); height: .8rem; right: -7px; top: -4px; transform: none; width: .8rem; }
+.slip-mark .club-lamp.is-survivor { background: var(--slip-paper); border-radius: 50%; position: absolute; box-shadow: 0 0 0 1.5px var(--slip-paper); height: .8rem; right: -7px; top: -4px; transform: scale(1.1); width: .8rem; }
 .slip-mark .club-lamp.is-survivor.is-in { box-shadow: 0 0 0 1.5px var(--slip-paper), 0 0 3px rgba(255, 176, 50, .3); }
 .slip-pick { font-size: .8rem; font-variant-numeric: tabular-nums; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .slip-pick b { font-weight: 800; letter-spacing: .02em; }
