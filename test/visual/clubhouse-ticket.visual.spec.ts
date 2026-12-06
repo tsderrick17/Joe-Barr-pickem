@@ -199,6 +199,13 @@ test("pulling the ticket moves it and its arrow tab as one: down tucks it away, 
   await page.mouse.down();
   await page.mouse.move(x, low.y + low.height / 2 - 300, { steps: 12 });
   expect(low.y - (await ticket.boundingBox())!.y, "pulled far up, held back too").toBeLessThanOrEqual(92 + 1);
+  // Pulled up, it rises like a drawer (owner, 2026-12-05: it floated with the floor showing under it): the ticket's own paper and stub
+  // fill the screen below it, right down to the bottom edge, and no floor shows.
+  const raised = (await ticket.boundingBox())!;
+  const skirt = await ticket.evaluate((node) => { const style = getComputedStyle(node, "::after"); return { height: parseFloat(style.height), content: style.content }; });
+  expect(skirt.content).not.toBe("none");
+  expect(raised.y + raised.height + skirt.height, "the paper reaches the bottom of the screen").toBeGreaterThanOrEqual(page.viewportSize()!.height);
+  await expect(page).toHaveScreenshot("clubhouse-ticket-pulled-up-phone-390.png", { clip: { x: 0, y: page.viewportSize()!.height - 220, width: page.viewportSize()!.width, height: 220 }, maxDiffPixels: 40 });
   await page.mouse.up();
   await expect(ticket.locator(".slip")).not.toHaveClass(/is-tucked/);
   await expect(page.getByRole("dialog")).toHaveCount(0);

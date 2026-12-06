@@ -24,6 +24,12 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 — The ticket pulls up like a drawer, never leaving the bottom
+
+- Owner, from the phone: the tucked ticket could be dragged up, floating with the floor showing under it. "Squishy up and squishy down is fine but it needs to be convincing."
+- On a phone, more of the same ticket now follows it up from below, so it rises like a drawer out of the foot of the screen and no floor ever shows: the paper, plus the dark stub at its own width (narrower when tucked). The pulls themselves are unchanged (`room-ticket.tsx`).
+- The computer look, a ticket floating above the bottom, is unchanged.
+
 ## 2026-12-05 — The Bowl sheet glides, then settles on a whole bowl
 
 - Owner, from the phone: the Bowl sheet "will only ever do really one game at a time and feels super sticky".
