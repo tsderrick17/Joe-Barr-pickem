@@ -33,6 +33,7 @@ at the start of every change, so short is cheaper.)
   - the answer first: who still owes, and for what;
   - then a gauge for each pool, with its paid-out switch;
   - then the book: one row a player, and a box a pool for each pool they are in (Pick'em, Survivor, and the Bowl Pool only if they joined it).
+- On a computer it keeps to 520px, centred (owner: the first desktop look was "way too spread out").
 - Going live waits for the owner's word after a look on the phone. That needs a stored table with Commissioner and Treasurer write access, a treasurer role for Steve, and the name-menu entry.
 
 ## 2026-12-05 — The yearly logo refresh merges itself

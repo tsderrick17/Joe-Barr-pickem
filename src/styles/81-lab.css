@@ -92,3 +92,5 @@
 .lab-treasurer-box[aria-pressed="true"] { background: linear-gradient(var(--cw-gold-lt), var(--cw-gold)); box-shadow: 0 2px 0 var(--desk-brass-lo), inset 0 1px 0 rgba(255, 255, 255, .55); }
 .lab-treasurer-box:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
 .lab-treasurer-none { color: var(--desk-faint); font-size: 15px; justify-self: center; }
+/* Kept to a phone-and-a-half wide on a computer (owner, 2026-12-05: "way too spread out"): the boxes sit near the names. */
+.lab-treasurer { margin-inline: auto; max-width: 520px; width: 100%; }
