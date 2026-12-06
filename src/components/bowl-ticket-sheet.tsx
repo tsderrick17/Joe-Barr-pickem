@@ -5,6 +5,7 @@ import BowlScoreTile from "@/components/bowl-score-tile";
 import { YearChoice, type YearPick } from "@/components/clubhouse/big-board";
 import { Lamp } from "@/components/clubhouse/lamps";
 import PlayerTrophyName from "@/components/player-trophy-name";
+import { nearestStop } from "@/lib/sheet-settle.js";
 
 // The Bowl ticket's Standings page: the whole Bowl Pool on one sheet. The ticket itself is src/components/bowl-ticket.tsx.
 
@@ -29,8 +30,7 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
     const held = node.querySelector<HTMLElement>("thead th.club-bowl-sheet-game");
     if (column && held) node.scrollLeft = column.offsetLeft - held.offsetLeft;
   }, [sheet.todayIndex]);
-  // Up and down, the rows stop on a whole name the way a swipe stops on a whole bowl (owner, 2026-11-28): the stylesheet snaps the rows
-  // under the header that stays at the top, so it needs the header's height, which follows the bowl names' wrapping.
+  // The header's height, which follows the bowl names' wrapping, for the room the rows have.
   useLayoutEffect(() => {
     const node = scroller.current, head = node?.querySelector("thead");
     if (!node || !head) return;
@@ -39,7 +39,6 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
     const area = node.closest<HTMLElement>(".club-window-scroll");
     const fit = () => {
       const headHeight = head.getBoundingClientRect().height;
-      node.style.setProperty("--sheet-head", `${Math.round(headHeight)}px`);
       const row = node.querySelector("tbody tr")?.getBoundingClientRect().height ?? 0;
       if (!area || row <= 0) return;
       const chrome = (node.offsetHeight - node.clientHeight) + parseFloat(getComputedStyle(node).paddingBottom || "0");   // the sideways bar and the room kept for it
@@ -52,6 +51,39 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
     watch.observe(head);
     if (area) watch.observe(area);
     return () => watch.disconnect();
+  }, []);
+  // A flick glides as far as it goes (owner, 2026-12-05: snapping made it "one game at a time" and "super sticky"); once the sheet is
+  // still and no finger is on it, it eases onto the nearest whole bowl beside the held columns and the nearest whole row under the header.
+  useLayoutEffect(() => {
+    const node = scroller.current;
+    if (!node) return;
+    let touching = false, timer = 0;
+    const settle = () => {
+      if (touching) return;
+      const heads = [...node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-game"), ...node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-tb")];   // the bowls, then the tiebreaker (whose heading comes first in the page, on the day row)
+      const head = node.querySelector("thead"), rows = [...node.querySelectorAll<HTMLElement>("tbody tr")];
+      if (!heads.length || !head) return;
+      const left = nearestStop(node.scrollLeft, heads.map((th) => th.offsetLeft - heads[0].offsetLeft), node.scrollWidth - node.clientWidth);
+      const headFoot = head.getBoundingClientRect().bottom;
+      const top = nearestStop(node.scrollTop, rows.map((row) => node.scrollTop + row.getBoundingClientRect().top - headFoot), node.scrollHeight - node.clientHeight);
+      if (Math.abs(left - node.scrollLeft) < 1 && Math.abs(top - node.scrollTop) < 1) return;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      node.scrollTo({ left, top, behavior: calm ? "instant" : "smooth" });
+    };
+    const later = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, 140); };
+    const down = () => { touching = true; window.clearTimeout(timer); };
+    const up = () => { touching = false; later(); };
+    node.addEventListener("scroll", later, { passive: true });
+    node.addEventListener("touchstart", down, { passive: true });
+    node.addEventListener("touchend", up, { passive: true });
+    node.addEventListener("touchcancel", up, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      node.removeEventListener("scroll", later);
+      node.removeEventListener("touchstart", down);
+      node.removeEventListener("touchend", up);
+      node.removeEventListener("touchcancel", up);
+    };
   }, []);
   // The bowls clumped by day, in order: each day's label and how many bowls it has, and which columns start a day.
   const days = sheet.games.reduce<Array<{ label: string; start: number; count: number }>>((list, game, index) => {
