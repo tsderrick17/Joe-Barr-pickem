@@ -33,7 +33,7 @@ export function RoomTicket({ ticket, week, savedAt = null, onOpen, href, tucked 
   // The heading's right side mirrors its left: a small word over what it says.
   // Nothing while picks are owed (the stub counts them); otherwise the week in a few words, or Saved with the time for a while after a save.
   const said = savedAt ? { label: "Saved", text: savedAt } : ticket.status;
-  const status = said ? <span className={`slip-status${savedAt ? " is-saved" : ""}`}><i>{said.label}</i>{said.text}</span> : null;
+  const status = said ? <span className={`slip-status${savedAt ? " is-saved" : ""}`}>{said.label ? <i>{said.label}</i> : null}<span>{said.text}</span></span> : null;
   const size = places.length >= 5 ? " is-many" : places.length === 4 ? " is-four" : "";
   const inside = (
     <span className={`slip${places.length > 3 ? " is-round" : ""}${tucked ? " is-tucked" : ""}`} ref={slip}>

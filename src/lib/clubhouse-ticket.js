@@ -17,8 +17,9 @@ import { coverMargin, kickoffLabel, lineFor } from "./game-lines.js";
  *    out of the race    RACE OVER / Score stands                 stub VIEW
  *    week final         FINAL / 1–1                                   stub FINAL / VIEW
  *    a pick owed        (nothing: the stub says it)                  stub N LEFT / PICK
- *    all in, changeable ALL IN / Change until kickoff                 stub ALL IN / VIEW
- *    all in, locked     ALL IN / Locked                               stub ALL IN / VIEW
+ *    all in, changeable CHANGE / until kickoff (as the Big Board's bar)  stub ALL IN / VIEW
+ *    all in, locked     Locked                                        stub ALL IN / VIEW
+ *  (All in: the stub already says ALL IN, so the corner does not repeat it; owner, 2026-12-06, the two together ran off the ticket.)
  *  (Saved, with the time, takes the corner for a while after a save; the page adds it.)
  *
  * Where a player stands is never on the ticket: that is the Big Board's to say.
@@ -114,8 +115,8 @@ export function roomTicket({ home, board }) {
     : raceOver ? { label: "Race over", text: "Score stands" }
     : weekFinal ? { label: "Final", text: `${won}–${lost}` }
     : owed ? null
-    : changeable ? { label: "All in", text: "Change until kickoff" }
-    : { label: "All in", text: "Locked" };
+    : changeable ? { label: "Change", text: "until kickoff" }
+    : { label: "", text: "Locked" };
   return {
     places,
     // The lamps, one a place, for the Lab's pinned ticket and anything that only wants the lights.
