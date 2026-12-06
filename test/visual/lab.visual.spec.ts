@@ -272,3 +272,37 @@ test("Lab Elimination: the leader's bar ends on the line, every reach still in i
   await expect(page.locator(".lab-elim-head")).toContainText("Earl wins");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+// Treasurer (owner, 2026-12-05): Steve's page on the desk, from the sample book. One picture as it opens, phone and desktop by day, phone at night;
+// the boxes, the paid-in figures, the verdict and the paid-out switches are checked as they are ticked.
+for (const [theme, label] of [["day", "phone-390"], ["day", "desktop-1280"], ["night", "phone-390"]] as const) {
+  test(`Lab Treasurer, ${theme} at ${label}`, async ({ page }) => {
+    // Tall enough that the whole page fits without scrolling, so the top bar never sits over the verdict in the picture.
+    await openLab(page, "treasurer", { theme, size: { ...SIZES[label], height: 1500 } });
+    await holdStill(page);
+    await expect(page.locator(".lab-treasurer")).toHaveScreenshot(`lab-treasurer-${theme}-${label}.png`, { maxDiffPixels: 12 });
+  });
+}
+
+test("Lab Treasurer: ticking a box moves the pool's figure and the verdict; a player not in a pool has no box; paid out is a switch", async ({ page }) => {
+  await openLab(page, "treasurer", { size: { width: 360, height: 740 } });
+  const book = page.getByRole("list", { name: "Who has paid" });
+  await expect(book.locator("li")).toHaveCount(10);
+  await expect(book.getByRole("button", { name: /Bowl Pool paid/ })).toHaveCount(8);
+  await expect(book.getByRole("img", { name: "Gus is not in the Bowl Pool" })).toBeVisible();
+  for (const figure of ["9 of 10 paid", "8 of 10 paid", "6 of 8 paid"]) await expect(page.getByRole("img", { name: figure })).toBeVisible();
+  await expect(page.locator(".cd-verdict h2")).toHaveText("4 players owe");
+  const dottie = book.getByRole("button", { name: "Dottie, Pick’em paid" });
+  await expect(dottie).toHaveAttribute("aria-pressed", "false");
+  await dottie.click();
+  await expect(dottie).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("img", { name: "10 of 10 paid" })).toBeVisible();
+  await expect(page.locator(".cd-verdict p")).toContainText("Dottie: Survivor ·");
+  for (const [name, pool] of [["Dottie", "Survivor"], ["Hank", "Survivor"], ["Marge", "Bowl Pool"], ["June", "Bowl Pool"]]) await book.getByRole("button", { name: `${name}, ${pool} paid` }).click();
+  await expect(page.locator(".cd-verdict h2")).toHaveText("Everyone has paid");
+  const out = page.getByRole("button", { name: /Paid out/ }).first();
+  await out.click();
+  await expect(out).toHaveAttribute("aria-pressed", "true");
+  for (const box of await book.getByRole("button").all()) expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(36);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});

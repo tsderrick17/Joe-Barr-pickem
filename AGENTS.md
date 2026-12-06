@@ -149,3 +149,11 @@ rule, preserve user data, and update stale documentation in the same change.
   day-start snapshot or grades an ineligible future pick instead of voiding it.
 - Flag any new production database behavior without a timestamped migration,
   isolated coverage, and a documented recovery path.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
