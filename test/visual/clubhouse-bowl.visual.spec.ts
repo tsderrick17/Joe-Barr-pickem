@@ -308,8 +308,15 @@ test("the Bowl sheet glides as far as a flick takes it, then rests with a game c
     await expect.poll(async () => { const now = await scroller.evaluate((node) => node.scrollLeft); const still = now === last; last = now; return still; }, { intervals: [250] }).toBe(true);
     return last;
   };
-  // Let go a little way into the second bowl and it eases back onto the first one's left edge, just past the held columns.
-  await scroller.evaluate((node) => node.scrollTo({ left: 20, behavior: "instant" }));
+  // Let go a little way into the second bowl and it eases back onto the first one's left edge, just past the held columns, and promptly
+  // (owner, 2026-12-06: "too much air" before it settled): there within half a second of the scroll ending.
+  const settled = await scroller.evaluate((node) => new Promise<number>((resolve) => {
+    const began = performance.now();
+    node.scrollTo({ left: 20, behavior: "instant" });
+    const look = () => (node.scrollLeft < 1 ? resolve(performance.now() - began) : performance.now() - began > 2000 ? resolve(Infinity) : requestAnimationFrame(look));
+    requestAnimationFrame(look);
+  }));
+  expect(settled, "settled within half a second").toBeLessThan(500);
   expect(Math.abs(await resting() - await column(0))).toBeLessThan(2);
   // A flick past more than one bowl rests on the bowl it reached (the third), not the next one along.
   await scroller.evaluate((node) => {
