@@ -1,8 +1,9 @@
 name: Logo refresh
 
 # Fetches the current logos and, when any changed, pushes them to a branch, records the Linux visual baselines on it, opens a pull
-# request (GitHub emails the owner) and starts its required checks, so it is ready for "Merge" (autopilot 6, owner 2026-12-02). Nothing
-# goes live on its own: the pull request waits for the Commissioner. If the pull request cannot be opened, an issue says where the branch is.
+# request (GitHub emails the owner), starts its required checks and, once every check has passed, merges it (owner 2026-12-05: "we can
+# automatically refresh the logos each year without commish intervention"; scripts/logo-refresh-merge.mjs). A failed check leaves the
+# pull request open for the Commissioner with a note saying why. If the pull request cannot be opened, an issue says where the branch is.
 #   Bowl logos: the Friday two days before Selection Sunday. Selection Sunday is the day after the first Saturday of December, so
 #   it falls Dec 2-8 and its Friday Nov 30 - Dec 6; the job wakes on each of those days and runs only on the Friday.
 #   NFL logos: July 31.
@@ -165,6 +166,8 @@ jobs:
     if: ${{ !cancelled() && needs.refresh.outputs.branch != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      url: ${{ steps.open.outputs.url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
@@ -172,6 +175,7 @@ jobs:
           name: logo-summary
           path: ${{ runner.temp }}/summary
       - name: Open the pull request and start its checks
+        id: open
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ needs.refresh.outputs.branch }}
@@ -188,10 +192,11 @@ jobs:
               *) echo "**The visual baselines could not all be recorded; the checks below will show which pictures differ.**" ;;
             esac
             echo
-            echo "Opened by the yearly logo refresh. Nothing goes live until this pull request is merged."
+            echo "Opened by the yearly logo refresh. It merges itself once every check has passed; if one fails it stays open for the Commissioner."
           } > pr.md
           if url=$(gh pr create --base main --head "$BRANCH" --title "New ${KIND} logos from the yearly logo refresh" --body-file pr.md); then
             echo "Opened $url"
+            echo "url=$url" >> "$GITHUB_OUTPUT"
             gh workflow run quality.yml --ref "$BRANCH"
             gh workflow run isolated-integration.yml --ref "$BRANCH"
           else
@@ -202,3 +207,19 @@ jobs:
             } > issue.md
             gh issue create --title "New ${KIND} logos are ready to review" --body-file issue.md
           fi
+
+  # Merges the pull request once every check has passed (a failed check leaves it open, with a note, for the Commissioner).
+  merge:
+    needs: open-pr
+    if: ${{ !cancelled() && needs.open-pr.outputs.url != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Wait for the checks, then merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/logo-refresh-merge.mjs "${{ needs.open-pr.outputs.url }}"

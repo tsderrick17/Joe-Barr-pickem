@@ -45,8 +45,9 @@ Wikipedia article, on the Friday two days before Selection Sunday) and NFL logos
 pushes them to a `logo-refresh-...` branch, records the Linux visual baselines on it, opens a pull request (GitHub emails the
 owner) and starts its two required checks (`quality.yml` and `isolated-integration.yml` by `workflow_dispatch`, since a pull
 request opened by a workflow starts none itself; this needs the repository setting "Allow GitHub Actions to create and approve
-pull requests", on since 2026-12-02). Look the new logos over and merge. If the pull request cannot be opened, an issue says
-where the branch is. A new bowl still needs its row in
+pull requests", on since 2026-12-02). Once every check has passed it merges the pull request itself (owner, 2026-12-05: no
+Commissioner step; `scripts/logo-refresh-merge.mjs`); a failed check leaves it open with a note saying why, and the run fails so
+GitHub emails the owner. If the pull request cannot be opened, an issue says where the branch is. A new bowl still needs its row in
 `src/lib/bowl-logos.js` and its article in `BOWL_ARTICLES` (by hand, below); the job can be run any time from the Actions tab.
 
 - **NFL team logos (every August, after the schedule import).** The 32 logos are `public/team-logos/<ABBR>.png`
