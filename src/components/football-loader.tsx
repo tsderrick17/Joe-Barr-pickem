@@ -3,7 +3,7 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
 /**
- * Whether the spin's frames (633 KB) are decoded. Until they are, the ball shows its first frame as a small still picture
+ * Whether the spin's frames (569 KB) are decoded. Until they are, the ball shows its first frame as a small still picture
  * (public/football-still.webp, 5 KB), so the screen never shows the blurred shadow alone, a grey ghost of a ball.
  */
 let sheetReady = false;

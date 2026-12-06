@@ -24,6 +24,12 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 — Loading football re-packed, every pixel unchanged (audit F / EFF-4)
+
+- Owner: "be very thoughtful, we spent a lot of time perfecting the football", then "go ahead" on a lossless-only re-pack.
+- `public/football-spin.webp` is a lossy colour picture (VP8, 474 KB) plus a lossless transparency layer (ALPH, 159 KB). A fully lossless re-encode would be 2.9–3.6 MB, so the colour picture is kept byte-for-byte. Only the transparency layer is re-compressed (lossless, no filter: 159 KB → 94 KB).
+- File 633,506 → 568,998 bytes (−10.2%). Every decoded RGBA value is identical: checked in libwebp (sharp) and drawn in Chromium, with 0 differing values of 51.8 million. `test/football-picture.test.mjs` pins the decoded pixels' fingerprint, so any future re-encode or redraw has to come back to the owner.
+
 ## 2026-12-05 — New bowl logos from the yearly refresh (owner: "we want to use newest bowl logos")
 
 - The yearly logo refresh (#986) found two bowls with new logos: Boca Raton Bowl (now the Cure Auto Insurance shield) and New Orleans Bowl (now the AWM round badge). Owner approved using the newest logos.
