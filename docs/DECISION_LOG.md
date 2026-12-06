@@ -24,6 +24,20 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-06 — Players page: one place for one player's tools
+
+- **Owner's ask:**
+  - The clubhouse beta switch and Extra picks need not be on every card.
+  - There should be a consolidated option at the top to pick which player to use them for.
+  - The Name / Last seen switch wasn't formatted right.
+- **Decision:**
+  - A **One player** plate sits under Clubhouse for everyone. It shows the active players' names; pick one and their Clubhouse beta switch
+    (players only, not the Commissioner) and Extra picks open under the names.
+  - Each card keeps its facts. The beta shows as a **Clubhouse** light among the card's flags while the clubhouse is not open to everyone.
+  - Reinstate stays on a forfeited player's card, as it is rare and belongs to that row.
+  - Name / Last seen are now two desk switches (the lit one is the order shown), like every other control on the desk.
+- **Check:** the behaviour tests pick the player first. The Players pictures and the extra-picks picture are re-recorded.
+
 ## 2026-12-06 — The ticket's corner words end on one edge
 
 - **Owner's ask:** FINAL and the record (2–0) should be right-justified with each other.

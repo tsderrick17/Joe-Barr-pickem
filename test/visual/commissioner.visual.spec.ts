@@ -762,7 +762,7 @@ test("either half of the Record / Other Stats switch flips the All-Time Table", 
   await expect(page.locator(".trophy-table")).toHaveAttribute("data-view", "record");
 });
 
-test("a player's card turns the clubhouse beta on and off for that one player, and the list reads it back", async ({ page }) => {
+test("One player: pick a name at the top to turn the clubhouse beta on or off for that player; each card shows it as a light", async ({ page }) => {
   await signIn(page, "day");
   await serve(page, "healthy");
   const sent: unknown[] = [];
@@ -771,15 +771,24 @@ test("a player's card turns the clubhouse beta on and off for that one player, a
     return route.fallback();
   });
   await page.goto("/admin/players");
-  await expect(page.getByRole("button", { name: "Clubhouse for Connor" })).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
-  // Only players get the switch: the Commissioner always has the clubhouse, and an inactive player has no card actions.
-  await expect(page.getByRole("button", { name: "Clubhouse for Gary" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Clubhouse for Al" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Clubhouse for Zac" }).click();
+  const one = page.getByRole("region", { name: "One player" });
+  const names = one.getByRole("group", { name: "Choose a player" });
+  await expect(names).toBeVisible({ timeout: 30_000 });
+  // Nothing per player on the cards any more: the switch lives here, for the player picked.
+  await expect(page.locator(".player-card").getByRole("button", { name: /^Clubhouse for/ })).toHaveCount(0);
+  await expect(page.locator(".player-card", { hasText: "Connor" }).getByRole("list", { name: /What Connor has turned on/ })).toContainText("Clubhouse");
+  await names.getByRole("button", { name: "Connor" }).click();
+  await expect(one.getByRole("button", { name: "Clubhouse for Connor" })).toHaveAttribute("aria-pressed", "true");
+  // The Commissioner always has the clubhouse, and an inactive player is not on the list.
+  await names.getByRole("button", { name: "Gary" }).click();
+  await expect(one.getByRole("button", { name: /^Clubhouse for/ })).toHaveCount(0);
+  await expect(names.getByRole("button", { name: "Al" })).toHaveCount(0);
+  await names.getByRole("button", { name: "Zac" }).click();
+  await one.getByRole("button", { name: "Clubhouse for Zac" }).click();
   await expect.poll(() => sent).toEqual([{ playerId: "p4", clubhouseAccess: true }]);
 });
 
-test("a player's card opens extra picks in place: the week, how many and why; it gives them, shows them, and takes them back", async ({ page }) => {
+test("One player opens extra picks in place: the week, how many and why; it gives them, shows them, and takes them back", async ({ page }) => {
   await signIn(page, "day");
   await serve(page, "healthy");
   const sent: unknown[] = [];
@@ -794,11 +803,12 @@ test("a player's card opens extra picks in place: the week, how many and why; it
     return route.fulfill({ json: method === "POST" ? { given: true } : { removed: true } });
   });
   await page.goto("/admin/players");
-  const card = page.locator(".player-card", { hasText: "Zac" });
+  const card = page.getByRole("region", { name: "One player" });
   await expect(card).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("button", { name: /^Extra picks for/ })).toHaveCount(0);   // nothing until a player is picked
+  await card.getByRole("group", { name: "Choose a player" }).getByRole("button", { name: "Zac" }).click();
   // Closed, it is one short row; nothing is loaded until it is opened.
   await expect(card.getByRole("button", { name: "Extra picks for Zac" })).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByRole("button", { name: /Extra picks for Al/ })).toHaveCount(0);   // an inactive player has no card actions
   await card.getByRole("button", { name: "Extra picks for Zac" }).click();
   // The week in play, not a finished one, on a stepper (no drop-down); the open weeks are the only ones it steps through.
   const stepper = card.getByRole("group", { name: "Week" });
