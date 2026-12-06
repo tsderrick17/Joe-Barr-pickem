@@ -14,13 +14,14 @@ export const TREASURER_POOLS = [
 ];
 
 // Who has paid what, as of an early-December week: most are square, a few owe, two sat out the Bowl Pool.
+/** @type {Record<string, TreasurerPool[]>} */
 const UNPAID = { Hank: ["survivor"], Dottie: ["pickem", "survivor"], Marge: ["bowl"], June: ["bowl"] };
 const NOT_IN_BOWL = ["Gus", "Lou"];
 
 /** @type {TreasurerPlayer[]} */
 export const LAB_TREASURER_BOOK = LAB_PLAYERS.map((name) => ({
   name,
-  paid: Object.fromEntries(TREASURER_POOLS.map(({ id }) => [id, id === "bowl" && NOT_IN_BOWL.includes(name) ? null : !(UNPAID[name] ?? []).includes(id)])),
+  paid: /** @type {Record<TreasurerPool, boolean | null>} */ (Object.fromEntries(TREASURER_POOLS.map(({ id }) => [id, id === "bowl" && NOT_IN_BOWL.includes(name) ? null : !(UNPAID[name] ?? []).includes(id)]))),
 }));
 
 /**
