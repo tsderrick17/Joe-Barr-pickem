@@ -64,7 +64,10 @@
 /* A playoff round keeps the ticket to one row (so it never grows over the room): four places tighten their type, and on a phone five or six
    show each place as its logo or ring with the line under it, the matchups and kickoffs left to the Big Board (still read aloud). */
 .slip-places.is-four .slip-pick { font-size: .72rem; }
-.slip-places.is-four .slip-place small { font-size: .6875rem; letter-spacing: .06em; }
+.slip-places.is-four .slip-place small { font-size: .6875rem; letter-spacing: .06em; line-height: 1.15; overflow: visible; text-align: center; white-space: normal; }   /* four to a row, a note too long for its place takes two lines: LOST over 14–17, SUN over 1:00 */
+/* A result ("LOST 17–24") is the longest note a place gets: its letters sit closer, so the whole score shows (owner, 2026-12-06: it was cut to "LOST 17…"). */
+.slip-places .slip-place:is(.is-won, .is-lost) small { letter-spacing: .02em; }
+.slip-score { white-space: nowrap; }
 @media (max-width: 899px) {
   .slip-places.is-many .slip-place { padding: 0 2px; }
   .slip-places.is-many .slip-pick { font-size: .72rem; }

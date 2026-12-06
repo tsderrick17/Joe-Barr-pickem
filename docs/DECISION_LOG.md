@@ -24,6 +24,16 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-06 — Every result on the ticket shows whole
+
+- **Owner's report:** the ticket cut a result to "LOST 17…".
+- **Decision:**
+  - A result's letters sit a little closer, so "LOST 17–24" fits on one line in a three-place ticket.
+  - A score is kept in one piece. When a place is too narrow (four to a row, as in a playoff round), the word goes on one line and the score on
+    the next ("LOST" over "14–17", "SUN" over "1:00", "NO" over "PICK"), never broken inside the score.
+- **Check:** the room-ticket sweep and every Workshop Lab game state check that no note on the ticket is cut short. Their pictures are
+  re-recorded.
+
 ## 2026-12-06 — The ticket's corner never runs under the stub
 
 - **Owner's report:** "ALL IN / Change until kickoff" in the ticket's corner ran off the ticket, under its stub. The stub already says ALL IN.

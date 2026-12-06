@@ -10,6 +10,12 @@ type TicketPlace = { team?: string; line?: string; label: string; note: string; 
 /** What the ticket shows, as `roomTicket` works it out. */
 export type RoomTicketData = { places: TicketPlace[]; status: { label: string; text: string } | null; action: "PICK" | "VIEW"; stub: string };
 
+/** A result keeps its score in one piece ("Lost" then "17–24"), so a narrow place breaks the line between the word and the score, never inside the score. */
+function noteParts(note: string) {
+  const at = note.indexOf(" ");
+  return at > 0 && /\d/.test(note.slice(at)) ? <>{note.slice(0, at)} <span className="slip-score">{note.slice(at + 1)}</span></> : note;
+}
+
 /** A line as it is printed: a true minus sign. */
 const printed = (line: string) => line.replace(/^-/, "−");
 
@@ -50,7 +56,7 @@ export function RoomTicket({ ticket, week, savedAt = null, onOpen, href, tucked 
                 {place.team && !place.survivor
                   ? <span className="slip-pick"><b>{place.team}</b> {printed(place.line ?? "")}</span>
                   : <span className="slip-pick is-label">{place.label}{place.survivor && place.team ? <span className="sr-only"> {place.team}</span> : null}</span>}
-                <small>{place.note}</small>
+                <small>{noteParts(place.note)}</small>
               </span>
             </span>
           ))}
