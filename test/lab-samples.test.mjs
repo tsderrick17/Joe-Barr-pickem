@@ -65,3 +65,14 @@ test("the sample standings hold every sample player once, best first, within two
   for (let index = 1; index < LAB_STANDINGS.length; index += 1) assert.ok(LAB_STANDINGS[index - 1].wins >= LAB_STANDINGS[index].wins);
   for (const row of LAB_STANDINGS) assert.ok(row.wins >= 0 && row.wins <= 18);
 });
+
+test("the Treasurer's sample book: every sample player once, a Bowl box only for players in it, and the tally counts what is ticked", async () => {
+  const { LAB_TREASURER_BOOK, treasurerTally } = await import("../src/lib/lab-treasurer.js");
+  assert.deepEqual(LAB_TREASURER_BOOK.map((player) => player.name), LAB_PLAYERS);
+  const { pools, owing } = treasurerTally(LAB_TREASURER_BOOK);
+  assert.deepEqual(pools, [{ id: "pickem", paid: 9, of: 10 }, { id: "survivor", paid: 8, of: 10 }, { id: "bowl", paid: 6, of: 8 }]);
+  assert.deepEqual(owing.map((player) => player.name), ["Hank", "Dottie", "Marge", "June"]);
+  assert.deepEqual(owing.find((player) => player.name === "Dottie").pools, ["pickem", "survivor"]);
+  const square = LAB_TREASURER_BOOK.map((player) => ({ ...player, paid: Object.fromEntries(Object.entries(player.paid).map(([pool, paid]) => [pool, paid === null ? null : true])) }));
+  assert.deepEqual(treasurerTally(square).owing, []);
+});
