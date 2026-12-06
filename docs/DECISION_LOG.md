@@ -24,6 +24,14 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 — The yearly logo refresh merges itself
+
+- Owner: "we can automatically refresh the logos each year without commish intervention."
+- `.github/workflows/logo-refresh.yml` gets a last job that runs `scripts/logo-refresh-merge.mjs`: after opening the pull request and starting its checks, it waits up to 80 minutes and merges (squash, branch deleted) only when every check has finished and passed. That means `verify`, `database-lifecycle` and all four visual shards.
+- If main has moved on, it brings the branch up to date and starts the checks again, at most twice.
+- A failed check, or no answer in time, leaves the pull request open with a comment saying why, and the run fails so GitHub emails the owner.
+- Bowls (Friday before Selection Sunday) and NFL (July 31) both work this way. Nothing pushes to main directly.
+
 ## 2026-12-05 — Loading football re-packed, every pixel unchanged (audit F / EFF-4)
 
 - Owner: "be very thoughtful, we spent a lot of time perfecting the football", then "go ahead" on a lossless-only re-pack.
