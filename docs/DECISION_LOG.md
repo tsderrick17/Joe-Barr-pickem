@@ -24,6 +24,11 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 — New bowl logos from the yearly refresh (owner: "we want to use newest bowl logos")
+
+- The yearly logo refresh (#986) found two bowls with new logos: Boca Raton Bowl (now the Cure Auto Insurance shield) and New Orleans Bowl (now the AWM round badge). Owner approved using the newest logos.
+- Citrus, Holiday and San Juan could not be checked (no infobox image) and keep their saved logos.
+
 ## 2026-12-05 — The clubhouse's front door: sign-in redrawn (option A)
 
 - Owner picked A of three clubhouse sign-in designs: a card of the ticket's paper over the clubhouse room, blurred, with the PIN as four big boxes and a walnut "Come in" button.
