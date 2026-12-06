@@ -10,6 +10,8 @@ type Props = {
   teamName: string;
   selected?: boolean;
   official?: boolean;
+  /** The pill under a chosen chip. The Slate says SURVIVOR on a pick not yet sent; the clubhouse ticket says YOUR PICK, sent or not. */
+  pickMark?: string;
   animate?: boolean;
   idleSpin?: boolean;
   unavailable?: boolean;
@@ -59,7 +61,7 @@ function randomToss(range: TossRange = TOSS_DEFAULTS) {
   return { "--toss-axis": `${lean.toFixed(1)}deg`, "--toss-ms": `${Math.round(between(range.msMin, range.msMax))}ms` } as CSSProperties;
 }
 
-export default function SurvivorPokerChip({ abbreviation, teamName, selected = false, official = false, animate = false, idleSpin = false, unavailable = false, size = "wire", tooltip, showEdge = false, tossRange }: Props) {
+export default function SurvivorPokerChip({ abbreviation, teamName, selected = false, official = false, animate = false, idleSpin = false, unavailable = false, size = "wire", tooltip, showEdge = false, tossRange, pickMark }: Props) {
   // Display abbreviations may use scorepad casing (for example `Sea`), but
   // the public logo assets use the canonical uppercase team key (`SEA`).
   // Normalize at the asset boundary so presentation casing can never break a
@@ -88,7 +90,7 @@ export default function SurvivorPokerChip({ abbreviation, teamName, selected = f
         <span className="survivor-poker-chip-side survivor-poker-chip-front">{face}</span>
         <span className="survivor-poker-chip-side survivor-poker-chip-back">{face}</span>
       </span>
-      {selected && !official ? <span className="survivor-poker-chip-pick-mark">SURVIVOR</span> : null}
+      {selected && (pickMark || !official) ? <span className="survivor-poker-chip-pick-mark">{pickMark ?? "SURVIVOR"}</span> : null}
       {official ? <span className="survivor-poker-chip-seal">{"★"}</span> : null}
     </span>
   );

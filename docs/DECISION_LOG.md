@@ -24,6 +24,22 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-06 — Survivor on the ticket is a face-off
+
+- **Owner's ask (2026-12-06):**
+  - the pill under the chosen chip should read YOUR PICK, with no extra line below the team;
+  - the chips should be bigger, to fill the space;
+  - each row should look like the two teams are actually matched up.
+- **Decision:** on the green felt, every game is a face-off.
+  - The two chips (now 5.25rem, up from 3.4rem) come in to the middle and face each other across a thin gold rule.
+  - The "@" sits on that rule as a small gold-rimmed medallion.
+  - The chosen chip's pill says YOUR PICK, before and after it is sent; a sent chip also keeps its ★ seal.
+  - The line under the team now says only USED, USED WK n or KICKED OFF.
+- **Where else it shows:**
+  - The Slate's chips keep their SURVIVOR pill.
+  - The Commissioner's Survivor practice in the Workshop Lab wears the same felt and face-off, so the practice matches the real ticket.
+- **Check:** the picture `clubhouse-ticket-survivor-felt-phone-390` is re-recorded.
+
 ## 2026-12-06 — The Bowl sheet settles snappier
 
 - Owner: "too much air" before the Bowl sheet settled; "Can it be snappier?"

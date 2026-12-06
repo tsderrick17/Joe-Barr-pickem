@@ -147,7 +147,7 @@
 
 /* ---- Survivor on the ticket (owner, 2026-11-28): the same green felt as the Survivor table, and each team the pool's own poker chip,
    tossed when you pick it; a used team's chip is greyed, as on the Slate. The cell's own box and gold fill give way to the chip. */
-.clubhouse-page .club-window-part.is-felt {
+:is(.clubhouse-page, .lab-practice) .club-window-part.is-felt {
   background-blend-mode: soft-light, normal;
   background-color: rgb(18 40 30);
   background-image: var(--depth-nap), radial-gradient(120% 110% at 50% 40%, rgb(21 46 34), rgb(15 34 25) 85%);
@@ -156,9 +156,19 @@
   padding: 8px 12px 4px;
 }
 .club-window-part.is-felt li { border-bottom-color: rgba(240, 236, 226, .1); }
-.club-window-part.is-felt .club-board-cell.is-survivor { background: transparent; border-color: transparent; grid-template-columns: 1fr; justify-items: center; padding: 4px 0 2px; row-gap: 3px; text-align: center; }
+.club-window-part.is-felt .club-board-cell.is-survivor { background: transparent; border-color: transparent; grid-template-columns: 1fr; justify-items: center; padding: 4px 0 2px; row-gap: .55rem; text-align: center; }
 .club-window-part.is-felt .club-board-cell.is-survivor .club-board-trace { display: none; }
 .club-window-part.is-felt .club-board-cell.is-survivor .club-board-team { color: rgb(240 236 226); font-size: .8rem; justify-content: center; letter-spacing: .1em; }
 .club-window-part.is-felt .club-board-cell.is-survivor.is-picked .club-board-team { color: var(--cw-gold-lt); }
 .club-window-part.is-felt .club-board-used { min-height: .8em; text-align: center; }
-.club-board-chip { display: block; height: 3.4rem; width: 3.4rem; }
+.club-board-chip { display: block; height: 5.25rem; width: 5.25rem; }
+/* The face-off (owner, 2026-12-06: "look more like the teams are actually matched up"). The two chips come in to the middle and face each
+   other across a thin gold rule, with the "@" as a small medallion on it. The pill under a chosen chip says YOUR PICK, so no line is needed
+   under the team. */
+:is(.clubhouse-page, .lab-practice) .club-window-part.is-felt > ol:not(.club-bowl-standings) > li:not(.club-bowl-game) { column-gap: 12px; grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr); }
+.club-window-part.is-felt li > .club-board-cell.is-survivor:first-of-type { justify-self: end; }
+.club-window-part.is-felt li > .club-board-cell.is-survivor:last-of-type { justify-self: start; }
+:is(.clubhouse-page, .lab-practice) .club-window-part.is-felt li:not(.club-bowl-game) > .club-board-at { align-self: start; color: var(--cw-gold-lt); font-size: .85rem; height: calc(5.25rem + 8px); isolation: isolate; position: relative; }
+.club-window-part.is-felt .club-board-at::before { background: linear-gradient(90deg, transparent, rgba(201, 164, 95, .75) 35%, rgba(201, 164, 95, .75) 65%, transparent); content: ""; height: 1px; left: -12px; position: absolute; right: -12px; top: 50%; z-index: -1; }
+.club-window-part.is-felt .club-board-at::after { background: rgb(15 34 25); border: 1.5px solid rgba(201, 164, 95, .8); border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); content: ""; height: 1.9rem; left: 50%; position: absolute; top: 50%; transform: translate(-50%, -50%); width: 1.9rem; z-index: -1; }
+.club-window-part.is-felt .survivor-poker-chip-pick-mark { bottom: -.45rem; font-size: .5rem; left: 0; letter-spacing: .1em; margin-inline: auto; padding: .2rem .45rem; right: 0; white-space: nowrap; width: max-content; }
