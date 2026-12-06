@@ -24,6 +24,18 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 — The Treasurer page, tried out in the Lab first
+
+- Owner: "Do it in the lab." Steve is the pool's treasurer. He would open the page from his name menu ("Treasurer"), the way the Commissioner opens Commissioner.
+- The page tracks who has paid with checkmarks only; the app never moves money.
+- The try-out is a Lab shelf piece, `LabTreasurer`, with its sample book in `src/lib/lab-treasurer.js`. It uses sample players and saves nothing.
+- It sits on the Commissioner's desk (the Control Desk look the owner chose for every Commissioner page, 2026-11-29), not on paper:
+  - the answer first: who still owes, and for what;
+  - then a gauge for each pool, with its paid-out switch;
+  - then the book: one row a player, and a box a pool for each pool they are in (Pick'em, Survivor, and the Bowl Pool only if they joined it).
+- On a computer it keeps to 520px, centred (owner: the first desktop look was "way too spread out").
+- Going live waits for the owner's word after a look on the phone. That needs a stored table with Commissioner and Treasurer write access, a treasurer role for Steve, and the name-menu entry.
+
 ## 2026-12-05 — The yearly logo refresh merges itself
 
 - Owner: "we can automatically refresh the logos each year without commish intervention."
