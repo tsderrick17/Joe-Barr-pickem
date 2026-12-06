@@ -21,6 +21,7 @@ For the Commissioner and the players let into the clubhouse beta. Pictured on a 
 - On a desktop a game beside a taller final starts level with it.
 - Notifications is a plate up in the thatch at the right that opens the player's notification settings in place, and in the clubhouse the name menu leaves Notifications out (behavior test).
 - Get the app (`clubhouse-get-the-app.visual.spec.ts`): an iPhone in Safari has a gold dot before the name, "Get the app" first in the name menu (pictured open, phone-390) and no navy Home Screen bar; the pop-up's picture steps for an iPhone (phone-390 by day and night, top and end) and for Chrome on Android (phone-390); a computer gets no dot, no menu item, and a pop-up that says the app is for phones (desktop-1280).
+- The front door (`clubhouse-front-door.visual.spec.ts`): with the clubhouse switch up, the sign-in page is a cream card over the blurred room, the PIN as four boxes and a walnut Come in; with "Forgot it? Ask Tyler." under the button; pictured with two digits typed at phone-390 by day and night and desktop-1280 by day. Behaviour tests: a tap on a box types into the one PIN field, each digit fills a box, the fourth enables Come in; with the switch down the classic sign-in shows (pictured in `account.visual.spec.ts`).
 - The Survivor table's Make pick opens your ticket on Survivor (behavior test).
 - The Bowl ticket's game days are cards with a gold weekday tab and its gauge is the moon waxing new to full.
 - Every bowl logo is the same size on a clear canvas (unit test).

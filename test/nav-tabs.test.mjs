@@ -26,6 +26,18 @@ test("the header's optional tabs are decided before the first paint", () => {
   assert.deepEqual(run("not json", before), {}, "a damaged memory is ignored, never an error");
 });
 
+test("a device with the clubhouse switch up is marked before the first paint, so the sign-in page is the front door from the start", () => {
+  const before = Date.parse("2026-10-13T12:00:00Z");
+  const runWith = (stored) => {
+    const dataset = {};
+    vm.runInNewContext(navTabsScript(), { document: { documentElement: { dataset } }, localStorage: { getItem: (key) => stored[key] ?? null }, Date: { now: () => before, UTC: Date.UTC }, JSON });
+    return dataset;
+  };
+  assert.deepEqual(runWith({ "pickem-clubhouse-mode": "on" }), { clubhouseMode: "1" });
+  assert.deepEqual(runWith({ "pickem-clubhouse-mode": "off" }), {});
+  assert.deepEqual(runWith({}), {});
+});
+
 test("the inline script follows the season the browser is in, not the season the page was built in", () => {
   // The same built script, opened in three different seasons: it always agrees with bowlSeasonOpen().
   const instants = [

@@ -5,7 +5,7 @@
  *    a reload comes back to it, and a link to another page opens its pop-up in place instead of leaving the screen.
  */
 
-const MODE_KEY = "pickem-clubhouse-mode";
+export const MODE_KEY = "pickem-clubhouse-mode";
 
 /** The real page each pane shows, by its path. */
 /** @type {Record<string, string>} */
@@ -42,4 +42,7 @@ export function clubhouseModeOn() {
 /** @param {boolean} on */
 export function setClubhouseMode(on) {
   try { window.localStorage.setItem(MODE_KEY, on ? "on" : "off"); } catch { /* the mode simply is not remembered */ }
+  // The page's own mark (set before the first paint by nav-tabs.ts) follows at once, so signing out after a flip finds the right front door.
+  if (on) document.documentElement.dataset.clubhouseMode = "1";
+  else delete document.documentElement.dataset.clubhouseMode;
 }
