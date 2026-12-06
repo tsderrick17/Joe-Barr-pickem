@@ -158,6 +158,7 @@
 /* Too narrow for both (the Workshop Lab's sample board, a small phone): the title stays whole and the CHANGE / until kickoff note steps aside,
    never running into it (owner, 2026-12-06). The ticket below says it too. */
 @container (max-width: 290px) { .club-tote-ticket-note { display: none; } }
+.club-tote-ticket-note > i { margin-right: -.16em; }   /* CHANGE ends on the same edge as the note under it */
 .club-tote-ticket-stub { align-items: center; background: linear-gradient(180deg, rgb(48 41 32), rgb(27 23 18)); color: rgb(248 243 231); display: flex; font-family: var(--font-serif); font-size: .84rem; font-weight: 700; gap: 7px; padding-left: .12em; justify-content: center; letter-spacing: .12em; position: relative; }
 .club-tote-ticket-stub::before { border-left: 2px dotted rgba(248, 243, 231, .7); bottom: 8px; content: ""; left: -1px; position: absolute; top: 8px; }
 .club-tote-ticket-stub i { border-right: 2px solid rgb(224 192 128); border-top: 2px solid rgb(224 192 128); height: 6px; transform: rotate(45deg); width: 6px; }

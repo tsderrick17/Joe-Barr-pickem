@@ -24,6 +24,13 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-06 — The ticket's corner words end on one edge
+
+- **Owner's ask:** FINAL and the record (2–0) should be right-justified with each other.
+- **Decision:** the small spaced-out word in the ticket's corner (FINAL, RACE OVER, ALL IN, Saved), and CHANGE on the Big Board's bar,
+  take back the letter spacing after their last letter. Their right edge now meets the line under them.
+- **Check:** pictures that show the corner are re-recorded.
+
 ## 2026-12-06 — Every result on the ticket shows whole
 
 - **Owner's report:** the ticket cut a result to "LOST 17…".
