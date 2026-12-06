@@ -24,6 +24,29 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-06 — Survivor on the ticket is a face-off
+
+- **Owner's ask (2026-12-06):**
+  - the pill under the chosen chip should read YOUR PICK, with no extra line below the team;
+  - the chips should be bigger, to fill the space;
+  - each row should look like the two teams are actually matched up.
+- **Decision:** on the green felt, every game is a face-off.
+  - The two chips (now 5.25rem, up from 3.4rem) come in to the middle and face each other across a thin gold rule.
+  - The "@" sits on that rule as a small gold-rimmed medallion.
+  - The chosen chip's pill says YOUR PICK, before and after it is sent; a sent chip also keeps its ★ seal.
+  - The line under the team now says only USED, USED WK n or KICKED OFF.
+- **Where else it shows:**
+  - The Slate's chips keep their SURVIVOR pill.
+  - The Commissioner's Survivor practice in the Workshop Lab wears the same felt and face-off, so the practice matches the real ticket.
+- **Same day, the Survivor spade lamp:**
+  - Its edge was made by shrinking a square, so it ran thick on the lobes, thin at the tip, and filled the stem.
+  - It is now the same spade drawn with a stroke, so the edge is one even width all round, stem included.
+  - It stays the size of the round lamps beside it.
+- **The Big Board's hidden and empty Survivor picks:**
+  - The round lamps' glow ring and dark well were also drawn on the spade's square frame. That put a square round every spade.
+  - They now apply to the round lamps only. An empty Survivor pick is a dark spade with a faint rim.
+- **Check:** pictures with the Survivor lamp or the felt are re-recorded.
+
 ## 2026-12-06 — The Bowl sheet settles snappier
 
 - Owner: "too much air" before the Bowl sheet settled; "Can it be snappier?"

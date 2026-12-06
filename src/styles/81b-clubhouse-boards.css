@@ -21,9 +21,9 @@
 .club-board-venue { color: rgba(246, 242, 232, .78); float: right; letter-spacing: .04em; margin-left: 8px; white-space: nowrap; }
 .club-board-at { display: none; }
 /* In the clubhouse every game keeps a narrow "@" between away and home, on a phone too (owner, 2026-11-28): it breaks the row up and says
-   which side is at home. */
-.clubhouse-page .club-window-part > ol:not(.club-bowl-standings) > li:not(.club-bowl-game) { grid-template-columns: minmax(0, 1fr) 1.1rem minmax(0, 1fr); }
-.clubhouse-page .club-window-part li:not(.club-bowl-game) > .club-board-at { align-self: stretch; color: rgba(240, 180, 41, .75); display: grid; font-size: 1.05rem; font-weight: 700; place-items: center; }
+   which side is at home. The Commissioner's Survivor practice in the Workshop Lab wears the same ticket, so it matches too. */
+:is(.clubhouse-page, .lab-practice) .club-window-part > ol:not(.club-bowl-standings) > li:not(.club-bowl-game) { grid-template-columns: minmax(0, 1fr) 1.1rem minmax(0, 1fr); }
+:is(.clubhouse-page, .lab-practice) .club-window-part li:not(.club-bowl-game) > .club-board-at { align-self: stretch; color: rgba(240, 180, 41, .75); display: grid; font-size: 1.05rem; font-weight: 700; place-items: center; }
 .clubhouse-page .club-window-part li > .club-board-time { grid-column: 1 / -1; }
 /* After kickoff the time line says how the game stands: a red LIVE badge while it is played (as on the Slate), FINAL once decided. */
 .club-board-status { border-radius: 3px; display: inline-block; font-size: .7rem; font-weight: 900; letter-spacing: .12em; line-height: 1; margin-left: 10px; padding: 3px 6px; text-transform: uppercase; vertical-align: 1px; }

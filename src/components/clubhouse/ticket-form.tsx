@@ -160,9 +160,9 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
                 return (
                   <button aria-label={name(team)} aria-pressed={picked} className={`club-board-cell is-survivor ${picked ? "is-picked" : ""}${picked && view.mine.survivor === team ? " is-sent" : ""} ${entry.free ? "" : "is-locked"}`} disabled={!entry.free} onClick={() => { haptic(picked ? "lightTick" : "lockIn"); setChip(picked ? null : team); if (!picked) setTossed((at) => ({ ...at, [team]: (at[team] ?? 0) + 1 })); }} type="button">
                     {/* Survivor on the felt (owner, 2026-11-28): each team is the pool's own poker chip, tossed when you pick it. */}
-                    <span className="club-board-chip"><SurvivorPokerChip abbreviation={team} animate={Boolean(tossed[team])} key={`${team}-${tossed[team] ?? 0}`} official={picked && view.mine.survivor === team} selected={picked} size="slate" teamName={name(team)} unavailable={!entry.free} /></span>
+                    <span className="club-board-chip"><SurvivorPokerChip abbreviation={team} animate={Boolean(tossed[team])} key={`${team}-${tossed[team] ?? 0}`} official={picked && view.mine.survivor === team} pickMark="YOUR PICK" selected={picked} size="slate" teamName={name(team)} unavailable={!entry.free} /></span>
                     <span className="club-board-team">{team}</span>
-                    <span className="club-board-used">{entry.usedWeek ? `USED WK ${entry.usedWeek}` : entry.used ? "USED" : entry.locked ? "KICKED OFF" : picked ? "YOUR PICK" : ""}</span>
+                    <span className="club-board-used">{entry.usedWeek ? `USED WK ${entry.usedWeek}` : entry.used ? "USED" : entry.locked ? "KICKED OFF" : ""}</span>
                     <span aria-hidden="true" className="club-board-trace" />
                   </button>
                 );
