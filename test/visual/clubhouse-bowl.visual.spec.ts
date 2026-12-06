@@ -289,23 +289,37 @@ test("the Bowl ticket's Sheet is everyone's picks on every bowl: a school once a
   expect(new Set(widths).size).toBe(1);   // a bowl that kicked off without a pick
 });
 
-test("the Bowl sheet stops with a game column framed beside the player columns, never part way", async ({ page }) => {
+test("the Bowl sheet glides as far as a flick takes it, then rests with a game column framed beside the player columns, never part way", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
   const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-ticket");
   await ticket.getByRole("button", { name: "Sheet", exact: true }).click({ timeout: 30_000 });
   const scroller = ticket.locator(".club-bowl-sheet-scroll");
   await expect(scroller).toBeVisible();
-  expect(await scroller.evaluate((node) => getComputedStyle(node).scrollSnapType)).toContain("mandatory");
-  expect(await scroller.locator("thead th.club-bowl-sheet-game").first().evaluate((node) => getComputedStyle(node).scrollSnapAlign)).toBe("start");
-  // Let go anywhere and it settles on a column's left edge (just past the held columns).
-  await scroller.evaluate((node) => node.scrollTo({ left: 37, behavior: "instant" }));
-  await page.waitForTimeout(600);
-  const gap = await scroller.evaluate((node) => {
+  // No browser snapping, which stopped a flick at the very next bowl (owner, 2026-12-05: "one game at a time", "super sticky").
+  expect(await scroller.evaluate((node) => getComputedStyle(node).scrollSnapType)).toBe("none");
+  // Where bowl number `at` sits flush beside the held columns.
+  const column = (at: number) => scroller.evaluate((node, index) => {
     const heads = [...node.querySelectorAll("thead th.club-bowl-sheet-game")] as HTMLElement[];
-    const held = heads[0];
-    return Math.min(...heads.map((th) => Math.abs(th.offsetLeft - held.offsetLeft - node.scrollLeft)));
+    return heads[index].offsetLeft - heads[0].offsetLeft;
+  }, at);
+  // Where the sheet comes to rest: the same place twice running.
+  const resting = async () => {
+    let last = -1;
+    await expect.poll(async () => { const now = await scroller.evaluate((node) => node.scrollLeft); const still = now === last; last = now; return still; }, { intervals: [250] }).toBe(true);
+    return last;
+  };
+  // Let go a little way into the second bowl and it eases back onto the first one's left edge, just past the held columns.
+  await scroller.evaluate((node) => node.scrollTo({ left: 20, behavior: "instant" }));
+  expect(Math.abs(await resting() - await column(0))).toBeLessThan(2);
+  // A flick past more than one bowl rests on the bowl it reached (the third), not the next one along.
+  await scroller.evaluate((node) => {
+    const heads = [...node.querySelectorAll("thead th.club-bowl-sheet-game")] as HTMLElement[];
+    node.scrollTo({ left: heads[2].offsetLeft - heads[0].offsetLeft + 20, behavior: "instant" });
   });
-  expect(gap).toBeLessThan(2);
+  expect(Math.abs(await resting() - await column(2))).toBeLessThan(2);
+  // Flicked all the way, it stays at the far end.
+  await scroller.evaluate((node) => node.scrollTo({ left: node.scrollWidth, behavior: "instant" }));
+  expect(await resting()).toBe(await scroller.evaluate((node) => node.scrollWidth - node.clientWidth));
 });
 
 test("on the Bowl ticket only the team you picked is outlined in gold, and you can switch teams or take the pick back", async ({ page }) => {

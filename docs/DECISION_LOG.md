@@ -24,6 +24,14 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-05 — The Bowl sheet glides, then settles on a whole bowl
+
+- Owner, from the phone: the Bowl sheet "will only ever do really one game at a time and feels super sticky".
+- The cause was the browser's own scroll snapping (mandatory, both ways, a snap point on every cell). It stopped every flick at the very next bowl.
+- That snapping is gone. A flick now glides as far as it goes.
+- Once the sheet is still and no finger is on it, it eases onto the nearest whole bowl beside the held columns, and the nearest whole row under the header. That keeps the owner's 2026-11-28 "never part way" rule.
+- `src/lib/sheet-settle.js` picks the resting place; `src/components/bowl-ticket-sheet.tsx` watches the scroll.
+
 ## 2026-12-05 — The Treasurer page, tried out in the Lab first
 
 - Owner: "Do it in the lab." Steve is the pool's treasurer. He would open the page from his name menu ("Treasurer"), the way the Commissioner opens Commissioner.
