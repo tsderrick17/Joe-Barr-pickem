@@ -30,6 +30,19 @@ export function lineFor(game, teamId) {
   return `${teamId === game.favoriteTeamId ? "-" : "+"}${size}`;
 }
 
+/**
+ * The favourite's line for a game's heading on the playoff Big Board: shown under that team, or "PK" when the game is even; null before
+ * a line is in. Lines are as lineFor gives them ("-2.5", "+2.5", "PK", "—"); the minus becomes a true minus sign.
+ * @param {{ awayLine: string, homeLine: string }} game
+ * @returns {{ side: "away" | "home" | "even", text: string } | null}
+ */
+export function favouriteLine(game) {
+  if (game.awayLine?.startsWith("-")) return { side: "away", text: `−${game.awayLine.slice(1)}` };
+  if (game.homeLine?.startsWith("-")) return { side: "home", text: `−${game.homeLine.slice(1)}` };
+  if (game.awayLine === "PK" || game.homeLine === "PK") return { side: "even", text: "PK" };
+  return null;
+}
+
 /** A line as a number: "-3.5" is -3.5, "+3" is 3, "PK" is 0, no line yet is null. */
 const spreadOf = (/** @type {string} */ line) => (line === "PK" ? 0 : /^[+-]?\d/.test(line) ? Number(line) : null);
 

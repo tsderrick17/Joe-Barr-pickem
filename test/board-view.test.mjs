@@ -295,3 +295,11 @@ test("another week's board keeps the week's own Pick columns, however many games
   assert.equal(view.columns, 2);
   for (const row of view.rows) assert.equal(row.slats.length, 2);
 });
+
+test("a playoff game's heading carries the favourite's line under that team, PK when even, nothing before a line is in", async () => {
+  const { favouriteLine } = await import("../src/lib/game-lines.js");
+  assert.deepEqual(favouriteLine({ awayLine: "-3.5", homeLine: "+3.5" }), { side: "away", text: "−3.5" });
+  assert.deepEqual(favouriteLine({ awayLine: "+7", homeLine: "-7" }), { side: "home", text: "−7" });
+  assert.deepEqual(favouriteLine({ awayLine: "PK", homeLine: "PK" }), { side: "even", text: "PK" });
+  assert.equal(favouriteLine({ awayLine: "—", homeLine: "—" }), null);
+});
