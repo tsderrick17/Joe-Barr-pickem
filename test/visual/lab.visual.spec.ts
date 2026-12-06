@@ -196,6 +196,9 @@ for (const name of GAME_STATES) {
     await openLab(page, "states");
     await page.getByRole("group", { name: "Game state" }).getByRole("button", { name, exact: true }).click();
     await holdStill(page);
+    // Every note on the ticket shows whole: a result such as "LOST 17–24" is never cut short (owner, 2026-12-06).
+    const cut = await page.locator(".lab-states .slip-place small").evaluateAll((notes) => notes.filter((note) => note.clientWidth > 1 && note.scrollWidth > note.clientWidth + 1).map((note) => note.textContent));
+    expect(cut).toEqual([]);
     await expect(page.locator(".lab-states")).toHaveScreenshot(`lab-states-${name.toLowerCase().replace(/[^a-z]+/g, "-")}-day-phone-390.png`, { maxDiffPixels: 12 });
   });
 }

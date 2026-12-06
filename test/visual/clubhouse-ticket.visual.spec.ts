@@ -547,6 +547,9 @@ for (const [label, home, scenario, keep] of [
       expect(status!.x + status!.width).toBeLessThanOrEqual(body!.x + body!.width);
       expect(overflow).toBe(false);
     }
+    // Every note shows whole: a result such as "LOST 17–24" is never cut short (owner, 2026-12-06).
+    const cut = await ticket.locator(".slip-place small").evaluateAll((notes) => notes.filter((note) => note.clientWidth > 1 && note.scrollWidth > note.clientWidth + 1).map((note) => note.textContent));
+    expect(cut).toEqual([]);
     const box = (await ticket.boundingBox())!;
     expect(Math.abs(box.y + box.height - 844)).toBeLessThanOrEqual(1);   // flush with the foot of the screen, however tall
     await expect(ticket).toHaveScreenshot(`clubhouse-ticket-${label}-phone-390.png`, { maxDiffPixels: 40 });
