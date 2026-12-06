@@ -24,6 +24,14 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-06 — The Bowl sheet settles snappier
+
+- Owner: "too much air" before the Bowl sheet settled; "Can it be snappier?"
+- The sheet now settles the moment the scroll ends. Where the browser reports the end (`scrollend`), that is immediate; elsewhere it waits a 70 ms pause, down from 140 ms.
+- It eases onto the whole bowl and row in 200 ms (ease-out), replacing the browser's slower smooth scroll.
+- A finger or wheel stops the ease at once.
+- A test checks that it rests within half a second of the scroll ending.
+
 ## 2026-12-05 — The ticket pulls up like a drawer, never leaving the bottom
 
 - Owner, from the phone: the tucked ticket could be dragged up, floating with the floor showing under it. "Squishy up and squishy down is fine but it needs to be convincing."

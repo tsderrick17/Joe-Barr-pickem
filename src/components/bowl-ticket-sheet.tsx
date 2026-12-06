@@ -15,6 +15,10 @@ export type BowlSheetData = {
   todayIndex: number;
   rows: Array<{ id: string; name: string; trophies?: string[]; holdsTrophy?: boolean; wins: number; losses: number; place: number; tied: boolean; tiebreaker?: number | null; you: boolean; cells: BowlSheetCell[] }>;
 };
+/** How long the sheet takes to ease onto a whole bowl and row, and how long a pause in the scrolling counts as its end where the browser does not say. */
+const SETTLE_MS = 200;
+const PAUSE_MS = 70;
+
 /**
  * The whole Bowl Pool on one sheet (the classic Bowl Card), in the ticket's navy: a row per player in standings order with their record,
  * a column per bowl under its short name and day. It scrolls sideways with the record and name held still, and opens on today's bowls.
@@ -52,14 +56,30 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
     if (area) watch.observe(area);
     return () => watch.disconnect();
   }, []);
-  // A flick glides as far as it goes (owner, 2026-12-05: snapping made it "one game at a time" and "super sticky"); once the sheet is
-  // still and no finger is on it, it eases onto the nearest whole bowl beside the held columns and the nearest whole row under the header.
+  // A flick glides as far as it goes (owner, 2026-12-05: snapping made it "one game at a time" and "super sticky"); the moment the sheet
+  // comes to rest with no finger on it, it eases onto the nearest whole bowl beside the held columns and the nearest whole row under the
+  // header, in a fifth of a second (owner, 2026-12-06: "too much air" before it settled; snappier). Where the browser says when a scroll
+  // has ended it settles then; elsewhere after a short pause in the scrolling.
   useLayoutEffect(() => {
     const node = scroller.current;
     if (!node) return;
-    let touching = false, timer = 0;
+    let touching = false, timer = 0, frame = 0, easing = false;
+    const stop = () => { window.cancelAnimationFrame(frame); easing = false; };
+    const ease = (left: number, top: number) => {
+      const from = { left: node.scrollLeft, top: node.scrollTop }, began = performance.now();
+      easing = true;
+      const step = (now: number) => {
+        const t = Math.min(1, (now - began) / SETTLE_MS), k = 1 - (1 - t) ** 3;   // ease out: quick at first, gentle at the end
+        node.scrollLeft = from.left + (left - from.left) * k;
+        node.scrollTop = from.top + (top - from.top) * k;
+        if (t < 1) frame = window.requestAnimationFrame(step);
+        else window.requestAnimationFrame(() => { easing = false; });   // its own last scroll event has gone by
+      };
+      frame = window.requestAnimationFrame(step);
+    };
     const settle = () => {
-      if (touching) return;
+      window.clearTimeout(timer);
+      if (touching || easing) return;
       const heads = [...node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-game"), ...node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-tb")];   // the bowls, then the tiebreaker (whose heading comes first in the page, on the day row)
       const head = node.querySelector("thead"), rows = [...node.querySelectorAll<HTMLElement>("tbody tr")];
       if (!heads.length || !head) return;
@@ -67,22 +87,27 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
       const headFoot = head.getBoundingClientRect().bottom;
       const top = nearestStop(node.scrollTop, rows.map((row) => node.scrollTop + row.getBoundingClientRect().top - headFoot), node.scrollHeight - node.clientHeight);
       if (Math.abs(left - node.scrollLeft) < 1 && Math.abs(top - node.scrollTop) < 1) return;
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      node.scrollTo({ left, top, behavior: calm ? "instant" : "smooth" });
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) node.scrollTo({ left, top, behavior: "instant" });
+      else ease(left, top);
     };
-    const later = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, 140); };
-    const down = () => { touching = true; window.clearTimeout(timer); };
+    const later = () => { if (easing) return; window.clearTimeout(timer); timer = window.setTimeout(settle, PAUSE_MS); };
+    const down = () => { touching = true; stop(); window.clearTimeout(timer); };
     const up = () => { touching = false; later(); };
     node.addEventListener("scroll", later, { passive: true });
+    node.addEventListener("scrollend", settle);
     node.addEventListener("touchstart", down, { passive: true });
     node.addEventListener("touchend", up, { passive: true });
     node.addEventListener("touchcancel", up, { passive: true });
+    node.addEventListener("wheel", stop, { passive: true });
     return () => {
+      stop();
       window.clearTimeout(timer);
       node.removeEventListener("scroll", later);
+      node.removeEventListener("scrollend", settle);
       node.removeEventListener("touchstart", down);
       node.removeEventListener("touchend", up);
       node.removeEventListener("touchcancel", up);
+      node.removeEventListener("wheel", stop);
     };
   }, []);
   // The bowls clumped by day, in order: each day's label and how many bowls it has, and which columns start a day.
