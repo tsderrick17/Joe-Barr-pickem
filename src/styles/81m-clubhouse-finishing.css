@@ -72,9 +72,13 @@
 .club-survivor-scroll tbody td.is-blank { background: transparent; border-color: transparent; box-shadow: none; }   /* nothing there: plain felt, no tile edges or lines (owner, 2026-11-28) */
 /* Big Board lamps are small bulbs: lit (a pick is in, hidden until kickoff) with a soft warm glow; unlit, a dark socket. */
 .club-tote .club-tote-cover .club-lamp { height: 1rem; width: 1rem; }
-.club-tote .club-tote-cover .club-lamp.is-in { box-shadow: inset 0 0 0 1px rgba(40, 24, 4, .55), 0 0 6px 1px rgba(255, 176, 60, .45); }
-.club-tote .club-tote-cover .club-lamp.is-off { background: rgb(14 14 12); border-color: rgb(4 5 4); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .07); }
+.club-tote .club-tote-cover .club-lamp:not(.is-survivor).is-in { box-shadow: inset 0 0 0 1px rgba(40, 24, 4, .55), 0 0 6px 1px rgba(255, 176, 60, .45); }
+.club-tote .club-tote-cover .club-lamp:not(.is-survivor).is-off { background: rgb(14 14 12); border-color: rgb(4 5 4); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .07); }
 .club-tote .club-tote-cover .club-lamp.is-survivor.is-in { filter: drop-shadow(0 0 4px rgba(255, 176, 60, .5)); }
+/* The round lamps' glow ring and dark well are boxes, so the spade skips them (owner, 2026-12-06: they drew a square round it); an off
+   spade is the same dark well, cut to the spade. */
+.club-tote .club-tote-cover .club-lamp.is-survivor.is-off::before { background: rgb(58 52 42); }
+.club-tote .club-tote-cover .club-lamp.is-survivor.is-off::after { background: rgb(14 14 12); }
 /* Your PICK still owed on the board breathes: one soft gold glow (2.6 s), then 5 s at rest (owner, 2026-11-28). Reduced motion keeps it still. */
 @keyframes owed-breathe { 0%, 34%, 100% { box-shadow: 0 0 0 0 rgba(255, 176, 46, 0); } 17% { box-shadow: 0 0 0 5px rgba(255, 176, 46, .28); } }
 @media (prefers-reduced-motion: reduce) { .club-tote-owed, .club-tote-owed-ring { animation: none; } }

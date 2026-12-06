@@ -42,6 +42,9 @@ at the start of every change, so short is cheaper.)
   - Its edge was made by shrinking a square, so it ran thick on the lobes, thin at the tip, and filled the stem.
   - It is now the same spade drawn with a stroke, so the edge is one even width all round, stem included.
   - It stays the size of the round lamps beside it.
+- **The Big Board's hidden and empty Survivor picks:**
+  - The round lamps' glow ring and dark well were also drawn on the spade's square frame. That put a square round every spade.
+  - They now apply to the round lamps only. An empty Survivor pick is a dark spade with a faint rim.
 - **Check:** pictures with the Survivor lamp or the felt are re-recorded.
 
 ## 2026-12-06 — The Bowl sheet settles snappier
