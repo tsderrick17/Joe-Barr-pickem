@@ -419,6 +419,9 @@ test("a playoff round opens on the Big Board: a column a game, the race in a lin
   await expect(board.locator("tr.is-out")).toHaveCount(3);
   await expect(board.locator("tr.is-out small").filter({ hasText: "FORFEITED" })).toHaveCount(1);
   await expect(board.locator("tr.is-you .club-tote-owed-ring")).toHaveCount(4);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(board).toHaveScreenshot("clubhouse-bigboard-wildcard-phone-390.png", { maxDiffPixels: 80 });   // six games: lamps centred, PICK inside its ring
   await board.getByRole("button", { name: /4 PICKS TO MAKE/ }).click();
   const ticket = page.getByRole("dialog", { name: "Your ticket" });
   await expect(ticket.getByRole("img", { name: /P6/ })).toHaveCount(0);
@@ -452,6 +455,18 @@ test("forfeited, the room's ticket strip and the ticket say so: your score stand
   await expect(ticket.locator(".forfeit-panel")).toHaveCount(0);
   await ticket.getByRole("button", { name: "Close" }).click();
   await expect(page.locator(".clubhouse-page .club-room-ticket")).toContainText("ForfeitedScore stands");
+});
+
+// The Wild Card's six game columns on a narrow phone (owner, 2026-12-06): every name and the race word under it still fit.
+test("the Wild Card Big Board fits a 360 phone", async ({ page }) => {
+  await openClubhouse(page, { size: { width: 360, height: 800 }, at: "/clubhouse#standings", homeExtra: homeResponse("playoff-wildcard"), scenarios: ["playoff-mixed-locks"] });
+  const board = page.getByRole("dialog", { name: "The Big Board" });
+  await expect(board.locator("th.club-tote-game")).toHaveCount(6, { timeout: 30_000 });
+  const clipped = await board.locator(".club-tote-name").evaluateAll((cells) => cells.filter((cell) => cell.scrollWidth > cell.clientWidth + 1).map((cell) => `${cell.textContent} ${cell.scrollWidth}/${cell.clientWidth}`));
+  expect(clipped).toEqual([]);
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(board).toHaveScreenshot("clubhouse-bigboard-wildcard-phone-360.png", { maxDiffPixels: 80 });
 });
 
 test("out of the playoff race, the Big Board says so and there is no ticket", async ({ page }) => {

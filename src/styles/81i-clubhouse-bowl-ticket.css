@@ -167,6 +167,16 @@
 .club-tote-col-game { width: 2.3rem; }
 .club-tote table.is-playoff td.club-tote-surv { padding: 0; }
 .club-tote table.is-playoff .club-tote-logo { height: 26px; width: 26px; }
+/* Owner, 2026-12-06: a hidden or empty pick sits in the middle of its game's column, like the logos (the Pick columns' left start is for
+   their team-and-line text). The PICK ring is a little wider than a logo, with its word sized to sit inside it. */
+.club-tote table.is-playoff .club-tote-cover { justify-content: center; padding-left: 0; }
+/* The Wild Card's six games on a narrow phone (360): the game columns and logos give a little, so the names and the race words under them
+   still fit. */
+@media (max-width: 380px) {
+  .club-tote table.is-playoff .club-tote-col-game { width: 2rem; }
+  .club-tote table.is-playoff .club-tote-logo { height: 24px; width: 24px; }
+  .club-tote table.is-playoff .club-tote-name small { letter-spacing: .02em; }
+}
 .club-tote th.club-tote-game { display: table-cell; font-size: .6875rem; letter-spacing: .04em; line-height: 1.15; padding: 0 0 3px; text-align: center; }
 .club-tote th.club-tote-game span { display: block; }
 .club-tote th.club-tote-game span + span::before { content: "@"; display: block; opacity: .6; }
@@ -174,6 +184,6 @@
 .club-tote tr.is-out .club-tote-player { color: rgba(240, 236, 226, .45); }   /* out of the race: dimmed, not crossed off */
 .club-tote tr.is-out .club-tote-wins, .club-tote tr.is-out .club-tote-logo:not(.is-l) { opacity: .5; }   /* the loss that put a player out keeps its logo in full colour */
 .club-tote-race { color: rgb(240 236 226); font-size: .74rem; font-weight: 700; letter-spacing: .04em; margin: 0 4px 6px; }
-.club-tote-owed-ring { animation: owed-breathe 7.6s ease-in-out infinite; border: 1.5px dashed rgb(255 176 46); border-radius: 50%; color: rgb(255 176 46); display: inline-grid; font-size: .6875rem; font-weight: 900; height: 26px; letter-spacing: .04em; place-items: center; vertical-align: middle; width: 26px; }
+.club-tote-owed-ring { animation: owed-breathe 7.6s ease-in-out infinite; border: 1.5px dashed rgb(255 176 46); border-radius: 50%; color: rgb(255 176 46); display: inline-grid; font-size: .5625rem; font-weight: 900; height: 30px; letter-spacing: 0; place-items: center; vertical-align: middle; width: 30px; }
 
 /* ---- The clubhouse on a desktop: the pop-ups use the width, stay clear of the site's bar, and the room answers the pointer ---- */
