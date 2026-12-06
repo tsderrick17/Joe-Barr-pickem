@@ -527,6 +527,7 @@ test("the board's switch: your ticket is always there to look at, even for a wee
 // always one row), each with its logo and lamp, and the dark stub to press.
 for (const [label, home, scenario, keep] of [
   ["week", null, "upcoming-unpicked", 0],
+  ["all-in", null, "upcoming-picked", 0],
   ["wild-card", "playoff-wildcard", "playoff-mixed-locks", 0],
   ["divisional", "playoff-divisional", "playoff-upcoming", 4],
   ["race-over", "playoff-viewer-out", "playoff-eliminated", 4],
@@ -538,6 +539,14 @@ for (const [label, home, scenario, keep] of [
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
     await imagesLoaded(page);
     if (label === "race-over") await expect(ticket.locator(".slip-status")).toContainText("Race over");
+    // The corner's words stay inside the ticket's body, never under the stub (owner, 2026-12-06: "ALL IN / Change until kickoff" ran off it).
+    const corner = ticket.locator(".slip-status");
+    if (await corner.count()) {
+      const [status, body] = await Promise.all([corner.boundingBox(), ticket.locator(".slip-body").boundingBox()]);
+      const overflow = await corner.evaluate((node) => [...node.children].some((child) => child.scrollWidth > child.clientWidth + 1));
+      expect(status!.x + status!.width).toBeLessThanOrEqual(body!.x + body!.width);
+      expect(overflow).toBe(false);
+    }
     const box = (await ticket.boundingBox())!;
     expect(Math.abs(box.y + box.height - 844)).toBeLessThanOrEqual(1);   // flush with the foot of the screen, however tall
     await expect(ticket).toHaveScreenshot(`clubhouse-ticket-${label}-phone-390.png`, { maxDiffPixels: 40 });

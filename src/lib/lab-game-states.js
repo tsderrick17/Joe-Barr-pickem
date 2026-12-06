@@ -101,7 +101,7 @@ export function labGameStates() {
         you(0, [slat("KC", "-2.5"), slat("PHI", "-3.5")], { kind: "pick", team: "DET", result: null }),
         other("e", "Earl", 0, hiddenBoth, { kind: "hidden" }), other("d", "Dana", 0, hiddenBoth, { kind: "hidden" }), other("g", "Gary", 0, hiddenBoth, { kind: "hidden" }), other("p", "Priya", 0, hiddenBoth, { kind: "hidden" }),
       ] }),
-      ticket: { places: [place("KC", "-2.5", "in", "Sun 1:00"), place("PHI", "-3.5", "in", "Sun 8:20"), place("DET", "", "in", "Mon 8:15", { survivor: true })], status: { label: "ALL IN", text: "Change until kickoff" }, action: "VIEW", stub: "ALL IN" },
+      ticket: { places: [place("KC", "-2.5", "in", "Sun 1:00"), place("PHI", "-3.5", "in", "Sun 8:20"), place("DET", "", "in", "Mon 8:15", { survivor: true })], status: { label: "CHANGE", text: "until kickoff" }, action: "VIEW", stub: "ALL IN" },
     },
     {
       id: "live", name: "A game under way", about: "The first game has kicked off: its picks show for everyone, the rest stay covered.",
@@ -110,7 +110,7 @@ export function labGameStates() {
         other("e", "Earl", 0, [slat("BUF", "+2.5"), slat(null, null, null, true)], { kind: "hidden" }), other("d", "Dana", 0, [slat("KC", "-2.5"), slat(null, null, null, true)], { kind: "hidden" }),
         other("g", "Gary", 0, hiddenBoth, { kind: "hidden" }), other("p", "Priya", 0, [slat("BUF", "+2.5"), slat(null, null, null, true)], { kind: "hidden" }),
       ] }),
-      ticket: { places: [place("KC", "-2.5", "in", "Live"), place("PHI", "-3.5", "in", "Sun 8:20"), place("DET", "", "in", "Mon 8:15", { survivor: true })], status: { label: "ALL IN", text: "Locked" }, action: "VIEW", stub: "ALL IN" },
+      ticket: { places: [place("KC", "-2.5", "in", "Live"), place("PHI", "-3.5", "in", "Sun 8:20"), place("DET", "", "in", "Mon 8:15", { survivor: true })], status: { label: "", text: "Locked" }, action: "VIEW", stub: "ALL IN" },
     },
     {
       id: "results", name: "Results coming in", about: "Some games graded: green wins, red losses on the board; won and lost lamps on the ticket.",
@@ -121,7 +121,7 @@ export function labGameStates() {
         other("g", "Gary", 0, [slat("BUF", "+2.5", "L"), slat("DAL", "+3.5", "L")], { kind: "out" }),
         other("p", "Priya", 1, [slat("PHI", "-3.5", "W"), slat(null, null, null, true)], { kind: "pick", team: "PHI", result: "W" }),
       ] }),
-      ticket: { places: [place("KC", "-2.5", "won", "Won 27–20"), place("DAL", "+3.5", "lost", "Lost 17–24"), place("PHI", "", "won", "Won 24–17", { survivor: true })], status: { label: "ALL IN", text: "Locked" }, action: "VIEW", stub: "ALL IN" },
+      ticket: { places: [place("KC", "-2.5", "won", "Won 27–20"), place("DAL", "+3.5", "lost", "Lost 17–24"), place("PHI", "", "won", "Won 24–17", { survivor: true })], status: { label: "", text: "Locked" }, action: "VIEW", stub: "ALL IN" },
     },
     {
       id: "final", name: "Week final", about: "Every game graded: the week's FINAL, the ticket's score and a view stub.",

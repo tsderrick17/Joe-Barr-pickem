@@ -66,7 +66,7 @@ test("graded picks light green or red; all in says so; a finished week owes noth
   });
   const live = clubhouseFeed({ home: home(), board: graded });
   assert.deepEqual(live.ticket.lamps, ["won", "lost", "in"]);
-  assert.deepEqual(live.ticket.status, { label: "All in", text: "Change until kickoff" });
+  assert.deepEqual(live.ticket.status, { label: "Change", text: "until kickoff" });
   assert.equal(live.feed.news.picks, "All in");
   const done = clubhouseFeed({ home: home({ weekStatus: "complete" }), board: board() });
   assert.equal(done.feed.owed, false);

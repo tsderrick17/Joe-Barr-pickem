@@ -24,6 +24,18 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-06 — The ticket's corner never runs under the stub
+
+- **Owner's report:** "ALL IN / Change until kickoff" in the ticket's corner ran off the ticket, under its stub. The stub already says ALL IN.
+- **Decision:** when all picks are in, the corner says **CHANGE / until kickoff**, the same as the Big Board's bar, or **Locked**.
+  - The corner's note may wrap rather than run off.
+  - The heading's gap and the corner's type are a touch tighter.
+- **The Big Board's bar:** when it is too narrow for both (the Workshop Lab's sample board, a small phone), its CHANGE / until kickoff note
+  steps aside, so the title is never overlapped. The ticket below says it too.
+- **Check:**
+  - The room-ticket sweep gains an all-in picture (`clubhouse-ticket-all-in-phone-390`).
+  - Every state checks that the corner stays inside the ticket's body.
+
 ## 2026-12-06 — The playoff Big Board: centred lamps, a PICK ring that fits, six games on any phone
 
 - **Owner's ask:**

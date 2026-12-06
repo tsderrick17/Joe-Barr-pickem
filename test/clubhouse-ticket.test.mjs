@@ -39,10 +39,10 @@ test("some picked: picks by team in kickoff order, line without a leading minus 
 test("all in and still changeable; all in and every game under way", () => {
   const all = { myPicks: [{ gameId: "g1", teamId: "pit" }, { gameId: "g2", teamId: "ind" }], survivor: { available: true, status: "active", pick: { game_id: "g3", selected_team_id: "den" } } };
   const open = roomTicket({ home: week(), board: board(all) });
-  assert.deepEqual([open.action, open.stub, open.status], ["VIEW", "ALL IN", { label: "All in", text: "Change until kickoff" }]);
+  assert.deepEqual([open.action, open.stub, open.status], ["VIEW", "ALL IN", { label: "Change", text: "until kickoff" }]);
   assert.deepEqual(open.places[2], { team: "DEN", label: "Survivor", note: "Sun 8:20", state: "in", survivor: true });   // Survivor by its logo
   const later = roomTicket({ home: week({ serverTime: "2026-11-16T02:00:00Z" }), board: board({ ...all, serverTime: "2026-11-16T02:00:00Z", games: board().games.map((g) => ({ ...g, status: "live" })) }) });
-  assert.deepEqual(later.status, { label: "All in", text: "Locked" });
+  assert.deepEqual(later.status, { label: "", text: "Locked" });
   assert.deepEqual(later.places.map((place) => place.note), ["Live", "Live", "Live"]);
 });
 
