@@ -62,7 +62,7 @@ may enrich spreads but cannot override canonical schedule assignments.
   (`extra_picks_granted`, `extra_picks_removed`, with the reason). `pick_limit_for(player, week)` is the one thing that finally refuses a pick
   over the limit (`validate_pick`); `/api/picks` asks for the extras only when a ticket is over the plain limit. The extras are optional: reminders,
   picks-to-make, the ticket's due count and "FILLED" all read `max_picks`, and the room's ticket shows no empty place for them. The Commissioner
-  gives and takes them back on the Players page (a player's card → Extra picks; `/api/admin/extra-picks`). Players see them on the Big Board
+  gives and takes them back on the Players page (One player → pick the name → Extra picks; `/api/admin/extra-picks`). Players see them on the Big Board
   (a Pick 3 column appears for the whole week only while someone has an extra, with a place only for those who have one; the bar reads "1 EXTRA
   PICK"), on the clubhouse ticket (a third lamp and place, "Pick up to 3"), on the classic Slate (a line under the instructions, three chips), on the
   Pick'em Pad (a third column) and on My Ticket (a third line once made). `/api/home` sends `extraPicks` (player id → count, this week, never a

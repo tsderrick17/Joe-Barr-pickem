@@ -144,7 +144,7 @@ Read before changing how a player page looks or moves. Pool rules live in the ot
 ## The clubhouse
 
 - The clubhouse (`/clubhouse`): the Commissioner and the players let into the clubhouse beta (`players.clubhouse_access`, set per player
-  from the Clubhouse On/Off switch on `/admin/players`, audited) see the header's light switch and can open it; everyone else is sent to
+  from One player on `/admin/players`: pick the name, then Clubhouse On/Off; audited) see the header's light switch and can open it; everyone else is sent to
   the Standings. The launch switch, Clubhouse for everyone on `/admin/players` (two taps, audited, `pool_settings.clubhouse_open`, off by
   default), opens it to every player at once; the classic pages stay the default and the light switch is each player's way between them.
   If the setting cannot be read it reads as closed. It reads and writes only through the classic pages' routes, so it can never show a player more than those pages do.

@@ -52,6 +52,8 @@ export default function PlayerManagementPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [reinstating, setReinstating] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>("name");
+  // One player at a time for the per-player tools (owner, 2026-12-06): pick a name at the top, then the clubhouse beta and extra picks.
+  const [chosenId, setChosenId] = useState("");
   /** When the list was loaded: "2h ago" is counted from here. */
   const [loadedAt, setLoadedAt] = useState(0);
   const totals = useMemo(() => playerTotals(players), [players]);
@@ -212,6 +214,8 @@ export default function PlayerManagementPage() {
   // Players on the control desk (owner, 2026-11-30): the pool's gauges and who has been away, the clubhouse launch switch, every player as a
   // compact card (PIN on flip cards, lamps for emails, app and notifications, one line of when they were last here, then their switches),
   // and adding a player at the foot. The same reads and switches as before.
+  const chooseable = players.filter((player) => player.active);
+  const chosen = chooseable.find((player) => player.id === chosenId);
   const flag = (on: boolean | null, word: string) => <li className="cd-flag"><Lamp size="sm" tone={on ? "ok" : "off"} />{word}<span className="sr-only"> {on ? "on" : "off"}</span></li>;
   return <div className="cd-page">
     <Plate info="Active players, and how many have the app, phone notifications and emails turned on." label="The pool" title={`The pool · ${players.length} total`}>
@@ -237,7 +241,21 @@ export default function PlayerManagementPage() {
       </div>
     </div>
 
-    {players.length ? <Plate actions={<ChoiceChips label="Order the players" onChange={setSort} options={[{ value: "name" as Sort, label: "Name" }, { value: "seen" as Sort, label: "Last seen" }]} value={sort} />} label="Players" title="Players">
+    {chooseable.length ? <Plate info="Pick a player to let them into the clubhouse beta or give them extra picks." label="One player" title="One player">
+      <ChoiceChips label="Choose a player" onChange={setChosenId} options={chooseable.map((player) => ({ value: player.id, label: player.firstName }))} value={chosen?.id ?? ""} />
+      {chosen ? <div className="cd-one-player">
+        {!chosen.isCommissioner ? <div className="cd-player-row">
+          <span>Clubhouse <small>beta</small></span>
+          <Switch label={`Clubhouse for ${chosen.firstName}`} lit={Boolean(chosen.clubhouseAccess)} pressed={Boolean(chosen.clubhouseAccess)} onClick={() => void setClubhouse(chosen, !chosen.clubhouseAccess)}><span aria-hidden="true">{chosen.clubhouseAccess ? "On" : "Off"}</span></Switch>
+        </div> : null}
+        <ExtraPicks firstName={chosen.firstName} key={chosen.id} onDone={(message) => { setErrorMessage(message.ok ? "" : message.text); setSuccessMessage(message.ok ? message.text : ""); }} playerId={chosen.id} />
+      </div> : null}
+    </Plate> : null}
+
+    {players.length ? <Plate actions={<div aria-label="Order the players" className="cd-actions" role="group">
+      <Switch lit={sort === "name"} onClick={() => setSort("name")} pressed={sort === "name"}>Name</Switch>
+      <Switch lit={sort === "seen"} onClick={() => setSort("seen")} pressed={sort === "seen"}>Last seen</Switch>
+    </div>} label="Players" title="Players">
       <ul className="players-list cd-players">
         {shown.map((player) => <li className="player-card cd-player" key={player.id}>
           <div className="cd-player-head">
@@ -248,13 +266,9 @@ export default function PlayerManagementPage() {
             {flag(player.emailNotificationsEnabled, "Emails")}
             {flag(player.hasApp, "App")}
             {player.notificationsOn === null ? null : flag(player.notificationsOn, "Notifications")}
+            {player.active && !player.isCommissioner && !clubhouseOpen ? flag(Boolean(player.clubhouseAccess), "Clubhouse") : null}
           </ul>
           <p className="cd-player-seen">{lastSeenLabel(player.lastActiveAt, loadedAt)} · {visitsLabel(player.visitDays) ?? "Unknown"} this week{player.lastSeenOn ? <> · {player.lastSeenOn}</> : null}</p>
-          {player.active && !player.isCommissioner ? <div className="cd-player-row">
-            <span>Clubhouse <small>beta</small></span>
-            <Switch label={`Clubhouse for ${player.firstName}`} lit={Boolean(player.clubhouseAccess)} pressed={Boolean(player.clubhouseAccess)} onClick={() => void setClubhouse(player, !player.clubhouseAccess)}><span aria-hidden="true">{player.clubhouseAccess ? "On" : "Off"}</span></Switch>
-          </div> : null}
-          {player.active ? <ExtraPicks firstName={player.firstName} onDone={(message) => { setErrorMessage(message.ok ? "" : message.text); setSuccessMessage(message.ok ? message.text : ""); }} playerId={player.id} /> : null}
           {player.forfeited ? <div className="cd-player-row">
             <State tone="bad">Forfeited the Pick’em playoffs</State>
             <div className="cd-actions">{reinstating === player.id ? <>
