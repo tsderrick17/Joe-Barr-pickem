@@ -5,7 +5,7 @@ import { bowlResponse } from "./standings-fixtures.mjs";
 // These replace a test that matched the page's source text; no screenshots are compared here.
 const NOW = "2026-12-12T15:00:00Z";   // the bowl season is about to start: entry is open
 
-async function open(page: Page, initial: { optedIn: boolean }) {
+async function open(page: Page, initial: { optedIn: boolean; noLines?: boolean }) {
   const state = { optedIn: initial.optedIn, saved: [] as Array<{ gameId: string; side: string }>, posts: [] as Array<{ optedIn: boolean; selections: Array<{ gameId: string; teamId: string; side: string }>; championshipTotalGuess: number | null }> };
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const expiresAt = Math.floor(Date.parse("2099-01-01T00:00:00Z") / 1000);
@@ -21,7 +21,10 @@ async function open(page: Page, initial: { optedIn: boolean }) {
       state.optedIn = body.optedIn;
       return route.fulfill({ json: { ok: true } });
     }
-    return route.fulfill({ json: bowlResponse({ optedIn: state.optedIn, entryOpen: true }) });
+    const json = bowlResponse({ optedIn: state.optedIn, entryOpen: true });
+    // Before the lines are in (the morning the matchups are announced): no game has a line or a favourite yet.
+    if (initial.noLines) for (const game of json.games as Array<{ line: unknown }>) game.line = null;   // fresh copies each call
+    return route.fulfill({ json });
   });
   await page.route("**/api/profile**", (route) => route.fulfill({ json: { firstName: "Tyler", isCommissioner: false, showPoolChat: false } }));
   await page.route("**/api/pool-chat**", (route) => route.fulfill({ json: { messages: [] } }));
@@ -55,4 +58,19 @@ test("claiming a seat opens the selection card, choosing and submitting saves th
   expect(state.posts[2].optedIn).toBe(false);
   expect(state.posts[2].selections, "opting out sends no picks").toEqual([]);
   await expect(page.getByRole("heading", { name: "Claim your seat in the Bowl Pool" })).toBeVisible();
+});
+
+// Owner, 2026-12-06: before the lines were in, both boxes showed the away team ("Kennesaw St" against "Kennesaw St") and the underdog box
+// saved the away team too. The two boxes are always the game's two teams, and each sends its own team.
+test("before the lines are in, the two boxes are the game's two different teams, and the right-hand one saves the home team", async ({ page }) => {
+  const state = await open(page, { optedIn: true, noLines: true });
+  await expect(page.locator("#bowl-selections")).toBeVisible({ timeout: 30_000 });
+  const game = (bowlResponse({ optedIn: true, entryOpen: true }).games as Array<{ id: string; away_team_id: string; home_team_id: string }>)[0];
+  const left = page.locator("#bowl-selections button[aria-label^='Select favorite team']").first();
+  const right = page.locator("#bowl-selections button[aria-label^='Select underdog team']").first();
+  expect(await left.getAttribute("title")).not.toBe(await right.getAttribute("title"));
+  await right.click();
+  await page.getByRole("button", { name: "SUBMIT" }).click();
+  await expect.poll(() => state.posts.length).toBe(1);
+  expect(state.posts[0].selections).toEqual([{ gameId: game.id, teamId: game.home_team_id, side: "underdog" }]);
 });

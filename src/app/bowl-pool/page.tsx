@@ -3,9 +3,10 @@
 import { useEffect, useId, useState } from "react";
 import { bowlGameNote, bowlPoolLaunchAt, bowlTeamName } from "@/lib/bowl-pool.js";
 
-import { BowlClaimSeat, BowlCrest, BowlMegaphone } from "@/components/bowl-pool-marks";
+import { BowlClaimSeat, BowlCrest } from "@/components/bowl-pool-marks";
 import { bowlSpreadLabel } from "@/components/bowl-card";
 import { bowlReceiptSummary, bowlSelectionsEqual } from "@/lib/bowl-receipt.js";
+import { bowlTeamForSide } from "@/lib/bowl-ticket-view.js";
 import { fetchWithSession } from "@/lib/auth-session";
 import { currentSeasonYear } from "@/lib/season";
 import { FootballLoadingScreen } from "@/components/football-loader";
@@ -52,7 +53,6 @@ export default function BowlPoolPage() {
   const [championshipGameId, setChampionshipGameId] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [submissionError, setSubmissionError] = useState("");
-  const [selectionFeedback, setSelectionFeedback] = useState<{ gameId: string; side: "favorite" | "underdog"; token: number } | null>(null);
   // How the instructions start (src/lib/how-it-works.js): open for a new player, folded once Bowl picks have been saved.
   const [howItWorks, setHowItWorks] = useState<"open" | "folded" | null>(null);
   const [rulesToggled, setRulesToggled] = useState<boolean | null>(null);
@@ -86,9 +86,7 @@ export default function BowlPoolPage() {
         const next = Object.fromEntries([...(payload.ownPreviewSelections ?? []).map((pick) => [pick.game_id, pick.side] as const), ...payload.ownPicks.flatMap((pick) => {
           const game = nextGames.find((candidate) => candidate.id === pick.game_id);
           if (!game) return [];
-          const favoriteId = game.line?.favorite_team_id;
-          const awayId = game.away_team_id ?? game.awayTeam?.id;
-          const side = pick.selected_team_id === (favoriteId ?? awayId) ? "favorite" : "underdog";
+          const side = pick.selected_team_id === bowlTeamForSide(game, "favorite").id ? "favorite" : "underdog";
           return [[pick.game_id, side as "favorite" | "underdog"]];
         })]);
         setSelections(next);
@@ -129,12 +127,10 @@ export default function BowlPoolPage() {
     if (selections[gameId] === side) {
       haptic("lightTick");
       setSelections((current) => Object.fromEntries(Object.entries(current).filter(([id]) => id !== gameId)));
-      setSelectionFeedback(null);
       return;
     }
     haptic("tick");
     setSelections((current) => ({ ...current, [gameId]: side }));
-    setSelectionFeedback({ gameId, side, token: Date.now() });
   }
   async function submitSelections() {
     setIsSubmitting(true);
@@ -170,12 +166,11 @@ export default function BowlPoolPage() {
     } catch { setOptedIn(!nextOptedIn); }
   }
 
+  // The two sides are always the two different teams (owner, 2026-12-06: before the lines were in, both boxes showed the away team and
+  // the underdog box saved it too). One shared rule with the clubhouse's Bowl ticket.
   function teamForSide(game: BowlGame, side: "favorite" | "underdog") {
-    const favoriteId = game.line?.favorite_team_id;
-    const awayId = game.away_team_id ?? game.awayTeam?.id;
-    const homeId = game.home_team_id ?? game.homeTeam?.id;
-    const selectedId = side === "favorite" ? (favoriteId ?? awayId) : (favoriteId === awayId ? homeId : awayId);
-    return selectedId === awayId ? game.awayTeam : game.homeTeam;
+    const id = bowlTeamForSide(game, side).id;
+    return id !== null && id === (game.away_team_id ?? game.awayTeam?.id) ? game.awayTeam : game.homeTeam;
   }
 
   function displayBowlName(game: BowlGame) {
@@ -232,9 +227,9 @@ export default function BowlPoolPage() {
               <div className={`bowl-selection-game-row grid min-h-16 grid-cols-[3.25rem_minmax(5rem,1.45fr)_minmax(3.75rem,1fr)_1.75rem_minmax(3.75rem,1fr)] items-center border-t border-slate-200 px-1 pb-1.5 pt-2 text-slate-600 sm:grid-cols-[minmax(6rem,0.7fr)_minmax(11rem,1.3fr)_minmax(8rem,1fr)_minmax(5rem,0.55fr)_minmax(8rem,1fr)] sm:gap-x-3 sm:px-4 sm:py-0 ${index % 2 ? "bg-(color:--themed-bg-25)" : "bg-(color:--themed-bg-26)"}`} key={game.id}>
                 <span className="text-[11px] leading-4 sm:text-xs sm:leading-5">{game.kickoff_at ? new Date(game.kickoff_at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }) : "Date TBD"}<br />{game.time_confirmed === false ? "Time TBD" : game.kickoff_at ? shortKickoffTime(game.kickoff_at) : ""}</span>
                 <span className="min-w-0"><strong className="bowl-game-name flex min-h-8 items-center truncate text-[11px] text-slate-700 sm:text-sm sm:whitespace-normal">{displayBowlName(game)}</strong>{bowlGameNote(game, new Date(nowMs)) ? <small className="bowl-game-status block truncate font-bold">{bowlGameNote(game, new Date(nowMs))}</small> : <small className="block truncate">{game.venue_city && game.venue_state ? `${game.venue_city}, ${game.venue_state}` : "Location TBD"}</small>}</span>
-                <button aria-label={`Select favorite team${teamForSide(game, "favorite")?.full_name ? `: ${teamForSide(game, "favorite")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "favorite"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "favorite" ? "bowl-team-selection" : ""}`} disabled={gameLocked(game)} onClick={() => chooseTeam(game.id, "favorite")} title={teamForSide(game, "favorite")?.full_name ?? "Team TBD"} type="button">{selections[game.id] === "favorite" ? <span className={`bowl-team-pick ${selectionFeedback?.gameId === game.id && selectionFeedback.side === "favorite" ? "is-new" : ""}`} key={selectionFeedback?.gameId === game.id && selectionFeedback.side === "favorite" ? `${game.id}-${selectionFeedback.token}` : game.id}><BowlMegaphone side="left" team={teamForSide(game, "favorite")} /></span> : <span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "favorite"))}</span>}<HapticTap /></button>
+                <button aria-label={`Select favorite team${teamForSide(game, "favorite")?.full_name ? `: ${teamForSide(game, "favorite")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "favorite"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "favorite" ? "bowl-team-selection" : ""}`} disabled={gameLocked(game)} onClick={() => chooseTeam(game.id, "favorite")} title={teamForSide(game, "favorite")?.full_name ?? "Team TBD"} type="button"><span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "favorite"))}</span><HapticTap /></button>
                 <span className={`bowl-game-line text-center text-xs sm:text-sm ${game.line?.locked_at ? "is-official" : ""}`} aria-label="Spread">{bowlSpreadLabel(game.line?.locked_spread)}</span>
-                <button aria-label={`Select underdog team${teamForSide(game, "underdog")?.full_name ? `: ${teamForSide(game, "underdog")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "underdog"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "underdog" ? "bowl-team-selection" : ""}`} disabled={gameLocked(game)} onClick={() => chooseTeam(game.id, "underdog")} title={teamForSide(game, "underdog")?.full_name ?? "Team TBD"} type="button">{selections[game.id] === "underdog" ? <span className={`bowl-team-pick ${selectionFeedback?.gameId === game.id && selectionFeedback.side === "underdog" ? "is-new" : ""}`} key={selectionFeedback?.gameId === game.id && selectionFeedback.side === "underdog" ? `${game.id}-${selectionFeedback.token}` : game.id}><BowlMegaphone side="left" team={teamForSide(game, "underdog")} /></span> : <span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "underdog"))}</span>}<HapticTap /></button>
+                <button aria-label={`Select underdog team${teamForSide(game, "underdog")?.full_name ? `: ${teamForSide(game, "underdog")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "underdog"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "underdog" ? "bowl-team-selection" : ""}`} disabled={gameLocked(game)} onClick={() => chooseTeam(game.id, "underdog")} title={teamForSide(game, "underdog")?.full_name ?? "Team TBD"} type="button"><span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "underdog"))}</span><HapticTap /></button>
               </div>
             ))}
           </div>

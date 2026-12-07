@@ -786,8 +786,9 @@ html[data-theme="night"] {
   --bowl-board-bg: var(--bowl-paper);
   --bowl-board-edge: var(--bowl-rule);
   --bowl-pick-edge: var(--bowl-gold-soft);
-  --bowl-pick-on: #fbf4e4;
-  --bowl-pick-on-hover: #fffaf0;
+  --bowl-pick-on: var(--bowl-navy);   /* a picked box is solid navy with white lettering (owner, 2026-12-06: "just highlight the box") */
+  --bowl-pick-on-hover: var(--bowl-navy-lift);
+  --bowl-pick-on-ink: #fffaf0;
   --bowl-tile-bg: var(--bowl-paper);
   --bowl-tile-edge: var(--bowl-gold-soft);
   --bowl-tile-seam: rgba(22, 34, 58, .14);
@@ -818,8 +819,9 @@ html[data-theme="night"] .bowl-card-section {
   --bowl-board-bg: #1b1a16;
   --bowl-board-edge: #7a6a3a;
   --bowl-pick-edge: #4d4a3e;
-  --bowl-pick-on: #2d2a1e;
-  --bowl-pick-on-hover: #2d2a1e;
+  --bowl-pick-on: var(--bowl-gold);   /* night: solid gold with dark lettering, like the night Submit */
+  --bowl-pick-on-hover: var(--bowl-gold);
+  --bowl-pick-on-ink: #1b1a16;
   --bowl-tile-bg: #232838;
   --bowl-tile-edge: #4d4a3e;
   --bowl-tile-seam: rgba(255, 255, 255, .12);

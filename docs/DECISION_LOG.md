@@ -24,6 +24,21 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-06 — Bowl Pool: before the lines are in, the two boxes are the two teams
+
+- **Owner's report:** the morning the matchups came in, every Bowl Pool game showed the same school on both sides ("Kennesaw St" against
+  "Kennesaw St").
+- **Cause:** with no line yet, the Bowl Pool page treated the away team as the favourite, then also chose the away team as the underdog.
+  The right-hand box showed the away team and saved it too, so the home team could not be picked. The data was right; the clubhouse's
+  Bowl ticket was right.
+- **Decision:** the page uses the clubhouse ticket's shared rule (`bowlTeamForSide`): the favourite is the line's favourite, else the away
+  team, and the underdog is always the other team.
+- **Check:** a browser test strips the lines, checks the two boxes name different teams, and checks the right-hand box sends the home
+  team. It fails on the old page.
+- **Also (owner: "We need to be able to read the horns", then "just highlight the box"):** a picked box drops the megaphone. It keeps the
+  school's name in plain lettering and is filled solid: Bowl navy with white lettering by day, gold with dark lettering at night, with the
+  gold edge. Bowl pictures re-recorded.
+
 ## 2026-12-06 — Players page: one place for one player's tools
 
 - **Owner's ask:**
