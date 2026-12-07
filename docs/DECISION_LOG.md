@@ -24,6 +24,18 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-07 — Bowl lines: a whole-number spread gets the half-point hook
+
+- **Owner's report:** the first bowl spreads showed as 7, 6 and 3, and "I thought we were adding half points automatically to whole number
+  spreads".
+- **Cause:** the rule (2026-09, "convert every non-zero whole-number source spread to the next half point") was only applied to Odds API
+  lines. The ESPN line, and the new backup line, were only rounded up to a half point, which leaves a whole number alone, and a test even
+  asserted 3 for 3. So a whole-number ESPN spread could tie. It had gone unseen because ESPN's lines had not been in use for bowls.
+- **Decision:** a whole-number spread from ESPN or the backup now gets +0.5 (7 reads 7.5); a pick'em stays 0. The provider's own number is
+  kept in `source_spread` and the pool's in `locked_spread`, as the 2026-09 decision said. A preliminary line corrects itself on the next
+  run (ESPN's every run, the backup's within two hours); nothing is locked yet.
+- **Check:** the line-rules test and a sync test for 7 -> 7.5 (source kept 7) and a pick'em staying 0.
+
 ## 2026-12-07 — Bowl Pool: early lines from CollegeFootballData when ESPN has none
 
 - **Owner's ask:** the morning after the matchups, ESPN had lines for only the four first-round playoff games, while the sportsbooks had

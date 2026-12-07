@@ -7,7 +7,9 @@
  * (negative favors the home team, positive the away team, zero is a pick'em with no favorite).
  */
 export function poolSpreadFromEspn(espnSpread: number) {
-  return Math.ceil(Math.abs(espnSpread) * 2) / 2;
+  const size = Math.abs(espnSpread);
+  // A whole-number spread (but not a pick'em) gets the half-point hook, so no pick can tie (owner, 2026-12-07: 7 showed as 7, not 7.5).
+  return Number.isInteger(size) && size !== 0 ? size + 0.5 : Math.ceil(size * 2) / 2;
 }
 
 export function favoriteFromEspn(espnSpread: number, awayTeamId: string | undefined, homeTeamId: string | undefined) {

@@ -341,7 +341,8 @@ test("a game ESPN has no line for takes the backup's line; ESPN's line takes ove
   assert.equal(cfbdCalls.length, 1, "one call reads every bowl");
   const fromBackup = lineRows.get(cactusGame().id);
   assert.equal(fromBackup.source, "CollegeFootballData (consensus)");
-  assert.equal(fromBackup.source_spread, 4);
+  assert.equal(fromBackup.source_spread, 4, "the provider's own number is kept");
+  assert.equal(fromBackup.locked_spread, 4.5, "a whole number gets the half-point hook");
   assert.equal(fromBackup.favorite_team_id, cactusGame().home_team_id);
   assert.equal(fromBackup.locked_at, null);
   // ESPN posts its line: it takes over.
@@ -351,4 +352,14 @@ test("a game ESPN has no line for takes the backup's line; ESPN's line takes ove
   const espnLine = clone(lineRows.get(cactusGame().id));
   await pullWithBackup(cactus(), "2026-12-03T00:05:00Z");
   assert.deepEqual(lineRows.get(cactusGame().id), espnLine);
+});
+
+test("a whole-number spread from ESPN gets the half-point hook, and the provider's own number is kept beside it", async () => {
+  reset();
+  await pull(withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars", { odds: [{ spread: -7, provider: { name: "Caesars" } }] }));
+  const line = lineRows.get(cactusGame().id);
+  assert.equal(line.locked_spread, 7.5);
+  assert.equal(line.source_spread, 7);
+  await pull(withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars", { odds: [{ spread: 0, provider: { name: "Caesars" } }] }));
+  assert.equal(lineRows.get(cactusGame().id).locked_spread, 0, "a pick'em stays 0");
 });
