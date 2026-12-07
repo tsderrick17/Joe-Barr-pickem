@@ -33,6 +33,8 @@ at the start of every change, so short is cheaper.)
 - **Decision:** the Bowl Pool's read sends back a preview only while its game still has no teams. A game with teams reads open until a team
   is picked and submitted. Players can never make previews, so only the Commissioner is affected.
 - **Check:** a unit test for `livePreviewSelections`.
+- **Also:** the Add to Home Screen picture now runs on a fixed day before the Bowl Pool opens. On Dec 7 every player's bar gained the
+  NCAA Bowls tab, and the test, which read the real date, failed for every change.
 
 ## 2026-12-06 — Bowl Pool: before the lines are in, the two boxes are the two teams
 

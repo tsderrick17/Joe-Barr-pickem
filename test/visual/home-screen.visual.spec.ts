@@ -71,6 +71,8 @@ async function offerInstall(page: Page) {
 async function open(page: Page, phone: Phone, options: Planted & { theme?: string; width?: number; path?: string; heading?: boolean } = {}) {
   const { theme = "day", width = 390, path = "/profile", heading = true, ...planted } = options;
   await page.setViewportSize({ width, height: 900 });
+  // A fixed day before the Bowl Pool opens (Dec 7), so the site's bar never grows a tab with the calendar (it did on 2026-12-07).
+  await page.clock.setFixedTime(new Date("2026-11-20T17:00:00Z"));
   await signIn(page, theme);
   await scriptPhone(page, phone, planted);
   await page.route("**/api/**", (route) => route.fulfill({ status: 204, body: "" }));
