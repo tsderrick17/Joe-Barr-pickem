@@ -631,8 +631,10 @@ test("on the Bowl ticket, the two schools of a game sit level, even when one nam
   await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
   const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-ticket");
   await expect(ticket.locator(".club-bowl-game").first()).toBeVisible({ timeout: 30_000 });
+  // Every game gets one long school name, so a two-line name sits beside a one-line one whatever the fonts.
+  await ticket.locator(".club-bowl-game").evaluateAll((nodes) => { for (const game of nodes) game.querySelector(".club-board-cell .club-board-team")!.textContent = "South Alabama Jaguars"; });
   const games = await ticket.locator(".club-bowl-game").evaluateAll((nodes) => nodes.map((game) => {
-    const middles = [...game.querySelectorAll(".club-board-cell")].map((cell) => { const name = cell.querySelector(".club-board-team")!.getBoundingClientRect(); return { lines: Math.round(name.height / parseFloat(getComputedStyle(cell.querySelector(".club-board-team")!).lineHeight || "18")), middle: name.top + name.height / 2 }; });
+    const middles = [...game.querySelectorAll(".club-board-cell")].map((cell) => { const name = cell.querySelector(".club-board-team")!; const box = name.getBoundingClientRect(); const range = document.createRange(); range.selectNodeContents(name); return { lines: new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size, middle: box.top + box.height / 2 }; });
     const finals = [...game.querySelectorAll(".club-board-final")].map((row) => row.getBoundingClientRect().top);
     return { twoLines: middles.some((cell) => cell.lines > 1), gap: Math.abs(middles[0].middle - middles[1].middle), finalGap: finals.length === 2 ? Math.abs(finals[0] - finals[1]) : 0 };
   }));
