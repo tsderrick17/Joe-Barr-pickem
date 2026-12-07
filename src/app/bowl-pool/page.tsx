@@ -6,6 +6,7 @@ import { bowlGameNote, bowlPoolLaunchAt, bowlTeamName } from "@/lib/bowl-pool.js
 import { BowlClaimSeat, BowlCrest, BowlMegaphone } from "@/components/bowl-pool-marks";
 import { bowlSpreadLabel } from "@/components/bowl-card";
 import { bowlReceiptSummary, bowlSelectionsEqual } from "@/lib/bowl-receipt.js";
+import { bowlTeamForSide } from "@/lib/bowl-ticket-view.js";
 import { fetchWithSession } from "@/lib/auth-session";
 import { currentSeasonYear } from "@/lib/season";
 import { FootballLoadingScreen } from "@/components/football-loader";
@@ -86,9 +87,7 @@ export default function BowlPoolPage() {
         const next = Object.fromEntries([...(payload.ownPreviewSelections ?? []).map((pick) => [pick.game_id, pick.side] as const), ...payload.ownPicks.flatMap((pick) => {
           const game = nextGames.find((candidate) => candidate.id === pick.game_id);
           if (!game) return [];
-          const favoriteId = game.line?.favorite_team_id;
-          const awayId = game.away_team_id ?? game.awayTeam?.id;
-          const side = pick.selected_team_id === (favoriteId ?? awayId) ? "favorite" : "underdog";
+          const side = pick.selected_team_id === bowlTeamForSide(game, "favorite").id ? "favorite" : "underdog";
           return [[pick.game_id, side as "favorite" | "underdog"]];
         })]);
         setSelections(next);
@@ -170,12 +169,11 @@ export default function BowlPoolPage() {
     } catch { setOptedIn(!nextOptedIn); }
   }
 
+  // The two sides are always the two different teams (owner, 2026-12-06: before the lines were in, both boxes showed the away team and
+  // the underdog box saved it too). One shared rule with the clubhouse's Bowl ticket.
   function teamForSide(game: BowlGame, side: "favorite" | "underdog") {
-    const favoriteId = game.line?.favorite_team_id;
-    const awayId = game.away_team_id ?? game.awayTeam?.id;
-    const homeId = game.home_team_id ?? game.homeTeam?.id;
-    const selectedId = side === "favorite" ? (favoriteId ?? awayId) : (favoriteId === awayId ? homeId : awayId);
-    return selectedId === awayId ? game.awayTeam : game.homeTeam;
+    const id = bowlTeamForSide(game, side).id;
+    return id !== null && id === (game.away_team_id ?? game.awayTeam?.id) ? game.awayTeam : game.homeTeam;
   }
 
   function displayBowlName(game: BowlGame) {
