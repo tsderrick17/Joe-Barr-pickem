@@ -148,9 +148,23 @@ export async function syncAnnualSchedule(now: Date) {
     }
   }
   await reportBackupRead();
+  await repairPreliminaryLines(games.map((game) => game.id));
   if (championshipGameId) {
     const { error: championshipSaveError } = await supabaseAdmin.from("bowl_pool_seasons").update({ championship_game_id: championshipGameId }).eq("id", season.id);
     if (championshipSaveError) throw new Error("The Bowl Pool championship game could not be saved.");
   }
   return imported;
+}
+
+/** A line saved before the half-point rule reached it (or by a source the sync skips between reads) is made right here: every preliminary line is the pool's number for its own provider number. */
+async function repairPreliminaryLines(gameIds: string[]) {
+  if (!gameIds.length) return;
+  const { data, error } = await supabaseAdmin.from("bowl_pool_game_lines").select("game_id, source_spread, locked_spread").in("game_id", gameIds).is("locked_at", null);
+  if (error) throw new Error("The preliminary Bowl Pool lines could not be loaded.");
+  for (const line of data ?? []) {
+    const wanted = poolSpreadFromEspn(Number(line.source_spread));
+    if (Number(line.locked_spread) === wanted) continue;
+    const { error: repairError } = await supabaseAdmin.from("bowl_pool_game_lines").update({ locked_spread: wanted }).eq("game_id", line.game_id).is("locked_at", null);
+    if (repairError) throw new Error("A preliminary Bowl Pool line could not be corrected.");
+  }
 }

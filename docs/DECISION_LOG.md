@@ -24,6 +24,13 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
+
+- **Owner's report:** after the half-point fix, the Bowl Pool still showed whole-number spreads (Tulsa 7, Fresno 6, UConn 3).
+- **Cause:** those lines came from the early-line backup and were saved before the rule reached them; the sync only re-saves a backup line inside its two-hour read hours, so they waited.
+- **Decision:** every sync run checks the preliminary (not yet locked) lines and sets each one's pool spread to the rule's number for its own provider number. A locked line is official and is never touched; the provider's own number is kept as it was.
+- **Why safe:** no extra provider calls; at most one small read and a write per line that is wrong, none once all are right.
+
 ## 2026-12-07 — Early-line backup: read every two hours, and say what it finds
 
 - **Owner's report:** hours after the backup went in, the bowls still showed no spreads.

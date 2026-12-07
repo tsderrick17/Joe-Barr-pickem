@@ -58,6 +58,9 @@ const respond = (table, calls) => {
       const row = clone(arg("upsert"));
       lines.push({ method: "upsert", row });
       if (!(arg("upsert", 1)?.ignoreDuplicates && lineRows.has(row.game_id))) lineRows.set(row.game_id, row);
+    } else if (names.includes("select")) {
+      const ids = arg("in", 1) ?? [];
+      return { data: [...lineRows.values()].filter((row) => ids.includes(row.game_id) && row.locked_at === null).map(clone), error: null };
     } else {
       const row = clone(arg("update"));
       const gameId = calls.find(([name, args]) => name === "eq" && args[0] === "game_id")[1][1];
@@ -362,6 +365,20 @@ test("a whole-number spread from ESPN gets the half-point hook, and the provider
   assert.equal(line.source_spread, 7);
   await pull(withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars", { odds: [{ spread: 0, provider: { name: "Caesars" } }] }));
   assert.equal(lineRows.get(cactusGame().id).locked_spread, 0, "a pick'em stays 0");
+});
+
+test("a preliminary line saved without the half-point hook is corrected on the next run, whatever its source; a locked line is left alone", async () => {
+  reset();
+  await pull(withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars"));
+  const id = cactusGame().id;
+  const saved = { game_id: id, favorite_team_id: cactusGame().home_team_id, source_spread: 7, locked_spread: 7, source: "CollegeFootballData (consensus)", source_captured_at: "2026-12-02T12:00:00Z", locked_at: null };
+  lineRows.set(id, saved);
+  await pull(withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars"), "2026-12-02T12:30:00Z");
+  assert.equal(lineRows.get(id).locked_spread, 7.5, "a whole-number line gets its half point outside the backup's read hours");
+  assert.equal(lineRows.get(id).source_spread, 7);
+  lineRows.set(id, { ...saved, locked_at: "2026-12-02T10:00:00Z" });
+  await pull(withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars"), "2026-12-02T12:45:00Z");
+  assert.equal(lineRows.get(id).locked_spread, 7, "an official line is never changed");
 });
 
 // The Commissioner sees what the early-line backup found (Automation, and Sentry): a read that failed, and bowls neither source has a line for.
