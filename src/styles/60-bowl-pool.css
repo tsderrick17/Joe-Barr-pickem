@@ -388,15 +388,12 @@ section.pickem-ledger.bowl-card-section .bowl-standings-scroll .bowl-standings-p
   transition: border-color .15s ease, background-color .15s ease;
 }
 .bowl-pool-page #bowl-selections .bowl-pick-box:not(:disabled):hover { background: var(--bowl-pick-hover-paper); border-color: var(--bowl-gold); }
-.bowl-pool-page #bowl-selections .bowl-pick-box[aria-pressed="true"] { background: var(--bowl-pick-on); border: 2px solid var(--bowl-gold); padding: calc(.3rem - 1px) calc(.35rem - 1px); }
+.bowl-pool-page #bowl-selections .bowl-pick-box[aria-pressed="true"] { background: var(--bowl-pick-on); border: 2px solid var(--bowl-gold); color: var(--bowl-pick-on-ink); padding: calc(.3rem - 1px) calc(.35rem - 1px); }
 .bowl-pool-page #bowl-selections .bowl-pick-box[aria-pressed="true"]:not(:disabled):hover { background: var(--bowl-pick-on-hover); }
 .bowl-pool-page #bowl-selections .bowl-pick-box:disabled { cursor: not-allowed; }
 .bowl-pool-page #bowl-selections .bowl-pick-box .bowl-team-pick { display: block; max-width: 100%; }
 /* Megaphones keep their usual proportions (never stretched to a wide box); a narrow phone box only trims them. */
 .bowl-pool-page #bowl-selections .bowl-pick-box .bowl-megaphone { max-width: 100%; }
-/* Owner, 2026-12-06: "We need to be able to read the horns." The school's name is printed on the horn and also written plainly under it, the same
-   size as the name in an open box, so the pick reads at a glance on any phone. */
-.bowl-pool-page #bowl-selections .bowl-pick-box .bowl-team-label-under { display: block; margin-top: .15rem; }
 @media (max-width: 639px) {
   /* The line gets its own lane between the two boxes, wide enough for -10.5. */
   .bowl-pool-page #bowl-selections .bowl-legend-row,
