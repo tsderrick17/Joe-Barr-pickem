@@ -107,6 +107,10 @@ Read before changing anything in the Bowl Pool: its lines, picks, schedule pull,
 
 ## Bowl schedule, lines and scores from ESPN
 
+- **The half-point hook.** Every pool spread has a half point so no pick can tie. A spread from ESPN or the backup that is a whole number
+  (not a pick'em) gets +0.5 (7 reads 7.5); anything else is rounded up to the next half. The provider's own number is kept in
+  `source_spread`, the pool's in `locked_spread`. A pick'em stays 0.
+
 - ESPN is the default NCAA Bowl Pool schedule, preliminary-line, and final-score
   source. The Odds API's NCAAF markets are used only when
   `BOWL_POOL_ODDS_API_ENABLED=true`; an existing preliminary line may lock when
@@ -117,7 +121,7 @@ Read before changing anything in the Bowl Pool: its lines, picks, schedule pull,
   CollegeFootballData's sportsbook line (`/lines`, the `CFBD_API_KEY` the score backup uses; `src/lib/bowl-line-backup.js`): the consensus
   first, then DraftKings, ESPN Bet, Bovada. Its spread is its home team's, flipped when a neutral-site bowl lists the schools the other way
   round. It is read only in the first quarter hour of 7 AM, 1 PM and 7 PM Eastern (`lineBackupDue`), and only on a run that has a game
-  without an ESPN line, so one call covers every bowl. The line is saved like ESPN's (preliminary, rounded up to a half point, locked on game
+  without an ESPN line, so one call covers every bowl. The line is saved like ESPN's (preliminary, a whole number given the half-point hook, locked on game
   day morning) with source "CollegeFootballData (book)". ESPN's line, once it has one, replaces a preliminary backup line; the backup only
   refreshes its own line, never ESPN's. With no key, a game waits for ESPN as before.
 - The ESPN schedule pull (`syncAnnualSchedule`, rules in `src/lib/bowl-pool-espn-schedule.js`) reads each bowl's name from ESPN's headline

@@ -71,7 +71,10 @@ test("Bowl line rules: half-point hooks, favorites from ESPN's sign, and the loc
   assert.equal(policy.lockedSpreadFromOdds(3), 3.5);
   assert.equal(policy.lockedSpreadFromOdds(3.5), 3.5);
   assert.equal(policy.lockedSpreadFromOdds(0), 0, "a pick'em stays a pick'em");
-  assert.equal(policy.poolSpreadFromEspn(-3), 3);
+  assert.equal(policy.poolSpreadFromEspn(-3), 3.5, "a whole number gets the hook");
+  assert.equal(policy.poolSpreadFromEspn(7), 7.5);
+  assert.equal(policy.poolSpreadFromEspn(0), 0, "a pick'em stays a pick'em");
+  assert.equal(policy.poolSpreadFromEspn(-3.5), 3.5);
   assert.equal(policy.poolSpreadFromEspn(2.25), 2.5);
   assert.equal(policy.poolSpreadFromEspn(-7.1), 7.5);
   assert.equal(policy.favoriteFromEspn(-3, "away", "home"), "home");

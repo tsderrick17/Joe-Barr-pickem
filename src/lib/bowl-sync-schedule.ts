@@ -72,7 +72,7 @@ export async function syncAnnualSchedule(now: Date) {
     // first line; a still-preliminary line may be refreshed (ESPN's always; the backup's only over its own, never over ESPN's).
     const providerName = event.competitions?.[0]?.odds?.[0]?.provider?.name;
     const source = fromEspn ? `ESPN${providerName ? ` (${providerName})` : ""}` : `CollegeFootballData (${backup!.provider})`;
-    const provisionalLine = { game_id: gameId, favorite_team_id: favoriteId, source_spread: poolSpread, locked_spread: poolSpread, source, source_captured_at: now.toISOString(),
+    const provisionalLine = { game_id: gameId, favorite_team_id: favoriteId, source_spread: Math.round(Math.abs(spread) * 10) / 10, locked_spread: poolSpread, source, source_captured_at: now.toISOString(),
       // The line is preliminary (locked_at empty) until the game-day morning lock, then fixed, like an NFL spread.
       locked_at: lockStampFor(lineLockAt, now) as string };
     const { error: newLineError } = await supabaseAdmin.from("bowl_pool_game_lines").upsert(provisionalLine, { onConflict: "game_id", ignoreDuplicates: true });
