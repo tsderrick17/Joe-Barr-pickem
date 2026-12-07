@@ -8,8 +8,9 @@ import { easternParts } from "./eastern-time.js";
 /** @typedef {{ provider?: string, spread?: number | string | null }} CfbdLine */
 /** @typedef {import("./bowl-score-backup-match.js").CfbdGame & { lines?: CfbdLine[] }} CfbdLineGame */
 
-/** The Eastern hours the backup is read in (7 AM, 1 PM and 7 PM): a few calls a day, far inside the free key's monthly allowance. */
-export const LINE_BACKUP_HOURS = [7, 13, 19];
+/** The Eastern hours the backup is read in (every two hours, 7 AM to 9 PM): eight calls a day at most, and only while a game lacks an ESPN line,
+ * so with the score backup it stays inside the free key's 1,000 a month. */
+export const LINE_BACKUP_HOURS = [7, 9, 11, 13, 15, 17, 19, 21];
 
 /** Whether this run reads the backup: the first quarter hour of one of LINE_BACKUP_HOURS, Eastern. @param {Date} now */
 export function lineBackupDue(now) {

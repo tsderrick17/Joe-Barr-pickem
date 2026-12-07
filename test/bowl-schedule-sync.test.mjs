@@ -354,6 +354,7 @@ test("a game ESPN has no line for takes the backup's line; ESPN's line takes ove
   assert.deepEqual(lineRows.get(cactusGame().id), espnLine);
 });
 
+<<<<<<< HEAD
 test("a whole-number spread from ESPN gets the half-point hook, and the provider's own number is kept beside it", async () => {
   reset();
   await pull(withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars", { odds: [{ spread: -7, provider: { name: "Caesars" } }] }));
@@ -362,4 +363,22 @@ test("a whole-number spread from ESPN gets the half-point hook, and the provider
   assert.equal(line.source_spread, 7);
   await pull(withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars", { odds: [{ spread: 0, provider: { name: "Caesars" } }] }));
   assert.equal(lineRows.get(cactusGame().id).locked_spread, 0, "a pick'em stays 0");
+=======
+// The Commissioner sees what the early-line backup found (Automation, and Sentry): a read that failed, and bowls neither source has a line for.
+test("a backup read that fails, or that has no line for a bowl, is raised as a warning; a run outside the backup's hours says nothing", async () => {
+  reset();
+  const cactus = () => withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars");
+  const run = async (backup, now) => {
+    process.env.CFBD_API_KEY = "fixture-key";
+    globalThis.fetch = async (url) => String(url).startsWith("https://api.collegefootballdata.com/lines") ? backup : { ok: true, json: async () => ({ events: cactus() }) };
+    const realWarn = console.warn; console.warn = () => undefined;
+    try { await syncAnnualSchedule(new Date(now)); } finally { console.warn = realWarn; globalThis.fetch = realFetch; delete process.env.CFBD_API_KEY; resetOperationalWarningMemo(); }
+    return bowlSyncFixture.database.rpcCalls.filter((call) => call.name === "record_operational_warning").map((call) => call.args.target_message);
+  };
+  assert.deepEqual(await run({ ok: true, status: 200, json: async () => [] }, "2026-12-02T15:00:00Z"), [], "10 AM Eastern: not a backup hour");
+  const before = bowlSyncFixture.database.rpcCalls.length;
+  assert.ok((await run({ ok: false, status: 500, json: async () => ({}) }, "2026-12-02T14:05:00Z")).includes("The early-line backup could not be read."));
+  assert.ok((await run({ ok: true, status: 200, json: async () => [] }, "2026-12-02T16:05:00Z")).includes("Neither ESPN nor the early-line backup has a line yet for some bowls."));
+  assert.ok(bowlSyncFixture.database.rpcCalls.length > before);
+>>>>>>> dbd067db (Early-line backup: read every two hours, and say what it finds)
 });

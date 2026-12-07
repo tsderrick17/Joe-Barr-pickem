@@ -24,6 +24,17 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-07 — Early-line backup: read every two hours, and say what it finds
+
+- **Owner's report:** hours after the backup went in, the bowls still showed no spreads.
+- **What I could and could not see:** ESPN still had lines for only the four first-round games. The backup's three daily reads (7 AM, 1 PM,
+  7 PM) left long gaps, and nothing said whether a read had worked, so "no lines" looked the same whether the key, CollegeFootballData, or
+  the timing was the cause.
+- **Decision:** the backup is read every two hours from 7 AM to 9 PM Eastern (eight calls a day at most, and only while a bowl lacks an ESPN
+  line, so it stays inside the free key's allowance). A read that fails, and bowls that neither source has a line for, are raised as
+  operational warnings, so Commissioner → Automation shows which it is.
+- **Check:** unit and sync tests for the hours and for both warnings.
+
 ## 2026-12-07 — Bowl lines: a whole-number spread gets the half-point hook
 
 - **Owner's report:** the first bowl spreads showed as 7, 6 and 3, and "I thought we were adding half points automatically to whole number

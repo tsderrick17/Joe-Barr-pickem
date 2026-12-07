@@ -120,10 +120,15 @@ Read before changing anything in the Bowl Pool: its lines, picks, schedule pull,
   first-round games the morning after the matchups came out). For a game with teams and no ESPN spread, the schedule pull takes
   CollegeFootballData's sportsbook line (`/lines`, the `CFBD_API_KEY` the score backup uses; `src/lib/bowl-line-backup.js`): the consensus
   first, then DraftKings, ESPN Bet, Bovada. Its spread is its home team's, flipped when a neutral-site bowl lists the schools the other way
+<<<<<<< HEAD
   round. It is read only in the first quarter hour of 7 AM, 1 PM and 7 PM Eastern (`lineBackupDue`), and only on a run that has a game
   without an ESPN line, so one call covers every bowl. The line is saved like ESPN's (preliminary, a whole number given the half-point hook, locked on game
+=======
+  round. It is read only in the first quarter hour of every second hour, 7 AM to 9 PM Eastern (`lineBackupDue`), and only on a run that has a game
+  without an ESPN line, so one call covers every bowl. The line is saved like ESPN's (preliminary, rounded up to a half point, locked on game
+>>>>>>> dbd067db (Early-line backup: read every two hours, and say what it finds)
   day morning) with source "CollegeFootballData (book)". ESPN's line, once it has one, replaces a preliminary backup line; the backup only
-  refreshes its own line, never ESPN's. With no key, a game waits for ESPN as before.
+  refreshes its own line, never ESPN's. With no key, a game waits for ESPN as before. A read that fails, or that finds no line for a bowl ESPN also lacks, is raised as an operational warning (Commissioner → Automation, Sentry): "The early-line backup could not be read" and "Neither ESPN nor the early-line backup has a line yet for some bowls" (naming them).
 - The ESPN schedule pull (`syncAnnualSchedule`, rules in `src/lib/bowl-pool-espn-schedule.js`) reads each bowl's name from ESPN's headline
   (the event's own name is the matchup) and pairs it with our row **by name**: ESPN's name ends with ours ("Union Home Mortgage Gasparilla Bowl"
   is "Gasparilla"), so a changed sponsor does not matter, and kickoff time alone never pairs two games (the four first-round games share one

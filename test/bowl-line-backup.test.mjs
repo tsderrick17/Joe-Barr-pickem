@@ -25,10 +25,12 @@ test("no game, no lines, or no number: no backup line", () => {
   assert.equal(backupSpreadFor(event, [game([{ provider: "consensus", spread: null }])]), null);
 });
 
-test("the backup is read only in the first quarter hour of 7 AM, 1 PM and 7 PM Eastern", () => {
+test("the backup is read only in the first quarter hour of every second hour, 7 AM to 9 PM Eastern", () => {
   assert.equal(lineBackupDue(new Date("2026-12-07T12:05:00Z")), true);    // 7:05 AM EST
   assert.equal(lineBackupDue(new Date("2026-12-07T18:14:00Z")), true);    // 1:14 PM
   assert.equal(lineBackupDue(new Date("2026-12-08T00:00:00Z")), true);    // 7:00 PM
+  assert.equal(lineBackupDue(new Date("2026-12-07T14:05:00Z")), true);    // 9:05 AM
   assert.equal(lineBackupDue(new Date("2026-12-07T12:15:00Z")), false);   // 7:15 AM
   assert.equal(lineBackupDue(new Date("2026-12-07T15:05:00Z")), false);   // 10:05 AM
+  assert.equal(lineBackupDue(new Date("2026-12-08T03:05:00Z")), false);   // 10:05 PM
 });

@@ -55,9 +55,12 @@ export async function syncAnnualSchedule(now: Date) {
   let imported = 0; let championshipGameId: string | null = null; let inserted = 0; let kickoffMoved = false;
   // The early-line backup (owner, 2026-12-07): read a few times a day, and only used for a game ESPN has no line for.
   let backupLines: Awaited<ReturnType<typeof backupPostseasonLines>> | undefined;
+  let backupRead = false; const noBackupLine: string[] = [];
   const backupSpread = async (event: EspnEvent) => {
-    if (backupLines === undefined) backupLines = lineBackupDue(now) ? await backupPostseasonLines(year) : null;
-    return Array.isArray(backupLines) ? backupSpreadFor(event, backupLines) : null;
+    if (backupLines === undefined) { backupRead = lineBackupDue(now); backupLines = backupRead ? await backupPostseasonLines(year) : null; }
+    const found = Array.isArray(backupLines) ? backupSpreadFor(event, backupLines) : null;
+    if (backupRead && Array.isArray(backupLines) && !found) noBackupLine.push(espnHeadline(event));
+    return found;
   };
   const lineFor = async (gameId: string, event: EspnEvent, teams: { away: string; home: string } | null, lineLockAt: string | null) => {
     if (!teams || !lineLockAt) return;
@@ -109,6 +112,13 @@ export async function syncAnnualSchedule(now: Date) {
     await lineFor(game.id, event, teams, wanted.line_lock_at ?? game.line_lock_at);
   }
 
+  // What the backup read found, said where the Commissioner looks (Automation, and Sentry): a read that failed, or bowls it has no line for yet.
+  const reportBackupRead = async () => {
+    if (!backupRead) return;
+    if (backupLines === "unavailable") await noteOperationalWarning("bowl_scores", "The early-line backup could not be read.", {});
+    else if (noBackupLine.length) await noteOperationalWarning("bowl_scores", "Neither ESPN nor the early-line backup has a line yet for some bowls.", { bowls: noBackupLine.slice(0, 12), count: noBackupLine.length });
+  };
+
   let nextOrder = games.reduce((highest, game) => Math.max(highest, game.order_index), 0);
   for (const { event, headline } of plan.inserts) {
     const competition = event.competitions?.[0];
@@ -137,6 +147,7 @@ export async function syncAnnualSchedule(now: Date) {
       if (error) throw new Error("The Bowl Pool order could not be saved.");
     }
   }
+  await reportBackupRead();
   if (championshipGameId) {
     const { error: championshipSaveError } = await supabaseAdmin.from("bowl_pool_seasons").update({ championship_game_id: championshipGameId }).eq("id", season.id);
     if (championshipSaveError) throw new Error("The Bowl Pool championship game could not be saved.");
