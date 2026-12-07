@@ -11,6 +11,8 @@ import { bowlPoolLaunchAt } from "@/lib/bowl-pool.js";
 import type { EspnEvent } from "@/lib/bowl-pool-espn-schedule.js";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
 import { teamIdFor, espnPostseasonEvents } from "./bowl-sync-sources";
+import { backupSpreadFor, lineBackupDue } from "@/lib/bowl-line-backup.js";
+import { backupPostseasonLines } from "@/lib/bowl-score-backup";
 
 // The annual Bowl schedule import: ESPN's postseason list into the pool's games, teams and first lines.
 
@@ -51,20 +53,32 @@ export async function syncAnnualSchedule(now: Date) {
   }
 
   let imported = 0; let championshipGameId: string | null = null; let inserted = 0; let kickoffMoved = false;
+  // The early-line backup (owner, 2026-12-07): read a few times a day, and only used for a game ESPN has no line for.
+  let backupLines: Awaited<ReturnType<typeof backupPostseasonLines>> | undefined;
+  const backupSpread = async (event: EspnEvent) => {
+    if (backupLines === undefined) backupLines = lineBackupDue(now) ? await backupPostseasonLines(year) : null;
+    return Array.isArray(backupLines) ? backupSpreadFor(event, backupLines) : null;
+  };
   const lineFor = async (gameId: string, event: EspnEvent, teams: { away: string; home: string } | null, lineLockAt: string | null) => {
+    if (!teams || !lineLockAt) return;
     const espnSpread = event.competitions?.[0]?.odds?.find((odds) => Number.isFinite(odds.spread))?.spread;
-    if (!teams || !lineLockAt || typeof espnSpread !== "number" || !Number.isFinite(espnSpread)) return;
-    const favoriteId = favoriteFromEspn(espnSpread, teams.away, teams.home);
-    const poolSpread = poolSpreadFromEspn(espnSpread);
+    const fromEspn = typeof espnSpread === "number" && Number.isFinite(espnSpread);
+    const backup = fromEspn ? null : await backupSpread(event);
+    const spread = fromEspn ? espnSpread : backup?.spread;
+    if (typeof spread !== "number") return;
+    const favoriteId = favoriteFromEspn(spread, teams.away, teams.home);
+    const poolSpread = poolSpreadFromEspn(spread);
     // A locked line is official and is never replaced. A new game gets its
-    // first line; a still-preliminary line may be refreshed.
+    // first line; a still-preliminary line may be refreshed (ESPN's always; the backup's only over its own, never over ESPN's).
     const providerName = event.competitions?.[0]?.odds?.[0]?.provider?.name;
-    const provisionalLine = { game_id: gameId, favorite_team_id: favoriteId, source_spread: poolSpread, locked_spread: poolSpread, source: `ESPN${providerName ? ` (${providerName})` : ""}`, source_captured_at: now.toISOString(),
+    const source = fromEspn ? `ESPN${providerName ? ` (${providerName})` : ""}` : `CollegeFootballData (${backup!.provider})`;
+    const provisionalLine = { game_id: gameId, favorite_team_id: favoriteId, source_spread: poolSpread, locked_spread: poolSpread, source, source_captured_at: now.toISOString(),
       // The line is preliminary (locked_at empty) until the game-day morning lock, then fixed, like an NFL spread.
       locked_at: lockStampFor(lineLockAt, now) as string };
     const { error: newLineError } = await supabaseAdmin.from("bowl_pool_game_lines").upsert(provisionalLine, { onConflict: "game_id", ignoreDuplicates: true });
     if (newLineError) throw new Error("A Bowl Pool line could not be saved.");
-    const { error: refreshLineError } = await supabaseAdmin.from("bowl_pool_game_lines").update(provisionalLine).eq("game_id", gameId).is("locked_at", null);
+    const refresh = supabaseAdmin.from("bowl_pool_game_lines").update(provisionalLine).eq("game_id", gameId).is("locked_at", null);
+    const { error: refreshLineError } = await (fromEspn ? refresh : refresh.like("source", "CollegeFootballData%"));
     if (refreshLineError) throw new Error("A preliminary Bowl Pool line could not be refreshed.");
   };
 

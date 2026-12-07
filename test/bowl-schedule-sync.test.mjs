@@ -63,8 +63,10 @@ const respond = (table, calls) => {
       const gameId = calls.find(([name, args]) => name === "eq" && args[0] === "game_id")[1][1];
       lines.push({ method: "update", row });
       const unlockedOnly = calls.some(([name, args]) => name === "is" && args[0] === "locked_at" && args[1] === null);
+      const sourceLike = calls.find(([name, args]) => name === "like" && args[0] === "source")?.[1][1];
       const current = lineRows.get(gameId);
-      if (current && (!unlockedOnly || current.locked_at === null)) lineRows.set(gameId, { ...current, ...row });
+      const sourceMatches = !sourceLike || (current && new RegExp(`^${sourceLike.replace(/%/g, ".*")}$`).test(current.source));
+      if (current && sourceMatches && (!unlockedOnly || current.locked_at === null)) lineRows.set(gameId, { ...current, ...row });
     }
     return { data: null, error: null };
   }
@@ -313,4 +315,40 @@ test("every database read in the import stops it when it fails", async () => {
     assert.ok(error, `${failed}: a failed read let the import finish (${count} games)`);
     assert.match(error.message, /could not be loaded/, `${failed}: the import stops naming what could not be read`);
   }
+});
+
+// The early-line backup (owner, 2026-12-07): CollegeFootballData's sportsbook line for a game ESPN has no line for, read in the first quarter
+// hour of 7 AM, 1 PM and 7 PM Eastern; ESPN's line takes over once ESPN has one, and the backup never writes over it.
+test("a game ESPN has no line for takes the backup's line; ESPN's line takes over once it has one, and the backup never replaces it", async () => {
+  reset();
+  const cfbdCalls = [];
+  const cactus = (extra) => withTeams("Cactus Bowl", "Arizona State Sun Devils", "Houston Cougars", extra);
+  const backupFor = (events) => { const event = events.find((item) => espnHeadlineOf(item) === "Cactus Bowl"); return [{ id: Number(event.id), startDate: event.date, homeTeam: "Houston", awayTeam: "Arizona State", lines: [{ provider: "Bovada", spread: -3 }, { provider: "consensus", spread: -4 }] }]; };
+  const pullWithBackup = async (events, now) => {
+    process.env.CFBD_API_KEY = "fixture-key";
+    globalThis.fetch = async (url) => {
+      if (String(url).startsWith("https://api.collegefootballdata.com/lines")) { cfbdCalls.push(String(url)); return { ok: true, status: 200, json: async () => backupFor(events) }; }
+      return { ok: true, json: async () => ({ events }) };
+    };
+    try { return await syncAnnualSchedule(new Date(now)); } finally { globalThis.fetch = realFetch; delete process.env.CFBD_API_KEY; }
+  };
+  // 10 AM Eastern: not a backup hour, so no line yet and no call.
+  await pullWithBackup(cactus(), "2026-12-01T15:00:00Z");
+  assert.equal(lineRows.size, 0);
+  assert.equal(cfbdCalls.length, 0, "the backup is not read outside its hours");
+  // 7:05 AM Eastern: the backup's consensus line (Houston, at home, by 4 -> 4.5 in the pool), preliminary.
+  await pullWithBackup(cactus(), "2026-12-02T12:05:00Z");
+  assert.equal(cfbdCalls.length, 1, "one call reads every bowl");
+  const fromBackup = lineRows.get(cactusGame().id);
+  assert.equal(fromBackup.source, "CollegeFootballData (consensus)");
+  assert.equal(fromBackup.source_spread, 4);
+  assert.equal(fromBackup.favorite_team_id, cactusGame().home_team_id);
+  assert.equal(fromBackup.locked_at, null);
+  // ESPN posts its line: it takes over.
+  await pullWithBackup(cactus(CACTUS_ODDS), "2026-12-02T15:00:00Z");
+  assert.match(lineRows.get(cactusGame().id).source, /^ESPN/);
+  // ESPN's line drops out for a run at a backup hour: the backup does not write over ESPN's line.
+  const espnLine = clone(lineRows.get(cactusGame().id));
+  await pullWithBackup(cactus(), "2026-12-03T00:05:00Z");
+  assert.deepEqual(lineRows.get(cactusGame().id), espnLine);
 });

@@ -1,5 +1,6 @@
 import { providerSignal } from "@/lib/execution-context";
 import { cfbdGame, type CfbdGame } from "@/lib/bowl-score-backup-match.js";
+import type { CfbdLineGame } from "@/lib/bowl-line-backup.js";
 
 // The Bowl Pool's second score source: CollegeFootballData.com's postseason games (owner, 2026-12-03). Its free key goes in CFBD_API_KEY; without
 // one there is no backup and ESPN's final stands alone, as before. One call reads a whole postseason.
@@ -11,11 +12,11 @@ export function scoreBackupConfigured() {
 
 type BackupRead = { games: CfbdGame[] } | { problem: "rejected" | "unreachable" };
 
-async function readPostseason(seasonYear: number): Promise<BackupRead> {
+async function readPostseason(seasonYear: number, path: "games" | "lines" = "games"): Promise<BackupRead> {
   const key = process.env.CFBD_API_KEY?.trim();
   if (!key) return { problem: "unreachable" };
   try {
-    const response = await fetch(`https://api.collegefootballdata.com/games?${new URLSearchParams({ year: String(seasonYear), seasonType: "postseason" })}`, {
+    const response = await fetch(`https://api.collegefootballdata.com/${path}?${new URLSearchParams({ year: String(seasonYear), seasonType: "postseason" })}`, {
       headers: { Authorization: `Bearer ${key}`, Accept: "application/json" }, signal: providerSignal(12_000), cache: "no-store",
     });
     if (response.status === 401 || response.status === 403) return { problem: "rejected" };
@@ -32,6 +33,14 @@ export async function backupPostseasonGames(seasonYear: number): Promise<CfbdGam
   if (!scoreBackupConfigured()) return null;
   const read = await readPostseason(seasonYear);
   return "games" in read ? read.games : "unavailable";
+}
+
+/** The backup's sportsbook lines for a whole postseason, for games ESPN has no line for yet (owner, 2026-12-07): null when no key is set,
+ * "unavailable" when it could not be read. One call reads every bowl. */
+export async function backupPostseasonLines(seasonYear: number): Promise<CfbdLineGame[] | null | "unavailable"> {
+  if (!scoreBackupConfigured()) return null;
+  const read = await readPostseason(seasonYear, "lines");
+  return "games" in read ? read.games as CfbdLineGame[] : "unavailable";
 }
 
 /**
