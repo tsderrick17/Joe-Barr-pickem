@@ -4,7 +4,7 @@ import { authenticateActivePlayer } from "@/lib/authenticate-active-player";
 import { playerAccessErrorMessage } from "@/lib/player-access-result";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { currentSeasonYear } from "@/lib/season";
-import { bowlPoolLaunchAt, compareBowlPoolStandings } from "@/lib/bowl-pool.js";
+import { bowlPoolLaunchAt, compareBowlPoolStandings, livePreviewSelections } from "@/lib/bowl-pool.js";
 import { activeBowlStandingsEntries } from "@/lib/bowl-pool-standings-entries.js";
 import { retrySafeRead } from "@/lib/retry-safe-read";
 import { parseBowlSubmission } from "@/lib/selection-submission";
@@ -120,7 +120,7 @@ export async function GET(request: NextRequest) {
     entry: ownEntry ?? null,
     games: context.games.map((game) => ({ ...game, awayTeam: teamFor(game.away_team_id) ? { ...teamFor(game.away_team_id), full_name: teamFor(game.away_team_id)!.display_name } : null, homeTeam: teamFor(game.home_team_id) ? { ...teamFor(game.home_team_id), full_name: teamFor(game.home_team_id)!.display_name } : null, line: lineByGameId.get(game.id) ?? null })),
     ownPicks: ownPicks ?? [],
-    ownPreviewSelections: Array.isArray(ownEntry?.preview_selections) ? ownEntry.preview_selections : [],
+    ownPreviewSelections: livePreviewSelections(ownEntry?.preview_selections, context.games),
     publicPicks,
     automaticResults: seasonAutomaticResults.map((result) => ({ ...result, playerId: (allEntries ?? []).find((entry) => entry.id === result.entry_id)?.player_id ?? null })),
     privatePickMarkers,

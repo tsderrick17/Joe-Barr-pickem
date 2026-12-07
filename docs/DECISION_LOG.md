@@ -24,6 +24,16 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-07 — Bowl Pool: a preview pick stops showing once its game has teams
+
+- **Owner's report:** the Bowl Card showed "FAV" under Salute to Veterans and the Frisco Classic for the Commissioner.
+- **Cause:** before ESPN named the teams, the Commissioner can try the page by choosing a side ("preview" picks). These are never graded.
+  Once the teams came in, the previews still showed as saved picks ("FAV" on the Bowl Card, a lit box on the Bowl Pool page). Nothing
+  asked for a real pick, so the game would have gone unpicked.
+- **Decision:** the Bowl Pool's read sends back a preview only while its game still has no teams. A game with teams reads open until a team
+  is picked and submitted. Players can never make previews, so only the Commissioner is affected.
+- **Check:** a unit test for `livePreviewSelections`.
+
 ## 2026-12-06 — Bowl Pool: before the lines are in, the two boxes are the two teams
 
 - **Owner's report:** the morning the matchups came in, every Bowl Pool game showed the same school on both sides ("Kennesaw St" against

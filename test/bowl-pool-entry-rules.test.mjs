@@ -99,3 +99,11 @@ test("a pick sent for a postponed or cancelled game is left out, not a reason to
   assert.deepEqual(saved()[0].args.target_selections, [{ game_id: "later", team_id: "h1" }], "only the open game is saved");
   assert.equal(response.body.saved, 1, "and the answer counts what was saved");
 });
+
+test("a Commissioner's preview pick stands only while its game has no teams; once the teams are in it is not shown as a pick", async () => {
+  const { livePreviewSelections } = await import("../src/lib/bowl-pool.js");
+  const games = [{ id: "g1", away_team_id: null, home_team_id: null }, { id: "g2", away_team_id: "t1", home_team_id: "t2" }];
+  const previews = [{ game_id: "g1", side: "favorite" }, { game_id: "g2", side: "favorite" }, { game_id: "g9", side: "underdog" }, { game_id: "g1", side: "sideways" }];
+  assert.deepEqual(livePreviewSelections(previews, games), [{ game_id: "g1", side: "favorite" }]);
+  assert.deepEqual(livePreviewSelections(null, games), []);
+});
