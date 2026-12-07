@@ -112,6 +112,14 @@ Read before changing anything in the Bowl Pool: its lines, picks, schedule pull,
   `BOWL_POOL_ODDS_API_ENABLED=true`; an existing preliminary line may lock when
   no fresh market is available. Locked lines and commissioner-curated bowl
   names, order, or exception status survive provider refreshes.
+- **Early lines from a backup (owner, 2026-12-07).** ESPN's feed can lag the sportsbooks by days (in 2026 it had lines for only the four
+  first-round games the morning after the matchups came out). For a game with teams and no ESPN spread, the schedule pull takes
+  CollegeFootballData's sportsbook line (`/lines`, the `CFBD_API_KEY` the score backup uses; `src/lib/bowl-line-backup.js`): the consensus
+  first, then DraftKings, ESPN Bet, Bovada. Its spread is its home team's, flipped when a neutral-site bowl lists the schools the other way
+  round. It is read only in the first quarter hour of 7 AM, 1 PM and 7 PM Eastern (`lineBackupDue`), and only on a run that has a game
+  without an ESPN line, so one call covers every bowl. The line is saved like ESPN's (preliminary, rounded up to a half point, locked on game
+  day morning) with source "CollegeFootballData (book)". ESPN's line, once it has one, replaces a preliminary backup line; the backup only
+  refreshes its own line, never ESPN's. With no key, a game waits for ESPN as before.
 - The ESPN schedule pull (`syncAnnualSchedule`, rules in `src/lib/bowl-pool-espn-schedule.js`) reads each bowl's name from ESPN's headline
   (the event's own name is the matchup) and pairs it with our row **by name**: ESPN's name ends with ours ("Union Home Mortgage Gasparilla Bowl"
   is "Gasparilla"), so a changed sponsor does not matter, and kickoff time alone never pairs two games (the four first-round games share one

@@ -24,6 +24,20 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-07 — Bowl Pool: early lines from CollegeFootballData when ESPN has none
+
+- **Owner's ask:** the morning after the matchups, ESPN had lines for only the four first-round playoff games, while the sportsbooks had
+  every bowl (Tulsa -7.5 over Kennesaw State, for one). "Yes let's get that on there for early lines."
+- **Why not the Odds API:** it is off for bowls on purpose. It spends the shared monthly credits on every run, and as built it only locks a
+  line on game day.
+- **Decision:** for a game ESPN has no spread for, the schedule pull takes CollegeFootballData's line (consensus first). It is read three
+  times a day (7 AM, 1 PM, 7 PM Eastern, first quarter hour), only when a game needs it, so it stays far inside the free key's allowance. It
+  is saved like ESPN's preliminary line and locks on game day the same way. ESPN's line takes over whenever ESPN has one; the backup never
+  writes over ESPN's.
+- **Needs:** `CFBD_API_KEY` in Vercel (the score backup's key). Without it nothing changes.
+- **Check:** unit tests for the backup's spread (book order, sign, a flipped neutral-site bowl) and its hours; a schedule-sync test that
+  the backup fills a missing line, ESPN takes over, and the backup never replaces ESPN's.
+
 ## 2026-12-07 — Bowl ticket: a game's two schools sit level
 
 - **Owner's report:** on the clubhouse Bowl ticket, "Fresno St" and "South Alabama" weren't lined up with each other.
