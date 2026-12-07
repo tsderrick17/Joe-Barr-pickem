@@ -23,7 +23,7 @@ async function open(page: Page, initial: { optedIn: boolean; noLines?: boolean }
     }
     const json = bowlResponse({ optedIn: state.optedIn, entryOpen: true });
     // Before the lines are in (the morning the matchups are announced): no game has a line or a favourite yet.
-    if (initial.noLines) json.games = json.games.map((game: Record<string, unknown>) => ({ ...game, line: null }));
+    if (initial.noLines) for (const game of json.games as Array<{ line: unknown }>) game.line = null;   // fresh copies each call
     return route.fulfill({ json });
   });
   await page.route("**/api/profile**", (route) => route.fulfill({ json: { firstName: "Tyler", isCommissioner: false, showPoolChat: false } }));

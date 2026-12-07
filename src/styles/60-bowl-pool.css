@@ -394,6 +394,9 @@ section.pickem-ledger.bowl-card-section .bowl-standings-scroll .bowl-standings-p
 .bowl-pool-page #bowl-selections .bowl-pick-box .bowl-team-pick { display: block; max-width: 100%; }
 /* Megaphones keep their usual proportions (never stretched to a wide box); a narrow phone box only trims them. */
 .bowl-pool-page #bowl-selections .bowl-pick-box .bowl-megaphone { max-width: 100%; }
+/* Owner, 2026-12-06: "We need to be able to read the horns." The school's name is printed on the horn and also written plainly under it, the same
+   size as the name in an open box, so the pick reads at a glance on any phone. */
+.bowl-pool-page #bowl-selections .bowl-pick-box .bowl-team-label-under { display: block; margin-top: .15rem; }
 @media (max-width: 639px) {
   /* The line gets its own lane between the two boxes, wide enough for -10.5. */
   .bowl-pool-page #bowl-selections .bowl-legend-row,

@@ -35,6 +35,8 @@ at the start of every change, so short is cheaper.)
   team, and the underdog is always the other team.
 - **Check:** a browser test strips the lines, checks the two boxes name different teams, and checks the right-hand box sends the home
   team. It fails on the old page.
+- **Also (owner: "We need to be able to read the horns"):** a picked box keeps its megaphone and now writes the school's name plainly
+  under it, at the same size as an open box's name. The print on the horn was too small to read on a phone. Bowl pictures re-recorded.
 
 ## 2026-12-06 — Players page: one place for one player's tools
 
