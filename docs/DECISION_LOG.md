@@ -24,6 +24,15 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-07 — Bowl ticket: a game's two schools sit level
+
+- **Owner's report:** on the clubhouse Bowl ticket, "Fresno St" and "South Alabama" weren't lined up with each other.
+- **Cause:** a team box set its content from the top. A two-line school filled its box, while a one-line school beside it sat high.
+- **Decision:** on the Bowl ticket, a school's name is centred in the room above its score row, and the score row sits at the bottom. Both
+  boxes in a game share one height, so the two names sit level and two final scores sit level too.
+- **Check:** a browser test measures every game: names level within 2px (the sample has a two-line school), final scores level within
+  1px. It fails on the old layout (5px off). Bowl ticket pictures re-recorded.
+
 ## 2026-12-07 — Bowl Pool: a preview pick stops showing once its game has teams
 
 - **Owner's report:** the Bowl Card showed "FAV" under Salute to Veterans and the Frisco Classic for the Commissioner.
