@@ -625,3 +625,17 @@ test.describe("on a touch phone", () => {
     await expect(page).toHaveScreenshot("clubhouse-ticket-touch-phone-390.png", { maxDiffPixels: 60 });
   });
 });
+
+// Owner, 2026-12-07: "Fresno State and South Alabama aren't lined up". A one-line school sits level with a two-line one beside it.
+test("on the Bowl ticket, the two schools of a game sit level, even when one name takes two lines", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-ticket");
+  await expect(ticket.locator(".club-bowl-game").first()).toBeVisible({ timeout: 30_000 });
+  const games = await ticket.locator(".club-bowl-game").evaluateAll((nodes) => nodes.map((game) => {
+    const middles = [...game.querySelectorAll(".club-board-cell")].map((cell) => { const name = cell.querySelector(".club-board-team")!.getBoundingClientRect(); return { lines: Math.round(name.height / parseFloat(getComputedStyle(cell.querySelector(".club-board-team")!).lineHeight || "18")), middle: name.top + name.height / 2 }; });
+    const finals = [...game.querySelectorAll(".club-board-final")].map((row) => row.getBoundingClientRect().top);
+    return { twoLines: middles.some((cell) => cell.lines > 1), gap: Math.abs(middles[0].middle - middles[1].middle), finalGap: finals.length === 2 ? Math.abs(finals[0] - finals[1]) : 0 };
+  }));
+  expect(games.some((game) => game.twoLines), "the sample has a two-line school").toBe(true);
+  for (const game of games) { expect(game.gap).toBeLessThanOrEqual(2); expect(game.finalGap, "final scores level").toBeLessThanOrEqual(1); }
+});
