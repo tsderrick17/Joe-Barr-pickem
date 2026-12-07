@@ -135,3 +135,16 @@ export function bowlColumnName(game) {
   if (/semifinal|semi/i.test(name) || /semifinal/i.test(game.provider_game_id ?? "") || sfBowl) return `${cleanName} (SF)`;
   return name;
 }
+
+/**
+ * The Commissioner's preview picks (a side chosen before a game had teams) that still stand: only for games that have no teams yet. Once
+ * ESPN names the teams, a preview is not a pick (it is never graded), so it is not shown as one; the game reads open until a team is
+ * picked (owner, 2026-12-07: the Bowl Card showed "FAV" for previews on games that had their teams).
+ * @param {unknown} previews @param {Array<{ id: string, away_team_id?: string | null, home_team_id?: string | null }>} games
+ * @returns {Array<{ game_id: string, side: "favorite" | "underdog" }>}
+ */
+export function livePreviewSelections(previews, games) {
+  if (!Array.isArray(previews)) return [];
+  const open = new Set(games.filter((game) => !game.away_team_id && !game.home_team_id).map((game) => game.id));
+  return previews.filter((pick) => pick && open.has(pick.game_id) && (pick.side === "favorite" || pick.side === "underdog"));
+}
