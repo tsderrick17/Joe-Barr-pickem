@@ -17,21 +17,24 @@ export default function ForfeitSlide({ disabled, label, onConfirm }: { disabled?
   const latest = useRef(0);   // the release reads this, not the last render's value: a quick swipe can let go before React draws
   const setShare = (value: number) => { latest.current = value; setShareState(value); };
   const [dragging, setDragging] = useState(false);
+  const [roomPx, setRoomPx] = useState(0);   // measured in the handlers (never while drawing): how far the thumb can travel
   const [done, setDone] = useState(false);
 
   const room = () => Math.max(1, (track.current?.clientWidth ?? 1) - (thumb.current?.offsetWidth ?? 0) - 8);
-  const finish = () => { setShare(1); setDone(true); haptic("lockIn"); onConfirm(); };
+  const measure = () => { const value = room(); setRoomPx(value); return value; };
+  const finish = () => { measure();  setShare(1); setDone(true); haptic("lockIn"); onConfirm(); };
   const settle = (value: number) => { if (value >= DONE_AT) finish(); else setShare(0); };
 
   function down(event: PointerEvent<HTMLButtonElement>) {
     if (disabled || done) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     start.current = { x: event.clientX, from: latest.current };
+    measure();
     setDragging(true);
   }
   function move(event: PointerEvent<HTMLButtonElement>) {
     if (!start.current) return;
-    setShare(Math.min(1, Math.max(0, start.current.from + (event.clientX - start.current.x) / room())));
+    setShare(Math.min(1, Math.max(0, start.current.from + (event.clientX - start.current.x) / Math.max(1, roomPx))));
   }
   function up() {
     if (!start.current) return;
@@ -41,7 +44,7 @@ export default function ForfeitSlide({ disabled, label, onConfirm }: { disabled?
   }
   function key(event: KeyboardEvent<HTMLButtonElement>) {
     if (disabled || done) return;
-    if (event.key === "ArrowRight") { event.preventDefault(); const next = Math.min(1, latest.current + 0.25); if (next >= 1) finish(); else setShare(next); }
+    if (event.key === "ArrowRight") { event.preventDefault(); measure(); const next = Math.min(1, latest.current + 0.25); if (next >= 1) finish(); else setShare(next); }
     else if (event.key === "ArrowLeft" || event.key === "Home") { event.preventDefault(); setShare(0); }
     else if (event.key === "End") { event.preventDefault(); finish(); }
   }
@@ -63,7 +66,7 @@ export default function ForfeitSlide({ disabled, label, onConfirm }: { disabled?
         onPointerMove={move}
         onPointerUp={up}
         role="slider"
-        style={{ transform: `translateX(${share * room()}px)` }}
+        style={{ transform: `translateX(${share * roomPx}px)` }}
         type="button"
       >
         <span aria-hidden="true">›</span>
