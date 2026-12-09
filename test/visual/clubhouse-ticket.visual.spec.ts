@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { imagesLoaded } from "./images-loaded";
 import { homeResponse } from "./standings-fixtures.mjs";
-import { SIZES, WEEK_TOTALS, sent, type BoardRead, openClubhouse, openPastSeason } from "./clubhouse-helpers";
+import { SIZES, WEEK_TOTALS, bowlRead, sent, type BoardRead, openClubhouse, openPastSeason } from "./clubhouse-helpers";
 
 
 test("a pick sent from the ticket is the real pick: the same POST the Slate makes, and the room's ticket shows it at once", async ({ page }) => {
@@ -733,3 +733,53 @@ for (const [scenario, says] of [
     }
   });
 }
+
+// The arrow says where the ticket is (owner, 2026-12-09): up when it is whole, down when tucked, and it turns with a pull, all the way
+// over at the point where letting go will fold it.
+test("the ticket's arrow points up when whole, down when tucked, and turns with the pull", async ({ page }) => {
+  await openClubhouse(page);
+  const ticket = page.locator(".clubhouse-page .club-room-ticket");
+  await expect(ticket).toBeVisible({ timeout: 30_000 });
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+  const turn = () => page.locator(".club-ticket-arrow").evaluate((node) => parseFloat(getComputedStyle(node).rotate) || 0);
+  expect(await turn(), "whole: straight up").toBe(180);
+  const start = (await ticket.boundingBox())!;
+  const x = start.x + start.width * 0.4;
+  const y = start.y + start.height * 0.5;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 18, { steps: 3 });
+  const half = await turn();
+  expect(half, "half way to the mark: on its side").toBeGreaterThan(60);
+  expect(half).toBeLessThan(120);
+  await page.mouse.move(x, y + 60, { steps: 4 });
+  expect(await turn(), "past the mark: all the way down").toBe(0);
+  await page.mouse.up();
+  await expect(ticket.locator(".slip")).toHaveClass(/is-tucked/);
+  expect(await turn(), "tucked: straight down").toBe(0);
+  const low = (await ticket.boundingBox())!;
+  await page.mouse.move(x, low.y + low.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x, low.y + low.height / 2 - 18, { steps: 3 });
+  const rising = await turn();
+  expect(rising, "pulled up half way: on its side").toBeGreaterThan(60);
+  expect(rising).toBeLessThan(120);
+  await page.mouse.up();
+  expect(await turn(), "let go short: back down").toBe(0);
+});
+
+// On a desktop the whole ticket covered the Bowl Pool plate on the poker table (owner, 2026-12-09): a label the ticket would cover steps
+// up clear of it. The ticket's top-left corner is square where the arrow tab stands on it, so no gap opens between them.
+test("on a desktop the room's labels stay clear of the whole ticket, and the tab stands square on its corner", async ({ page }) => {
+  await openClubhouse(page, { bowl: bowlRead(), homeExtra: { survivorComplete: true, survivorChampionName: "Walt", survivorCrownedAt: "2026-09-20T12:00:00Z", serverTime: "2026-12-10T18:00:00Z" } });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const dock = page.locator(".club-ticket-dock");
+  await expect(dock).toBeVisible({ timeout: 30_000 });
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await imagesLoaded(page);
+  const plate = page.locator(".club-room-tag", { hasText: "Bowl Pool" }).first();
+  await expect.poll(async () => (await plate.boundingBox())!.y + (await plate.boundingBox())!.height, { message: "the plate's foot is above the tab" })
+    .toBeLessThan((await page.locator(".club-ticket-tab").boundingBox())!.y);
+  const box = (await dock.boundingBox())!;
+  await expect(page).toHaveScreenshot("clubhouse-ticket-clear-of-labels-desktop-1280.png", { clip: { x: box.x - 40, y: box.y - 120, width: box.width + 80, height: box.height + 120 }, maxDiffPixels: 60 });
+});

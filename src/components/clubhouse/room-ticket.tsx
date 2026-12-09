@@ -35,6 +35,8 @@ export function RoomTicket({ ticket, week, savedAt = null, onOpen, href, tucked 
   const slip = useRef<HTMLSpanElement>(null);
   const fold = useTicketFold(slip, tucked);
   const drag = useTicketDrag(tucked, (next) => { fold(); onTuck?.(next); });
+  const dock = useRef<HTMLDivElement>(null);
+  useClearOfTicket(dock, tucked);
   const { places } = ticket;
   // The heading's right side mirrors its left: a small word over what it says.
   // Nothing while picks are owed (the stub counts them); otherwise the week in a few words, or Saved with the time for a while after a save.
@@ -72,13 +74,42 @@ export function RoomTicket({ ticket, week, savedAt = null, onOpen, href, tucked 
   const ticketButton = href ? <Link className="club-room-ticket" href={href} onClick={() => haptic("tick")}>{inside}</Link> : <button className="club-room-ticket" onClick={() => { haptic("tick"); onOpen?.(); }} type="button">{inside}</button>;
   if (!onTuck) return ticketButton;
   return (
-    <div className={`club-ticket-dock${tucked ? " is-tucked" : ""}`} data-no-pull-refresh="" {...drag}>
+    <div className={`club-ticket-dock${tucked ? " is-tucked" : ""}`} data-no-pull-refresh="" ref={dock} {...drag}>
       <button aria-expanded={!tucked} aria-label={tucked ? "Open up your ticket" : "Tuck your ticket away"} className="club-ticket-tab" onClick={() => { fold(); onTuck(!tucked); }} type="button">
         <svg aria-hidden="true" className="club-ticket-arrow" fill="none" height="10" viewBox="0 0 12 8" width="12"><path d="M1.5 1.75 6 6.25l4.5-4.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></svg>
       </button>
       {ticketButton}
     </div>
   );
+}
+
+/**
+ * The room's labels stay clear of the ticket (owner, 2026-12-09: on a desktop the whole ticket covered the Bowl Pool plate): a label the
+ * ticket would cover, wholly or in part, steps up until its foot is just above the ticket's tab, and steps back down when the ticket is
+ * tucked away and no longer reaches it. Measured, so it holds at every window size.
+ */
+function useClearOfTicket(dock: RefObject<HTMLDivElement | null>, tucked: boolean) {
+  useLayoutEffect(() => {
+    const node = dock.current;
+    if (!node) return;
+    const clear = () => {
+      const ticket = node.getBoundingClientRect();
+      const top = node.querySelector(".club-ticket-tab")?.getBoundingClientRect().top ?? ticket.top;
+      document.querySelectorAll<HTMLElement>(".club-room-plates, .club-room-spot > .club-room-tag, .club-room-bubble").forEach((label) => {
+        label.style.removeProperty("translate");
+        const box = label.getBoundingClientRect();
+        const lift = Math.ceil(box.bottom - (top - 8));
+        if (box.right > ticket.left && box.left < ticket.right && box.top < ticket.bottom && lift > 0) label.style.translate = `0 ${-lift}px`;
+      });
+    };
+    clear();
+    // Once the fold has finished, measure again: the ticket is its new height then.
+    const later = window.setTimeout(clear, FOLD.duration + 40);
+    const watch = new ResizeObserver(clear);
+    watch.observe(node);
+    window.addEventListener("resize", clear);
+    return () => { window.clearTimeout(later); watch.disconnect(); window.removeEventListener("resize", clear); };
+  }, [dock, tucked]);
 }
 
 /** How far a pull has to go before letting go tucks the ticket away (or opens it up again). */
@@ -98,6 +129,10 @@ function useTicketDrag(tucked: boolean, onPull: (tucked: boolean) => void) {
   const place = (node: HTMLElement, offset: number, settle: boolean) => {
     node.style.transition = settle ? "translate .42s cubic-bezier(.32, .72, 0, 1)" : "none";
     node.style.translate = offset ? `0 ${offset}px` : "";
+    // The arrow turns with the pull: from up (whole) toward down (tucked), or back, all the way over once letting go will do it.
+    const turned = Math.min(1, Math.max(0, (tucked ? -offset : offset) / PULL));
+    if (settle || !offset) node.style.removeProperty("--turn");
+    else node.style.setProperty("--turn", String(tucked ? 180 * turned : 180 - 180 * turned));
   };
   // The way it goes (down to tuck, up to open) follows the finger up to REACH, then gives a quarter as much, at most 20px more, so it never
   // leaves the screen however far the finger goes (owner, 2026-12-03: it could be dragged clear off the bottom). The other way gives a third
