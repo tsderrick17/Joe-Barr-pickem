@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { snapshotAxis, snapshotNearestLine, snapshotRibbons, snapshotRibbonPath, snapshotRoundGroups, snapshotRoundLines, snapshotStackOrder, snapshotStretch, snapshotWeekLines, snapshotWindowRange, snapshotX } from "@/lib/season-snapshot-chart.js";
+import { snapshotAxis, snapshotNearestLine, snapshotFromZero, snapshotRibbons, snapshotRibbonPath, snapshotRoundGroups, snapshotRoundLines, snapshotStackOrder, snapshotStretch, snapshotWeekLines, snapshotWindowRange, snapshotX } from "@/lib/season-snapshot-chart.js";
 import { WINDOW_WEEKS, type Player, type Week } from "./season-snapshot-data";
 import { SnapshotRail, usePlotDrag, useSpringAxis } from "./season-snapshot-motion";
 
@@ -25,7 +25,7 @@ export const KEY_MIN_REM = 6.6;
 export const CHALK_KEY_MIN_REM = 5.8;
 
 export function SnapshotChart({
-  title, showTitle, weeks, players, colors, baseline, hoverId, onHover, isPlayoff, windowed = false, axisName, chalk = false,
+  title, showTitle, weeks: allWeeks, players, colors, baseline: startBaseline, hoverId, onHover, isPlayoff, windowed = false, axisName, chalk = false, fromZero = false,
 }: {
   title: string;
   showTitle: boolean;
@@ -41,7 +41,10 @@ export function SnapshotChart({
   axisName?: string;
   /** The clubhouse chalkboard: the lines' bends are rounded there (owner, 2026-11-25: try it on the clubhouse first). */
   chalk?: boolean;
+  /** The 6 Wk view's "Start at 0": every line starts at zero at the stretch's first week, and follows the stretch as it slides. */
+  fromZero?: boolean;
 }) {
+  const weeks = allWeeks;
   const rowRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 700, height: 300 });
@@ -128,7 +131,10 @@ export function SnapshotChart({
   // Only the players still on the chart shape the axis, so hiding the leader rescales the chart to the people who
   // remain. In the 6-week view it also fits the six-week stretch nearest the scroll and follows it as the chart scrolls; the whole regular
   // season always counts from zero, where everyone starts.
-  const range = snapshotWindowRange(weeks, players, baseline, edges.from, edges.to);
+  // "Start at 0" counts every total from the stretch's first whole week (it follows the stretch as it slides); otherwise the totals as they are.
+  const zeroAt = scrolls ? Math.floor(edges.from) : 0;
+  const { weeks: valueWeeks, baseline } = useMemo(() => (fromZero && scrolls ? snapshotFromZero(allWeeks, startBaseline, zeroAt) : { weeks: allWeeks, baseline: startBaseline }), [fromZero, scrolls, allWeeks, startBaseline, zeroAt]);
+  const range = snapshotWindowRange(valueWeeks, players, baseline, edges.from, edges.to);
   const target = snapshotAxis(range.min, range.max, !scrolls && !isPlayoff);
   const { low, ceiling, ticks, leaving } = useSpringAxis(target);
   const plotHeight = height - PLOT_TOP - bottom;
@@ -138,7 +144,7 @@ export function SnapshotChart({
   const clip = useId().replaceAll(":", "");
   // Lines that share a path stack by who held the greater total most recently.
   // Painting runs bottom lane first so the line that was ahead most recently is on top.
-  const stacked = useMemo(() => snapshotStackOrder(weeks, players, baseline), [weeks, players, baseline]);
+  const stacked = useMemo(() => snapshotStackOrder(valueWeeks, players, baseline), [valueWeeks, players, baseline]);
   // The 6-week view starts its lines at the whole week at or before its left edge: the starting points show only when
   // the window rests on a week, and while it moves between weeks they slide out of view instead of jumping in.
   const firstWeek = scrolls ? Math.floor(edges.from) : 0;
@@ -149,9 +155,9 @@ export function SnapshotChart({
     const xAt = (weekIndex: number) => snapshotX(weekIndex, weekCount, plotWidth, PLOT_LEFT, right);
     const yAt = (wins: number) => PLOT_TOP + plotHeight * (1 - (wins - target.low) / (target.ceiling - target.low));
     const rank = new Map(stacked.map((player, index) => [player.id, index]));
-    return snapshotRibbons(weeks, stacked, baseline, xAt, yAt, 3, firstWeek)
+    return snapshotRibbons(valueWeeks, stacked, baseline, xAt, yAt, 3, firstWeek)
       .sort((a, b) => (rank.get(b.playerId) ?? 0) - (rank.get(a.playerId) ?? 0));
-  }, [weeks, stacked, baseline, weekCount, plotWidth, right, plotHeight, target.low, target.ceiling, firstWeek]);
+  }, [valueWeeks, stacked, baseline, weekCount, plotWidth, right, plotHeight, target.low, target.ceiling, firstWeek]);
   const lines = useMemo(() => {
     return ribbons
       .map((ribbon) => <g className={`season-snapshot-ribbon ${hoverId && hoverId !== ribbon.playerId ? "is-dim" : ""}`} key={`${ribbon.weekIndex}:${ribbon.playerId}`} onPointerEnter={(event) => { if (event.pointerType === "mouse") onHover(ribbon.playerId); }} onPointerLeave={(event) => { if (event.pointerType === "mouse") onHover(null); }}>

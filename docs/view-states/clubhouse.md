@@ -77,3 +77,4 @@ For the Commissioner and the players let into the clubhouse beta. Pictured on a 
 | State | Screenshot |
 | --- | --- |
 | Divisional, Conference Championships and Super Bowl before kickoff: the Big Board (a column a game, everyone else's picks a lamp, out and forfeited rows empty), the ticket (a row a game, no Survivor, Forfeit at its foot) and the ticket strip at the foot of the room. Behaviour tests for all four rounds, Wild Card included: the counts, no Survivor on the ticket, and nothing wider than a 360 phone in the room, the Big Board, the ticket, the classic Slate and Standings | `playoff-rehearsal-{bigboard,ticket,strip}-{divisional,conference,super-bowl}-phone-390` |
+- The chalkboard's 6 Wk view offers Start at 0: every line starts at zero at the stretch's first week (`clubhouse-snapshot-six-from-zero`).

@@ -408,3 +408,23 @@ export function snapshotNearestLine(ribbons, px, py, reach = SNAPSHOT_TAP_REACH)
   }
   return best;
 }
+
+/**
+ * The 6 Wk view's "Start at 0" (owner, 2026-12-09): every player's line starts at zero at the stretch's first week, so the chart shows who
+ * won the most in those six weeks. Each total becomes its wins less the player's total at week `start` (the baseline when `start` is 0,
+ * else their last known total at or before that week); weeks before the stretch go below zero, off the left of the view.
+ * @param {Array<{ scores: Array<{ playerId: string, wins: number }> }>} weeks
+ * @param {Record<string, number>} baseline
+ * @param {number} start  whole weeks from the baseline
+ */
+export function snapshotFromZero(weeks, baseline, start) {
+  /** @type {Map<string, number>} */
+  const base = new Map(Object.entries(baseline));
+  for (const week of weeks.slice(0, Math.max(0, start))) for (const score of week.scores) base.set(score.playerId, score.wins);
+  const less = (/** @type {string} */ id, /** @type {number} */ wins) => wins - (base.get(id) ?? 0);
+  const ids = new Set([...Object.keys(baseline), ...weeks.flatMap((week) => week.scores.map((score) => score.playerId))]);
+  return {
+    baseline: Object.fromEntries([...ids].map((id) => [id, less(id, baseline[id] ?? 0)])),
+    weeks: weeks.map((week) => ({ ...week, scores: week.scores.map((score) => ({ ...score, wins: less(score.playerId, score.wins) })) })),
+  };
+}

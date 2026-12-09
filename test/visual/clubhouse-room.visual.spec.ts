@@ -542,3 +542,23 @@ for (const label of ["phone-390", "desktop-1280"] as const) {
     await expect(envelope).toHaveCount(0);
   });
 }
+
+// Owner, 2026-12-09: "an option similar to the pool action button that pops up ... to set everyone to zero to start that 6 week stretch".
+test("the chalkboard's 6 Wk view offers Start at 0, which starts every line at zero at the stretch's first week", async ({ page }) => {
+  await page.setViewportSize(SIZES["phone-390"]);
+  await openClubhouse(page, { homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
+  await page.getByRole("button", { name: "Season Snapshot", exact: true }).click({ timeout: 30_000 });
+  const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
+  await expect(sheet.locator(".club-chalk-tray")).toBeVisible();
+  await sheet.getByRole("button", { name: "All", exact: true }).click();
+  await expect(sheet.getByRole("button", { name: "Start at 0" }), "only in the 6 Wk view").toHaveCount(0);
+  await sheet.getByRole("button", { name: "6 Wk", exact: true }).click();
+  const zero = sheet.getByRole("button", { name: "Start at 0" });
+  await expect(zero).toHaveAttribute("aria-pressed", "false");
+  await zero.click();
+  await expect(zero).toHaveAttribute("aria-pressed", "true");
+  // The axis now starts at zero.
+  await expect(sheet.locator(".season-snapshot-tick:not(.is-leaving)").filter({ hasText: /^0$/ })).toHaveCount(1);
+  await page.waitForTimeout(700);   // the axis settles
+  await expect(sheet.locator(".season-snapshot")).toHaveScreenshot("clubhouse-snapshot-six-from-zero-phone-390.png", { maxDiffPixels: 60 });
+});

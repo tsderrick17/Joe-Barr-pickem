@@ -4,10 +4,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { SNAPSHOT_ALL_UP_TO, snapshotKeyColumns, snapshotPreset } from "@/lib/season-snapshot-chart.js";
 import { hiddenKey, loadSeasonSnapshot, POOL_KEY, RANGE_KEY, readSavedSnapshot, readSetting, saveSetting, snapshotColors, snapshotRefreshKey, VIEW_KEY, type Player, type Range, type Snapshot, type SnapshotPreset, type Week } from "./season-snapshot-data";
 import { KEY_MIN_REM, CHALK_KEY_MIN_REM, SnapshotChart } from "./season-snapshot-plot";
+import { haptic } from "@/lib/haptics-client";
 export { loadSeasonSnapshot, snapshotColors, snapshotRefreshKey, type Snapshot };
 
 /** The chart and its player key. Kept separate from loading so it renders from plain data. */
-function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bowl = false, chalk = false, viewerId }: { standings: Player[]; snapshot: Snapshot; isPlayoff: boolean; range?: Range; view?: "regular" | "playoffs"; bowl?: boolean; chalk?: boolean; viewerId?: string | null }) {
+function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bowl = false, chalk = false, viewerId, fromZero = false }: { standings: Player[]; snapshot: Snapshot; isPlayoff: boolean; range?: Range; fromZero?: boolean; view?: "regular" | "playoffs"; bowl?: boolean; chalk?: boolean; viewerId?: string | null }) {
   // Once the playoffs begin the chart can show either half; before then, only the regular season.
   const showPlayoffs = !bowl && (view ? view === "playoffs" : isPlayoff || snapshot.playoffs.length > 0);
   // The Bowl Pool's chart (a point a bowl day) keeps its own hidden players.
@@ -97,7 +98,7 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
           player's final regular-season total. */}
       {showPlayoffs
         ? <SnapshotChart baseline={playoffBaseline} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff onHover={setHoverId} players={visible} showTitle={false} title="Playoffs" weeks={snapshot.playoffs} />
-        : <SnapshotChart baseline={{}} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} />}
+        : <SnapshotChart baseline={{}} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} fromZero={fromZero && range === "six"} />}
     </div>
     {chalk ? <>
       {/* One running list of who is drawn, in the chart's top left; tapping it opens the list of everyone to choose from (owner, 2026-11-29). */}
@@ -168,6 +169,8 @@ export default function SeasonSnapshot({ standings, refreshKey, isPlayoff, activ
   const [range, setRange] = useState<Range>("all");
   const [view, setView] = useState<"regular" | "playoffs">("playoffs");
   const [pool, setPool] = useState<"pickem" | "bowl">("pickem");
+  // The clubhouse's 6 Wk "Start at 0" (owner, 2026-12-09): a small switch that pops up beside 6 Wk, like the ticket's Pool action.
+  const [fromZero, setFromZero] = useState(false);
   // The saved view is read when the pad is first turned over, never during the
   // first render, so the server and browser always agree on the markup.
   if (active && !opened) {
@@ -237,9 +240,12 @@ export default function SeasonSnapshot({ standings, refreshKey, isPlayoff, activ
         <button aria-pressed={range === "all"} onClick={() => chooseRange("all")} type="button">All</button>
         <button aria-pressed={range === "six"} onClick={() => chooseRange("six")} type="button">{onBowl ? "6 Days" : "6 Wk"}</button>
       </div> : null}
+      {chalk && !showPlayoffs && range === "six" ? <div aria-label="Six-week start" className="club-pool-filter season-snapshot-zero" role="group">
+        <button aria-pressed={fromZero} onClick={() => { haptic("tick"); setFromZero(!fromZero); }} title="Everyone starts the six weeks at zero" type="button"><i aria-hidden="true" />Start at 0</button>
+      </div> : null}
     </div>
     <div className="season-snapshot-body">
-      {onBowl && bowl ? (bowl.weeks.length === 0 ? <p className="season-snapshot-message">The Bowl Pool&rsquo;s chart starts once the first bowl day is final.</p> : <SnapshotView viewerId={viewerId} bowl chalk={chalk} key="bowl" range={range} snapshot={{ regular: bowl.weeks, playoffs: [], colorOrder: snapshot?.colorOrder ?? [] }} standings={bowl.players} isPlayoff={false} view="regular" />) : error ? <div className="season-snapshot-message" role="alert">{error} <button className="underline" onClick={() => setRetry((current) => current + 1)} type="button">Retry</button></div> : !snapshot ? <p className="season-snapshot-message">Loading scores…</p> : <SnapshotView viewerId={viewerId} chalk={chalk} isPlayoff={isPlayoff} key={showPlayoffs ? "playoffs" : "regular"} range={range} snapshot={snapshot} standings={standings} view={shownView} />}
+      {onBowl && bowl ? (bowl.weeks.length === 0 ? <p className="season-snapshot-message">The Bowl Pool&rsquo;s chart starts once the first bowl day is final.</p> : <SnapshotView fromZero={fromZero} viewerId={viewerId} bowl chalk={chalk} key="bowl" range={range} snapshot={{ regular: bowl.weeks, playoffs: [], colorOrder: snapshot?.colorOrder ?? [] }} standings={bowl.players} isPlayoff={false} view="regular" />) : error ? <div className="season-snapshot-message" role="alert">{error} <button className="underline" onClick={() => setRetry((current) => current + 1)} type="button">Retry</button></div> : !snapshot ? <p className="season-snapshot-message">Loading scores…</p> : <SnapshotView fromZero={fromZero} viewerId={viewerId} chalk={chalk} isPlayoff={isPlayoff} key={showPlayoffs ? "playoffs" : "regular"} range={range} snapshot={snapshot} standings={standings} view={shownView} />}
     </div>
   </div>;
 }
