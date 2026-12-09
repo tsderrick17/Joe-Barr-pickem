@@ -9,6 +9,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { dropMarks } from "./logo-marks.mjs";
 
 const SOURCE = new URL("../assets/bowl-logos/", import.meta.url);
 const OUT = new URL("../public/bowl-logos/", import.meta.url);
@@ -34,6 +35,7 @@ const RENDER = 1600;  // a drawn (svg) logo is rendered with its longer side thi
  *   lower    - the logo is set this many pixels (of the 138) below centre: its outline is centred, but a long tail at the bottom
  *              (New Orleans's "B") leaves the body of the logo looking high.
  *   recolor  - colours swapped in the drawing (the playoff's black lettering would vanish on a dark pennant).
+ *   keepMarks - every logo loses a small trademark mark standing apart from it (®, ™, ©: see dropMarks) unless this is set.
  *   dropLast - the lowest piece (below a clear gap) is cut off, or the lowest N pieces: Las Vegas's "XXXV" anniversary tag, the Rose Bowl's sponsor line, LA's "Hosted by Gronk".
  */
 const PREP = {
@@ -75,6 +77,7 @@ for (const file of chosen) {
   if (prep.clear) clearShapes(raw, prep.clear.map((b) => ({ left: b.left * k, top: b.top * k, width: b.width * k, height: b.height * k })));
   if (prep.smoothTop) smoothTop(raw, prep.smoothTop.map((x) => x * k), 12 * k);
   for (let piece = 0; piece < Number(prep.dropLast ?? 0); piece++) dropLast(raw);
+  if (!prep.keepMarks) for (const mark of dropMarks(raw)) console.log(`${name}: dropped a small mark ${mark.width} x ${mark.height} at ${mark.left}, ${mark.top}`);
   const trimmed = await sharp(raw.data, { raw: raw.info }).trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 }).png().toBuffer({ resolveWithObject: true });
   const { width, height } = trimmed.info;
   const ratio = width / height;

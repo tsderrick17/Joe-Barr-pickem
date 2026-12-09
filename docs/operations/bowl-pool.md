@@ -78,6 +78,10 @@ changed:
    file). A logo on a solid white box, or with a tag or sponsor line to cut off, gets a line in the
    script's PREP list. The logos are about the football: a sponsor's name or mark that stands apart from
    the logo (a separate line or piece that comes off without changing the logo itself) is cut off; a
+   A small trademark mark (®, ™, ©) standing apart from the logo is cleared automatically on every run
+   (`scripts/logo-marks.mjs`; the run logs each one, e.g. "citrus: dropped a small mark"); a mark printed on the
+   logo's own artwork stays. Look at the logged ones in the yearly refresh; `keepMarks: true` in PREP keeps a
+   logo's marks if one was wrongly taken.
    sponsor printed inside the badge, or one that is the bowl's name, stays.
 2. Add or update its row in `src/lib/bowl-logos.js`: a pattern for its name, the logo file, a short name
    for the plain pennant, and a cloth and hoist colour taken from the logo.
