@@ -570,3 +570,17 @@ test("the chalkboard's 6 Wk view offers Start at 0, which starts every line at z
   await page.waitForTimeout(700);   // the axis settles
   await expect(sheet.locator(".season-snapshot")).toHaveScreenshot("clubhouse-snapshot-six-from-zero-phone-390.png", { maxDiffPixels: 60 });
 });
+// On a desktop the Trophy Room's shelf sat left of the sheet's handle (owner, 2026-12-09): the scrollbar's room on the right had no
+// match on the left. The shelf is centred under the handle at every desktop width.
+for (const width of [1280, 1920]) {
+  test(`the Trophy Room is centred under its handle on a desktop ${width} wide`, async ({ page }) => {
+    await openClubhouse(page, { size: SIZES["desktop-1280"] });
+    await page.setViewportSize({ width, height: 1000 });
+    await page.getByRole("navigation", { name: "Clubhouse rooms" }).getByRole("button", { name: "Trophy Room", exact: true }).click();
+    const sheet = page.getByRole("dialog", { name: "Trophy Room" });
+    const shelf = sheet.locator(".club-case").first();
+    await expect(shelf).toBeVisible({ timeout: 30_000 });
+    const middle = async (box: Promise<{ x: number; width: number } | null>) => { const b = (await box)!; return b.x + b.width / 2; };
+    await expect.poll(async () => Math.abs(await middle(shelf.boundingBox()) - await middle(sheet.locator(".cw-handle").boundingBox())), { message: "shelf and handle share a centre" }).toBeLessThanOrEqual(1);
+  });
+}

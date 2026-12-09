@@ -61,6 +61,10 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's report:** on a desktop the whole ticket covered the Bowl Pool plate on the poker table; the ticket's top-left corner left a sloppy gap under the arrow tab; and the arrow should turn as the ticket is pulled, straight up when whole and straight down when tucked.
 - **Decision:** the arrow now points up on a whole ticket and down on a tucked one, and while the ticket is pulled it turns with the pull, all the way over at the point where letting go will fold it (it springs back with the ticket if let go short). Any room label the ticket would cover is measured and stepped up until it sits just above the arrow tab, at every window size, and steps back down when the ticket is tucked. On a desktop the ticket's top-left corner is square where the tab stands on it.
+## 2026-12-09 — The Trophy Room sits centred under its handle on a desktop
+
+- **Owner's report:** on a desktop the Trophy Room was not centred; the drag bar above it sat to the right of the trophies.
+- **Decision:** the Trophy Room's scrolling shelf keeps the same room on its left as its scrollbar takes on its right (a gutter on both edges in place of a right-only padding), so the trophies, banners and plaques are centred under the handle at every desktop width. Phones are unchanged (no scrollbar, no gutter).
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 

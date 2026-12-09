@@ -43,7 +43,7 @@
 .clubhouse-page .cw-sheet-body > .club-deck-tabs { width: 100%; }
 .clubhouse-page .cw-sheet-body > :is(.club-tote, .club-bigboard, .club-rules) > * { flex: none; }
 .clubhouse-page .cw-sheet-body > :is(.club-tote, .club-bigboard, .club-rules) > :is(.club-tote-data, .club-survivor-scroll, .club-window-scroll, .club-rules-body),
-.clubhouse-page .cw-sheet-body > .club-wall-table { align-content: start; flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 14px; scrollbar-color: rgba(201, 164, 95, .45) transparent; scrollbar-width: thin; }
+.clubhouse-page .cw-sheet-body > .club-wall-table { align-content: start; flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: rgba(201, 164, 95, .45) transparent; scrollbar-gutter: stable both-edges; scrollbar-width: thin; }   /* the same room left as the scrollbar takes on the right (owner, 2026-12-09: the shelf sat left of the handle on a desktop) */
 .club-window-scroll { display: grid; gap: inherit; min-width: 0; }
 /* On a phone the scrollbar floats over the page, so the Big Board keeps no gutter for it: its columns widen to sit as far from the
    board's right edge as from its left. */
