@@ -47,10 +47,17 @@
 .cd-gauge { background: var(--desk-well); border-radius: 8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw-gold) 28%, transparent), inset 0 2px 6px rgba(0, 0, 0, .6); min-width: 0; padding: 10px 12px; }
 .cd-gauge-name { align-items: center; color: var(--desk-muted); display: flex; font-size: 10px; font-weight: 700; gap: 7px; letter-spacing: .16em; text-transform: uppercase; }
 .cd-gauge small { color: var(--desk-faint); display: block; font-size: 11.5px; line-height: 1.4; margin-top: 7px; }
-.cd-readout { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 9px; }
-.cd-readout > * { align-items: center; background: linear-gradient(var(--desk-flap-hi) 50%, var(--desk-flap) 50%); border-radius: 3px; box-shadow: 0 1px 0 rgba(0, 0, 0, .6); color: var(--desk-amber); display: inline-flex; font-family: "Courier New", monospace; font-size: 22px; font-weight: 700; height: 32px; justify-content: center; line-height: 1; min-width: 19px; padding: 0 2px; position: relative; text-shadow: 0 0 6px color-mix(in srgb, var(--desk-amber) 55%, transparent); }
-.cd-readout > *::after { border-top: 1px solid rgba(0, 0, 0, .75); content: ""; left: 0; position: absolute; right: 0; top: 50%; }
-.cd-readout i { min-width: 8px; }
+/* The figures: the classic Bowl Card's split-flap cards (60-bowl-pool.css), in the desk's amber on near-black. Every card one size; */
+/* punctuation on a narrow one; words kept whole and spaced apart. */
+.cd-readout { --flap-bg: var(--desk-flap); --flap-edge: rgba(0, 0, 0, .65); --flap-ink: var(--desk-amber); --flap-seam: rgba(0, 0, 0, .8); align-items: center; display: flex; flex-wrap: wrap; gap: 5px 9px; margin-top: 9px; }
+.cd-readout-word { display: inline-flex; gap: 2px; }
+.cd-readout .bowl-flap { box-shadow: 0 1px 0 rgba(0, 0, 0, .6); height: 30px; width: 20px; }
+.cd-readout .bowl-flap.is-narrow { width: 11px; }
+.cd-readout .bowl-flap-half.is-top { background: var(--desk-flap-hi); }
+.cd-readout .bowl-flap-half > span { font-size: 19px; text-shadow: 0 0 5px color-mix(in srgb, var(--desk-amber) 45%, transparent); }
+.cd-readout.is-long .bowl-flap { height: 24px; width: 15px; }
+.cd-readout.is-long .bowl-flap.is-narrow { width: 9px; }
+.cd-readout.is-long .bowl-flap-half > span { font-size: 14px; }
 
 /* Lines: a lamp (or a brass tick), the words, a word or a time at the right. */
 .cd-list { list-style: none; margin: 0; padding: 0; }

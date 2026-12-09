@@ -14,10 +14,23 @@ export function Lamp({ tone, size = "md" }: { tone: Tone; size?: "sm" | "md" | "
   return <span aria-hidden="true" className={`cd-lamp is-${tone} is-${size}`} />;
 }
 
-/** A figure on flip cards: each character its own amber card, read aloud as the whole value. */
+/**
+ * A figure on split-flap cards, built like the classic Bowl Card's score tiles (owner, 2026-12-09: "an excellent example of how to do it
+ * right"): every letter or digit on a card of one size, top and bottom halves with the seam between, punctuation on a narrow card, and each
+ * word kept together so a long value wraps between words, never inside one. A long value uses smaller cards. Read aloud as the whole value.
+ */
 export function Readout({ value, label }: { value: string; label?: string }) {
-  return <span aria-label={label ?? value} className="cd-readout" role="img">
-    {[...value].map((character, index) => (character === " " ? <i key={index} /> : <b key={index}>{character}</b>))}
+  // As on the Bowl Card, a zero is the board's round O; a dash (a PIN not set) stands in for a digit, so it gets a full card.
+  const card = (character: string, key: number) => {
+    const glyph = character === "0" ? "O" : character === "-" ? "–" : character;
+    return <span aria-hidden="true" className={`bowl-flap${/[A-Za-z0-9-]/.test(character) ? "" : " is-narrow"}`} key={key}>
+      <span className="bowl-flap-half is-top"><span>{glyph}</span></span>
+      <span className="bowl-flap-half is-bottom"><span>{glyph}</span></span>
+    </span>;
+  };
+  const words = value.split(" ").filter(Boolean);
+  return <span aria-label={label ?? value} className={`cd-readout${value.length > 6 ? " is-long" : ""}`} role="img">
+    {words.map((word, index) => <span className="cd-readout-word" key={index}>{[...word].map(card)}</span>)}
   </span>;
 }
 
