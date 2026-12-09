@@ -223,3 +223,12 @@
 .club-room-lamp { background: transparent; border: 0; border-radius: 50%; cursor: pointer; height: 48px; padding: 0; position: absolute; transform: translate(-50%, -50%); width: 48px; z-index: 2; }
 .club-room-lamp:focus-visible { outline: 3px solid var(--cw-gold-lt); outline-offset: 2px; }
 @media (hover: hover) { .club-room-lamp:hover { box-shadow: 0 0 18px 6px rgba(255, 220, 150, .35); } }
+/* Slide to forfeit (clubhouse): a red pill the thumb is dragged across; it springs back if let go early. */
+.club-window .forfeit-warning { color: rgba(240, 236, 226, .85); font-size: .86rem; line-height: 1.4; margin: 0; max-width: 22rem; }
+.forfeit-slide { --slide: 0; align-items: center; background: rgba(217, 88, 74, .12); border: 1px solid rgb(217 88 74); border-radius: 999px; display: flex; height: 52px; padding: 0 4px; position: relative; touch-action: none; user-select: none; width: min(100%, 20rem); }
+.forfeit-slide-label { color: rgb(236 150 132); font-size: .9rem; font-weight: 700; inset: 0; letter-spacing: .04em; opacity: calc(1 - var(--slide) * 1.6); place-content: center; pointer-events: none; position: absolute; text-align: center; display: grid; padding-left: 40px; }
+.forfeit-slide-thumb { align-items: center; background: rgb(217 88 74); border: 0; border-radius: 50%; color: rgb(255 255 255); cursor: grab; display: flex; font-size: 1.6rem; font-weight: 700; height: 44px; justify-content: center; line-height: 1; padding: 0 0 3px; position: relative; touch-action: none; transition: transform .25s ease-out; width: 44px; }
+.forfeit-slide[data-dragging] .forfeit-slide-thumb { cursor: grabbing; transition: none; }
+.forfeit-slide-thumb:focus-visible { outline: 2px solid rgb(236 150 132); outline-offset: 3px; }
+.forfeit-slide-thumb:disabled { cursor: wait; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .forfeit-slide-thumb { transition: none; } }
