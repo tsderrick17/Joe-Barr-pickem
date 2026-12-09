@@ -49,6 +49,10 @@ at the start of every change, so short is cheaper.)
 - **Owner's ask:** in the clubhouse 6-week view, a pop-up option like the ticket's Pool action that sets everyone to zero at the start of the six-week stretch.
 - **Decision:** on the chalkboard, choosing 6 Wk shows a small "Start at 0" switch (the Pool action toggle, in chalk) to the left of All / 6 Wk, so the All / 6 Wk switch never moves when it appears. On, every line counts from zero at the stretch's first whole week and follows the stretch as the rail moves it. Off by default, not remembered; All and the playoff chart never show it. The name list keeps the season totals.
 - **Why:** shows who has won the most in those six weeks without changing anyone's record.
+## 2026-12-09 — Players page: even name chips
+
+- **Owner's report:** the name boxes under One player on the Commissioner's Players page were misshapen (tall, uneven, names at the top).
+- **Decision:** that list is a grid of equal chips with each name centred; every choice chip now centres its label top to bottom, however large a phone sets its text.
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 

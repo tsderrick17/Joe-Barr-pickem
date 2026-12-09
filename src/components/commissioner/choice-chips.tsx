@@ -4,14 +4,16 @@
  * A choice made by tapping the thing itself, in place of a drop-down menu: every option is a chip in view, the chosen one filled in.
  * Screen readers hear a group of toggle buttons with the chosen one pressed.
  */
-export function ChoiceChips<T extends string>({ label, value, options, onChange, disabled = false }: {
+export function ChoiceChips<T extends string>({ label, value, options, onChange, disabled = false, even = false }: {
   label: string;
   value: T | "";
   options: Array<{ value: T; label: string; note?: string }>;
   onChange: (value: T) => void;
   disabled?: boolean;
+  /** Every chip the same size, in tidy columns (a list of names: owner, 2026-12-09, "misshapen"). */
+  even?: boolean;
 }) {
-  return <div aria-label={label} className="cw-choices" role="group">
+  return <div aria-label={label} className={`cw-choices${even ? " is-even" : ""}`} role="group">
     {options.map((option) => <button aria-pressed={value === option.value} disabled={disabled} key={option.value} onClick={() => onChange(option.value)} type="button">
       <span>{option.label}</span>
       {option.note ? <small>{option.note}</small> : null}
@@ -26,6 +28,8 @@ export function Stepper({ label, items, value, onChange, disabled = false }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  /** Every chip the same size, in tidy columns (a list of names: owner, 2026-12-09, "misshapen"). */
+  even?: boolean;
 }) {
   const index = Math.max(0, items.findIndex((item) => item.value === value));
   const go = (step: number) => { const next = items[index + step]; if (next) onChange(next.value); };

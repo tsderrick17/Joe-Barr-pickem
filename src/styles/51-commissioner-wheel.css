@@ -202,7 +202,10 @@
 
 /* Choices made by tapping the thing itself, in place of drop-down menus */
 .cw-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.cw-choices button { background: var(--club-paper); border: 1px solid var(--club-line); border-radius: 12px; color: var(--club-ink); cursor: pointer; display: grid; font-size: 13px; font-weight: 700; min-height: 44px; padding: 6px 12px; text-align: left; }
+.cw-choices button { background: var(--club-paper); border: 1px solid var(--club-line); border-radius: 12px; color: var(--club-ink); cursor: pointer; display: grid; font-size: 13px; font-weight: 700; min-height: 44px; padding: 6px 12px; text-align: left; align-content: center; }   /* the label sits in the middle of the chip, however tall a phone's text makes it */
+/* A list of names: equal chips in even columns, each name centred. */
+.cw-choices.is-even { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); }
+.cw-choices.is-even button { justify-items: center; text-align: center; }
 .cw-choices button small { color: var(--club-muted); font-size: 11px; font-weight: 500; }
 .cw-choices button[aria-pressed="true"] { background: var(--cw-green); border-color: var(--cw-green); color: var(--cw-cream); }
 .cw-choices button[aria-pressed="true"] small { color: var(--cw-gold-lt); }
