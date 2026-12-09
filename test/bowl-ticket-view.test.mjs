@@ -174,3 +174,19 @@ test("a school's name in its ticket box: a short first word stays with the next,
   assert.deepEqual(bowlCellName("North Carolina"), { name: "North Carolina", long: false });
   assert.deepEqual(bowlCellName("UCF"), { name: "UCF", long: false });
 });
+
+// Owner, 2026-12-09: "the picks page doesn't have the SF/QF designations". Synced games are keyed "espn:<id>" and named for the bowl; one
+// not marked as the playoff's still takes the Bowl Card's (QF) or (SF), so Picks never says less than the Sheet.
+test("a synced playoff bowl gets its round from ESPN's playoff flag, or else from the bowl's own name, never from a word in its key", () => {
+  const games = [
+    { id: "qf", provider_game_id: "espn:401", bowl_name: "Fiesta Bowl", kickoff_at: "2026-12-31T20:00:00Z", is_cfp: false },
+    { id: "sf", provider_game_id: "espn:402", bowl_name: "Orange Bowl", kickoff_at: "2027-01-15T00:30:00Z", is_cfp: false },
+    { id: "sun", provider_game_id: "espn:403", bowl_name: "Sun Bowl", kickoff_at: "2026-12-31T19:00:00Z", is_cfp: false },
+  ];
+  const rounds = cfpRounds(games, null);
+  assert.equal(rounds.get("qf"), "Quarterfinal");
+  assert.equal(rounds.get("sf"), "Semifinal");
+  assert.equal(rounds.has("sun"), false);
+  const view = bowlTicketView({ games }, { now: Date.parse("2026-12-01T12:00:00Z") });
+  assert.equal(view.games.find((game) => game.id === "qf").round, "Quarterfinal");
+});

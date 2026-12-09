@@ -6,7 +6,7 @@ import { bowlGameNote, bowlPoolLaunchAt, bowlTeamName } from "@/lib/bowl-pool.js
 import { BowlClaimSeat, BowlCrest } from "@/components/bowl-pool-marks";
 import { bowlSpreadLabel } from "@/components/bowl-card";
 import { bowlReceiptSummary, bowlSelectionsEqual } from "@/lib/bowl-receipt.js";
-import { bowlTeamForSide } from "@/lib/bowl-ticket-view.js";
+import { bowlTeamForSide, cfpRounds, titleGameId } from "@/lib/bowl-ticket-view.js";
 import { fetchWithSession } from "@/lib/auth-session";
 import { currentSeasonYear } from "@/lib/season";
 import { FootballLoadingScreen } from "@/components/football-loader";
@@ -19,6 +19,7 @@ type Profile = { isCommissioner?: boolean };
 type BowlGame = {
   id: string;
   provider_game_id?: string;
+  is_cfp?: boolean | null;
   bowl_name: string;
   kickoff_at: string;
   status?: string;
@@ -173,11 +174,14 @@ export default function BowlPoolPage() {
     return id !== null && id === (game.away_team_id ?? game.awayTeam?.id) ? game.awayTeam : game.homeTeam;
   }
 
+  // (QF) and (SF) by the one rule the clubhouse's Picks and Sheet use (ESPN's playoff flag, then the bowl's own name), not a word in its key:
+  // synced games are keyed "espn:<id>" and named "Fiesta Bowl", so the old test never found a round (owner, 2026-12-09).
+  const rounds = cfpRounds(games, championshipGameId ?? titleGameId(games));
   function displayBowlName(game: BowlGame) {
     const name = game.bowl_name || "Bowl game";
-    const key = game.provider_game_id ?? "";
-    if (/quarterfinal|quarter/i.test(key) || /quarterfinal|quarter/i.test(name)) return `${name.replace(/\s*\([^)]*\)$/, "")} (QF)`;
-    if (/semifinal|semi/i.test(key) || /semifinal|semi/i.test(name)) return `${name.replace(/\s*\([^)]*\)$/, "")} (SF)`;
+    const round = rounds.get(game.id);
+    if (round === "Quarterfinal") return `${name.replace(/\s*\([^)]*\)$/, "")} (QF)`;
+    if (round === "Semifinal") return `${name.replace(/\s*\([^)]*\)$/, "")} (SF)`;
     return name;
   }
 

@@ -104,7 +104,7 @@ export function bowlSavedPicks(payload) {
  * The title game when the season has not named it yet: the game called the National Championship, or else the last playoff game.
  * @param {BowlReadGame[]} games
  */
-function titleGameId(games) {
+export function titleGameId(games) {
   const named = games.find((game) => /national championship/i.test(game.bowl_name ?? ""));
   if (named) return named.id;
   const playoff = games.filter((game) => game.is_cfp).sort((a, b) => Date.parse(b.kickoff_at ?? "") - Date.parse(a.kickoff_at ?? ""));
@@ -132,6 +132,9 @@ export function cfpRounds(games, championshipId) {
     else if (/quarterfinal/i.test(said)) rounds.set(game.id, "Quarterfinal");
     else if (/semifinal/i.test(said)) rounds.set(game.id, "Semifinal");
     else if (game.is_cfp) unnamed.push(game);
+    // Not marked as the playoff's: the Bowl Card's own (QF) or (SF) by the bowl's name, so the Picks tab never says less than the Sheet (owner, 2026-12-09).
+    else if (bowlColumnName(game).endsWith("(QF)")) rounds.set(game.id, "Quarterfinal");
+    else if (bowlColumnName(game).endsWith("(SF)")) rounds.set(game.id, "Semifinal");
   }
   unnamed.sort((a, b) => Date.parse(a.kickoff_at ?? "") - Date.parse(b.kickoff_at ?? ""));
   unnamed.forEach((game, index) => rounds.set(game.id, index >= unnamed.length - 2 ? "Semifinal" : index >= unnamed.length - 6 ? "Quarterfinal" : "First Round"));
