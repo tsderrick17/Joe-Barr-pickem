@@ -69,6 +69,10 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's request:** a mod message in the chat when the Bowl Pool is open and when there are 48 hours left to enter.
 - **Decision:** the Bowl email job (every 15 minutes) also posts two Commissioner moderator notes in the season's pool chat, once each by announcement key: "The Bowl Pool is open" from the opening morning, and "Two days left to join the Bowl Pool" 48 hours before the first kickoff (not once the last day has begun, which the last call covers). Plain facts only: the first game and when entry closes. Nothing posts once a game has kicked off. A failed post never stops the emails. The opening note, already past due this season, posts on the first run after this ships.
+## 2026-12-09 — The Las Vegas Bowl's logo looks centred on its pennant
+
+- **Owner's report:** the Las Vegas Bowl logo did not look vertically centred on its pennant.
+- **Decision:** a logo whose weight sits low (a thin flourish on top, a heavy plate below) is given an optical fit: lifted and drawn a touch smaller (`OPTICAL_FIT` in `bowl-ticket-marks.tsx`). Only Las Vegas has one; measured across every bowl logo it is among the most bottom-heavy. Every other logo keeps its box.
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 
