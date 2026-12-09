@@ -641,3 +641,28 @@ test("on the Bowl ticket, the two schools of a game sit level, even when one nam
   expect(games.some((game) => game.twoLines), "the sample has a two-line school").toBe(true);
   for (const game of games) { expect(game.gap).toBeLessThanOrEqual(2); expect(game.finalGap, "final scores level").toBeLessThanOrEqual(1); }
 });
+
+// Owner, 2026-12-09: the team colours were not all the same size, "Northwestern runs too long" and "the C on Central Michigan has a line of its own".
+test("on the Bowl ticket, every school's colour bar is the same width and long or two-part names stay clear of the spread", async ({ page }) => {
+  await page.setViewportSize(SIZES["phone-390"]);
+  const read = bowlRead();
+  const school = (id: string, name: string, primary_color: string, secondary_color: string | null) => ({ id, full_name: name, short_name: name, primary_color, secondary_color });
+  Object.assign(read.games[2], { awayTeam: school("a3", "Northwestern", "#4e2a84", "#ffffff"), homeTeam: school("h3", "C Michigan", "#6a0032", "#ffc82e") });
+  Object.assign(read.games[3], { awayTeam: school("a4", "Virginia", "#f84c1e", null), homeTeam: school("h4", "Pitt", "#003594", "#ffb81c") });
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: read });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-ticket");
+  const game = ticket.locator(".club-bowl-game").nth(2);
+  await expect(game).toBeVisible({ timeout: 30_000 });
+  await game.scrollIntoViewIfNeeded();
+  // No school name runs under its spread, and "C Michigan" stays on one line.
+  const cells = await ticket.locator(".club-bowl-game").evaluateAll((nodes) => nodes.slice(2, 4).flatMap((node) => [...node.querySelectorAll(".club-board-cell")].map((cell) => {
+    const name = cell.querySelector(".club-board-team")!; const line = cell.querySelector(".club-board-line")!.getBoundingClientRect();
+    const range = document.createRange(); range.selectNodeContents(name);
+    const rects = [...range.getClientRects()];
+    return { name: name.textContent, right: Math.max(...rects.map((rect) => rect.right)), lineLeft: line.left, lines: new Set(rects.map((rect) => Math.round(rect.top))).size };
+  })));
+  for (const cell of cells) expect(cell.right, `${cell.name} clears its spread`).toBeLessThanOrEqual(cell.lineLeft);
+  expect(cells.find((cell) => cell.name?.startsWith("C"))?.lines, "C Michigan on one line").toBe(1);
+  await expect(ticket.locator(".club-bowl-game").nth(2)).toHaveScreenshot("clubhouse-bowl-long-names-phone-390.png");
+  await expect(ticket.locator(".club-bowl-game").nth(3)).toHaveScreenshot("clubhouse-bowl-colour-bars-phone-390.png");
+});

@@ -29,6 +29,11 @@ at the start of every change, so short is cheaper.)
 - **Owner's ask:** a slide-to-confirm for forfeiting in the clubhouse.
 - **Decision:** in the clubhouse ticket, "Forfeit?" opens the warning and a red "Slide to forfeit" bar. The thumb must travel the whole way; let go early and it springs back. Arrow keys and End move it for keyboard users. The classic Slate keeps its three questions.
 - **Why:** a drag the whole way across can't happen by a stray tap, and it is one deliberate action instead of two more questions.
+## 2026-12-09 — Bowl ticket: even colour bars, long names that fit
+
+- **Owner's report:** the team colours on the clubhouse Bowl picks were not all the same size; "Northwestern" ran into its spread and the "C" of "C Michigan" sat on a line of its own.
+- **Decision:** every school's bar is 6px, its two colours in equal halves (one solid colour when the school has only one). A one- or two-letter first word stays with the next word, and a name with a word of ten letters or more is set smaller, sized to the box, so it never runs under the spread.
+- **Why:** same-size bars read as a set; names stay whole and readable at phone width.
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 

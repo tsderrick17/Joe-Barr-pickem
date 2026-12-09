@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { bowlPennant } from "../src/lib/bowl-logos.js";
-import { bowlSavedPicks, bowlTicketView, cfpRounds } from "../src/lib/bowl-ticket-view.js";
+import { bowlCellName, bowlSavedPicks, bowlTicketView, cfpRounds } from "../src/lib/bowl-ticket-view.js";
 
 const team = (id, name) => ({ id, full_name: name, short_name: name });
 const NOW = Date.parse("2026-12-28T17:00:00Z");
@@ -164,4 +164,13 @@ test("the tiebreaker sits on the title game even before the season has named it:
     { id: "b", bowl_name: "Sun Bowl", kickoff_at: "2026-12-31T19:00:00Z", is_cfp: false },
   ] }, { now });
   assert.deepEqual(unnamed.games.map((game) => game.tiebreaker), [false, true, false]);
+});
+
+// Owner, 2026-12-09: "the C on Central Michigan has a line of its own" and "Northwestern runs too long".
+test("a school's name in its ticket box: a short first word stays with the next, and a very long word is marked to set smaller", () => {
+  assert.deepEqual(bowlCellName("C Michigan"), { name: "C Michigan", long: true });
+  assert.deepEqual(bowlCellName("UL Monroe"), { name: "UL Monroe", long: false });
+  assert.deepEqual(bowlCellName("Northwestern"), { name: "Northwestern", long: true });
+  assert.deepEqual(bowlCellName("North Carolina"), { name: "North Carolina", long: false });
+  assert.deepEqual(bowlCellName("UCF"), { name: "UCF", long: false });
 });

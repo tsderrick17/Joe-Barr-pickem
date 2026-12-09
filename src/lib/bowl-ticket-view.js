@@ -11,7 +11,7 @@ import { dateFormat } from "./date-format.js";
  * @typedef {"owed" | "picked" | "missed" | "done" | "off"} BowlRowState
  *   owed: still open and no saved pick; picked: still open, picked; missed: kicked off with no pick (a loss); done: kicked off with a
  *   pick; off: postponed, cancelled or no contest, nothing to pick.
- * @typedef {{ side: BowlSide, teamId: string | null, name: string, line: string, score: number | null, covered: boolean | null, colors: { primary: string, secondary: string } | null }} BowlTeamCell   // colors: the school's own, once the import saved them
+ * @typedef {{ side: BowlSide, teamId: string | null, name: string, long: boolean, line: string, score: number | null, covered: boolean | null, colors: { primary: string, secondary: string } | null }} BowlTeamCell   // colors: the school's own, once the import saved them
  * @typedef {{ id: string, bowl: string, flag: string, logo: string | null, cloth: string | null, hoist: string | null, day: string, time: string, place: string,
  *   cells: BowlTeamCell[], locked: boolean, final: boolean, note: string | null, state: BowlRowState, mine: BowlSide | null,
  *   result: "W" | "L" | null, tiebreaker: boolean, playoff: boolean,
@@ -169,7 +169,8 @@ export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = nul
         covered = side === "favorite" ? own - other > spread : own + spread > other;
       }
       const colors = team?.primary_color ? (({ primary, secondary }) => ({ primary, secondary }))(bowlPennantColors(team)) : null;
-      return { side, teamId: teamId ?? null, name: bowlTeamName(team), line: lineFor(game, side), score: final ? score ?? null : null, covered, colors };
+      const fit = bowlCellName(bowlTeamName(team));
+      return { side, teamId: teamId ?? null, name: fit.name, long: fit.long, line: lineFor(game, side), score: final ? score ?? null : null, covered, colors };
     };
     const mine = saved[game.id] ?? null;
     const result = ownResults.get(game.id) === "win" ? "W" : ownResults.get(game.id) === "loss" ? "L" : null;
@@ -283,4 +284,16 @@ function bowlSheet(payload, games, standings, now, viewerPlayerId) {
       }),
     })),
   };
+}
+
+/**
+ * A school's name as its ticket box shows it (owner, 2026-12-09): a one- or two-letter first word ("C Michigan", "UL Monroe") stays on the
+ * line with the word after it, and a name with a word too long for the box ("Northwestern") is marked long so the box sets it smaller
+ * instead of running it under the spread.
+ * @param {string} name
+ */
+export function bowlCellName(name) {
+  const joined = name.replace(/^(\S{1,2}) (?=\S)/, "$1 ");
+  const longest = Math.max(0, ...joined.split(" ").map((word) => word.length));
+  return { name: joined, long: longest >= 10 };
 }

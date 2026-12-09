@@ -62,8 +62,11 @@
 /* Each school's own colours down its box's edge (primary, then a thin line of its second colour), once the schedule has them. */
 /* A one-line school sits level with a two-line one beside it, and a final score row sits level with its neighbour's (owner, 2026-12-07:
    "Fresno State and South Alabama aren't lined up"): the name takes the room above the score, centred in it. */
-.club-bowl-ticket .club-board-cell { align-content: stretch; background: rgb(26 38 64); border-color: rgba(240, 232, 214, .08); box-shadow: inset 4px 0 0 var(--team-primary, transparent), inset 6px 0 0 var(--team-secondary, transparent); grid-template-rows: minmax(calc(3.1rem - 14px), 1fr); }
+.club-bowl-ticket .club-board-cell { align-content: stretch; background: rgb(26 38 64); border-color: rgba(240, 232, 214, .08); box-shadow: inset 3px 0 0 var(--team-primary, transparent), inset 6px 0 0 var(--team-secondary, var(--team-primary, transparent)); grid-template-rows: minmax(calc(3.1rem - 14px), 1fr); }
 .club-bowl-ticket .club-board-team { font-family: Georgia, serif; font-size: .95rem; letter-spacing: .02em; min-width: 0; }
+/* A name with a word too long for the box (Northwestern) is set smaller rather than running under the spread. */
+.club-bowl-ticket .club-board-cell:has(.is-long) { container-type: inline-size; }
+.club-bowl-ticket .club-board-team.is-long { font-size: clamp(.66rem, 7cqi, .8rem); letter-spacing: 0; }
 .club-bowl-ticket .club-board-line { color: var(--bowl-gold-lt); text-shadow: none; }
 .club-bowl-ticket .club-board-final.is-covered { color: var(--bowl-gold-lt); }
 .club-bowl-flag { display: inline-block; flex: none; position: relative; width: 6.75rem; }   /* a smidge bigger (owner, 2026-11-21) */
