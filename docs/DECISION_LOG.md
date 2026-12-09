@@ -65,6 +65,10 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's report:** on a desktop the Trophy Room was not centred; the drag bar above it sat to the right of the trophies.
 - **Decision:** the Trophy Room's scrolling shelf keeps the same room on its left as its scrollbar takes on its right (a gutter on both edges in place of a right-only padding), so the trophies, banners and plaques are centred under the handle at every desktop width. Phones are unchanged (no scrollbar, no gutter).
+## 2026-12-09 — Moderator notes in the chat when the Bowl Pool opens and with two days left to join
+
+- **Owner's request:** a mod message in the chat when the Bowl Pool is open and when there are 48 hours left to enter.
+- **Decision:** the Bowl email job (every 15 minutes) also posts two Commissioner moderator notes in the season's pool chat, once each by announcement key: "The Bowl Pool is open" from the opening morning, and "Two days left to join the Bowl Pool" 48 hours before the first kickoff (not once the last day has begun, which the last call covers). Plain facts only: the first game and when entry closes. Nothing posts once a game has kicked off. A failed post never stops the emails. The opening note, already past due this season, posts on the first run after this ships.
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 

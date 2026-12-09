@@ -107,3 +107,23 @@ export function bowlLastCallMessage({ firstGame }) {
     },
   };
 }
+
+/**
+ * The pool chat's two moderator notes for the Bowl Pool (owner, 2026-12-09): one when it opens and one when two days are left to join.
+ * Each is posted once (by its announcement key) by the same job that queues the opening and last-call emails, in the words of the schedule
+ * as it stands then. Plain facts only, under the chat's 280-character limit.
+ */
+/** When the "two days left" note is due: 48 hours before the first kickoff (entry closes at that kickoff). @param {string} firstKickoffAt */
+export function bowlTwoDaysLeftAt(firstKickoffAt) {
+  return new Date(Date.parse(firstKickoffAt) - 48 * 60 * 60 * 1000).toISOString();
+}
+
+/** @param {{ firstGame: { bowl_name?: string | null, kickoff_at: string } }} schedule */
+export function bowlOpenChatNote({ firstGame }) {
+  return `The Bowl Pool is open. Claim your seat from the Bowl Pool page and pick every bowl and playoff game against the spread. Entry closes at the first kickoff: the ${bowlSpokenName(firstGame.bowl_name)}, ${longDay(firstGame.kickoff_at)}.`;
+}
+
+/** @param {{ firstGame: { bowl_name?: string | null, kickoff_at: string } }} schedule */
+export function bowlTwoDaysLeftChatNote({ firstGame }) {
+  return `Two days left to join the Bowl Pool. Entry closes when the ${bowlSpokenName(firstGame.bowl_name)} kicks off, ${longDay(firstGame.kickoff_at)} at ${clock(firstGame.kickoff_at)} ET. Claim your seat from the Bowl Pool page.`;
+}

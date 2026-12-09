@@ -1,5 +1,5 @@
 import { bowlDailyRecapAt, bowlGamedays, bowlMorningReminderAt, bowlMorningReminderBody, unpickedBowlReminderAt } from "@/lib/bowl-email-schedule.js";
-import { bowlLastCallAt, bowlLastCallMessage, bowlOpeningAnnouncementAt, bowlOpeningMessage, firstScheduledBowlGame } from "@/lib/bowl-opening-announcement.js";
+import { bowlLastCallAt, bowlLastCallMessage, bowlOpenChatNote, bowlOpeningAnnouncementAt, bowlOpeningMessage, bowlTwoDaysLeftAt, bowlTwoDaysLeftChatNote, firstScheduledBowlGame } from "@/lib/bowl-opening-announcement.js";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { Database } from "@/lib/database.types";
 import { easternDateKey as easternDate } from "@/lib/eastern-time.js";
@@ -25,6 +25,23 @@ async function queue(message: Database["public"]["Tables"]["push_reminders"]["In
   if (error?.code === "23505") return false;
   if (error) throw new Error("A Bowl Pool email could not be queued.");
   return true;
+}
+
+/**
+ * A moderator note in the pool chat, posted once by its key (a second try with the same key is quietly skipped). It goes in the chat of
+ * the season the Bowl Pool belongs to. A note that cannot be posted never holds up the emails: it is tried again on the next run.
+ */
+async function postChatNote(seasonYear: number, key: string, body: string, senderId: string) {
+  try {
+    const { data: season, error } = await supabaseAdmin.from("seasons").select("id").eq("year", seasonYear).maybeSingle();
+    if (error || !season) return false;
+    const { error: insertError } = await supabaseAdmin.from("pool_chat_messages").insert({ season_id: season.id, player_id: senderId, body, is_moderator: true, announcement_key: key });
+    if (insertError && insertError.code !== "23505") console.error("A Bowl Pool chat note could not be posted.");
+    return !insertError;
+  } catch {
+    console.error("A Bowl Pool chat note could not be posted.");
+    return false;
+  }
 }
 
 /** Queue immutable Bowl emails. Delivery remains guarded by readiness checks. */
@@ -104,6 +121,16 @@ export async function ensureAutomaticBowlPoolEmails(now = new Date()) {
           title: message.title, body: message.body, recap_snapshot: message.snapshot,
           scheduled_for: lastCallAt, source_game_ids: [firstGame.id], automation_key: `bowl:${season.id}:last-call`,
         })) created += 1;
+      }
+    }
+    // The pool chat's two moderator notes (owner, 2026-12-09): "the Bowl Pool is open" from the opening morning, and "two days left to join"
+    // from 48 hours before the first kickoff (not once the last day has begun: the last call has that day). Only while entry is open.
+    const entryOpen = season.status !== "complete" && !games.some((game) => new Date(game.kickoff_at) <= now);
+    if (entryOpen && firstGame && typeof season.season_year === "number") {
+      if (openingAt && new Date(openingAt) <= now) await postChatNote(season.season_year, `bowl:${season.id}:chat-open`, bowlOpenChatNote({ firstGame }), senderId);
+      const kickoff = Date.parse(firstGame.kickoff_at);
+      if (firstGame.time_confirmed !== false && Date.parse(bowlTwoDaysLeftAt(firstGame.kickoff_at)) <= now.getTime() && kickoff - now.getTime() > 24 * 60 * 60 * 1000) {
+        await postChatNote(season.season_year, `bowl:${season.id}:chat-two-days`, bowlTwoDaysLeftChatNote({ firstGame }), senderId);
       }
     }
     for (const day of bowlGamedays(games)) {
