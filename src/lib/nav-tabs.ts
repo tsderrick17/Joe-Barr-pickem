@@ -38,10 +38,11 @@ export function forgetTabs() {
  * the same every year because December is always standard time) and the season year as seasonYearAt() counts it (Eastern time, new season
  * on August 1). The page is built once and served for months, so a launch time baked in at build would be last season's by next August.
  * It also marks a device whose clubhouse switch is up (`data-clubhouse-mode`), so the sign-in page is the clubhouse's front door there from
- * the first paint (owner, 2026-12-05, option A).
+ * the first paint (owner, 2026-12-05, option A). On such a device the Standings address ("/") and the Bowl Pool's own page (without ?season=)
+ * go straight to the clubhouse from here, before anything is drawn, so the classic headings never flash while the app opens (owner, 2026-12-09).
  */
 export function navTabsScript() {
   const launch = new Date(bowlPoolLaunchAt(seasonYearAt()));
   const rule = [launch.getUTCMonth(), launch.getUTCDate(), launch.getUTCHours(), launch.getUTCMinutes()];
-  return `try{var r=document.documentElement,t=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||"{}"),o=false;try{var p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"numeric"}).formatToParts(Date.now()),y=0,m=0;p.forEach(function(x){if(x.type==="year")y=+x.value;if(x.type==="month")m=+x.value});if(y){if(m<8)y--;o=Date.now()>=Date.UTC(y,${rule[0]},${rule[1]},${rule[2]},${rule[3]})}}catch(e){}if(t.bowls||o)r.dataset.navBowls="1";if(t.commissioner)r.dataset.navCommissioner="1";if(localStorage.getItem(${JSON.stringify(MODE_KEY)})==="on")r.dataset.clubhouseMode="1"}catch(e){}`;
+  return `try{var r=document.documentElement,t=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||"{}"),o=false;try{var p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"numeric"}).formatToParts(Date.now()),y=0,m=0;p.forEach(function(x){if(x.type==="year")y=+x.value;if(x.type==="month")m=+x.value});if(y){if(m<8)y--;o=Date.now()>=Date.UTC(y,${rule[0]},${rule[1]},${rule[2]},${rule[3]})}}catch(e){}if(t.bowls||o)r.dataset.navBowls="1";if(t.commissioner)r.dataset.navCommissioner="1";if(localStorage.getItem(${JSON.stringify(MODE_KEY)})==="on"){r.dataset.clubhouseMode="1";var l=typeof location==="object"?location:null;if(l&&l.pathname==="/")l.replace("/clubhouse"+l.hash);else if(l&&l.pathname==="/bowl-pool"&&!l.search)l.replace("/clubhouse#bowl")}}catch(e){}`;
 }

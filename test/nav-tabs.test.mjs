@@ -55,3 +55,21 @@ test("Bowl season opens on December 7 at 3 AM Eastern", () => {
   assert.equal(bowlSeasonOpen(new Date("2027-01-15T12:00:00Z")), true, "still open through the bowls");
   assert.equal(bowlSeasonOpen(new Date("2027-08-02T12:00:00Z")), false, "a new season starts closed");
 });
+
+// Owner, 2026-12-09: opening the app with the clubhouse switch up sometimes showed the classic page headings first.
+test("with the clubhouse switch up, the Standings address and the Bowl Pool page go to the clubhouse before the first paint", () => {
+  const at = (pathname, { search = "", hash = "", mode = "on" } = {}) => {
+    const went = [];
+    vm.runInNewContext(navTabsScript(), {
+      document: { documentElement: { dataset: {} } }, localStorage: { getItem: (key) => (key === "pickem-clubhouse-mode" ? mode : null) },
+      Date: { now: () => Date.parse("2026-10-13T12:00:00Z"), UTC: Date.UTC }, JSON, location: { pathname, search, hash, replace: (to) => went.push(to) },
+    });
+    return went;
+  };
+  assert.deepEqual(at("/"), ["/clubhouse"]);
+  assert.deepEqual(at("/", { hash: "#chat" }), ["/clubhouse#chat"]);
+  assert.deepEqual(at("/bowl-pool"), ["/clubhouse#bowl"]);
+  assert.deepEqual(at("/bowl-pool", { search: "?season=2025" }), [], "a past season stays on the classic page");
+  assert.deepEqual(at("/board"), [], "other pages are left alone");
+  assert.deepEqual(at("/", { mode: "off" }), [], "switch down: the classic site");
+});
