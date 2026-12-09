@@ -552,8 +552,16 @@ test("the chalkboard's 6 Wk view offers Start at 0, which starts every line at z
   await expect(sheet.locator(".club-chalk-tray")).toBeVisible();
   await sheet.getByRole("button", { name: "All", exact: true }).click();
   await expect(sheet.getByRole("button", { name: "Start at 0" }), "only in the 6 Wk view").toHaveCount(0);
+  const switchBox = () => sheet.getByRole("group", { name: "Weeks shown" }).boundingBox();
+  const before = (await switchBox())!;
   await sheet.getByRole("button", { name: "6 Wk", exact: true }).click();
   const zero = sheet.getByRole("button", { name: "Start at 0" });
+  await expect(zero).toBeVisible();
+  // It appears to the left of All / 6 Wk, and the switch does not move (owner, 2026-12-09).
+  const after = (await switchBox())!;
+  expect(Math.abs(after.x - before.x), "the switch stays put").toBeLessThanOrEqual(0.5);
+  expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(0.5);
+  expect((await zero.boundingBox())!.x, "Start at 0 is on its left").toBeLessThan(after.x);
   await expect(zero).toHaveAttribute("aria-pressed", "false");
   await zero.click();
   await expect(zero).toHaveAttribute("aria-pressed", "true");

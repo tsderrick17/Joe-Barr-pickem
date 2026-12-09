@@ -236,12 +236,13 @@ export default function SeasonSnapshot({ standings, refreshKey, isPlayoff, activ
         <button aria-pressed={!showPlayoffs} onClick={() => chooseView("regular")} type="button">Season</button>
         <button aria-pressed={showPlayoffs} onClick={() => chooseView("playoffs")} type="button">Playoffs</button>
       </div> : null}
+      {/* Left of All / 6 Wk, so the switch never moves when it appears (owner, 2026-12-09). */}
+      {chalk && !showPlayoffs && range === "six" ? <div aria-label="Six-week start" className="club-pool-filter season-snapshot-zero" role="group">
+        <button aria-pressed={fromZero} onClick={() => { haptic("tick"); setFromZero(!fromZero); }} title="Everyone starts the six weeks at zero" type="button"><i aria-hidden="true" />Start at 0</button>
+      </div> : null}
       {!showPlayoffs ? <div aria-label="Weeks shown" className="season-snapshot-range" role="group">
         <button aria-pressed={range === "all"} onClick={() => chooseRange("all")} type="button">All</button>
         <button aria-pressed={range === "six"} onClick={() => chooseRange("six")} type="button">{onBowl ? "6 Days" : "6 Wk"}</button>
-      </div> : null}
-      {chalk && !showPlayoffs && range === "six" ? <div aria-label="Six-week start" className="club-pool-filter season-snapshot-zero" role="group">
-        <button aria-pressed={fromZero} onClick={() => { haptic("tick"); setFromZero(!fromZero); }} title="Everyone starts the six weeks at zero" type="button"><i aria-hidden="true" />Start at 0</button>
       </div> : null}
     </div>
     <div className="season-snapshot-body">
