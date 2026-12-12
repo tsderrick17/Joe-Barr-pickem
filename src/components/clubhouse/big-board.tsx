@@ -3,6 +3,7 @@
 import { haptic } from "@/lib/haptics-client";
 import type { ReactNode } from "react";
 import type { BoardView } from "@/lib/board-view.js";
+import { favouriteLine } from "@/lib/game-lines.js";
 import { HiddenPick, Logo, NoPick } from "@/components/clubhouse/lamps";
 import PlayerTrophyName from "@/components/player-trophy-name";
 
@@ -26,9 +27,22 @@ export const inOrder = (view: BoardView, picks: string[]) => view.games.flatMap(
 export const gameOf = (view: BoardView, team: string) => view.games.find((game) => game.away === team || game.home === team)!;
 export const lineOf = (view: BoardView, team: string) => { const game = gameOf(view, team); return team === game.away ? game.awayLine : game.homeLine; };
 
+/** A game's column heading: away, @ home, and the spread under the favourite (owner, 2026-12-06). */
+function GameHead({ game }: { game: BoardView["games"][number] }) {
+  const line = favouriteLine(game);
+  return (
+    <>
+      <span>{game.away}</span>
+      {line?.side === "away" ? <small>{line.text}</small> : null}
+      <span className="is-home">{game.home}</span>
+      {line && line.side !== "away" ? <small>{line.text}</small> : null}
+    </>
+  );
+}
+
 /**
  * A playoff round's face: a pick for every game, so each game is a column headed by its two teams, and a pick is the team's logo under
- * its game (lit green or red once decided, one lit lamp while another player's pick is hidden, PICK where yours is owed). Under each
+ * its game (lit green or red once decided, one lit lamp while another player's pick is hidden, a dashed ring with a plus where yours is owed). Under each
  * name, the race: how far back of the leader, or OUT / FORFEITED (the row greyed and struck through).
  */
 function PlayoffFace({ view, open }: { view: BoardView; open: (() => void) | null }) {
@@ -36,7 +50,7 @@ function PlayoffFace({ view, open }: { view: BoardView; open: (() => void) | nul
   return (
     <table className="is-playoff">
       <colgroup><col className="club-tote-col-wins" /><col />{view.games.map((game) => <col className="club-tote-col-game" key={game.id} />)}</colgroup>
-      <thead><tr><th scope="col">W</th><th scope="col">PLAYER</th>{view.games.map((game) => <th className="club-tote-game" key={game.id} scope="col"><span>{game.away}</span><span>{game.home}</span></th>)}</tr></thead>
+      <thead><tr><th scope="col">W</th><th scope="col">PLAYER</th>{view.games.map((game) => <th className="club-tote-game" key={game.id} scope="col"><GameHead game={game} /></th>)}</tr></thead>
       <tbody>
         {view.rows.map((row) => {
           const tap = row.you ? open : null;
@@ -51,7 +65,7 @@ function PlayoffFace({ view, open }: { view: BoardView; open: (() => void) | nul
                 const matchup = `${name(game.away)} at ${name(game.home)}`;
                 return (
                   <td className="club-tote-surv" key={game.id}>
-                    {slat === null ? (row.you && !game.kickedOff && !row.out && !row.forfeited ? cell(`${matchup}: not picked. Open your ticket`, <span className="club-tote-owed-ring">PICK</span>) : <NoPick label={`${matchup}: no pick`} />)
+                    {slat === null ? (row.you && !game.kickedOff && !row.out && !row.forfeited ? cell(`${matchup}: not picked. Open your ticket`, <span className="club-tote-owed-ring" />) : <NoPick label={`${matchup}: no pick`} />)
                       : slat.hidden || !slat.team ? <HiddenPick />
                       : cell(`${matchup}: ${name(slat.team)} ${slat.line ?? ""}${slat.result === "W" ? ", won" : slat.result === "L" ? ", lost" : ""}${row.you ? ". Open your ticket" : ""}`, (
                         <span className={`club-tote-logo ${slat.result ? `is-${slat.result.toLowerCase()}` : ""}`} role="img" aria-label={name(slat.team)}><Logo team={slat.team} /></span>

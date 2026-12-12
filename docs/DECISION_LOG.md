@@ -205,6 +205,21 @@ at the start of every change, so short is cheaper.)
 - **Also (owner: "We need to be able to read the horns", then "just highlight the box"):** a picked box drops the megaphone. It keeps the
   school's name in plain lettering and is filled solid: Bowl navy with white lettering by day, gold with dark lettering at night, with the
   gold edge. Bowl pictures re-recorded.
+## 2026-12-06 — The playoff Big Board: the spread up top, even logos, a plus for a pick to make
+
+- **Owner's ask:**
+  - Keep the playoff layout: a column a game, the game listed up top.
+  - "The PICK button looks terrible": rethink it for the small size.
+  - Size the logos evenly, as on the classic Survivor board.
+  - Put the spread in the header.
+- **Decision:**
+  - Each game's heading: away, @ home, and the favourite's line in gold under that team (PK under the pair when even; nothing until a
+    line is in).
+  - A pick is the team's logo filling its square, with each team's own scale evening out the artwork, and no ring round it. A win wears
+    a small green tick at its corner; a loss is greyed with a red cross over it, as on the classic Survivor table.
+  - A pick you still owe is the dashed gold ring with a plus inside, not a squeezed word. Tapping it still opens your ticket, and its
+    spoken label still says "not picked. Open your ticket".
+- **Check:** a unit test for the heading's line; the Wild Card board and the Lab's playoff state pictures re-recorded.
 
 ## 2026-12-06 — Players page: one place for one player's tools
 

@@ -421,7 +421,7 @@ test("a playoff round opens on the Big Board: a column a game, the race in a lin
   await expect(board.locator("tr.is-you .club-tote-owed-ring")).toHaveCount(4);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
   await page.evaluate(() => document.fonts.ready);
-  await expect(board).toHaveScreenshot("clubhouse-bigboard-wildcard-phone-390.png", { maxDiffPixels: 80 });   // six games: lamps centred, PICK inside its ring
+  await expect(board).toHaveScreenshot("clubhouse-bigboard-wildcard-phone-390.png", { maxDiffPixels: 80 });   // six games: lamps centred, a plus inside the owed ring, the spread under each favourite
   await board.getByRole("button", { name: /4 PICKS TO MAKE/ }).click();
   const ticket = page.getByRole("dialog", { name: "Your ticket" });
   await expect(ticket.getByRole("img", { name: /P6/ })).toHaveCount(0);
