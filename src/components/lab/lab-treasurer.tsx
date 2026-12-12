@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Readout } from "@/components/commissioner/desk-kit";
 import { LAB_TREASURER_BOOK, TREASURER_POOLS, treasurerTally, type TreasurerPlayer, type TreasurerPool } from "@/lib/lab-treasurer.js";
 
 const POOL_NAME = Object.fromEntries(TREASURER_POOLS.map((pool) => [pool.id, pool.name])) as Record<TreasurerPool, string>;
@@ -38,9 +39,7 @@ export function LabTreasurer() {
           return (
             <div className="cd-gauge lab-treasurer-gauge" key={pool.id}>
               <span className="cd-gauge-name"><span aria-hidden="true" className={`cd-lamp is-sm ${pool.paid === pool.of ? "is-ok" : "is-warn"}`} />{POOL_NAME[pool.id]}</span>
-              <span aria-label={`${pool.paid} of ${pool.of} paid`} className="cd-readout" role="img">
-                {[...`${pool.paid}`].map((digit, index) => <span key={`p${index}`}>{digit}</span>)}<i>/</i>{[...`${pool.of}`].map((digit, index) => <span key={`o${index}`}>{digit}</span>)}
-              </span>
+              <Readout label={`${pool.paid} of ${pool.of} paid`} value={`${pool.paid}/${pool.of}`} />
               <small>paid in</small>
               <button aria-pressed={out} className={`cd-switch ${out ? "is-lit" : ""}`} onClick={() => setPaidOut({ ...paidOut, [pool.id]: !out })} type="button">{out ? "✓ Paid out" : "Paid out"}</button>
             </div>

@@ -53,6 +53,10 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's report:** the name boxes under One player on the Commissioner's Players page were misshapen (tall, uneven, names at the top).
 - **Decision:** that list is a grid of equal chips with each name centred; every choice chip now centres its label top to bottom, however large a phone sets its text.
+## 2026-12-09 — Commissioner figures on the Bowl Card's split-flap cards
+
+- **Owner's report:** the number flaps across the Commissioner pages were sloppy; the classic Bowl view's tiles are the example to follow.
+- **Decision:** `Readout` now builds every figure from the Bowl Card's split-flap card (`bowl-flap`: top and bottom halves, the seam, the board's round O for zero) in the desk's amber on near-black. Every letter and digit sits on a card of one size, punctuation on a narrow card, a dash (a PIN not set) on a full card; words stay whole and wrap only between words; values over six characters use smaller cards so they fit a half-width gauge on a phone. The Lab's Treasurer uses the same Readout. The cards stand still (no spin-in).
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 
