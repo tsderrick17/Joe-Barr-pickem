@@ -97,7 +97,7 @@ const PHASES = [0, 0.25, 0.5, 0.75, 1];
  * moon's phases (new, crescent, half, gibbous, full) in place of fractions (no stars: up close they read as specks); each moon lights as the season passes it, the needle points
  * at the share decided, and the bowls left are read out beneath.
  */
-export function BowlGauge({ played, total, bare = false }: { played: number; total: number; /** no games-left caption (the ticket's heading counts them) */ bare?: boolean }) {
+export function BowlGauge({ played, total, bare = false, plain = false }: { played: number; total: number; /** no games-left caption (the ticket's heading counts them) */ bare?: boolean; /** quarter ticks only, no small ones (owner, 2026-12-11: the header's dial a little simpler) */ plain?: boolean }) {
   const id = useId().replace(/:/g, "");
   const share = total ? Math.min(1, played / total) : 0;
   const point = (fraction: number, radius: number) => {
@@ -131,6 +131,7 @@ export function BowlGauge({ played, total, bare = false }: { played: number; tot
         {/* the scale: a tick every 1/24 of the season, longer at each quarter */}
         {Array.from({ length: 25 }, (_, index) => {
           const fraction = index / 24, major = index % 6 === 0;
+          if (plain && !major) return null;
           const outer = point(fraction, 41.5), inner = point(fraction, major ? 38.6 : 39.8);
           return <line className={`club-bowl-gauge-tick${fraction <= share ? " is-passed" : ""}${major ? " is-major" : ""}`} key={index} x1={outer.x.toFixed(2)} x2={inner.x.toFixed(2)} y1={outer.y.toFixed(2)} y2={inner.y.toFixed(2)} />;
         })}

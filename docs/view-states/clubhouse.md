@@ -25,6 +25,7 @@ For the Commissioner and the players let into the clubhouse beta. Pictured on a 
 - The Survivor table's Make pick opens your ticket on Survivor (behavior test).
 - The Bowl ticket's game days are cards with a gold weekday tab and its gauge is the moon waxing new to full.
 - Every school's colour bar on the Bowl ticket is the same width, and a long (Northwestern) or two-part (C Michigan) name stays clear of the spread (`clubhouse-bowl-long-names`, `clubhouse-bowl-colour-bars`).
+- Before the first bowl, the Bowl ticket's header counts down to its kickoff under the title (days, hours, minutes on flip-clock tiles), gone at kickoff; the header's dial has quarter ticks only (`clubhouse-bowl-countdown-phone-390`; behavior and unit tests).
 - Every bowl logo is the same size on a clear canvas (unit test).
 - On a desktop only the board scrolls, never the switch above it (behavior test).
 - The Big Board's tabs read Big Board / Survivor, its week is a button that shows the pool as it stood at the end of another week (that week's picks, and every player's wins added up through it; no Survivor column, no ticket bar; behavior test), the ticket has the Slate's All games / Pool action switch (behavior test), and with every pick in and locked there is no ticket bar (unit test).

@@ -205,7 +205,12 @@ export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = nul
     return { ...row, place, tied: standings.filter((other) => other.wins === row.wins).length > 1 };
   });
   const guess = payload?.entry?.championship_total_guess;
+  // The countdown in the header runs to the first bowl's kickoff only, and only while that time is set and still ahead (owner, 2026-12-11:
+  // first game only, then it disappears).
+  const kickoffs = (payload?.games ?? []).filter((game) => game.kickoff_at && !OFF.has(game.status ?? "")).map((game) => ({ at: Date.parse(game.kickoff_at ?? ""), confirmed: game.time_confirmed !== false })).filter((k) => Number.isFinite(k.at)).sort((a, b) => a.at - b.at);
+  const first = kickoffs[0];
   return {
+    firstKickoffAt: first && first.confirmed && first.at > now ? first.at : null,
     sheet: bowlSheet(payload, games, ranked, now, viewerPlayerId),
     optedIn: Boolean(payload?.optedIn),
     entryOpen: Boolean(payload?.entryOpen),
