@@ -39,6 +39,11 @@ at the start of every change, so short is cheaper.)
 - **Owner's report:** the picks page didn't show the SF/QF designations.
 - **Cause:** the classic Bowl Pool picks page looked for "quarter" or "semi" in a game's key or name; synced games are keyed by ESPN's id and named for the bowl ("Fiesta Bowl"), so it never found one. The clubhouse Picks tab relied only on ESPN's playoff flag, while the Sheet also fell back to the bowl's name.
 - **Decision:** both pages use `cfpRounds`: a round the game names, else ESPN's playoff flag by kickoff order, else the Bowl Card's (QF) or (SF) from the bowl's own name. Picks, Sheet, Bowl Card and the classic page now agree.
+## 2026-12-09 — Clubhouse devices open straight into the clubhouse (no classic flash)
+
+- **Owner's report:** opening the site with the clubhouse switch up sometimes showed the classic page headings while it loaded.
+- **Cause:** "/" drew the classic Standings, and only after the page's code had loaded did it move to /clubhouse.
+- **Decision:** the inline head script (which already marks a clubhouse device before the first paint) now sends "/" to /clubhouse (keeping any #hash) and the Bowl Pool's page without ?season= to /clubhouse#bowl, before anything is drawn. The in-app redirect stays as a back-up.
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 
