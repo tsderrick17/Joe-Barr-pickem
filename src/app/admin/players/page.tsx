@@ -61,6 +61,8 @@ export default function PlayerManagementPage() {
   const shown = useMemo(() => sort === "name" ? players : [...players].sort((a, b) => (b.lastActiveAt ? Date.parse(b.lastActiveAt) : -1) - (a.lastActiveAt ? Date.parse(a.lastActiveAt) : -1)), [players, sort]);
 
   const [clubhouseOpen, setClubhouseOpen] = useState(false);
+  // Whether the date decides (the clubhouse opens itself at clubhouseOpensAt) or the Commissioner has set it.
+  const [clubhouseAuto, setClubhouseAuto] = useState(true);
   const [launchArmed, setLaunchArmed] = useState(false);
 
   const loadPlayers = useCallback(async () => {
@@ -78,6 +80,7 @@ export default function PlayerManagementPage() {
 
       setPlayers(data.players ?? []);
       setClubhouseOpen(data.clubhouseOpen === true);
+      setClubhouseAuto(data.clubhouseAuto !== false);
       setLoadedAt(Date.now());
     } catch (reason) {
       if (reason instanceof SessionUnavailableError) {
@@ -98,7 +101,7 @@ export default function PlayerManagementPage() {
   }, [loadPlayers]);
 
   /** The launch switch: open the clubhouse to every player, or close it back to the Commissioner and the beta players. Two taps. */
-  async function setClubhouseForAll(open: boolean) {
+  async function setClubhouseForAll(open: boolean | null) {
     setErrorMessage("");
     setSuccessMessage("");
     setLaunchArmed(false);
@@ -111,7 +114,8 @@ export default function PlayerManagementPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { setErrorMessage(data.error ?? "The clubhouse setting could not be saved."); return; }
       setClubhouseOpen(data.clubhouseOpen === true);
-      setSuccessMessage(open ? "The clubhouse is open to every player. Each player finds the light switch in the header." : "The clubhouse is closed again: only you and the players you let in have it.");
+      setClubhouseAuto(data.clubhouseAuto !== false);
+      setSuccessMessage(open === null ? "The clubhouse follows its date again: it opens itself to every player on Aug 1, 2027 at 3 AM ET." : open ? "The clubhouse is open to every player. Each player finds the light switch in the header." : "The clubhouse is closed again: only you and the players you let in have it.");
     } catch (reason) {
       if (reason instanceof SessionUnavailableError) { setErrorMessage("Please sign in before changing the clubhouse setting."); return; }
       reportNetworkError(reason instanceof Error ? reason : new Error("Clubhouse launch request failed."), "/api/admin/players", "PATCH");
@@ -233,9 +237,10 @@ export default function PlayerManagementPage() {
     {successMessage ? <p className="cd-note" role="status">{successMessage}</p> : null}
 
     <div aria-label="Clubhouse for everyone" className="cd-plate" role="group">
-      <div className="cd-plate-head"><div className="cd-plate-title"><Titled as="h2" info={clubhouseOpen ? "Every player has the light switch in the header and can use the clubhouse." : "Only you and the players you let in (Clubhouse On on their card) have it. Turn this on to launch it for everyone."} title={`Clubhouse for everyone · ${clubhouseOpen ? "On" : "Off"}`} /></div>
+      <div className="cd-plate-head"><div className="cd-plate-title"><Titled as="h2" info={`${clubhouseOpen ? "Every player has the light switch in the header and can use the clubhouse." : "Only you and the players you let in (Clubhouse On on their card) have it."} ${clubhouseAuto ? (clubhouseOpen ? "It opened itself on Aug 1, 2027." : "It opens itself to every player on Aug 1, 2027 at 3 AM ET.") : "You set this by hand, so Aug 1, 2027 no longer changes it; Follow Aug 1 hands it back to the date."}`} title={`Clubhouse for everyone · ${clubhouseOpen ? "On" : "Off"}${clubhouseAuto ? (clubhouseOpen ? " · since Aug 1" : " · opens Aug 1") : ""}`} /></div>
         <div className="cd-actions">
           {launchArmed ? <Switch onClick={() => setLaunchArmed(false)}>Cancel</Switch> : null}
+          {!launchArmed && !clubhouseAuto ? <Switch onClick={() => void setClubhouseForAll(null)}>Follow Aug 1</Switch> : null}
           <Switch lit={launchArmed} onClick={() => { if (launchArmed) void setClubhouseForAll(!clubhouseOpen); else setLaunchArmed(true); }}>{launchArmed ? (clubhouseOpen ? "Tap again to close it to everyone" : "Tap again to open it to everyone") : clubhouseOpen ? "Close to everyone" : "Open to everyone"}</Switch>
         </div>
       </div>
