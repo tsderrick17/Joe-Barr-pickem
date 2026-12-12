@@ -73,6 +73,10 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's report:** the Las Vegas Bowl logo did not look vertically centred on its pennant.
 - **Decision:** a logo whose weight sits low (a thin flourish on top, a heavy plate below) is given an optical fit: lifted and drawn a touch smaller (`OPTICAL_FIT` in `bowl-ticket-marks.tsx`). Only Las Vegas has one; measured across every bowl logo it is among the most bottom-heavy. Every other logo keeps its box.
+## 2026-12-09 — Bowl logos lose trademark marks that stand apart from them
+
+- **Owner's request:** get rid of obvious isolated copyright/trademark marks on the bowl logos, as part of the yearly logo clean-up.
+- **Decision:** `fit-bowl-logos.mjs` clears, on every run, a small mark (®, ™, ©) standing apart from the logo: a tiny piece (or two or three close together), with a clear gap round it, at most two per logo (more is small lettering and nothing is cleared). A mark on the logo's own artwork (Alamo, Holiday, Allstate) stays. This year it cleared three: Citrus's ™, Rose's ® and the ™ under Sugar's trophy. Each cleared mark is logged so the yearly refresh can check it; `keepMarks` opts a logo out.
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 
