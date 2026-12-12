@@ -655,6 +655,7 @@ test("the clubhouse moves on springs: pop-ups settle, the pop-up tabs change at 
   test.skip(!motion.springs, "this browser has no linear() easing");
   expect(motion.sheet).toMatch(/^linear\(0 0%, 0\.018 /);
   expect(motion.tab).toBe("0s");
+});
 
 // Smooth corners (owner, 2026-12-12): the clubhouse's curves ease into the bend, Apple style, wherever the browser can draw it.
 test("the clubhouse's rounded corners are smooth: they ease into the bend instead of turning all at once", async ({ page }) => {
