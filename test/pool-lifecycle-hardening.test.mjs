@@ -14,11 +14,13 @@ const migrationUrl = new URL(
   import.meta.url,
 );
 
-test("last-known lines expire after exactly 24 hours", () => {
+test("last-known lines expire after exactly 30 hours, so yesterday's 7 AM snapshot covers this morning's 8 AM lock (audit D2)", () => {
   const checkedAt = "2026-09-13T12:00:00.000Z";
-  assert.equal(MAX_FALLBACK_LINE_AGE_MS, 86_400_000);
-  assert.equal(isFallbackLineFresh("2026-09-12T12:00:00.000Z", checkedAt), true);
-  assert.equal(isFallbackLineFresh("2026-09-12T11:59:59.999Z", checkedAt), false);
+  assert.equal(MAX_FALLBACK_LINE_AGE_MS, 30 * 3_600_000);
+  assert.equal(isFallbackLineFresh("2026-09-12T06:00:00.000Z", checkedAt), true);
+  assert.equal(isFallbackLineFresh("2026-09-12T05:59:59.999Z", checkedAt), false);
+  // 7 AM ET snapshot (12:00 UTC) the day before, 8 AM ET lock (13:00 UTC): 25 hours.
+  assert.equal(isFallbackLineFresh("2026-09-12T12:00:00.000Z", "2026-09-13T13:00:00.000Z"), true);
   assert.equal(isFallbackLineFresh("not-a-date", checkedAt), false);
 });
 

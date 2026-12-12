@@ -26,7 +26,8 @@ across daylight-saving changes.
 3. Official lines lock at their configured time. Picks remain editable until
    kickoff, not merely until the line locks.
    If the provider is unavailable, the most recent preliminary line may lock
-   only when it is no more than 24 hours old. An older or unverified line stays
+   only when it is no more than 30 hours old (so the 7 AM snapshot from the day
+   before covers an 8 AM lock). An older or unverified line stays
    preliminary and opens an urgent Commissioner review instead of being guessed.
 4. Final-score eligibility begins 175 minutes (two hours and fifty-five minutes) after kickoff. Automation polls
    only eligible unfinished games, imports verified finals, and grades ATS and

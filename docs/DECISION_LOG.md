@@ -50,6 +50,10 @@ at the start of every change, so short is cheaper.)
 
 - **Problem:** a game with no DraftKings line after its lock time was asked for every minute until kickoff, one Odds credit each (about 300 to 740 credits for one game, against 500 a month).
 - **Decision (owner said go, 2026-12-11):** each such game waits 1, 5, 15, then 30 minutes between paid asks, and is asked at most 16 times (`line-lock-backoff.js`). A run that asks records the missing games' ids and `needsAttention`; a run that only waits spends nothing and records nothing. The watchdog's missed-lock alert and the Commissioner's Game day line are unchanged.
+## 2026-12-11 — The backup line may be up to 30 hours old (audit D2)
+
+- **Problem:** a game off the board at both the 7 AM snapshot and the 8 AM lock had a newest saved line from 7 AM the day before: 25 hours old, refused by the 24-hour rule, so the backup line failed in exactly the case it exists for.
+- **Decision (owner said go, 2026-12-11):** a saved line up to 30 hours old may lock as the official line. No extra snapshot (no extra credits). The Commissioner can still change it on Game day.
 
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 
