@@ -5,9 +5,9 @@
 
 /* iPhone Larger Text (320 wide) and narrower. */
 @media (max-width: 340px) {
-  /* The Bowl Pool's countdown keeps its place under the dial, on a row of its own below the counts (no room beside them). */
+  /* The Bowl Pool heading's countdown takes a row of its own under the figures, on the same left edge (no room beside them). */
   .club-bowl-ticket .club-bowl-head { grid-template-areas: "title dial" "counts counts" "clock clock"; }
-  .club-bowl-ticket .club-bowl-countdown { justify-self: end; }
+  .club-bowl-ticket .club-bowl-head > .club-bowl-countdown { justify-self: start; }
   /* The Big Board: each pick's line goes under its team, so the picks narrow and the names keep their room. */
   .club-tote-col-wins { width: 1.7rem; }
   .club-tote-col-pick, .club-tote table.has-extra .club-tote-col-pick { width: 19%; }

@@ -107,18 +107,26 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
 
   return (
     <div className="club-bigboard club-window club-bowl-ticket trace-gilt">
-      {/* One compact block: the title over a single row of figures (to pick, picked, games left, all alike), the season dial beside both. */}
+      {/* Two rows on one grid (owner, 2026-12-12: thoughtful, not patchworked): the title level with the dial, then the figures in groups that all look alike. */}
       <header className="club-bowl-head">
         <h3>Bowl Pool</h3>
         {!outsider && view.firstKickoffAt ? <KickoffCountdown at={view.firstKickoffAt} /> : null}
-        {outsider ? <p className="club-bowl-outsider">{past ? "You sat this one out." : "You sat this one out. Follow along on the Sheet; the Bowl Pool opens again next December."}</p> : <dl className="club-bowl-counts">
-          {/* Your picks at a glance: how many are still to make (gold while any are) and how many are in. */}
-          {view.owed ? <>
-            <div className="is-owed"><dt>To pick</dt><dd>{view.owed}</dd></div>
-            <div><dt>Picked</dt><dd>{view.picked ?? 0}</dd></div>
-          </> : <div className="is-clear"><dt>Picks</dt><dd>{view.decided === view.total && view.total ? "All decided" : "All in"}</dd></div>}
-          {view.total > view.decided ? <div className="is-left"><dt>{view.total - view.decided === 1 ? "Game left" : "Games left"}</dt><dd>{view.total - view.decided}</dd></div> : null}
-        </dl>}
+        {outsider ? <p className="club-bowl-outsider">{past ? "You sat this one out." : "You sat this one out. Follow along on the Sheet; the Bowl Pool opens again next December."}</p> : <div className="club-bowl-counts">
+          {/* The figures, in groups that all look alike (owner, 2026-12-12): a gold label over each group, a navy tile for each figure. */}
+          <div className="club-bowl-group">
+            <span aria-hidden="true" className="club-bowl-group-label">Your picks</span>
+            <dl>
+              {view.owed ? <>
+                <div className="is-owed"><dt>To pick</dt><dd>{view.owed}</dd></div>
+                <div><dt>Picked</dt><dd>{view.picked ?? 0}</dd></div>
+              </> : <div className="is-clear"><dt>Picks</dt><dd>{view.decided === view.total && view.total ? "All decided" : "All in"}</dd></div>}
+            </dl>
+          </div>
+          {view.total > view.decided ? <div className="club-bowl-group is-left">
+            <span aria-hidden="true" className="club-bowl-group-label">Bowls</span>
+            <dl><div><dt><span className="sr-only">{view.total - view.decided === 1 ? "Game" : "Games"} </span>Left</dt><dd>{view.total - view.decided}</dd></div></dl>
+          </div> : null}
+        </div>}
         <BowlGauge bare plain played={view.decided} total={view.total} />
       </header>
 
@@ -230,7 +238,7 @@ function KickoffCountdown({ at }: { at: number }) {
   const said = parts.map(([unit, value]) => `${value} ${unit.toLowerCase()}`).join(" ");
   return (
     <div aria-label={`First kickoff in ${said}`} className="club-bowl-countdown" role="timer">
-      <span aria-hidden="true" className="club-bowl-countdown-label">First kickoff in</span>
+      <span aria-hidden="true" className="club-bowl-group-label">First kickoff in</span>
       <span aria-hidden="true" className="club-bowl-countdown-tiles">
         {parts.map(([unit, value]) => <span className="club-bowl-countdown-tile" key={unit}><b>{String(value).padStart(2, "0")}</b><small>{unit}</small></span>)}
       </span>

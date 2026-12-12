@@ -29,11 +29,12 @@ a.club-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: 
    Every bowl flies a pennant: gold while you owe its pick, navy once picked, grey when it kicked off without one. The header's gauge
    shows how much of bowl season is played. */
 .club-bigboard.club-bowl-ticket { gap: 6px; --bowl-ink: rgb(240 232 214); --bowl-gold-lt: rgb(222 192 136); background: rgb(18 28 50); border-color: rgb(12 19 36); box-shadow: inset 0 0 0 1px rgba(179, 139, 77, .6), 0 8px 18px rgba(0, 0, 0, .35); color: var(--bowl-gold-lt); font-family: var(--font-graduate), Georgia, serif; }
-.club-bowl-ticket .club-bowl-head { align-items: center; border-bottom: 1px solid rgba(179, 139, 77, .5); column-gap: 10px; display: grid; grid-template-areas: "title dial" "counts dial" "counts clock"; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 6px; row-gap: 3px; }
-.club-bowl-ticket .club-bowl-head > h3 { grid-area: title; }
+.club-bowl-ticket .club-bowl-head { align-items: end; border-bottom: 1px solid rgba(179, 139, 77, .5); column-gap: 12px; display: grid; grid-template-areas: "title dial" "counts clock"; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 8px; row-gap: 7px; }   /* two rows on one grid: the title level with the dial, then the figures; edges line up */
+.club-bowl-ticket .club-bowl-head > h3 { align-self: center; grid-area: title; margin: 0; }
 .club-bowl-ticket .club-bowl-head > :is(.club-bowl-counts, .club-bowl-outsider) { grid-area: counts; }
 .club-bowl-outsider { color: var(--bowl-ink); font: italic .82rem/1.35 Georgia, serif; margin: 0; opacity: .85; }   /* a player who sat the year out, in place of the counts */
 .club-bowl-ticket .club-bowl-head > .club-bowl-gauge { grid-area: dial; }
+.club-bowl-ticket .club-bowl-head > .club-bowl-countdown { grid-area: clock; justify-self: end; }
 /* the dial with no caption, no glow of its own, so the figures and the dial read as one block */
-.club-bowl-gauge.is-bare { align-self: start; background: none; display: block; margin-top: 3px; padding: 0; width: 108px; }   /* as tall as the words beside it: its top moon level with the title's capitals, its hub level with the foot of the figures' labels */
-.club-bowl-head > h3 { color: var(--bowl-ink); font-size: 1.15rem; letter-spacing: .14em; text-shadow: none; text-transform: uppercase; }
+.club-bowl-gauge.is-bare { align-self: center; background: none; display: block; justify-self: end; margin: 0; padding: 0; width: 76px; }   /* level with the title, its right edge on the countdown's */
+.club-bowl-head > h3 { color: var(--bowl-ink); font-size: 1rem; letter-spacing: .14em; text-shadow: none; text-transform: uppercase; }
