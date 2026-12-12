@@ -24,6 +24,10 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — The clubhouse opens itself on August 1, 2027 (audit O2)
+
+The clubhouse now opens to every player by itself at 3 AM Eastern on August 1, 2027, the way the Bowl Pool opens on its day; nobody has to remember to flip the switch. The Commissioner's switch on the Players page stays as an override: Open to everyone opens it early, Close to everyone holds it closed even after the date, and Follow Aug 1 hands it back to the date. The stored setting is now null for "follow the date" (the migration turns the never-used "off" into that). No email or phone alert goes out when it opens (owner, 2026-12-11). The date and the rule live in src/lib/clubhouse-opens.js.
+
 ## 2026-12-12 — The clubhouse between seasons: the final, and the season to come (audit O1)
 
 The off-season (graded Super Bowl to August 1) and the preseason (Week 1 still upcoming) each get their own room, from mockups the owner approved. Off-season: your ticket becomes the season's final ("2026 season / FINAL", the champions of Pick'em, Survivor and the Bowl Pool on gold medals, taken from the titles the Standings already carry), and its stub opens the Trophy Room; the Big Board reads "2026 · FINAL" with the champion on top, and the lines board says SEE YOU IN SEPTEMBER. Preseason: the ticket is headed "2027 · Week 1", and before the schedule is in it still shows its places waiting (Soon); the Big Board waits on the kickoff day, no places or arrows yet. In season nothing changes. The logic lives in src/lib/clubhouse-season.js.

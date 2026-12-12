@@ -1638,17 +1638,17 @@ export type Database = {
       }
       pool_settings: {
         Row: {
-          clubhouse_open: boolean
+          clubhouse_open: boolean | null
           id: boolean
           updated_at: string
         }
         Insert: {
-          clubhouse_open?: boolean
+          clubhouse_open?: boolean | null
           id?: boolean
           updated_at?: string
         }
         Update: {
-          clubhouse_open?: boolean
+          clubhouse_open?: boolean | null
           id?: boolean
           updated_at?: string
         }
