@@ -112,6 +112,11 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's request:** a mod message in the chat when the Bowl Pool is open and when there are 48 hours left to enter.
 - **Decision:** the Bowl email job (every 15 minutes) also posts two Commissioner moderator notes in the season's pool chat, once each by announcement key: "The Bowl Pool is open" from the opening morning, and "Two days left to join the Bowl Pool" 48 hours before the first kickoff (not once the last day has begun, which the last call covers). Plain facts only: the first game and when entry closes. Nothing posts once a game has kicked off. A failed post never stops the emails. The opening note, already past due this season, posts on the first run after this ships.
+## 2026-12-11 — Bowl pennants become swallowtails
+
+- **Owner's choice:** build the revised swallowtail (2026-12-09 mockup: no pole, no patch behind the logo, the border the bowl's second colour all the way round, even on the tail).
+- **Decision:** `BowlLogoFlag` draws a swallowtail of the bowl's cloth with folds and felt light, a 7-wide border stroke in the hoist colour clipped to the cloth (3.5 wide everywhere, the tail's points included), a fine dark edge, and the logo sewn on with a faint shadow. The cream patch, the pole, the stitching and the medallion rim are gone. Las Vegas keeps its optical lift, rescaled to the new logo box.
+
 ## 2026-12-09 — The Las Vegas Bowl's logo looks centred on its pennant
 
 - **Owner's report:** the Las Vegas Bowl logo did not look vertically centred on its pennant.

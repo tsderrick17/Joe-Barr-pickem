@@ -25,59 +25,52 @@ export function BowlFlag({ flag, state, small = false }: { flag: string; state: 
 
 /** A playoff game with no bowl of its own (a first-round game on campus) flies the College Football Playoff's logo, on black cloth (the logo's own ground). */
 export const CFP_LOGO = "cfp";
-/** Logos drawn in light lines (gold or white on dark) sit straight on their dark cloth: on the cream patch they would wash out. */
-const BARE_LOGOS = new Set([CFP_LOGO, "las-vegas", "la"]);
 /** Logos whose weight sits low (a thin flourish on top, a heavy plate below) look dropped when centred by their box: each is lifted and drawn
  *  a touch smaller so it looks centred on the cloth (owner, 2026-12-09: the Las Vegas Bowl's sat low). The box's y and height. */
-const OPTICAL_FIT: Record<string, { y: number; height: number }> = { "las-vegas": { y: 1, height: 47 } };
+const OPTICAL_FIT: Record<string, { y: number; height: number }> = { "las-vegas": { y: 6.6, height: 37.6 } };
 
 /**
- * The bowl's banner: a tapered pennant (a trapezoid, full height at the hoist, narrower at the fly, no point) in the logo's own colours
- * with the real logo, in full colour, on a cream patch of the same taper so every logo reads, dark or light. The logo sits
- * toward the hoist, where the cloth is tallest, and fits inside it. It hangs still; it greys when the bowl kicked off without a pick.
+ * A bowl's pennant (owner, 2026-12-11: the swallowtail, as revised): a swallowtail of the bowl's own cloth, no pole, its border the bowl's
+ * second colour the same width all the way round (the stroke is clipped to the cloth, so the tail's points keep it too), and the logo sewn
+ * straight onto the cloth with no patch behind it.
  */
+const SWALLOWTAIL = "M3 5C40 1.5 82 9 133 4L117 28L133 52C82 47 40 54.5 3 51Z";
+
 export function BowlLogoFlag({ logo, cloth, hoist, state }: { logo: string; cloth: string | null; hoist: string | null; state: BowlRowState }) {
-  const medal = `medal-${useId().replace(/:/g, "")}`;
+  const id = `flag-${useId().replace(/:/g, "")}`;
+  const fit = OPTICAL_FIT[logo];
   return (
     <span aria-hidden="true" className={`club-bowl-flag is-logo is-${state}`} style={{ "--flag-cloth": cloth ?? undefined, "--flag-hoist": hoist ?? undefined } as CSSProperties}>
       <svg focusable="false" viewBox="0 0 136 56">
         <defs>
-          {/* Felt catching the light: a little brighter up by the pole, falling off toward the fly and the lower edge. */}
-          <linearGradient id={`${medal}-felt`} x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="rgb(255 255 255)" stopOpacity=".16" />
-            <stop offset=".45" stopColor="rgb(255 255 255)" stopOpacity="0" />
-            <stop offset="1" stopColor="rgb(0 0 0)" stopOpacity=".22" />
+          <clipPath id={`${id}-cloth`}><path d={SWALLOWTAIL} /></clipPath>
+          {/* Felt catching the light, brighter at the top left; and soft folds across it. */}
+          <linearGradient id={`${id}-felt`} x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stopColor="rgb(255 255 255)" stopOpacity=".14" />
+            <stop offset=".5" stopColor="rgb(255 255 255)" stopOpacity="0" />
+            <stop offset="1" stopColor="rgb(0 0 0)" stopOpacity=".2" />
           </linearGradient>
-          {/* The pole: round, lit down its left side. */}
-          <linearGradient id={`${medal}-pole`} x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stopColor="rgb(255 255 255)" stopOpacity=".38" />
-            <stop offset=".45" stopColor="rgb(255 255 255)" stopOpacity="0" />
-            <stop offset="1" stopColor="rgb(0 0 0)" stopOpacity=".3" />
+          <linearGradient id={`${id}-fold`} x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="rgb(0 0 0)" stopOpacity="0" />
+            <stop offset=".35" stopColor="rgb(255 255 255)" stopOpacity=".07" />
+            <stop offset=".6" stopColor="rgb(0 0 0)" stopOpacity=".08" />
+            <stop offset=".85" stopColor="rgb(255 255 255)" stopOpacity=".06" />
+            <stop offset="1" stopColor="rgb(0 0 0)" stopOpacity=".06" />
           </linearGradient>
+          {/* Sewn on: a faint shadow just under the logo's own outline, nothing behind it. */}
+          <filter height="120%" id={`${id}-sewn`} width="120%" x="-10%" y="-10%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation=".5" />
+            <feOffset dy=".6" />
+            <feComponentTransfer><feFuncA slope=".45" type="linear" /></feComponentTransfer>
+            <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
         </defs>
-        <path className="club-bowl-flag-cloth" d="M10 1.5L135 11.6V44.4L10 54.5Z" strokeLinejoin="round" />
-        <path d="M10 1.5L135 11.6V44.4L10 54.5Z" fill={`url(#${medal}-felt)`} />
-        {/* Stitched round the edge, just inside it. */}
-        <path className="club-bowl-flag-stitch" d="M13 4.6L132 14.2V41.8L13 51.4Z" strokeLinejoin="round" />
-        <rect className="club-bowl-flag-hoist" height="56" rx="3" width="10" x="1" y="0" />
-        <rect fill={`url(#${medal}-pole)`} height="56" rx="3" width="10" x="1" y="0" />
-        {BARE_LOGOS.has(logo) ? null : <path className="club-bowl-flag-patch" d="M17 7L128 16V40L17 49Z" strokeLinejoin="round" />}
-        {/* The logo struck like a silver medallion: a fine bright rim round its outline, a darker silver edge just below it for its
-            thickness, and a soft shadow on the cloth. */}
-        <filter colorInterpolationFilters="sRGB" height="140%" id={medal} width="140%" x="-20%" y="-20%">
-          <feMorphology in="SourceAlpha" operator="dilate" radius="0.7" result="rim" />
-          <feOffset dy="1.2" in="rim" result="edgeShape" />
-          <feFlood floodColor="rgb(120 128 140)" />
-          <feComposite in2="edgeShape" operator="in" result="edge" />
-          <feFlood floodColor="rgb(226 230 236)" />
-          <feComposite in2="rim" operator="in" result="rimLit" />
-          <feGaussianBlur in="edgeShape" result="blurred" stdDeviation="1.1" />
-          <feOffset dy="1" in="blurred" result="dropShape" />
-          <feFlood floodColor="rgba(0, 0, 0, .35)" />
-          <feComposite in2="dropShape" operator="in" result="drop" />
-          <feMerge><feMergeNode in="drop" /><feMergeNode in="edge" /><feMergeNode in="rimLit" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-        <image filter={`url(#${medal})`} height={OPTICAL_FIT[logo]?.height ?? 50} href={`/bowl-logos/${logo}.webp`} preserveAspectRatio="xMidYMid meet" width="104" x="9" y={OPTICAL_FIT[logo]?.y ?? 3} />
+        <path className="club-bowl-flag-cloth" d={SWALLOWTAIL} />
+        <path d={SWALLOWTAIL} fill={`url(#${id}-fold)`} />
+        <path d={SWALLOWTAIL} fill={`url(#${id}-felt)`} />
+        <path className="club-bowl-flag-hoist" clipPath={`url(#${id}-cloth)`} d={SWALLOWTAIL} />
+        <path className="club-bowl-flag-edge" d={SWALLOWTAIL} />
+        <image filter={`url(#${id}-sewn)`} height={fit?.height ?? 40} href={`/bowl-logos/${logo}.webp`} preserveAspectRatio="xMidYMid meet" width="94" x="10" y={fit?.y ?? 8} />
       </svg>
     </span>
   );
