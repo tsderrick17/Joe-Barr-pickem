@@ -1,4 +1,5 @@
 import { easternDateTimeToUtc } from "./schedule-time.js";
+import { bowlOpeningDay } from "./bowl-opening-day.js";
 import { finalIsOverdue } from "./final-overdue.js";
 
 /**
@@ -56,11 +57,12 @@ export function bowlMatchupTeamLabels(first, second) {
 }
 
 /**
- * December 7 at 3:00 AM Eastern. Commissioners bypass this player-facing gate.
+ * 3:00 AM Eastern on the Monday after Selection Sunday (bowlOpeningDay: December 7 in 2026, December 6 in 2027). Commissioners bypass this
+ * player-facing gate.
  * @param {number} seasonYear
  */
 export function bowlPoolLaunchAt(seasonYear) {
-  return easternDateTimeToUtc(seasonYear, 12, 7, 3).toISOString();
+  return easternDateTimeToUtc(seasonYear, 12, bowlOpeningDay(seasonYear), 3).toISOString();
 }
 
 /** Sort by ATS wins, then smallest absolute difference from the CFP final total. */
@@ -124,15 +126,18 @@ export function bowlGameNote(game, now = new Date()) {
 /**
  * A bowl's name as the Bowl Card's column heads it: its full name (less "Football Classic", but the Frisco Football Classic reads "Frisco Classic" so it never doubles the Frisco Bowl), with (QF) or (SF) after a playoff
  * quarterfinal or semifinal. The clubhouse's Bowl sheet uses the same names.
- * @param {{ bowl_name?: string | null, provider_game_id?: string | null }} game
+ * @param {{ bowl_name?: string | null, provider_game_id?: string | null, kickoff_at?: string | null }} game
  */
 export function bowlColumnName(game) {
   const name = (game.bowl_name || "Bowl").replace(/^Frisco Football Classic$/i, "Frisco Classic").replace(/ Football Classic$/i, "");
   const cleanName = name.replace(/\s*\([^)]*\)$/, "");
-  const qfBowl = /^(fiesta|cotton|peach|rose)(?: bowl)?$/i.test(cleanName);
-  const sfBowl = /^(orange|sugar)(?: bowl)?$/i.test(cleanName);
-  if (/quarterfinal|quarter/i.test(name) || /quarterfinal/i.test(game.provider_game_id ?? "") || qfBowl) return `${cleanName} (QF)`;
-  if (/semifinal|semi/i.test(name) || /semifinal/i.test(game.provider_game_id ?? "") || sfBowl) return `${cleanName} (SF)`;
+  // The 12-team playoff's hosts, for the seasons whose rows were named before the round rode on the name (through the 2026 season, its
+  // games in early 2027). From the 2027 season the hosts rotate and the schedule pull writes ESPN's round on the name: "Fiesta (QF)".
+  const twelveTeamEra = !game.kickoff_at || Date.parse(game.kickoff_at) < Date.parse("2027-07-01T00:00:00Z");
+  const qfBowl = twelveTeamEra && /^(fiesta|cotton|peach|rose)(?: bowl)?$/i.test(cleanName);
+  const sfBowl = twelveTeamEra && /^(orange|sugar)(?: bowl)?$/i.test(cleanName);
+  if (/\(QF\)$|quarterfinal|quarter/i.test(name) || /quarterfinal/i.test(game.provider_game_id ?? "") || qfBowl) return `${cleanName} (QF)`;
+  if (/\(SF\)$|semifinal|semi/i.test(name) || /semifinal/i.test(game.provider_game_id ?? "") || sfBowl) return `${cleanName} (SF)`;
   return name;
 }
 

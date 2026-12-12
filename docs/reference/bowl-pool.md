@@ -6,7 +6,7 @@ Read before changing anything in the Bowl Pool: its lines, picks, schedule pull,
   own seasons, entries, college teams, games, lines, picks, standings,
   championships, and audit history; it never changes NFL Pick'em or Survivor
   records.
-- Players see the Bowl Pool opt-in beginning December 7 at 3:00 AM Eastern.
+- Players see the Bowl Pool opt-in from 3:00 AM Eastern on the Monday after Selection Sunday (the conference championships are the first Saturday of December, so the Saturday's date + 2: December 7 in 2026, December 6 in 2027; `bowlOpeningDay`).
   Commissioners can access it before then. A player may withdraw only before
   the first game kicks off. Their private draft remains during that withdrawal
   window and is deleted at the first kickoff.
@@ -59,7 +59,7 @@ Read before changing anything in the Bowl Pool: its lines, picks, schedule pull,
   game and when entry closes, only while no game has kicked off (`bowlOpenChatNote`, `bowlTwoDaysLeftChatNote`; keys `bowl:<season>:chat-open`
   and `bowl:<season>:chat-two-days`). A note that fails to post never holds up the emails and is tried again on the next run.
 - The Bowl Pool's opening announcement (`bowl_pool_open`, words in `src/lib/bowl-opening-announcement.js`) is one email and one phone notification to every
-  active player with pool emails on (the phone follows the email, as for every reminder), at 9:00 AM Eastern on December 7, six hours after players first see the
+  active player with pool emails on (the phone follows the email, as for every reminder), at 9:00 AM Eastern on that opening day, six hours after players first see the
   Bowl Pool. The reminder sweep queues it once that time has come, under the key `bowl:<season>:open`, from the schedule as it stands then (the season's years,
   the National Championship's date, and the earliest scheduled game as "the first game"), so the words never go stale; it is queued only while no game has
   kicked off, and is dropped, not retried, if the first game starts before it goes out. The phone notification is "The Bowl Pool is open" with "Claim your seat

@@ -31,7 +31,14 @@ export function headlineIsPoolGame(headline) {
 
 /** @param {string} headline */
 export function headlineIsCfp(headline) {
-  return /college football playoff|national championship|quarterfinal|semifinal|first round/i.test(headline);
+  return /college football playoff|national championship|quarterfinal|semifinal|first round|second round/i.test(headline);
+}
+
+/** The playoff round a headline names, as the Bowl Card writes it after a bowl's name: " (QF)", " (SF)" or nothing. @param {string} headline */
+export function headlineRound(headline) {
+  if (/quarterfinal/i.test(headline)) return " (QF)";
+  if (/semifinal/i.test(headline)) return " (SF)";
+  return "";
 }
 
 /** @param {string} headline */
@@ -135,10 +142,14 @@ function matchBowlGames(candidates, games) {
 export function newBowlName(headline) {
   if (/national championship/i.test(headline)) return "National Championship";
   if (/\bfirst round\b/i.test(headline)) return "CFP First Round";
+  // The 24-team playoff (from the 2027 season) adds a second round, played on campus like the first.
+  if (/\bsecond round\b/i.test(headline)) return "CFP Second Round";
   let text = headline.replace(/\([^)]*\)/g, " ");
   const host = text.match(/\bat the (.+)$/i);
   if (host) text = host[1];
-  return text.replace(/\bpresented by\b.*$/i, " ").replace(/\s+bowl classic\s*$/i, "").replace(/\s+bowl\s*$/i, "").replace(/\s+/g, " ").trim();
+  const name = text.replace(/\bpresented by\b.*$/i, " ").replace(/\s+bowl classic\s*$/i, "").replace(/\s+bowl\s*$/i, "").replace(/\s+/g, " ").trim();
+  // The bowls that host the quarterfinals and semifinals change every year: the round ESPN gives rides on the name, "Fiesta (QF)".
+  return `${name}${headlineRound(headline)}`;
 }
 
 /** Noon Eastern of a calendar date: where a game whose time is not announced waits on its day. @param {string} dateKey "YYYY-MM-DD" @param {(y: number, m: number, d: number, h: number) => Date} easternToUtc */

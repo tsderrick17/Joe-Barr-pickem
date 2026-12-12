@@ -3,7 +3,7 @@ import type { Database } from "@/lib/database.types";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getLineLock } from "@/lib/schedule-time.js";
 import { favoriteFromEspn, lockStampFor, poolSpreadFromEspn } from "@/lib/bowl-line-policy";
-import { chronologicalOrder, espnHeadline, espnTeamIsTbd, espnTimeIsConfirmed, headlineIsCfp, headlineIsChampionship, newBowlName, noonEastern, orderIsChronological, planBowlSchedule } from "@/lib/bowl-pool-espn-schedule.js";
+import { chronologicalOrder, espnHeadline, espnTeamIsTbd, espnTimeIsConfirmed, headlineIsCfp, headlineRound, headlineIsChampionship, newBowlName, noonEastern, orderIsChronological, planBowlSchedule } from "@/lib/bowl-pool-espn-schedule.js";
 import { easternDateKey } from "@/lib/eastern-time.js";
 import { cancelQueuedBowlReminders } from "@/lib/bowl-reminders";
 import { easternDateTimeToUtc } from "@/lib/schedule-time.js";
@@ -98,6 +98,10 @@ export async function syncAnnualSchedule(now: Date) {
     const kickoff = new Date(event.date).toISOString();
     if (confirmed) Object.assign(wanted, { kickoff_at: kickoff, line_lock_at: new Date(getLineLock(new Date(kickoff)).lineLockAt).toISOString(), time_confirmed: true });
     if (teams) Object.assign(wanted, { away_team_id: teams.away, home_team_id: teams.home });
+    // From the 2027 season the quarterfinal and semifinal hosts rotate: ESPN's round rides on the name ("Fiesta (QF)"), so the Bowl Card and the
+    // ticket say it without a fixed list of bowls. Earlier seasons keep the names they were played under.
+    const round = headlineRound(headline);
+    if (round && !/\((QF|SF)\)$/.test(game.bowl_name) && Date.parse(event.date) >= Date.parse("2027-07-01T00:00:00Z")) wanted.bowl_name = `${game.bowl_name}${round}`;
     const row = game as unknown as Record<string, unknown>;
     const patch = Object.fromEntries(Object.entries(wanted).filter(([column, value]) => column === "kickoff_at" || column === "line_lock_at" ? !sameTime(row[column], value) : row[column] !== value)) as typeof wanted;
     if (Object.keys(patch).length) {

@@ -1,4 +1,5 @@
 import { bowlPennant } from "./bowl-logos.js";
+import { bowlOpeningDay } from "./bowl-opening-day.js";
 /**
  * The real clubhouse's room, fed by the pool's own data: the same two reads the classic pages make (the Standings' /api/home and the
  * Slate's /api/board), shaped into what the room shows by itself. Nothing here can show more than those pages do: the standings are
@@ -129,14 +130,15 @@ export function mergeTicker(nfl, bowls, now) {
 }
 
 /**
- * Bowl Pool time: from Dec 7 (Eastern) through January, the Bowl Pool's board is wheeled into the room.
+ * Bowl Pool time: from the day the Bowl Pool opens (Eastern; bowlOpeningDay) through January, the Bowl Pool's board is wheeled into the room.
  * @param {string} iso
  */
 export function bowlSeason(iso) {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: ET, month: "numeric", day: "numeric" }).formatToParts(new Date(iso));
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: ET, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(iso));
+  const year = Number(parts.find((part) => part.type === "year")?.value);
   const month = Number(parts.find((part) => part.type === "month")?.value);
   const day = Number(parts.find((part) => part.type === "day")?.value);
-  return (month === 12 && day >= 7) || month === 1;
+  return (month === 12 && day >= bowlOpeningDay(year)) || month === 1;
 }
 
 /**

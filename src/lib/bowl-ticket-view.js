@@ -15,7 +15,7 @@ import { dateFormat } from "./date-format.js";
  * @typedef {{ id: string, bowl: string, flag: string, logo: string | null, cloth: string | null, hoist: string | null, day: string, time: string, place: string,
  *   cells: BowlTeamCell[], locked: boolean, final: boolean, note: string | null, state: BowlRowState, mine: BowlSide | null,
  *   result: "W" | "L" | null, tiebreaker: boolean, playoff: boolean,
- *   round: "First Round" | "Quarterfinal" | "Semifinal" | "Championship" | null }} BowlTicketGame
+ *   round: "First Round" | "Second Round" | "Quarterfinal" | "Semifinal" | "Championship" | null }} BowlTicketGame
  * @typedef {{ kind: "pick", team: string, result: "W" | "L" | null } | { kind: "hidden" } | { kind: "none", result: "W" | "L" | null, missed?: boolean }} BowlSheetCell
  *
  * The parts of the Bowl Pool's read this file uses:
@@ -118,10 +118,10 @@ export function titleGameId(games) {
  * any earlier the first round. The title game is the Championship.
  * @param {BowlReadGame[]} games  the Bowl Pool's games
  * @param {string | null} championshipId
- * @returns {Map<string, "First Round" | "Quarterfinal" | "Semifinal" | "Championship">}
+ * @returns {Map<string, "First Round" | "Second Round" | "Quarterfinal" | "Semifinal" | "Championship">}
  */
 export function cfpRounds(games, championshipId) {
-  /** @type {Map<string, "First Round" | "Quarterfinal" | "Semifinal" | "Championship">} */
+  /** @type {Map<string, "First Round" | "Second Round" | "Quarterfinal" | "Semifinal" | "Championship">} */
   const rounds = new Map();
   /** @type {BowlReadGame[]} */
   const unnamed = [];
@@ -129,6 +129,7 @@ export function cfpRounds(games, championshipId) {
     if (game.id === championshipId) continue;
     const said = `${game.provider_game_id ?? ""} ${game.bowl_name ?? ""}`;
     if (/first[ -]round/i.test(said)) rounds.set(game.id, "First Round");
+    else if (/second[ -]round/i.test(said)) rounds.set(game.id, "Second Round");
     else if (/quarterfinal/i.test(said)) rounds.set(game.id, "Quarterfinal");
     else if (/semifinal/i.test(said)) rounds.set(game.id, "Semifinal");
     else if (game.is_cfp) unnamed.push(game);
@@ -137,7 +138,10 @@ export function cfpRounds(games, championshipId) {
     else if (bowlColumnName(game).endsWith("(SF)")) rounds.set(game.id, "Semifinal");
   }
   unnamed.sort((a, b) => Date.parse(a.kickoff_at ?? "") - Date.parse(b.kickoff_at ?? ""));
-  unnamed.forEach((game, index) => rounds.set(game.id, index >= unnamed.length - 2 ? "Semifinal" : index >= unnamed.length - 6 ? "Quarterfinal" : "First Round"));
+  // By kickoff order: the last two the semifinals, the four before them the quarterfinals; in the 24-team playoff (more than 14 such games)
+  // the eight before those the second round; any earlier the first round.
+  const n = unnamed.length;
+  unnamed.forEach((game, index) => rounds.set(game.id, index >= n - 2 ? "Semifinal" : index >= n - 6 ? "Quarterfinal" : n > 14 && index >= n - 14 ? "Second Round" : "First Round"));
   if (championshipId) rounds.set(championshipId, "Championship");
   return rounds;
 }
@@ -181,7 +185,7 @@ export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = nul
     const state = off ? "off" : locked ? (mine ? "done" : "missed") : mine ? "picked" : "owed";
     return {
       id: game.id,
-      bowl: (game.bowl_name || "Bowl game").replace(/\s+presented by .*$/i, ""),
+      bowl: (game.bowl_name || "Bowl game").replace(/\s+presented by .*$/i, "").replace(/\s*\((QF|SF)\)$/, ""),   // the round is said in the gold tag above
       ...pennant,
       day: Number.isFinite(kickoff) ? EASTERN_DAY.format(new Date(kickoff)).toUpperCase().replace(",", "") : "DATE TBD",
       time: Number.isFinite(kickoff) && game.time_confirmed !== false ? EASTERN_TIME.format(new Date(kickoff)) : "Time TBD",
@@ -274,7 +278,8 @@ function bowlSheet(payload, games, standings, now, viewerPlayerId) {
   return {
     // The Bowl Card's name, its (QF) or (SF) from the schedule's own round.
     games: games.map((game) => {
-      const name = bowlColumnName(raw.get(game.id) ?? {}), base = name.replace(/\s*\((QF|SF)\)$/, "");
+      // Without a sponsor's "presented by …" tail, as the ticket says it: "Rose Bowl Game presented by Prudential (SF)" took five lines.
+      const full = bowlColumnName(raw.get(game.id) ?? {}), round = full.match(/\s*\((QF|SF)\)$/)?.[0] ?? "", base = full.replace(/\s*\((QF|SF)\)$/, "").replace(/\s+presented by .*$/i, ""), name = base + round;
       return { id: game.id, name: game.round === "Quarterfinal" ? `${base} (QF)` : game.round === "Semifinal" ? `${base} (SF)` : name, day: game.day, locked: game.locked, matchup: matchup(raw.get(game.id)) };
     }),
     todayIndex: games.findIndex((game) => game.day === today),

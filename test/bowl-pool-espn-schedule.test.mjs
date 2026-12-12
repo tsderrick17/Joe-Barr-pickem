@@ -127,7 +127,11 @@ test("a new game is named in the seeded style and a TBA game waits at noon Easte
   assert.equal(newBowlName("TransPerfect San Juan Bowl"), "TransPerfect San Juan");
   assert.equal(newBowlName("Holiday Bowl"), "Holiday");
   assert.equal(newBowlName("College Football Playoff National Championship Presented by AT&T"), "National Championship");
-  assert.equal(newBowlName("College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic"), "Goodyear Cotton");
+  // the round ESPN gives rides on a host bowl's name, since the hosts rotate (24-team playoff, 2027)
+  assert.equal(newBowlName("College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic"), "Goodyear Cotton (QF)");
+  assert.equal(newBowlName("College Football Playoff Semifinal at the Capital One Orange Bowl"), "Capital One Orange (SF)");
+  assert.equal(newBowlName("College Football Playoff Second Round"), "CFP Second Round");
+  assert.equal(headlineIsCfp("College Football Playoff Second Round"), true);
   assert.equal(noonEastern("2026-12-16", easternDateTimeToUtc).toISOString(), "2026-12-16T17:00:00.000Z");
   assert.equal(noonEastern("2026-07-04", easternDateTimeToUtc).toISOString(), "2026-07-04T16:00:00.000Z", "daylight time");
 });

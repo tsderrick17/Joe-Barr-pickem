@@ -42,10 +42,10 @@ test("the inline script follows the season the browser is in, not the season the
   // The same built script, opened in three different seasons: it always agrees with bowlSeasonOpen().
   const instants = [
     "2026-12-07T07:59:59Z", "2026-12-07T08:00:00Z", "2027-01-20T12:00:00Z", "2027-07-31T23:59:59Z", "2027-08-01T03:59:59Z", "2027-08-01T04:00:00Z",
-    "2027-12-07T07:59:59Z", "2027-12-07T08:00:00Z", "2028-02-10T12:00:00Z", "2028-12-06T12:00:00Z", "2028-12-07T08:00:00Z", "2035-12-07T08:00:00Z", "2035-12-07T07:00:00Z",
+    "2027-12-06T07:59:59Z", "2027-12-06T08:00:00Z", "2027-12-07T08:00:00Z", "2028-02-10T12:00:00Z", "2028-12-04T07:59:59Z", "2028-12-04T08:00:00Z", "2028-12-06T12:00:00Z", "2028-12-07T08:00:00Z", "2035-12-07T08:00:00Z", "2035-12-07T07:00:00Z",
   ];
   for (const iso of instants) assert.equal(run(null, Date.parse(iso)).navBowls === "1", bowlSeasonOpen(new Date(iso)), iso);
-  assert.deepEqual(run(null, Date.parse("2027-10-01T12:00:00Z")), {}, "next fall the tab is closed until next December 7, not open all year");
+  assert.deepEqual(run(null, Date.parse("2027-10-01T12:00:00Z")), {}, "next fall the tab is closed until the next opening day, not open all year");
   assert.deepEqual(run(null, Date.parse("2027-12-07T08:00:00Z")), { navBowls: "1" });
 });
 
