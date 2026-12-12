@@ -178,7 +178,8 @@ export default function BowlPoolPage() {
   // synced games are keyed "espn:<id>" and named "Fiesta Bowl", so the old test never found a round (owner, 2026-12-09).
   const rounds = cfpRounds(games, championshipGameId ?? titleGameId(games));
   function displayBowlName(game: BowlGame) {
-    const name = game.bowl_name || "Bowl game";
+    // Without a sponsor's "presented by" tail, as the clubhouse says it (24-team check, 2026-12-11).
+    const name = (game.bowl_name || "Bowl game").replace(/\s+presented by [^(]*?(\s*\(|$)/i, "$1");
     const round = rounds.get(game.id);
     if (round === "Quarterfinal") return `${name.replace(/\s*\([^)]*\)$/, "")} (QF)`;
     if (round === "Semifinal") return `${name.replace(/\s*\([^)]*\)$/, "")} (SF)`;
