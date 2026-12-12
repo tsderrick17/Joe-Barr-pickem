@@ -563,12 +563,21 @@ test("the chalkboard's 6 Wk view offers Start at 0, which starts every line at z
   expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(0.5);
   expect((await zero.boundingBox())!.x, "Start at 0 is on its left").toBeLessThan(after.x);
   await expect(zero).toHaveAttribute("aria-pressed", "false");
+  const legend = () => sheet.locator(".season-snapshot-legend li strong").allTextContents();
+  const season = (await legend()).map(Number);
   await zero.click();
   await expect(zero).toHaveAttribute("aria-pressed", "true");
   // The axis now starts at zero.
   await expect(sheet.locator(".season-snapshot-tick:not(.is-leaving)").filter({ hasText: /^0$/ })).toHaveCount(1);
+  // The names say what the lines say (owner, 2026-12-11): each player's wins in the six weeks, no more than the season's, and back to
+  // the season's totals once it is off.
+  await expect.poll(async () => (await legend()).map(Number).some((wins, index) => wins < season[index])).toBe(true);
+  const stretch = (await legend()).map(Number);
+  expect(stretch.every((wins) => wins >= 0 && wins <= 6 * 2), "at most two wins a week over six weeks").toBe(true);
   await page.waitForTimeout(700);   // the axis settles
   await expect(sheet.locator(".season-snapshot")).toHaveScreenshot("clubhouse-snapshot-six-from-zero-phone-390.png", { maxDiffPixels: 60 });
+  await zero.click();
+  await expect.poll(async () => (await legend()).map(Number).sort((x, y) => y - x)).toEqual([...season].sort((x, y) => y - x));
 });
 // On a desktop the Trophy Room's shelf sat left of the sheet's handle (owner, 2026-12-09): the scrollbar's room on the right had no
 // match on the left. The shelf is centred under the handle at every desktop width.

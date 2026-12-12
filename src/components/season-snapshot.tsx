@@ -60,7 +60,9 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
   // point, never the live standings. Standings move as games finish, the chart
   // moves once when the week settles, and the two must change together.
   const lastPoint = showPlayoffs ? (snapshot.playoffs.filter((week) => week.scores.length > 0).at(-1) ?? lastRegular) : lastRegular;
-  const chartTotals = new Map((lastPoint?.scores ?? []).map((score) => [score.playerId, score.wins]));
+  // With "Start at 0" on, the names show each player's wins in the six-week stretch on screen, as the lines do (owner, 2026-12-11).
+  const [stretchTotals, setStretchTotals] = useState<Map<string, number> | null>(null);
+  const chartTotals = fromZero && range === "six" && !showPlayoffs && stretchTotals ? stretchTotals : new Map((lastPoint?.scores ?? []).map((score) => [score.playerId, score.wins]));
   const keyRows = standings
     .map((player, order) => ({ player, order, total: chartTotals.get(player.id) ?? 0 }))
     .sort((a, b) => b.total - a.total || a.order - b.order);
@@ -98,7 +100,7 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
           player's final regular-season total. */}
       {showPlayoffs
         ? <SnapshotChart baseline={playoffBaseline} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff onHover={setHoverId} players={visible} showTitle={false} title="Playoffs" weeks={snapshot.playoffs} />
-        : <SnapshotChart baseline={{}} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} fromZero={fromZero && range === "six"} />}
+        : <SnapshotChart baseline={{}} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} fromZero={fromZero && range === "six"} onStretch={setStretchTotals} />}
     </div>
     {chalk ? <>
       {/* One running list of who is drawn, in the chart's top left; tapping it opens the list of everyone to choose from (owner, 2026-11-29). */}
