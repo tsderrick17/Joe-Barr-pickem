@@ -4,6 +4,9 @@ import { bootstrapFullSchedule, getSeasonBootstrapStatus } from "@/lib/full-sche
 import { commissionerAccess } from "@/lib/require-commissioner";
 import { accessDenied } from "@/lib/access-response";
 
+// Vercel's limit on Hobby with Fluid compute; the job's own deadline (automation-execution-lease.ts) is shorter, so it stops cleanly first.
+export const maxDuration = 300;
+
 export async function GET(request: NextRequest) {
   const commissionerResult = await commissionerAccess(request);
   if (!commissionerResult.ok) return accessDenied(commissionerResult);

@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { AutomationAlreadyRunningError, runWithAutomationLease } from "@/lib/automation-execution-lease";
 import { runAutomationWatchdog } from "@/lib/automation-watchdog";
 
+// Vercel's limit on Hobby with Fluid compute; the job's own deadline (automation-execution-lease.ts) is shorter, so it stops cleanly first.
+export const maxDuration = 300;
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 

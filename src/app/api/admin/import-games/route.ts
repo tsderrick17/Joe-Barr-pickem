@@ -17,6 +17,9 @@ import {
 } from "@/lib/schedule-provider-circuit";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
+// Vercel's limit on Hobby with Fluid compute; the job's own deadline (automation-execution-lease.ts) is shorter, so it stops cleanly first.
+export const maxDuration = 300;
+
 type OddsOutcome = {
   name: string;
   point: number | null;

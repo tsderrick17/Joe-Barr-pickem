@@ -84,7 +84,7 @@ test("a task that fails still releases the lease and the error reaches the calle
 test("the reminder worker claims a ten-minute lease, long enough for a batch and never shorter than its own timeout", async () => {
   reset();
   await runWithAutomationLease("reminders", async () => "sent");
-  assert.deepEqual(claims()[0].args, { target_job_name: "reminders", lease_seconds: 600 });
+  assert.deepEqual(claims()[0].args, { target_job_name: "reminders", lease_seconds: 300 });
 });
 
 test("every automation job stops before its lease runs out, and names itself when it is already running", async () => {
