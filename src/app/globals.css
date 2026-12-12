@@ -38,6 +38,7 @@
 @import "../styles/81o-clubhouse-door.css";
 @import "../styles/82-clubhouse-ticket.css";
 @import "../styles/83-clubhouse-depth.css";
+@import "../styles/84-clubhouse-larger-text.css";
 
 @theme inline {
   --color-background: var(--background);
