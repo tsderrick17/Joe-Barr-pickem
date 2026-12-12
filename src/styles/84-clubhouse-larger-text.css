@@ -1,0 +1,99 @@
+/* Larger text (audit A1, 2026-12-11). An iPhone set to Larger Text lays the clubhouse out 320 wide, and Safari's text zoom of 150% and 200% lays
+   it out about 260 and 195 wide. At those widths nothing is cut off and nothing runs into anything: names stay whole, a team sits over its
+   line, the board's tabs wrap. Every rule here is only for those widths; a phone at its usual size looks as it always has.
+   Held by "the clubhouse keeps every word whole with larger text" in test/visual/clubhouse-larger-text.visual.spec.ts. */
+
+/* iPhone Larger Text (320 wide) and narrower. */
+@media (max-width: 340px) {
+  /* The Big Board: each pick's line goes under its team, so the picks narrow and the names keep their room. */
+  .club-tote-col-wins { width: 1.7rem; }
+  .club-tote-col-pick, .club-tote table.has-extra .club-tote-col-pick { width: 19%; }
+  .club-tote-col-surv { width: 2.6rem; }
+  .club-tote-data :is(th, td) { padding: 0 3px; }
+  .club-tote-data thead th { letter-spacing: .04em; }
+  .club-tote-slip { align-items: flex-start; flex-direction: column; font-size: .94rem; gap: 0; line-height: 1.05; padding-left: 2px; }
+  .club-tote-name { font-size: .78rem; letter-spacing: 0; }
+  .club-tote-cover { padding-left: 2px; }
+  /* A board's title, year and week (or Make pick) wrap to a second line rather than run off the edge. */
+  .club-tote header, .club-tote-when { flex-shrink: 1; flex-wrap: wrap; justify-content: center; }
+  .club-tote-slot { min-width: 0; }
+  /* A week with a third pick, and a playoff round (a column a game): too many columns for one line, so each player takes two, as below. */
+  .club-tote-data table:is(.has-extra, .is-playoff) { display: block; }
+  .club-tote-data table:is(.has-extra, .is-playoff) colgroup { display: none; }
+  .club-tote-data table:is(.has-extra, .is-playoff) thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+  .club-tote-data table:is(.has-extra, .is-playoff) tbody { display: block; }
+  .club-tote-data table:is(.has-extra, .is-playoff) tbody tr { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
+  .club-tote-data table:is(.has-extra, .is-playoff) tbody :is(th, td) { align-content: center; display: grid; flex: 1 1 0; min-width: 0; }
+  .club-tote-data table:is(.has-extra, .is-playoff) tbody .club-tote-wins { flex: 0 0 1.7rem; }
+  .club-tote-data table:is(.has-extra, .is-playoff) tbody .club-tote-name { flex: 1 0 calc(100% - 1.7rem - 3px); font-size: .8rem; }
+  .club-tote-data table:is(.has-extra, .is-playoff) tbody .club-tote-surv { flex: 1 1 0; justify-items: center; max-width: 2.6rem; }
+  /* The bar under the board: the title may take two lines. */
+  .club-tote-ticket { grid-template-columns: minmax(0, 1fr) 64px; -webkit-mask: radial-gradient(circle 6px at calc(100% - 64px) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 6px at calc(100% - 64px) 100%, transparent 96%, black) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 6px at calc(100% - 64px) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 6px at calc(100% - 64px) 100%, transparent 96%, black) bottom / 100% 51% no-repeat; }
+  .club-tote-ticket-body { padding: 8px 10px 8px 12px; }
+  .club-tote-ticket-title b { letter-spacing: .08em; white-space: normal; }
+  .club-tote-ticket-stub { font-size: .76rem; gap: 4px; letter-spacing: .06em; }
+  /* The ticket (the Bowl Pool's too): a team over its line, so neither runs into the other. */
+  .club-window .club-board-cell { grid-template-columns: minmax(0, 1fr); padding: 6px; }
+  .club-window:not(.club-bowl-ticket) .club-board-team { gap: 5px; letter-spacing: .04em; }
+  .club-window:not(.club-bowl-ticket) .club-board-team .club-room-logo { height: 26px; width: 26px; }
+  .club-window .club-board-line { text-align: left; }
+  /* Pick'em | Survivor on a row of its own, Pool action under it. */
+  .club-ticket-switches { flex-wrap: wrap; }
+  .club-seg { flex: 1 1 100%; }
+  .club-seg button { font-size: .7rem; }
+  .club-seg button em { display: none; }
+  /* Your ticket at the foot of the room: its title and stub letters sit closer, so the corner note keeps its room, and a pick's team and line
+     may take two lines. */
+  .club-room-ticket { --slip-stub: 64px; }
+  .slip-title b { letter-spacing: .08em; }
+  .slip-pick, .slip-place small { overflow: visible; white-space: normal; }
+  .slip-stub small { letter-spacing: .06em; padding-left: .06em; }
+  .slip-stub b { font-size: .9rem; letter-spacing: .08em; padding-left: .08em; }
+  /* A bowl's pennant sits over its name, and the name and kickoff may take two lines here rather than be cut short (at a usual size they
+     keep to one line beside the pennant). */
+  .club-bowl-name { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .club-bowl-name :is(b, small) { overflow: visible; white-space: normal; }
+  .club-bowl-guess { grid-template-columns: minmax(0, 1fr); }   /* the tiebreaker's box under its words */
+  /* The Trophy Room: plaques two to a row, so a champion's name is whole (a long pair may take two lines). */
+  .clubhouse-page .club-case-shelf > .club-plaque { flex-basis: calc((100% - 8px) / 2); max-width: none; }
+  .clubhouse-page .club-plaque dd { overflow: visible; white-space: normal; }
+}
+
+/* Safari text zoom 150% (260 wide) and narrower. */
+@media (max-width: 280px) {
+  /* The board's tabs: two rows of two. */
+  .club-deck-tabs { border-radius: 22px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .club-tote-ticket-title b { font-size: .86rem; }
+  /* The Big Board: each player on two lines, the name across the top, the picks under it. The headings are read aloud only; every cell says
+     what it is. */
+  .club-tote-data table { display: block; }
+  .club-tote-data table colgroup { display: none; }
+  .club-tote-data table thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+  .club-tote-data table tbody { display: block; }
+  .club-tote-data table tbody tr { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
+  .club-tote-data table tbody :is(th, td) { align-content: center; display: grid; flex: 1 1 0; min-width: 0; }
+  .club-tote-data table tbody .club-tote-wins { flex: 0 0 1.7rem; }
+  .club-tote-data table tbody .club-tote-name { flex: 1 0 calc(100% - 1.7rem - 3px); font-size: .8rem; }
+  .club-tote-data table tbody .club-tote-surv { flex: 1 1 0; justify-items: center; max-width: 2.6rem; }
+  /* The Survivor table: the names column narrows so a week's logo has its whole column. */
+  .club-survivor-col-name { width: 4.6rem; }
+  .club-survivor-col-week { width: 2.4rem; }
+  .club-tote .club-tote-logo { height: 26px; width: 26px; }
+  /* The header: the day/night button, OPEN and your name go under the pool's name when they do not fit beside it. */
+  .mobile-account-bar { flex-wrap: wrap; }
+  /* The room's name plates drop their second line, so they stay clear of one another, and your ticket at the foot of the room keeps to
+     its picks and its stub (the ticket itself says the rest), so it covers less of the room. */
+  .club-room-tag small { display: none; }
+  .club-ticket-dock :is(.slip-head, .slip-place small) { display: none; }
+  /* The Bowl Pool: a day's GAMES count may go under its name. */
+  .club-bowl-dayname { flex-wrap: wrap; }
+  .club-bowl-day h4 .club-bowl-dayname small { margin-left: 0; }
+}
+
+/* Safari text zoom 200% (195 wide): your ticket at the foot of the room shows each pick as its logo or lamp alone (still read aloud), so
+   it covers less of the room, and the Big Board leaves out the bar to your ticket (the Ticket tab above it is the same), so the board has
+   the room. */
+@media (max-width: 220px) {
+  .club-tote-ticket { display: none; }
+  .club-ticket-dock .slip-words { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+}
