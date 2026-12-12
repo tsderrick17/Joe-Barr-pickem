@@ -4,6 +4,7 @@ import { haptic } from "@/lib/haptics-client";
 import Link from "next/link";
 import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { Lamp, Logo, type LampState } from "@/components/clubhouse/lamps";
+import { settleSpring } from "@/lib/springs";
 
 /** One place on your ticket (see src/lib/clubhouse-ticket.js, where every state is decided). */
 type TicketPlace = { team?: string; line?: string; label: string; note: string; state: LampState | "missed"; survivor?: boolean; champion?: boolean };
@@ -106,7 +107,7 @@ function useClearOfTicket(dock: RefObject<HTMLDivElement | null>, tucked: boolea
     };
     clear();
     // Once the fold has finished, measure again: the ticket is its new height then.
-    const later = window.setTimeout(clear, FOLD.duration + 40);
+    const later = window.setTimeout(clear, fold().duration + 40);
     const watch = new ResizeObserver(clear);
     watch.observe(node);
     window.addEventListener("resize", clear);
@@ -129,7 +130,8 @@ function useTicketDrag(tucked: boolean, onPull: (tucked: boolean) => void) {
   const pull = useRef<{ id: number; y: number; moving: boolean; armed: boolean } | null>(null);
   const swallowClick = useRef(false);
   const place = (node: HTMLElement, offset: number, settle: boolean) => {
-    node.style.transition = settle ? "translate .42s cubic-bezier(.32, .72, 0, 1)" : "none";
+    const spring = fold();
+    node.style.transition = settle ? `translate ${spring.duration}ms ${spring.easing}` : "none";
     node.style.translate = offset ? `0 ${offset}px` : "";
     // The arrow turns with the pull: from up (whole) toward down (tucked), or back, all the way over once letting go will do it.
     const turned = Math.min(1, Math.max(0, (tucked ? -offset : offset) / PULL));
@@ -188,8 +190,9 @@ function useTicketDrag(tucked: boolean, onPull: (tucked: boolean) => void) {
   };
 }
 
-/** The fold's timing: one smooth deceleration, no overshoot (the curve iOS uses for its sheets). The arrow turns on the same curve. */
-const FOLD = { duration: 420, easing: "cubic-bezier(.32, .72, 0, 1)" };
+/** The fold's timing: the settle spring (src/lib/springs.ts), a launch that carries a hair past and settles; where linear() cannot be drawn, the
+ *  smooth deceleration iOS uses for its sheets. The arrow turns on the same curve. */
+const fold = () => settleSpring({ duration: 420, easing: "cubic-bezier(.32, .72, 0, 1)" });
 
 type FoldStart = { height: number; marks: { x: number; y: number; w: number }[] };
 
@@ -208,20 +211,20 @@ function useTicketFold(slip: RefObject<HTMLSpanElement | null>, tucked: boolean)
     // Every position is read before anything moves: once the height starts playing, the layout under it is mid-fold.
     const box = node.getBoundingClientRect();
     const marks = [...node.querySelectorAll<HTMLElement>(".slip-mark")].map((mark) => ({ mark, now: mark.getBoundingClientRect() }));
-    node.animate([{ height: `${from.height}px`, overflow: "hidden" }, { height: `${box.height}px`, overflow: "hidden" }], FOLD);
+    node.animate([{ height: `${from.height}px`, overflow: "hidden" }, { height: `${box.height}px`, overflow: "hidden" }], fold());
     marks.forEach(({ mark, now }, index) => {
       const was = from.marks[index];
       if (!was) return;
       const dx = was.x - (now.left - box.left);
       const dy = was.y - (now.top - box.top);
       const scale = now.width ? was.w / now.width : 1;
-      mark.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${scale})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }], FOLD);
+      mark.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${scale})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }], fold());
     });
     node.querySelectorAll<HTMLElement>(".slip-words").forEach((words) => {
-      words.animate([{ opacity: 0, transform: tucked ? "translateX(-6px)" : "translateY(4px)" }, { opacity: 1, transform: "none" }], { ...FOLD, delay: tucked ? 130 : 90, fill: "backwards" });
+      words.animate([{ opacity: 0, transform: tucked ? "translateX(-6px)" : "translateY(4px)" }, { opacity: 1, transform: "none" }], { ...fold(), delay: tucked ? 130 : 90, fill: "backwards" });
     });
     const head = node.querySelector<HTMLElement>(".slip-head");
-    head?.animate(tucked ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], tucked ? { duration: 110, easing: "ease-out" } : { ...FOLD, delay: 140, fill: "backwards" });
+    head?.animate(tucked ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], tucked ? { duration: 110, easing: "ease-out" } : { ...fold(), delay: 140, fill: "backwards" });
   }, [slip, tucked]);
   return () => {
     const node = slip.current;

@@ -638,3 +638,21 @@ test("when the account cannot be read at all the clubhouse says so with Try agai
   await tryAgain.click();
   await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
 });
+
+// Springs (owner, 2026-12-12): pop-ups rise on a spring, knobs bounce, the pop-up tabs change at once.
+test("the clubhouse moves on springs: pop-ups settle, the pop-up tabs change at once; with reduced motion, no springs", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#standings" });
+  await expect(page.getByRole("dialog").first()).toBeVisible({ timeout: 30_000 });
+  const read = () => page.evaluate(() => ({
+    springs: CSS.supports("transition-timing-function", "linear(0, 1)"),
+    sheet: getComputedStyle(document.querySelector(".clubhouse-page .cw-sheet[open]")!).animationTimingFunction,
+    tab: getComputedStyle(document.querySelector(".clubhouse-page .club-deck-tabs button")!).transitionDuration,
+  }));
+  const still = await read();   // the helper asks for reduced motion
+  expect(still.sheet).not.toMatch(/^linear/);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const motion = await read();
+  test.skip(!motion.springs, "this browser has no linear() easing");
+  expect(motion.sheet).toMatch(/^linear\(0 0%, 0\.018 /);
+  expect(motion.tab).toBe("0s");
+});
