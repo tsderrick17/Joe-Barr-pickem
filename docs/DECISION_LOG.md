@@ -58,6 +58,14 @@ at the start of every change, so short is cheaper.)
 
 - **Problem:** each watchdog incident sent one email and one phone notification, then nothing until it cleared and came back. A missed line at 8:15 on a Sunday, or finals stuck at night, was one message that was easy to miss.
 - **Decision (owner said go, 2026-12-11):** a critical incident still open is sent again 1 hour and 3 hours after its first alert, marked "still needs you" (email subject and phone title), with its own phone tag so it sounds instead of silently replacing the first. Warnings stay one message. A reminder that fails is raised as a warning and not retried; the next one still comes.
+## 2026-12-11 — Off-season mode (automation audit item 6)
+
+- **Owner:** "do off-season mode" (from Super Bowl Monday to August 1, everything ramps down).
+- **Decision:**
+  - The watchdog still runs every 15 minutes in season; in the off-season (`season_phase()`) only the run on the hour calls Vercel (about 4,300 calls February to July instead of about 17,000).
+  - Its public heartbeat (/api/health/automation) allows 75 minutes instead of 35 in the off-season, so the uptime monitor needs no change and raises no false alarm.
+  - The game-day health probes (lines, recap, week handoff, settlement, the worker probes) keep a healthy answer at the edge for 6 hours in the off-season, so the uptime monitor's checks rarely reach Vercel. From August to January they never ask the database which phase it is.
+  - Unchanged: the database-gated jobs (already idle off-season at no Vercel cost), the Bowl Pool window, the August bootstrap, and the GitHub jobs (backup, rehearsals, smoke, keepalives): they run on GitHub for free and the daily backup is the safety net, so it stays daily.
 
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 

@@ -28,3 +28,16 @@ export function criticalWorkerCdnSeconds(worker?: "line_locks" | "scores" | "rem
 export function healthProbeCacheControl(healthy: boolean, cdnSeconds: number) {
   return healthy ? `public, max-age=0, s-maxage=${cdnSeconds}` : "no-store, max-age=0";
 }
+
+/**
+ * Off-season mode for the uptime probes (automation audit 2026-12-06; owner 2026-12-11): from the moment the Super Bowl is graded until August 1
+ * nothing runs on game days, so a healthy game-day answer is kept at the edge for 6 hours and the uptime monitor's checks rarely reach Vercel.
+ */
+export const OFF_SEASON_CDN_SECONDS = 21600;
+
+/** The off-season can only fall between February and July (Eastern): any other month is in season without asking the database. */
+export function mayBeOffSeason(at: Date) {
+  const month = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "numeric" }).format(at));
+  return month >= 2 && month <= 7;
+}
+

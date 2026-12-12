@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { assessAutomationWorkerHeartbeat } from "@/lib/automation-heartbeat";
 import { HEALTH_CDN_SECONDS, healthProbeCacheControl } from "@/lib/health-cache";
+import { isOffSeason } from "@/lib/health-cache-season";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { noteProbeFailure, withinProbeLimit } from "@/lib/health-probe-limit";
 
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 // A probe stops itself after 20 seconds (health-probe-limit.ts); this is the backstop if anything still hangs.
 export const maxDuration = 25;
 export const revalidate = 0;
+const OFF_SEASON_MAX_AGE_MINUTES = 75;
 
 /**
  * Public, opaque heartbeat for an external monitor. A 200 proves the database
@@ -25,7 +27,8 @@ export async function GET() {
       .maybeSingle());
     if (error) throw error;
 
-    const heartbeat = assessAutomationWorkerHeartbeat(data, checkedAt);
+    // The watchdog runs hourly in the off-season (migration 20261211010000), so its heartbeat may be 75 minutes old then, not 35.
+    const heartbeat = assessAutomationWorkerHeartbeat(data, checkedAt, (await isOffSeason(checkedAt)) ? OFF_SEASON_MAX_AGE_MINUTES : undefined);
     return NextResponse.json(
       heartbeat.healthy
         ? { status: "ok", checkedAt: checkedAt.toISOString(), heartbeat: "current", ageSeconds: heartbeat.ageSeconds }
