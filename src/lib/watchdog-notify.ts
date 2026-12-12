@@ -11,7 +11,9 @@ function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ?? character);
 }
 
-async function emailCommissioners(signal: WatchdogSignal, recipients: string[]) {
+const REPEAT_NOTE = "A critical alert is sent again after 1 hour and after 3 hours while the problem stays open; a warning is sent once per incident.";
+
+async function emailCommissioners(signal: WatchdogSignal, recipients: string[], reminder = false) {
   const key = process.env.BREVO_API_KEY;
   const sender = process.env.BREVO_SENDER_EMAIL;
   if (!key || !sender) throw new Error("Commissioner alert email is not configured.");
@@ -22,9 +24,9 @@ async function emailCommissioners(signal: WatchdogSignal, recipients: string[]) 
     body: JSON.stringify({
       sender: { name: "Joe Barr Pick'em Watchdog", email: sender },
       to: recipients.map((email) => ({ email })),
-      subject: `[Pick'em action needed] ${signal.title}`,
-      htmlContent: `<main style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h1>${escapeHtml(signal.title)}</h1><p>${escapeHtml(signal.detail)}</p><p><a href="https://pickemjb.vercel.app/admin">Open Commissioner Desk</a></p><p style="color:#57534e;font-size:12px">This alert is sent once per incident. It will not repeat unless the problem resolves and later returns.</p></main>`,
-      textContent: `${signal.title}\n\n${signal.detail}\n\nOpen Commissioner Desk: https://pickemjb.vercel.app/admin\n\nThis alert is sent once per incident.`,
+      subject: `[Pick'em ${reminder ? "still needs you" : "action needed"}] ${signal.title}`,
+      htmlContent: `<main style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h1>${escapeHtml(signal.title)}</h1><p>${escapeHtml(signal.detail)}</p><p><a href="https://pickemjb.vercel.app/admin">Open Commissioner Desk</a></p><p style="color:#57534e;font-size:12px">${reminder ? "Still open. " : ""}${REPEAT_NOTE}</p></main>`,
+      textContent: `${signal.title}\n\n${signal.detail}\n\nOpen Commissioner Desk: https://pickemjb.vercel.app/admin\n\n${reminder ? "Still open. " : ""}${REPEAT_NOTE}`,
       tags: ["pickem-watchdog", signal.key],
     }),
     signal: AbortSignal.timeout(15_000),
@@ -34,13 +36,14 @@ async function emailCommissioners(signal: WatchdogSignal, recipients: string[]) 
 }
 
 /** The same alert on the Commissioner's phone(s). A Commissioner who has not turned notifications on has no devices, which is not a failure. */
-async function phoneCommissioners(signal: WatchdogSignal, playerIds: string[]) {
+async function phoneCommissioners(signal: WatchdogSignal, playerIds: string[], reminder = false) {
   const detail = `${signal.title}. ${signal.detail}`;
   const result = await sendPushToPlayers(playerIds, {
-    title: "Pick'em action needed",
+    title: reminder ? "Pick'em still needs you" : "Pick'em action needed",
     body: detail.length > PHONE_BODY_LIMIT ? `${detail.slice(0, PHONE_BODY_LIMIT - 1)}…` : detail,
     url: "/admin",
-    tag: `watchdog-${signal.key}`,
+    // A reminder gets its own tag: under the first alert's tag a phone would swap it in silently, with no sound.
+    tag: reminder ? `watchdog-${signal.key}-again-${Date.now()}` : `watchdog-${signal.key}`,
   });
   if (result.devices > 0 && result.sent === 0) throw new Error("The Commissioner's phone alert could not be delivered to any device.");
   return result.sent;
@@ -53,13 +56,13 @@ const reasonOf = (error: unknown) => (error instanceof Error ? error.message : S
  * either got through; the one that failed is raised as a warning (Commissioner → Recent warnings) so a lapsed Brevo key or a dead phone subscription is
  * noticed. Only when both fail does this throw, and the watchdog then retries the alert.
  */
-export async function notifyCommissioners(signal: WatchdogSignal) {
+export async function notifyCommissioners(signal: WatchdogSignal, { reminder = false }: { reminder?: boolean } = {}) {
   const { data: commissioners, error } = await supabaseAdmin.from("players").select("id, notification_email").eq("active", true).eq("is_commissioner", true);
   if (error) throw new Error("Commissioner alert recipients could not be loaded.");
   const emails = [...new Set((commissioners ?? []).map((player) => player.notification_email).filter(Boolean))] as string[];
   const playerIds = (commissioners ?? []).map((player) => player.id);
 
-  const [email, phone] = await Promise.allSettled([emailCommissioners(signal, emails), phoneCommissioners(signal, playerIds)]);
+  const [email, phone] = await Promise.allSettled([emailCommissioners(signal, emails, reminder), phoneCommissioners(signal, playerIds, reminder)]);
   const emailSent = email.status === "fulfilled";
   const phoneSent = phone.status === "fulfilled" && phone.value > 0;
   if (email.status === "rejected") await noteOperationalWarning("watchdog", "A watchdog alert email could not be sent.", { signalKey: signal.key, reason: reasonOf(email.reason) });

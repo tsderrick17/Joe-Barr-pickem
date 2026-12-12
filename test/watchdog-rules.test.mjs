@@ -163,3 +163,18 @@ test("a stuck-message alert names the messages that are waiting", () => {
   }).find((item) => item.key === "stalled-reminders");
   assert.match(signal.detail, /Waiting: Final lines; Sunday final lines./);
 });
+
+// Audit D3: critical reminders at 1 hour and 3 hours after the first alert, each once.
+test("a critical incident is reminded at 1 and 3 hours after its first alert, once each; a warning never", async () => {
+  const { isCriticalReminderDue } = await import("../src/lib/watchdog-rules.js");
+  const first = "2026-12-13T13:15:00Z";
+  const at = (minutes) => new Date(Date.parse(first) + minutes * 60_000);
+  const alert = (attempted, severity = "critical") => ({ severity, notified_at: first, notification_attempted_at: attempted });
+  assert.equal(isCriticalReminderDue(alert(first), at(59)), false);
+  assert.equal(isCriticalReminderDue(alert(first), at(60)), true);
+  assert.equal(isCriticalReminderDue(alert(at(60).toISOString()), at(120)), false, "the 1-hour reminder went");
+  assert.equal(isCriticalReminderDue(alert(at(60).toISOString()), at(180)), true);
+  assert.equal(isCriticalReminderDue(alert(at(180).toISOString()), at(600)), false, "no more after the 3-hour one");
+  assert.equal(isCriticalReminderDue(alert(first, "warning"), at(600)), false);
+  assert.equal(isCriticalReminderDue({ severity: "critical", notified_at: null, notification_attempted_at: null }, at(600)), false, "never sent: the first alert's own retry handles it");
+});

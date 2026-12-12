@@ -188,3 +188,17 @@ test("an incident that cannot be refreshed or closed is counted and raised, neve
   assert.equal(details.notified, 1, "the open incident was still sent");
   assert.ok(fixture.events.includes("sync-run:finishSyncRun"), "the run still records its outcome");
 });
+
+// Audit D3 (owner, 2026-12-11): a critical incident still open is sent again after 1 hour and 3 hours; a warning is not.
+test("a critical incident still open is sent again an hour on, marked as a reminder; a warning is not", async () => {
+  const sentAt = new Date(DECEMBER.getTime() - 61 * 60_000).toISOString();
+  const open = (key, severity) => ({ id: `open-${key}`, signal_key: key, severity, notified_at: sentAt, notification_attempted_at: sentAt, resolved_at: null });
+  const sent = [];
+  setUp({ signals: [signal("lines"), { ...signal("odds"), severity: "warning" }], alerts: [open("lines", "critical"), open("odds", "warning")] });
+  fixture.handlers.notifyCommissioners = (sentSignal, options) => { sent.push([sentSignal.key, options?.reminder === true]); return 1; };
+  const details = await runAutomationWatchdog(DECEMBER);
+  assert.deepEqual(sent, [["lines", true]]);
+  assert.equal(details.notified, 1);
+  assert.ok(position("db:automation_alerts:update:notification_attempted_at") < position("watchdog-notify:notifyCommissioners"), "attempt saved before the send");
+  assert.equal(fixture.events.some((event) => event.includes("notified_at,")), false, "the first send time stays as it was");
+});

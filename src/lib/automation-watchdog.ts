@@ -7,7 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { finishSyncRun } from "@/lib/sync-run";
 import { checkBowlPoolHealth } from "@/lib/bowl-pool-health";
 import { recordAutomationWorkerHeartbeat } from "@/lib/critical-worker-heartbeat-recorder";
-import { evaluateWatchdogSignals, isConfigurationDriftCheckDue, isWatchdogRepeatNotificationDue, isWeeklyStoragePruneDue } from "@/lib/watchdog-rules";
+import { evaluateWatchdogSignals, isConfigurationDriftCheckDue, isCriticalReminderDue, isWatchdogRepeatNotificationDue, isWeeklyStoragePruneDue } from "@/lib/watchdog-rules";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
 import { noteCommissioners, notifyCommissioners, type WatchdogSignal } from "@/lib/watchdog-notify";
 import { weeklyNoteDue } from "@/lib/weekly-commissioner-note.js";
@@ -151,6 +151,23 @@ export async function runAutomationWatchdog(now = new Date()) {
       }
       const repeatQuiet = !wasAlreadyOpen && !isWatchdogRepeatNotificationDue(lastNotifiedByKey.get(signal.key), now);
       const retryDue = !alert.notification_attempted_at || now.getTime() - new Date(alert.notification_attempted_at).getTime() >= 30 * 60 * 1000;
+      // A critical incident still open is sent again after 1 and 3 hours (audit D3); its first send time stays as it was.
+      const reminder = Boolean(alert.notified_at) && isCriticalReminderDue({ severity: signal.severity, notified_at: alert.notified_at, notification_attempted_at: alert.notification_attempted_at }, now);
+      if (reminder) {
+        const { error: attemptError } = await supabaseAdmin.from("automation_alerts").update({ notification_attempted_at: now.toISOString() }).eq("id", alert.id);
+        if (attemptError) {
+          bookkeepingFailures += 1;
+          await noteOperationalWarning("watchdog", "A watchdog reminder attempt could not be recorded, so the reminder was not sent.", { signalKey: signal.key });
+          continue;
+        }
+        try {
+          await notifyCommissioners(signal, { reminder: true });
+          notified += 1;
+        } catch (error) {
+          await noteOperationalWarning("watchdog", "A watchdog reminder could not be sent.", { signalKey: signal.key, reason: error instanceof Error ? error.message : "Alert delivery failed." });
+        }
+        continue;
+      }
       if (!alert.notified_at && !repeatQuiet && retryDue) {
         // The attempt time is what limits alerts to one every 30 minutes. If it
         // cannot be saved, do not send: an unrecorded send would repeat on every run.

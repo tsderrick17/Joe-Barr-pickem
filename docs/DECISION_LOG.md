@@ -54,6 +54,10 @@ at the start of every change, so short is cheaper.)
 
 - **Problem:** a game off the board at both the 7 AM snapshot and the 8 AM lock had a newest saved line from 7 AM the day before: 25 hours old, refused by the 24-hour rule, so the backup line failed in exactly the case it exists for.
 - **Decision (owner said go, 2026-12-11):** a saved line up to 30 hours old may lock as the official line. No extra snapshot (no extra credits). The Commissioner can still change it on Game day.
+## 2026-12-11 — A critical alert still open is sent again (audit D3)
+
+- **Problem:** each watchdog incident sent one email and one phone notification, then nothing until it cleared and came back. A missed line at 8:15 on a Sunday, or finals stuck at night, was one message that was easy to miss.
+- **Decision (owner said go, 2026-12-11):** a critical incident still open is sent again 1 hour and 3 hours after its first alert, marked "still needs you" (email subject and phone title), with its own phone tag so it sounds instead of silently replacing the first. Warnings stay one message. A reminder that fails is raised as a warning and not retried; the next one still comes.
 
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 
