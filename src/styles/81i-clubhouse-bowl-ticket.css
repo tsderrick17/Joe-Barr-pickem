@@ -85,12 +85,12 @@
 .club-bowl-flag-name { dominant-baseline: central; fill: var(--bowl-gold-lt); font-family: var(--font-graduate), Georgia, serif; letter-spacing: .04em; }
 .club-bowl-flag.is-logo { width: 7.25rem; }   /* shorter (owner, 2026-11-25), so every game's name has the room for one line */
 /* the logo sits on a cream patch, so a dark logo reads on any banner */
-.club-bowl-flag-patch { fill: rgb(248 243 230); stroke: rgba(20, 30, 50, .18); stroke-width: .8; }
 /* A logo pennant: felt in the bowl's colour with a soft shadow on the ticket, a fine stitch line round its edge, a round pole. */
 .club-bowl-flag.is-logo svg { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
-.club-bowl-flag.is-logo .club-bowl-flag-cloth { fill: var(--flag-cloth); stroke: rgba(0, 0, 0, .35); stroke-width: .8; }
-.club-bowl-flag-stitch { fill: none; stroke: rgba(240, 232, 214, .45); stroke-dasharray: 2.2 1.8; stroke-width: .7; }
-.club-bowl-flag.is-logo .club-bowl-flag-hoist { fill: var(--flag-hoist); }
+.club-bowl-flag.is-logo .club-bowl-flag-cloth { fill: var(--flag-cloth); stroke: none; }
+/* the swallowtail's border: the bowl's second colour, 3.5 wide all the way round (a 7-wide stroke clipped to the cloth), then a fine dark edge */
+.club-bowl-flag-edge { fill: none; stroke: rgba(0, 0, 0, .25); stroke-width: .6; }
+.club-bowl-flag.is-logo .club-bowl-flag-hoist { fill: none; stroke: var(--flag-hoist); stroke-linejoin: miter; stroke-width: 7; }
 .club-bowl-flag.is-logo.is-missed { filter: grayscale(1); }
 .club-bowl-flag.is-owed:not(.is-logo) .club-bowl-flag-cloth { fill: var(--bowl-slip-gold); stroke: var(--bowl-gold-lt); }
 .club-bowl-flag.is-owed:not(.is-logo) .club-bowl-flag-hoist { fill: var(--bowl-ink); }
