@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { scoreboardRange } from "@/lib/nfl-espn-status.js";
+import { readEspnScoreboard } from "@/lib/nfl-espn-status.js";
 import { composeCorrectionAlert, correctionChanges, CORRECTION_WINDOW_DAYS, findEspnFinal, parseEspnFinals } from "@/lib/score-corrections.js";
 import { noteCommissioners } from "@/lib/watchdog-notify";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
@@ -9,7 +9,6 @@ import { noteOperationalWarning } from "@/lib/operational-warnings";
  * ESPN's. A different final is a review (score_correction_reviews); once ESPN has said the same new score on two looks 10+ minutes apart the
  * Commissioner is told, with old vs new and whose picks it changes. Nothing is corrected until the Commissioner taps Apply on Game day.
  */
-const SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard";
 const DAY = 24 * 60 * 60 * 1000;
 
 type Review = { id: string; game_id: string; saved_away_score: number; saved_home_score: number; provider_away_score: number; provider_home_score: number; first_seen_at: string; last_seen_at: string; notified_at: string | null };
@@ -92,9 +91,7 @@ export async function checkScoreCorrections(now = new Date()) {
   if (teamsError) throw new Error("The NFL teams could not be loaded.");
   const abbreviation = new Map((teams ?? []).map((row) => [row.id, row.abbreviation]));
 
-  const response = await fetch(`${SCOREBOARD}?dates=${scoreboardRange(finals.map((game) => game.kickoff_at))}&limit=100`, { signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`ESPN's NFL scoreboard answered ${response.status}.`);
-  const espnFinals = parseEspnFinals(await response.json());
+  const espnFinals = parseEspnFinals(await readEspnScoreboard(finals.map((game) => game.kickoff_at)));
 
   const toNotify: string[] = [];
   for (const game of finals) {

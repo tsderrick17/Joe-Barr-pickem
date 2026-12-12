@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CONFIRM_AFTER_MS, decideDisruption, findEspnGame, parseScoreboard, scoreboardRange } from "../src/lib/nfl-espn-status.js";
+import { CONFIRM_AFTER_MS, decideDisruption, findEspnGame, parseScoreboard, readEspnScoreboard, scoreboardDays } from "../src/lib/nfl-espn-status.js";
 import { prepareAtsReplacements } from "../src/lib/slate-submission.js";
 
 const event = (away, home, date, name) => ({ date, competitions: [{ date, status: { type: { name } }, competitors: [{ homeAway: "away", team: { abbreviation: away } }, { homeAway: "home", team: { abbreviation: home } }] }] });
@@ -14,7 +14,10 @@ test("ESPN's scoreboard is read in the pool's abbreviations and words (Washingto
   ]);
   assert.equal(findEspnGame(games, { away: "WAS", home: "DAL", kickoffAt: "2026-12-06T18:00:00Z" })?.status, "postponed");
   assert.equal(findEspnGame(games, { away: "DAL", home: "WAS", kickoffAt: "2026-12-06T18:00:00Z" }), null);   // home and away must match
-  assert.equal(scoreboardRange(["2026-12-06T18:00:00Z", "2026-12-08T01:15:00Z"]), "20261205-20261209");
+  // Eastern days, each one: Sunday 1 PM to Monday night (Tuesday in UTC) is Sunday and Monday.
+  assert.deepEqual(scoreboardDays(["2026-12-06T18:00:00Z", "2026-12-08T01:15:00Z"]), ["20261206", "20261207"]);
+  assert.deepEqual(scoreboardDays(["2026-12-11T01:15:00Z"]), ["20261210"]);
+  assert.deepEqual(scoreboardDays([]), []);
 });
 
 const now = new Date("2026-12-06T19:00:00Z");
@@ -62,4 +65,19 @@ test("a pick on a postponed game stays open after its kickoff: it may stay, or b
   assert.match(prepareAtsReplacements({ selections: [{ gameId: "post", teamId: "dal" }], existingPicks, games, now: saveAt }).error, /postponed/);   // not the other side
   assert.match(prepareAtsReplacements({ selections: [{ gameId: "post", teamId: "was" }], existingPicks: [], games, now: saveAt }).error, /postponed/);   // not a new pick
   assert.match(prepareAtsReplacements({ selections: [{ gameId: "done", teamId: "nyg" }], existingPicks, games, now: saveAt }).error, /already started/);   // the usual lock elsewhere
+});
+
+// ESPN stopped answering a range of dates (December 2026: 400 "Failed to get events endpoint", 428 warnings a week), so each day is read on
+// its own and the days joined, each game once; a day ESPN refuses still fails the read, so the warning stays honest.
+test("ESPN's scoreboard is read a day at a time and joined, each game once", async () => {
+  const asked = [];
+  const read = async (url) => {
+    const day = new URL(url).searchParams.get("dates");
+    asked.push(day);
+    return { ok: true, json: async () => ({ events: day === "20261206" ? [{ id: "1" }, { id: "2" }] : [{ id: "2" }, { id: "3" }] }) };
+  };
+  const board = await readEspnScoreboard(["2026-12-06T18:00:00Z", "2026-12-08T01:15:00Z"], read);
+  assert.deepEqual(asked.sort(), ["20261206", "20261207"]);
+  assert.deepEqual(board.events.map((event) => event.id), ["1", "2", "3"]);
+  await assert.rejects(readEspnScoreboard(["2026-12-06T18:00:00Z"], async () => ({ ok: false, status: 400 })), /answered 400 for 20261206/);
 });
