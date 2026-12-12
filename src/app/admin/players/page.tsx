@@ -242,7 +242,7 @@ export default function PlayerManagementPage() {
     </div>
 
     {chooseable.length ? <Plate info="Pick a player to let them into the clubhouse beta or give them extra picks." label="One player" title="One player">
-      <ChoiceChips label="Choose a player" onChange={setChosenId} options={chooseable.map((player) => ({ value: player.id, label: player.firstName }))} value={chosen?.id ?? ""} />
+      <ChoiceChips even label="Choose a player" onChange={setChosenId} options={chooseable.map((player) => ({ value: player.id, label: player.firstName }))} value={chosen?.id ?? ""} />
       {chosen ? <div className="cd-one-player">
         {!chosen.isCommissioner ? <div className="cd-player-row">
           <span>Clubhouse <small>beta</small></span>
