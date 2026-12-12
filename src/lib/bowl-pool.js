@@ -1,4 +1,5 @@
 import { easternDateTimeToUtc } from "./schedule-time.js";
+import { bowlOpeningDay } from "./bowl-opening-day.js";
 import { finalIsOverdue } from "./final-overdue.js";
 
 /**
@@ -56,11 +57,12 @@ export function bowlMatchupTeamLabels(first, second) {
 }
 
 /**
- * December 7 at 3:00 AM Eastern. Commissioners bypass this player-facing gate.
+ * 3:00 AM Eastern on the Monday after Selection Sunday (bowlOpeningDay: December 7 in 2026, December 6 in 2027). Commissioners bypass this
+ * player-facing gate.
  * @param {number} seasonYear
  */
 export function bowlPoolLaunchAt(seasonYear) {
-  return easternDateTimeToUtc(seasonYear, 12, 7, 3).toISOString();
+  return easternDateTimeToUtc(seasonYear, 12, bowlOpeningDay(seasonYear), 3).toISOString();
 }
 
 /** Sort by ATS wins, then smallest absolute difference from the CFP final total. */

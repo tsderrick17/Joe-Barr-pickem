@@ -49,7 +49,7 @@ type RoomStanding = { name: string; wins: number; place: number | null; tied: bo
 type RoomGame = { id: string; kickoff: string; at?: number; away: string; home: string; awayLine: string; homeLine: string; final?: { away: { score: number; covered: boolean }; home: { score: number; covered: boolean } }; bowl?: string; picked?: "away" | "home" | null };
 /**
  * Everything the room shows by itself: the standings for the Big Board, the week's games for the spreads board, your own picks (lit
- * there), the line of news on a label, whether a pick is owed, a new chat message, and whether it is bowl season (from Dec 7: the Bowl Pool takes the poker table once Survivor is done, and the chalkboard turns between the two pools). The Lab
+ * there), the line of news on a label, whether a pick is owed, a new chat message, and whether it is bowl season (from the Bowl Pool's opening day: it takes the poker table once Survivor is done, and the chalkboard turns between the two pools). The Lab
  * fills it with the sample league; the real clubhouse with the pool's own data, the same data the classic pages show.
  */
 export type RoomFeed = { week: string; standings: RoomStanding[]; games: RoomGame[]; mine: string[]; news: Partial<Record<string, string>>; owed: boolean; mail: boolean; bowl: boolean; survivorOver?: boolean; survivorShown?: boolean; survivorActive?: boolean };

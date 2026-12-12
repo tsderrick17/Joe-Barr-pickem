@@ -1,5 +1,6 @@
 // @ts-check
 import { easternDateTimeToUtc } from "./schedule-time.js";
+import { bowlOpeningDay } from "./bowl-opening-day.js";
 import { dateFormat } from "./date-format.js";
 
 /** The two one-time Bowl Pool invitations. Their words are written in the app and filled in from the Bowl schedule, not saved wording. */
@@ -11,11 +12,12 @@ const BOWL_OPENING_TITLE = "The Bowl Pool is open";
 
 /**
  * When the one-time "the Bowl Pool is open" email and phone notification go out: 9:00 AM Eastern on the day players first see the Bowl Pool
- * (December 7, 3:00 AM Eastern), so nobody is woken by it and everyone who checks the pool after breakfast has already heard.
+ * (the Monday after Selection Sunday, 3:00 AM Eastern: bowlOpeningDay), so nobody is woken by it and everyone who checks the pool after
+ * breakfast has already heard.
  * @param {number} seasonYear
  */
 export function bowlOpeningAnnouncementAt(seasonYear) {
-  return easternDateTimeToUtc(seasonYear, 12, 7, 9).toISOString();
+  return easternDateTimeToUtc(seasonYear, 12, bowlOpeningDay(seasonYear), 9).toISOString();
 }
 
 /**
