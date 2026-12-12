@@ -25,7 +25,7 @@ export const KEY_MIN_REM = 6.6;
 export const CHALK_KEY_MIN_REM = 5.8;
 
 export function SnapshotChart({
-  title, showTitle, weeks: allWeeks, players, colors, baseline: startBaseline, hoverId, onHover, isPlayoff, windowed = false, axisName, chalk = false, fromZero = false,
+  title, showTitle, weeks: allWeeks, players, colors, baseline: startBaseline, hoverId, onHover, isPlayoff, windowed = false, axisName, chalk = false, fromZero = false, onStretch,
 }: {
   title: string;
   showTitle: boolean;
@@ -43,6 +43,8 @@ export function SnapshotChart({
   chalk?: boolean;
   /** The 6 Wk view's "Start at 0": every line starts at zero at the stretch's first week, and follows the stretch as it slides. */
   fromZero?: boolean;
+  /** With "Start at 0": each player's wins over the stretch shown (its last whole week, counted from zero), so the names list says what the lines say; null otherwise. */
+  onStretch?: (totals: Map<string, number> | null) => void;
 }) {
   const weeks = allWeeks;
   const rowRef = useRef<HTMLDivElement>(null);
@@ -135,6 +137,13 @@ export function SnapshotChart({
   const zeroAt = scrolls ? Math.floor(edges.from) : 0;
   const { weeks: valueWeeks, baseline } = useMemo(() => (fromZero && scrolls ? snapshotFromZero(allWeeks, startBaseline, zeroAt) : { weeks: allWeeks, baseline: startBaseline }), [fromZero, scrolls, allWeeks, startBaseline, zeroAt]);
   const range = snapshotWindowRange(valueWeeks, players, baseline, edges.from, edges.to);
+  // The names list follows the lines (owner, 2026-12-11): with "Start at 0" each name shows the wins in the stretch on screen.
+  const stretchWeek = fromZero && scrolls ? valueWeeks[Math.max(0, Math.min(valueWeeks.length, Math.round(edges.to)) - 1)] : undefined;
+  const stretchKey = stretchWeek ? stretchWeek.scores.map((score) => `${score.playerId}:${score.wins}`).join(",") : "";
+  useEffect(() => {
+    if (!onStretch) return;
+    onStretch(stretchKey ? new Map(stretchKey.split(",").map((pair) => { const at = pair.lastIndexOf(":"); return [pair.slice(0, at), Number(pair.slice(at + 1))] as [string, number]; })) : null);
+  }, [onStretch, stretchKey]);
   const target = snapshotAxis(range.min, range.max, !scrolls && !isPlayoff);
   const { low, ceiling, ticks, leaving } = useSpringAxis(target);
   const plotHeight = height - PLOT_TOP - bottom;
