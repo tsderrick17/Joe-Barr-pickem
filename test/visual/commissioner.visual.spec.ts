@@ -905,3 +905,20 @@ test("Players: a player list that cannot be reached says to check the connection
   await page.goto("/admin/players");
   await expect(page.getByText("The player list could not be loaded. Check your connection and try again.")).toBeVisible({ timeout: 30_000 });
 });
+
+test("the clubhouse opens itself on Aug 1; a switch set by hand can be handed back to the date", async ({ page }) => {
+  await signIn(page, "day");
+  await serve(page, "healthy");
+  const sent: unknown[] = [];
+  await page.route("**/api/admin/players", async (route) => {
+    if (route.request().method() === "PATCH") { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { clubhouseOpen: false, clubhouseAuto: true } }); }
+    return route.fulfill({ json: { ...PLAYERS, clubhouseOpen: true, clubhouseAuto: false } });
+  });
+  await page.goto("/admin/players");
+  const launch = page.getByRole("group", { name: "Clubhouse for everyone" });
+  await expect(launch).toContainText("Clubhouse for everyone · On", { timeout: 30_000 });
+  await launch.getByRole("button", { name: "Follow Aug 1" }).click();
+  await expect.poll(() => sent).toEqual([{ clubhouseOpen: null }]);
+  await expect(launch).toContainText("Clubhouse for everyone · Off · opens Aug 1");
+  await expect(launch.getByRole("button", { name: "Follow Aug 1" })).toHaveCount(0);
+});

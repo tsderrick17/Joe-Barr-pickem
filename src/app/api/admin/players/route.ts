@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { commissionerAccess } from "@/lib/require-commissioner";
 import { accessDenied } from "@/lib/access-response";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { clubhouseOpenToAll } from "@/lib/pool-settings";
+import { CLUBHOUSE_OPENS_AT, clubhouseOpenUnder, clubhouseSetting, type ClubhouseSetting } from "@/lib/pool-settings";
 import { derivePlayerAuthPassword, PLAYER_AUTH_CREDENTIAL_VERSION, playerAuthEmail } from "@/lib/player-auth-credential";
 import { playerAuthPepper } from "@/lib/player-auth-config";
 import { loadForfeitedPlayerIds } from "@/lib/playoff-eligibility";
@@ -47,9 +47,12 @@ export async function GET(request: NextRequest) {
   const visitDays = new Map<string, number>();
   for (const row of visits.data ?? []) visitDays.set(row.player_id, (visitDays.get(row.player_id) ?? 0) + 1);
 
-  const clubhouseOpen = await clubhouseOpenToAll();
+  // The launch switch: open or not right now, and whether that is the date deciding (it opens itself on CLUBHOUSE_OPENS_AT) or the Commissioner.
+  const setting = await clubhouseSetting();
   return NextResponse.json({
-    clubhouseOpen,
+    clubhouseOpen: setting === undefined ? false : clubhouseOpenUnder(setting),
+    clubhouseAuto: setting === null,
+    clubhouseOpensAt: CLUBHOUSE_OPENS_AT,
     players: (players ?? []).map((player) => ({
       id: player.id,
       firstName: player.first_name,
@@ -224,8 +227,8 @@ export async function PATCH(request: NextRequest) {
   const commissioner = commissionerResult.player;
 
   const input = await readJsonObject(request);
-  // The launch switch: open the clubhouse to every player, or close it back to the Commissioner and the beta players.
-  if (typeof input?.clubhouseOpen === "boolean" && input.playerId === undefined) return setClubhouseOpen(commissioner.id, input.clubhouseOpen);
+  // The launch switch: open the clubhouse to every player, close it back to the Commissioner and the beta players, or (null) leave it to the date.
+  if ((typeof input?.clubhouseOpen === "boolean" || input?.clubhouseOpen === null) && input.playerId === undefined) return setClubhouseOpen(commissioner.id, input.clubhouseOpen as ClubhouseSetting);
   const playerId = typeof input?.playerId === "string" ? input.playerId : "";
   const clubhouseAccess = input?.clubhouseAccess;
   if (!playerId || typeof clubhouseAccess !== "boolean") {
@@ -255,21 +258,23 @@ export async function PATCH(request: NextRequest) {
 }
 
 /** Opens the clubhouse to every player or closes it again; recorded in the audit log, and put back if it cannot be recorded. */
-async function setClubhouseOpen(commissionerId: string, open: boolean) {
-  const before = await clubhouseOpenToAll();
-  if (before === open) return NextResponse.json({ clubhouseOpen: open });
-  const save = (value: boolean) => supabaseAdmin.from("pool_settings").upsert({ id: true, clubhouse_open: value, updated_at: new Date().toISOString() });
-  const { error: saveError } = await save(open);
+async function setClubhouseOpen(commissionerId: string, next: ClubhouseSetting) {
+  const before = await clubhouseSetting();
+  if (before === undefined) return NextResponse.json({ error: "The clubhouse setting could not be read." }, { status: 500 });
+  const reply = (setting: ClubhouseSetting) => NextResponse.json({ clubhouseOpen: clubhouseOpenUnder(setting), clubhouseAuto: setting === null, clubhouseOpensAt: CLUBHOUSE_OPENS_AT });
+  if (before === next) return reply(next);
+  const save = (value: ClubhouseSetting) => supabaseAdmin.from("pool_settings").upsert({ id: true, clubhouse_open: value, updated_at: new Date().toISOString() });
+  const { error: saveError } = await save(next);
   if (saveError) return NextResponse.json({ error: "The clubhouse setting could not be saved." }, { status: 500 });
   const { error: auditError } = await supabaseAdmin.from("audit_logs").insert({
     actor_player_id: commissionerId,
-    action: open ? "clubhouse_opened_to_all" : "clubhouse_closed_to_all",
+    action: next === null ? "clubhouse_left_to_date" : next ? "clubhouse_opened_to_all" : "clubhouse_closed_to_all",
     entity_type: "pool_setting",
-    details: { setting: "clubhouse_open", from: before, to: open },
+    details: { setting: "clubhouse_open", from: before, to: next },
   });
   if (auditError) {
     await save(before);
     return NextResponse.json({ error: "The clubhouse setting was not saved because the change could not be recorded." }, { status: 500 });
   }
-  return NextResponse.json({ clubhouseOpen: open });
+  return reply(next);
 }
