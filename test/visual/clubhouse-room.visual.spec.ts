@@ -653,7 +653,7 @@ test("the clubhouse moves on springs: pop-ups settle, the pop-up tabs change at 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const motion = await read();
   test.skip(!motion.springs, "this browser has no linear() easing");
-  expect(motion.sheet).toMatch(/^linear\(0 0%, 0\.018 /);
+  expect(motion.sheet).toMatch(/^linear\(0 0%, 0\.109 /);   // the launch spring: already 11% of the way after its first step
   expect(motion.tab).toBe("0s");
 });
 
@@ -681,4 +681,37 @@ test("the clubhouse's rounded corners are smooth: they ease into the bend instea
     })).filter(Boolean));
     expect(squared, `circles squared off on ${pane}`).toEqual([]);
   }
+});
+
+// Momentum (owner, 2026-12-12): a pop-up keeps the finger's speed. A quick flick down puts it away even from a short pull; a slow pull
+// that short springs back, on a spring that starts at the finger's speed; a pull down thrown back up stays.
+test("a pop-up carries the finger's speed: a quick short flick puts it away, a slow short pull springs back, a throw back up keeps it", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#standings" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const sheet = page.locator(".clubhouse-page .cw-sheet[open]");
+  await expect(sheet).toBeVisible({ timeout: 30_000 });
+  // Drags the sheet's handle through `path` (px below the start), a step every `gap` ms, then lets go.
+  const pull = (path: number[], gap: number) => page.evaluate(async ({ path, gap }) => {
+    const target = document.querySelector(".cw-sheet[open] .cw-handle")!;
+    const box = target.getBoundingClientRect();
+    const touch = (y: number) => new Touch({ identifier: 1, target, clientX: box.x + box.width / 2, clientY: box.y + 4 + y });
+    const send = (type: string, y: number | null) => target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: y === null ? [] : [touch(y)], changedTouches: [touch(y ?? path[path.length - 1])] }));
+    send("touchstart", 0);
+    for (const y of path) { await new Promise((done) => setTimeout(done, gap)); send("touchmove", y); }
+    send("touchend", null);
+    return getComputedStyle(document.querySelector(".cw-sheet[open] .cw-sheet-body")!).transitionTimingFunction;
+  }, { path, gap });
+
+  // Slow and short: back it goes, on a spring.
+  const easing = await pull([10, 20, 30, 40, 50, 60], 60);
+  expect(easing).toMatch(/^linear\(/);
+  await page.waitForTimeout(700);
+  await expect(sheet).toBeVisible();
+  // Down a long way, then thrown back up: it stays.
+  await pull([40, 80, 120, 160, 200, 180, 140, 110], 16);
+  await page.waitForTimeout(700);
+  await expect(sheet).toBeVisible();
+  // Quick and short (60px in about 50ms): put away.
+  await pull([15, 30, 45, 60], 12);
+  await expect(page.locator(".clubhouse-page .cw-sheet[open]")).toHaveCount(0, { timeout: 3_000 });
 });

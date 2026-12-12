@@ -3,7 +3,7 @@
 import { haptic } from "@/lib/haptics-client";
 import { useEffect, useRef, type ReactNode } from "react";
 import { WheelIcon } from "@/components/commissioner/wheel-icons";
-import { settleSpring } from "@/lib/springs";
+import { slideFrom, springFrom } from "@/lib/springs";
 
 export type SpokeState = "ok" | "warn" | "bad" | "idle";
 
@@ -39,25 +39,38 @@ const SLIDE_MS = 240;
 export function Sheet({ open, onClose, title, children, bare = false, untitled = false, guard, closeSignal = 0 }: { open: boolean; onClose: () => void; title: string; children: ReactNode; bare?: boolean; untitled?: boolean; guard?: () => boolean; closeSignal?: number }) {
   const ref = useRef<HTMLDialogElement | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
-  const drag = useRef<{ x: number; y: number; dy: number; down: boolean | null } | null>(null);
+  const drag = useRef<{ x: number; y: number; dy: number; down: boolean | null; trail: { t: number; dy: number }[] } | null>(null);
   const leaving = useRef<number | null>(null);
+  const leavingForced = useRef(false);
 
-  // Springs the sheet back to (or follows the finger from) where it rests.
-  const lift = (dy: number, animate: boolean) => { const node = body.current; if (node) { const spring = settleSpring({ duration: 200, easing: "ease-out" });
-      node.style.transition = animate ? `transform ${spring.duration}ms ${spring.easing}` : "none"; node.style.transform = dy > 0 ? `translateY(${dy}px)` : ""; } };
+  const stillPlease = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Follows the finger (animate false), or springs the sheet back to where it rests from `from` px down, carrying the finger's speed
+  // (px/ms, downward positive) into the spring (owner, 2026-12-12: momentum), so a flick back up carries on instead of starting over.
+  const lift = (dy: number, animate: boolean, from = 0, velocity = 0) => {
+    const node = body.current;
+    if (!node) return;
+    const spring = springFrom(from, -velocity, { duration: 200, easing: "ease-out" });
+    node.style.transition = animate && !stillPlease() ? `transform ${spring.duration}ms ${spring.easing}` : "none";
+    node.style.transform = dy > 0 ? `translateY(${dy}px)` : "";
+  };
+  // Where the sheet is right now, mid-move included: a finger can catch it springing back or sliding away and carry on from there.
+  const whereNow = () => { const node = body.current; return node ? new DOMMatrixReadOnly(getComputedStyle(node).transform).m42 : 0; };
   // Slides the sheet down off the screen from wherever it is, then closes the dialog (whose close event tells the page).
-  const slideAway = (forced = false) => {
+  const slideAway = (forced = false, from = 0, velocity = 0) => {
     const dialog = ref.current;
     const node = body.current;
     if (!dialog || !dialog.open || leaving.current !== null) return;
-    if (!forced && guard && !guard()) { lift(0, true); return; }   // held open: the page asks first
+    if (!forced && guard && !guard()) { lift(0, true, from, velocity); return; }   // held open: the page asks first
     if (!forced) haptic("lightTick");   // put away by the player: the light tick of something taken back
     const finish = () => { leaving.current = null; dialog.close(); dialog.classList.remove("is-leaving"); if (node) { node.style.transition = ""; node.style.transform = ""; } };
-    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { finish(); return; }
+    if (!node || stillPlease()) { finish(); return; }
     dialog.classList.add("is-leaving");
-    node.style.transition = `transform ${SLIDE_MS}ms ease-in`;
+    // A flick hands its speed on: the slide starts as fast as the finger was going (a tap or a slow pull gets the usual quick slide).
+    const slide = slideFrom(window.innerHeight - from, velocity, { duration: SLIDE_MS, easing: "ease-in" });
+    node.style.transition = `transform ${slide.duration}ms ${slide.easing}`;
     node.style.transform = `translateY(${window.innerHeight}px)`;
-    leaving.current = window.setTimeout(finish, SLIDE_MS);
+    leavingForced.current = forced;
+    leaving.current = window.setTimeout(finish, slide.duration);
   };
   useEffect(() => {
     const dialog = ref.current;
@@ -99,16 +112,43 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
   >
     <div
       className="cw-sheet-body"
-      onTouchEnd={() => { const pull = drag.current; drag.current = null; if (pull?.down && pull.dy > 90) slideAway(); else if (leaving.current === null) lift(0, true); }}
+      onTouchEnd={() => {
+        const pull = drag.current;
+        drag.current = null;
+        if (!pull) return;
+        // The finger's speed over its last twentieth of a second (px/ms, downward positive): recent enough to catch a throw back up.
+        const now = performance.now();
+        const recent = pull.trail.filter((mark) => now - mark.t <= 50);
+        const first = recent[0], last = recent[recent.length - 1];
+        const velocity = first && last && last.t - first.t > 8 ? (last.dy - first.dy) / (last.t - first.t) : 0;
+        const from = Math.max(0, pull.dy);
+        // Put away when pulled far enough and not thrown back up, or when flicked down hard even a short way.
+        if (pull.down && ((from > 90 && velocity > -0.15) || (from > 20 && velocity > 0.6))) slideAway(false, from, velocity);
+        else if (leaving.current === null) lift(0, true, from, velocity);
+      }}
       onTouchMove={(event) => {
         const pull = drag.current;
         if (!pull) return;
         const dx = event.touches[0].clientX - pull.x;
         pull.dy = event.touches[0].clientY - pull.y;
+        pull.trail.push({ t: performance.now(), dy: pull.dy });
+        if (pull.trail.length > 12) pull.trail.shift();
         if (pull.down === null && Math.hypot(dx, pull.dy) > 6) pull.down = pull.dy > Math.abs(dx);
         if (pull.down && pull.dy > 0) lift(pull.dy, false);
       }}
-      onTouchStart={(event) => { drag.current = atTop(event.target as Element) && leaving.current === null ? { x: event.touches[0].clientX, y: event.touches[0].clientY, dy: 0, down: null } : null; }}
+      onTouchStart={(event) => {
+        const touch = event.touches[0];
+        // Caught mid-move (springing back, or sliding away after a pull): it stops under the finger and follows it from there.
+        if (leaving.current !== null) {
+          if (leavingForced.current) { drag.current = null; return; }
+          window.clearTimeout(leaving.current);
+          leaving.current = null;
+          ref.current?.classList.remove("is-leaving");
+        }
+        const at = Math.max(0, whereNow());
+        if (at > 0) lift(at, false);
+        drag.current = at > 0 || atTop(event.target as Element) ? { x: touch.clientX, y: touch.clientY - at, dy: at, down: at > 0 ? true : null, trail: [{ t: performance.now(), dy: at }] } : null;
+      }}
       ref={body}
     >
       <button aria-label="Close" className="cw-handle" onClick={() => slideAway()} type="button" />

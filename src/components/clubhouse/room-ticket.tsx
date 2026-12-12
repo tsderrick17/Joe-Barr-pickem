@@ -4,7 +4,7 @@ import { haptic } from "@/lib/haptics-client";
 import Link from "next/link";
 import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { Lamp, Logo, type LampState } from "@/components/clubhouse/lamps";
-import { settleSpring } from "@/lib/springs";
+import { launchSpring } from "@/lib/springs";
 
 /** One place on your ticket (see src/lib/clubhouse-ticket.js, where every state is decided). */
 type TicketPlace = { team?: string; line?: string; label: string; note: string; state: LampState | "missed"; survivor?: boolean; champion?: boolean };
@@ -130,7 +130,7 @@ function useTicketDrag(tucked: boolean, onPull: (tucked: boolean) => void) {
   const pull = useRef<{ id: number; y: number; moving: boolean; armed: boolean } | null>(null);
   const swallowClick = useRef(false);
   const place = (node: HTMLElement, offset: number, settle: boolean) => {
-    const spring = fold();
+    const spring = launchSpring({ duration: 420, easing: "cubic-bezier(.32, .72, 0, 1)" });   // following a pull: the launch spring
     node.style.transition = settle ? `translate ${spring.duration}ms ${spring.easing}` : "none";
     node.style.translate = offset ? `0 ${offset}px` : "";
     // The arrow turns with the pull: from up (whole) toward down (tucked), or back, all the way over once letting go will do it.
@@ -190,9 +190,10 @@ function useTicketDrag(tucked: boolean, onPull: (tucked: boolean) => void) {
   };
 }
 
-/** The fold's timing: the settle spring (src/lib/springs.ts), a launch that carries a hair past and settles; where linear() cannot be drawn, the
- *  smooth deceleration iOS uses for its sheets. The arrow turns on the same curve. */
-const fold = () => settleSpring({ duration: 420, easing: "cubic-bezier(.32, .72, 0, 1)" });
+/** The fold's timing: one smooth deceleration, no overshoot (the curve iOS uses for its sheets). The fold changes the ticket's height,
+ *  the heaviest kind of movement for a phone, so it keeps this short curve rather than a spring (owner, 2026-12-12: the springs felt choppy). */
+const FOLD = { duration: 420, easing: "cubic-bezier(.32, .72, 0, 1)" };
+const fold = () => FOLD;
 
 type FoldStart = { height: number; marks: { x: number; y: number; w: number }[] };
 

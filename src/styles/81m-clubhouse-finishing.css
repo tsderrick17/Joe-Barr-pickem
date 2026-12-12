@@ -98,19 +98,19 @@
 .club-bigboard.club-window header .club-tote-week span, .club-bigboard.club-window header .club-ticket-week { color: rgb(240 236 226); font-family: Arial, Helvetica, sans-serif; font-size: .6875rem; font-weight: 800; letter-spacing: .14em; line-height: normal; }
 .club-bigboard.club-window header > .club-tote-when { align-self: flex-start; margin: -4px -2px 0 0; }   /* lands on the Big Board's bubble to the pixel (a test holds it there) */
 
-/* Springs (owner, 2026-12-12; the curves are explained in src/lib/springs.ts). Big things settle (a launch that carries a hair past its mark);
-   small things - knobs, the ticket's arrow, a slider thumb coming home - bounce a little more. Where linear() cannot be drawn, the old
-   curves stay. Pop-up tabs change at once: they are tapped too often to animate. With reduced motion asked for, none of it runs. */
+/* Springs (owner, 2026-12-12; the curves are explained in src/lib/springs.ts). Both launch with speed and settle softly: pop-ups and big
+   pieces on the launch spring, small pieces (knobs, the ticket's arrow, a slider thumb coming home) on the snap spring, with a small bounce.
+   Where linear() cannot be drawn, the old curves stay. Pop-up tabs change at once: they are tapped too often to animate. With reduced
+   motion asked for, none of it runs. */
 @media (prefers-reduced-motion: no-preference) { @supports (transition-timing-function: linear(0, 1)) {
-  .clubhouse-page .cw-sheet[open] { animation: club-rise .5s var(--spring-settle); }
-  .clubhouse-page .club-savebar.is-pinned { animation: savebar-up .5s var(--spring-settle); }
-  .clubhouse-page .season-snapshot-picker-list { animation: picker-up .5s var(--spring-settle); }
-  .clubhouse-page .club-notify-fold svg { transition: transform .5s var(--spring-settle); }
-  .clubhouse-page .club-seg-knob { transition: translate .56s var(--spring-bounce); }
-  .clubhouse-page .club-pool-filter i::after { transition: translate .56s var(--spring-bounce), background .2s; }
-  .clubhouse-page .club-switch::after { transition: transform .56s var(--spring-bounce); }
-  .clubhouse-page .forfeit-slide-thumb { transition: transform .56s var(--spring-bounce); }
-  .clubhouse-page .club-ticket-arrow { transition: transform .56s var(--spring-bounce), rotate .56s var(--spring-bounce); }
+  .clubhouse-page .cw-sheet[open] { animation: club-rise .38s var(--spring-launch); }
+  .clubhouse-page .club-savebar.is-pinned { animation: savebar-up .38s var(--spring-launch); }
+  .clubhouse-page .club-notify-fold svg { transition: transform .38s var(--spring-launch); }
+  .clubhouse-page .club-seg-knob { transition: translate .36s var(--spring-snap); }
+  .clubhouse-page .club-pool-filter i::after { transition: translate .36s var(--spring-snap), background .2s; }
+  .clubhouse-page .club-switch::after { transition: transform .36s var(--spring-snap); }
+  .clubhouse-page .forfeit-slide-thumb { transition: transform .36s var(--spring-snap); }
+  .clubhouse-page .club-ticket-arrow { transition: transform .36s var(--spring-snap), rotate .36s var(--spring-snap); }
 } }
 .clubhouse-page .club-deck-tabs button { transition: none; }
 
