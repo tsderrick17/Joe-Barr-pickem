@@ -50,15 +50,36 @@ export function launchSpring(fallback: Spring): Spring {
 }
 
 /**
- * Momentum (owner, 2026-12-12): a pop-up let go mid-pull springs back to rest from `distance` px away, starting at the finger's speed
- * (`velocity`, px/ms, toward rest positive) instead of from a standstill: a flick back up carries straight on. Past its mark it goes at
- * most a hair (2%), so a hard throw never lifts the pop-up off the bottom of the screen.
+ * Momentum (owner, 2026-12-12): a pop-up let go mid-pull goes back to rest from `distance` px away, starting at the finger's speed
+ * (`velocity`, px/ms, toward rest positive). Let go gently, it settles on the launch spring. Thrown back up, it keeps going past where
+ * it rests, further the harder the throw, and springs back down to finish (owner, 2026-12-12: a throw slammed to a dead stop at the top):
+ * about 8px past for an easy throw, 15px for a firm one, never more than 36px however hard, then a quick spring home with one small
+ * dip below. The run up to the peak starts at the finger's speed and slows evenly to a stop there, so nothing jumps.
  */
 export function springFrom(distance: number, velocity: number, fallback: Spring): Spring {
   if (!supported() || !(distance > 0.5)) return fallback;
-  // The finger's speed as progress per second, never slower than the launch spring's own start.
-  const launch = Math.max(LAUNCH.launch, (velocity * 1000) / distance);
-  return drawSpring({ ...LAUNCH, launch: Math.min(launch, 60) }, { within: 0.5 / distance, cap: 1.02 });
+  if (!(velocity > 0.4)) return drawSpring({ ...LAUNCH, launch: Math.max(LAUNCH.launch, (velocity * 1000) / distance) }, { within: 0.5 / distance, cap: 1.02 });
+  const past = 36 * Math.tanh(velocity / 2.2);   // px past rest: grows with the throw, eases off toward 36
+  const run = distance + past;
+  const up = Math.min(260, Math.max(110, (2 * run) / velocity));   // ms to the peak: starting at the finger's speed, slowing evenly
+  // The spring home: from `past` above rest, standing still, stiffness 700, ratio .55 (one small dip below rest, then still).
+  const w0 = Math.sqrt(700), step = 1 / 2000, home: number[] = [];
+  let x = -past, v = 0, settledAt = 0;
+  for (let i = 1; i * step < 1; i += 1) {
+    v += (-700 * x - 2 * 0.55 * w0 * v) * step;
+    x += v * step;
+    home.push(x);
+    if (Math.abs(x) > 0.4 || Math.abs(v) > 20) settledAt = i;
+  }
+  const back = Math.max(settledAt, 1) * step * 1000;   // ms
+  const total = up + back, points = 72;
+  const where = (ms: number) => {   // px from rest (below positive)
+    if (ms <= up) { const u = ms / up; return distance - run * (1 - (1 - u) * (1 - u)); }
+    return home[Math.min(home.length - 1, Math.round((ms - up) / (step * 1000)))];
+  };
+  const samples = Array.from({ length: points + 1 }, (_, k) => 1 - where((total * k) / points) / distance);
+  samples[points] = 1;
+  return { easing: `linear(${samples.map((value) => +value.toFixed(4)).join(", ")})`, duration: Math.round(total) };
 }
 
 /**
