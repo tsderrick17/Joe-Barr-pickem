@@ -37,6 +37,10 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's choice:** build the redesign as shown (2026-12-09 mockup).
 - **Decision:** the Tuesday email is dark and phone-width: the verdict and one line under it, then Last week (lines, finals, grading, recap, incidents), Worked around (each warning by name with how often it was seen, the five most seen, the rest counted), Coming up (the next week's games and first kickoff; the Bowl Pool's players and first bowl while its window is open) and Accounts (odds credits, free limits, waiting on you), and the gold Desk button. A figure that needs a look is amber with "!"; one that could not be read says so in grey. The phone notification and the plain-text email are unchanged.
+## 2026-12-11 — Bowl Pool ready for the 24-team playoff (rounds)
+
+- **Owner's request:** do the 24-team CFP work now (from the 2027 season: 8 first-round and 8 second-round games on campus, 4 quarterfinals, 2 semifinals, the title game).
+- **Decision:** a "Second Round" everywhere a round is named (ESPN's headline, the schedule pull's new rows "CFP Second Round", the CFP pennant, and by kickoff order when ESPN marks a game as the playoff's without naming its round: more than 14 such games means the eight before the quarterfinals are the second round). The quarterfinal and semifinal hosts rotate, so from the 2027 season the round ESPN gives rides on the bowl's name ("Fiesta (QF)") and the fixed list of hosts applies only to games before July 2027. A host's logo and the ticket's name ignore the "(QF)". The opening date is a separate change (needs the owner's rule).
 
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 

@@ -69,7 +69,7 @@ const FILLER = /\b(presented by.*|cfp|college football playoff|quarterfinal|semi
  * @returns {{ flag: string, logo: string | null, cloth: string | null, hoist: string | null }}
  */
 export function bowlPennant(bowlName) {
-  const name = String(bowlName ?? "").trim();
+  const name = String(bowlName ?? "").trim().replace(/\s*\((QF|SF)\)$/i, "");   // a playoff host's round ("Fiesta (QF)") is not part of its name
   // The schedule import saves most bowls by their short name alone ("Boca Raton", "Gasparilla"), so a name without "Bowl" is read as one.
   const probe = /\bbowl\b|classic|championship|\bcfp\b|playoff|first round/i.test(name) ? name : `${name} Bowl`;
   const known = BOWL_PENNANTS.find((entry) => entry.match.test(probe));

@@ -202,3 +202,35 @@ test("the header's countdown runs to the first bowl's set kickoff, and only unti
   // a first bowl whose time is not set yet: no countdown to a guess
   assert.equal(bowlTicketView({ games: [{ ...games[1], time_confirmed: false }, games[0]] }, { now: Date.parse("2026-12-11T12:00:00Z") }).firstKickoffAt, null);
 });
+
+// The 24-team playoff from the 2027 season (owner, 2026-12-11: do it now): 8 first-round and 8 second-round games on campus, then 4 quarterfinals,
+// 2 semifinals and the title game. Games ESPN marks as the playoff's without naming the round go by kickoff order.
+test("in a 24-team playoff the second round sits between the first round and the quarterfinals", () => {
+  const games = Array.from({ length: 23 }, (_, index) => ({ id: `p${index}`, bowl_name: `Playoff ${index}`, is_cfp: true, kickoff_at: new Date(Date.parse("2027-12-10T17:00:00Z") + index * 86_400_000).toISOString() }));
+  const rounds = cfpRounds(games, "p22");
+  const count = (round) => [...rounds.values()].filter((value) => value === round).length;
+  assert.deepEqual(["First Round", "Second Round", "Quarterfinal", "Semifinal", "Championship"].map(count), [8, 8, 4, 2, 1]);
+  assert.equal(rounds.get("p8"), "Second Round");
+  // A game that names its round keeps it.
+  assert.equal(cfpRounds([{ id: "s", bowl_name: "CFP Second Round", kickoff_at: "2027-12-18T17:00:00Z" }], null).get("s"), "Second Round");
+});
+
+test("a 12-team playoff's order is unchanged: no second round", () => {
+  const games = Array.from({ length: 11 }, (_, index) => ({ id: `p${index}`, bowl_name: `Playoff ${index}`, is_cfp: true, kickoff_at: new Date(Date.parse("2026-12-19T17:00:00Z") + index * 86_400_000).toISOString() }));
+  const rounds = [...cfpRounds(games, "p10").values()];
+  assert.equal(rounds.filter((round) => round === "Second Round").length, 0);
+  assert.equal(rounds.filter((round) => round === "First Round").length, 4);
+});
+
+test("from 2027 a host bowl's round comes from its name, not a fixed list; the ticket shows the bowl's name without it", () => {
+  const games = [
+    { id: "f", bowl_name: "Fiesta", kickoff_at: "2028-01-01T20:00:00Z" },
+    { id: "r", bowl_name: "Rose (SF)", kickoff_at: "2028-01-09T00:00:00Z" },
+  ];
+  const rounds = cfpRounds(games, null);
+  assert.equal(rounds.has("f"), false);   // the 2025-26 list (Fiesta a quarterfinal) no longer applies
+  assert.equal(rounds.get("r"), "Semifinal");
+  const view = bowlTicketView({ games }, { now: Date.parse("2027-12-01T12:00:00Z") });
+  assert.equal(view.games.find((game) => game.id === "r").bowl, "Rose");
+  assert.equal(view.games.find((game) => game.id === "r").logo, "rose");
+});
