@@ -24,9 +24,9 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
-## 2026-12-12 — A tighter Bowl Pool heading
+## 2026-12-12 — The Bowl Pool heading on one grid
 
-Owner: be a tad more space efficient with the Bowl Pool header. The same pieces in the same places, each a little smaller and closer: the title 1rem (was 1.15), the dial 84px wide (was 108), the countdown tiles .95rem with smaller labels, the pick counts 1.05rem, tighter gaps. On a phone the heading goes from 143px to 108px (from 183 to 144 with larger text), so a fourth game nearly fits.
+Owner: be a tad more space efficient with the Bowl Pool header; then, on the tighter version, it still looked sloppy: spacing, orientation and alignment should feel thoughtful, not patchworked together. The heading is now two rows on one grid: the title level with the dial, then the figures in groups that all look alike, each with a gold label over it (Your picks, Bowls, First kickoff in), a navy flip tile for each figure and a small label under each tile. Left edges line up (title, Your picks) and right edges line up (dial, countdown). With larger text the countdown takes its own row on the same left edge. On a phone the heading with the countdown goes from 143px to about 113px.
 
 ## 2026-12-12 — The clubhouse moves on springs
 
