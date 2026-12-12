@@ -53,6 +53,11 @@ Read before changing anything in the Bowl Pool: its lines, picks, schedule pull,
   short "How it works", and a Claim your seat button). It goes only to active players with pool emails on who have no Bowl entry of any kind this season
   (`bowlLastCallRecipients`, read when it is sent). The sweep queues it once that time has come, under `bowl:<season>:last-call`, from the earliest scheduled game
   when its time is confirmed and no game has kicked off; it is dropped if the first game starts first, and cancelled and rebuilt if the first game's kickoff moves.
+- The pool chat gets two Commissioner moderator notes for the Bowl Pool (owner, 2026-12-09), posted once each by the same 15-minute job that
+  queues the emails: "The Bowl Pool is open." (from 9 AM Eastern on Dec 7) and "Two days left to join the Bowl Pool." (48 hours before the
+  first kickoff, needing a confirmed time; skipped once fewer than 24 hours are left, when the last call has the day). Both name the first
+  game and when entry closes, only while no game has kicked off (`bowlOpenChatNote`, `bowlTwoDaysLeftChatNote`; keys `bowl:<season>:chat-open`
+  and `bowl:<season>:chat-two-days`). A note that fails to post never holds up the emails and is tried again on the next run.
 - The Bowl Pool's opening announcement (`bowl_pool_open`, words in `src/lib/bowl-opening-announcement.js`) is one email and one phone notification to every
   active player with pool emails on (the phone follows the email, as for every reminder), at 9:00 AM Eastern on December 7, six hours after players first see the
   Bowl Pool. The reminder sweep queues it once that time has come, under the key `bowl:<season>:open`, from the schedule as it stands then (the season's years,
