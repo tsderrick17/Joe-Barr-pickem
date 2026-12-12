@@ -24,6 +24,10 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — Pop-ups open with the same bounce
+
+Owner: add the same bounce when opening pop-ups. A clubhouse pop-up now rises fast, carries 3% of its rise past where it rests (about 18px on a tall pop-up, 10px on a short one), slowing evenly to a stop there, then springs home on the throw's spring (stiffness 700, ratio .55): about 0.47 s all told. One shared drawBounce in src/lib/springs.ts draws both the throw and the opening; the CSS copy (--spring-open) is checked against it in the room visual test. With reduced motion asked for, no animation.
+
 ## 2026-12-12 — A pop-up thrown back up bounces past its rest
 
 Owner: a pop-up thrown back up (the Big Board, say) slammed to a dead stop where it rests; it should carry past by how hard it was thrown and spring quickly back. The spring back had been clipped 2% past rest, which a firm throw hit at full speed. Now a throw faster than 0.4 px/ms carries past rest by 36 × tanh(speed / 2.2) px (about 10px easy, 21px firm, never past 36px), slowing evenly from the finger's speed to a stop at the peak, then springs home (stiffness 700, ratio .55: one small dip, settled in under 0.6 s all told). Let go gently, it settles on the launch spring as before. The floating Big Board and Survivor leave no gap at the peak; the paper pop-ups still reach the bottom.

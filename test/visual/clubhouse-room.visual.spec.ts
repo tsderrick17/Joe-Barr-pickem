@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { imagesLoaded } from "./images-loaded";
 
 import { SIZES, type BoardRead, openClubhouse } from "./clubhouse-helpers";
-import { drawSpring, LAUNCH, SNAP } from "../../src/lib/springs";
+import { drawBounce, drawSpring, LAUNCH, OPEN_BOUNCE, SNAP } from "../../src/lib/springs";
 
 
 for (const [label, size] of Object.entries(SIZES)) {
@@ -650,18 +650,20 @@ test("the clubhouse moves on springs: pop-ups settle, the pop-up tabs change at 
     tab: getComputedStyle(document.querySelector(".clubhouse-page .club-deck-tabs button")!).transitionDuration,
     launch: getComputedStyle(document.querySelector(".clubhouse-page")!).getPropertyValue("--spring-launch").trim(),
     snap: getComputedStyle(document.querySelector(".clubhouse-page")!).getPropertyValue("--spring-snap").trim(),
+    open: getComputedStyle(document.querySelector(".clubhouse-page")!).getPropertyValue("--spring-open").trim(),
   }));
   const still = await read();   // the helper asks for reduced motion
   expect(still.sheet).not.toMatch(/^linear/);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const motion = await read();
   test.skip(!motion.springs, "this browser has no linear() easing");
-  expect(motion.sheet).toMatch(/^linear\(0 0%, 0\.109 /);   // the launch spring: already 11% of the way after its first step
+  const stops = (curve: string) => curve.slice(7, -1).split(",").map(Number);   // the dev server writes 0.109 as .109
+  expect(Math.max(...stops(motion.sheet.replace(/ [\d.]+%/g, "")))).toBeGreaterThan(1.02);   // opening, it carries past where it rests and springs back
   expect(motion.tab).toBe("0s");
   // The style sheet's springs are the very curves src/lib/springs.ts draws for the pieces script moves.
-  const stops = (curve: string) => curve.slice(7, -1).split(",").map(Number);   // the dev server writes 0.109 as .109
   expect(stops(motion.launch)).toEqual(stops(drawSpring(LAUNCH).easing));
   expect(stops(motion.snap)).toEqual(stops(drawSpring(SNAP).easing));
+  expect(stops(motion.open)).toEqual(stops(drawBounce(OPEN_BOUNCE.past, OPEN_BOUNCE.up).easing));
 });
 
 // Smooth corners (owner, 2026-12-12): the clubhouse's curves ease into the bend, Apple style, wherever the browser can draw it.

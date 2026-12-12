@@ -6,11 +6,11 @@
  * does, and only the settle is soft.
  *
  * Two kinds:
- *  - launch: pop-ups rising, the save bar, the season picker, the Notifications folds, the ticket following a pull, a pop-up springing back.
+ *  - launch: the save bar, the Notifications folds, the ticket following a pull, a pop-up springing back.
  *    Ratio .85, stiffness 350, launched at 14/s: 46% of the way at a tenth of its time, about 1% past the mark, settled in about 0.38 s.
  *  - snap: the small pieces (segment and filter knobs, switch knobs, the forfeit slider's thumb, the ticket's arrow). Ratio .65, stiffness
  *    700, launched at 18/s: a quick move with a visible bounce (about 10% past), settled in about 0.36 s.
- * The same curves live in CSS as --spring-launch / --spring-snap (81h-clubhouse-page.css); the clubhouse room visual test keeps the two in step. Where
+ * Pop-ups open on the bounce (OPEN_BOUNCE, below). The same curves live in CSS as --spring-launch / --spring-snap / --spring-open (81h-clubhouse-page.css); the clubhouse room visual test keeps the two in step. Where
  * linear() cannot be drawn, the old curves stay. Things done many times a minute (switching pop-up tabs, Picks / Sheet) stay instant.
  */
 
@@ -60,27 +60,37 @@ export function springFrom(distance: number, velocity: number, fallback: Spring)
   if (!supported() || !(distance > 0.5)) return fallback;
   if (!(velocity > 0.4)) return drawSpring({ ...LAUNCH, launch: Math.max(LAUNCH.launch, (velocity * 1000) / distance) }, { within: 0.5 / distance, cap: 1.02 });
   const past = 36 * Math.tanh(velocity / 2.2);   // px past rest: grows with the throw, eases off toward 36
-  const run = distance + past;
-  const up = Math.min(260, Math.max(110, (2 * run) / velocity));   // ms to the peak: starting at the finger's speed, slowing evenly
-  // The spring home: from `past` above rest, standing still, stiffness 700, ratio .55 (one small dip below rest, then still).
+  const up = Math.min(260, Math.max(110, (2 * (distance + past)) / velocity));   // ms to the peak: starting at the finger's speed, slowing evenly
+  return drawBounce(past / distance, up, 0.4 / distance);
+}
+
+/**
+ * The bounce, as a linear() curve from 0 to 1: a run to `past` beyond the mark (a share of the whole move) that starts fast and slows evenly
+ * to a stop there over `up` ms, then a quick spring home (stiffness 700, ratio .55: one small dip, then still, to within `within`).
+ */
+export function drawBounce(past: number, up: number, within = 0.002): Spring {
   const w0 = Math.sqrt(700), step = 1 / 2000, home: number[] = [];
-  let x = -past, v = 0, settledAt = 0;
+  let x = past, v = 0, settledAt = 0;   // share of the move beyond the mark
   for (let i = 1; i * step < 1; i += 1) {
     v += (-700 * x - 2 * 0.55 * w0 * v) * step;
     x += v * step;
     home.push(x);
-    if (Math.abs(x) > 0.4 || Math.abs(v) > 20) settledAt = i;
+    if (Math.abs(x) > within || Math.abs(v) > 50 * within) settledAt = i;
   }
   const back = Math.max(settledAt, 1) * step * 1000;   // ms
   const total = up + back, points = 72;
-  const where = (ms: number) => {   // px from rest (below positive)
-    if (ms <= up) { const u = ms / up; return distance - run * (1 - (1 - u) * (1 - u)); }
-    return home[Math.min(home.length - 1, Math.round((ms - up) / (step * 1000)))];
+  const at = (ms: number) => {
+    if (ms <= up) { const u = ms / up; return (1 + past) * (1 - (1 - u) * (1 - u)); }
+    return 1 + home[Math.min(home.length - 1, Math.round((ms - up) / (step * 1000)))];
   };
-  const samples = Array.from({ length: points + 1 }, (_, k) => 1 - where((total * k) / points) / distance);
+  const samples = Array.from({ length: points + 1 }, (_, k) => at((total * k) / points));
   samples[points] = 1;
   return { easing: `linear(${samples.map((value) => +value.toFixed(4)).join(", ")})`, duration: Math.round(total) };
 }
+
+/** A pop-up opening (owner, 2026-12-12: the same bounce as a throw): it rises fast, carries 3% of its rise past where it rests (about
+ *  18px for a tall pop-up, 10px for a short one) and springs back, the whole move about half a second. */
+export const OPEN_BOUNCE = { past: 0.03, up: 280 };
 
 /**
  * A slide off the screen that starts at the finger's speed: a flick hands its speed on, a slow drag gets the usual quick slide. Covers the
