@@ -2,6 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 import { SIZES, sent, openClubhouse, openPastSeason, heldColumnsFlush, bowlRead, bowlReadPlayed } from "./clubhouse-helpers";
+import { imagesLoaded } from "./images-loaded";
 
 
 for (const [phase, homeExtra, table] of [
@@ -665,4 +666,17 @@ test("on the Bowl ticket, every school's colour bar is the same width and long o
   expect(cells.find((cell) => cell.name?.startsWith("C"))?.lines, "C Michigan on one line").toBe(1);
   await expect(ticket.locator(".club-bowl-game").nth(2)).toHaveScreenshot("clubhouse-bowl-long-names-phone-390.png");
   await expect(ticket.locator(".club-bowl-game").nth(3)).toHaveScreenshot("clubhouse-bowl-colour-bars-phone-390.png");
+});
+
+// The Las Vegas Bowl's logo looked low on its pennant (owner, 2026-12-09): its weight sits low (a thin starburst over a heavy plate), so it
+// is lifted and drawn a touch smaller to look centred on the cloth.
+test("the Las Vegas Bowl's pennant: its logo looks centred on the cloth", async ({ page }) => {
+  const bowl = bowlRead() as { games: Array<Record<string, unknown>> };
+  bowl.games = bowl.games.map((game, index) => (index === 0 ? { ...game, bowl_name: "Las Vegas Bowl" } : game));
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl });
+  const flag = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-flag.is-logo").first();
+  await expect(flag).toBeVisible({ timeout: 30_000 });
+  await imagesLoaded(page);
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await expect(flag).toHaveScreenshot("clubhouse-bowl-pennant-las-vegas-phone-390.png", { maxDiffPixels: 30 });
 });

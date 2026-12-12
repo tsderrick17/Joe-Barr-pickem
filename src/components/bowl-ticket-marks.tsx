@@ -27,6 +27,9 @@ export function BowlFlag({ flag, state, small = false }: { flag: string; state: 
 export const CFP_LOGO = "cfp";
 /** Logos drawn in light lines (gold or white on dark) sit straight on their dark cloth: on the cream patch they would wash out. */
 const BARE_LOGOS = new Set([CFP_LOGO, "las-vegas", "la"]);
+/** Logos whose weight sits low (a thin flourish on top, a heavy plate below) look dropped when centred by their box: each is lifted and drawn
+ *  a touch smaller so it looks centred on the cloth (owner, 2026-12-09: the Las Vegas Bowl's sat low). The box's y and height. */
+const OPTICAL_FIT: Record<string, { y: number; height: number }> = { "las-vegas": { y: 1, height: 47 } };
 
 /**
  * The bowl's banner: a tapered pennant (a trapezoid, full height at the hoist, narrower at the fly, no point) in the logo's own colours
@@ -74,7 +77,7 @@ export function BowlLogoFlag({ logo, cloth, hoist, state }: { logo: string; clot
           <feComposite in2="dropShape" operator="in" result="drop" />
           <feMerge><feMergeNode in="drop" /><feMergeNode in="edge" /><feMergeNode in="rimLit" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
-        <image filter={`url(#${medal})`} height="50" href={`/bowl-logos/${logo}.webp`} preserveAspectRatio="xMidYMid meet" width="104" x="9" y="3" />
+        <image filter={`url(#${medal})`} height={OPTICAL_FIT[logo]?.height ?? 50} href={`/bowl-logos/${logo}.webp`} preserveAspectRatio="xMidYMid meet" width="104" x="9" y={OPTICAL_FIT[logo]?.y ?? 3} />
       </svg>
     </span>
   );
