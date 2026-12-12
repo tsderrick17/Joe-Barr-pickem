@@ -1,0 +1,11 @@
+/* The clubhouse between seasons (audit O1; src/lib/clubhouse-season.js): the lines board's message when there are no lines to show,
+   and the champions' gold medals on the off-season's ticket. */
+
+/* The lines board's message: the board's own amber, two big lines and a small one, in the middle of the screen. */
+.club-room-message { align-content: center; display: grid; gap: 3px; inset: 0; justify-items: center; position: absolute; text-align: center; }
+.club-room-message b { color: rgb(255 176 46); font-size: 25px; letter-spacing: .12em; line-height: 1.1; text-shadow: 0 0 6px rgba(240, 180, 41, .5); }
+.club-room-screen.is-spreads .club-room-message small { color: rgba(240, 236, 226, .78); display: block; font-size: 12px; letter-spacing: .1em; margin-top: 6px; }
+
+/* A champion's place: a gold medal where a logo would be, the name in the team's place and the pool under it. */
+.slip-medal { background: radial-gradient(circle at 35% 30%, rgb(250 226 160), rgb(201 156 72) 60%, rgb(150 110 40)); border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(150 110 40); display: block; height: 24px; width: 24px; }
+.slip-place.is-champion small { letter-spacing: .08em; }

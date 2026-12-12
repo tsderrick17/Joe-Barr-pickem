@@ -8,6 +8,7 @@ import { bowlOpeningDay } from "./bowl-opening-day.js";
 
 import { ET, coverMargin, kickoffLabel, lineFor } from "./game-lines.js";
 import { roomTicket } from "./clubhouse-ticket.js";
+import { championNames, seasonMoment, seasonTicket } from "./clubhouse-season.js";
 import { bowlTicketView } from "./bowl-ticket-view.js";
 
 export { coverMargin, kickoffLabel, lineFor };
@@ -189,8 +190,12 @@ export function clubhouseFeed({ home, board, before = null }) {
   const mine = (board.myPicks ?? []).flatMap((pick) => gameById.get(pick.gameId) ?? []);
   const myPicks = (board.myPicks ?? []).filter((pick) => gameById.has(pick.gameId));
   const now = Date.parse(board.serverTime ?? home.serverTime ?? new Date().toISOString());
-  const ticket = roomTicket({ home, board });
+  // Between seasons the ticket and the boards say so (clubhouse-season.js).
+  const moment = seasonMoment({ home, board });
+  const ticket = seasonTicket(moment, home, roomTicket({ home, board }));
   const owedCount = ticket?.owed ?? 0;
+  const pickemChampion = moment?.phase === "off" ? moment.champions.find((champion) => champion.pool === "Pick'em") : null;
+  const survivorChampion = moment?.phase === "off" ? moment.champions.find((champion) => champion.pool === "Survivor") : null;
 
   // Survivor leaves the room when it leaves the classic pages: once it is decided, and for the playoffs.
   const survivorOver = Boolean(home.isPlayoff || home.survivorComplete);
@@ -223,8 +228,11 @@ export function clubhouseFeed({ home, board, before = null }) {
       mine: mine.map((game, index) => abbreviation(game, myPicks[index].teamId)),
       news: {
         ...(standings.length ? { board: boardNews(standings, home.viewerPlayerId) } : {}),
-        ...(games.length ? { picks: owedCount ? `${owedCount} owed` : "All in" } : {}),
+        ...(moment?.phase === "pre" ? { board: `${moment.year} · Week 1 ${moment.kickoff ?? "soon"}` } : {}),
+        ...(pickemChampion ? { board: `${moment?.year} final · ${championNames(pickemChampion.names)} won` } : {}),
+        ...(games.length && moment?.phase !== "off" ? { picks: owedCount ? `${owedCount} owed` : "All in" } : {}),
         ...(survivorRows.length ? { survivor: `${stillIn} of ${survivorRows.length} still in${meInSurvivor ? ` · ${meInSurvivor.status === "eliminated" ? "You’re out" : "You’re in"}` : ""}` } : {}),
+        ...(survivorChampion ? { survivor: `${championNames(survivorChampion.names)} won ${moment?.year}` } : {}),
       },
       owed: owedCount > 0,
       mail: Boolean(home.newChat),
@@ -233,6 +241,8 @@ export function clubhouseFeed({ home, board, before = null }) {
       survivorShown: survivorStillShown(home, now),
       // Survivor is being played (not decided, not the playoffs): the poker table is Survivor's while it is.
       survivorActive: Boolean(home.survivorAvailable) && !survivorOver,
+      // Between seasons: which moment, the season's year, and (preseason) Week 1's kickoff day.
+      ...(moment ? { season: { phase: moment.phase, year: moment.year, kickoff: moment.phase === "pre" ? moment.kickoff : null, champion: pickemChampion ? championNames(pickemChampion.names) : null } } : {}),
     },
     ticket,
   };

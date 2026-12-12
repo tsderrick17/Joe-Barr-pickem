@@ -6,9 +6,10 @@ import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent as ReactMo
 import { Lamp, Logo, type LampState } from "@/components/clubhouse/lamps";
 
 /** One place on your ticket (see src/lib/clubhouse-ticket.js, where every state is decided). */
-type TicketPlace = { team?: string; line?: string; label: string; note: string; state: LampState | "missed"; survivor?: boolean };
+type TicketPlace = { team?: string; line?: string; label: string; note: string; state: LampState | "missed"; survivor?: boolean; champion?: boolean };
 /** What the ticket shows, as `roomTicket` works it out. */
-export type RoomTicketData = { places: TicketPlace[]; status: { label: string; text: string } | null; action: "PICK" | "VIEW"; stub: string };
+// Between seasons (src/lib/clubhouse-season.js) the ticket can carry its own heading, and say which room its stub opens (the Trophy Room in the off-season).
+export type RoomTicketData = { places: TicketPlace[]; status: { label: string; text: string } | null; action: "PICK" | "VIEW" | "ROOM"; stub: string; title?: { week: string; name: string }; open?: "slate" | "trophies" };
 
 /** A result keeps its score in one piece ("Lost" then "17–24"), so a narrow place breaks the line between the word and the score, never inside the score. */
 function noteParts(note: string) {
@@ -46,13 +47,14 @@ export function RoomTicket({ ticket, week, savedAt = null, onOpen, href, tucked 
   const inside = (
     <span className={`slip${places.length > 3 ? " is-round" : ""}${tucked ? " is-tucked" : ""}`} ref={slip}>
       <span className="slip-body">
-        <span className="slip-head"><span className="slip-title"><i>{week}</i><b>YOUR TICKET</b></span>{status}</span>
+        <span className="slip-head"><span className="slip-title"><i>{ticket.title?.week ?? week}</i><b>{ticket.title?.name ?? "YOUR TICKET"}</b></span>{status}</span>
         <span className={`slip-places${size}`} style={{ ["--cols" as string]: places.length }}>
           {places.map((place, index) => (
-            <span className={`slip-place is-${place.state}${place.survivor ? " is-survivor" : ""}`} key={index} style={{ "--place": index } as CSSProperties}>
+            <span className={`slip-place is-${place.state}${place.survivor ? " is-survivor" : ""}${place.champion ? " is-champion" : ""}`} key={index} style={{ "--place": index } as CSSProperties}>
               <span className="slip-mark">
-                {place.team ? <Logo eager team={place.team} /> : <span aria-hidden="true" className="slip-ring" />}
-                <Lamp state={place.state === "missed" ? "off" : place.state} survivor={place.survivor} />
+                {/* A champion (the off-season) has a gold medal in the logo's place, and no lamp: nothing left to light. */}
+                {place.champion ? <span aria-hidden="true" className="slip-medal" /> : place.team ? <Logo eager team={place.team} /> : <span aria-hidden="true" className="slip-ring" />}
+                {place.champion ? null : <Lamp state={place.state === "missed" ? "off" : place.state} survivor={place.survivor} />}
               </span>
               <span className="slip-words">
                 {place.team && !place.survivor

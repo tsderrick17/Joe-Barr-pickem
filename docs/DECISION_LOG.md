@@ -24,6 +24,10 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — The clubhouse between seasons: the final, and the season to come (audit O1)
+
+The off-season (graded Super Bowl to August 1) and the preseason (Week 1 still upcoming) each get their own room, from mockups the owner approved. Off-season: your ticket becomes the season's final ("2026 season / FINAL", the champions of Pick'em, Survivor and the Bowl Pool on gold medals, taken from the titles the Standings already carry), and its stub opens the Trophy Room; the Big Board reads "2026 · FINAL" with the champion on top, and the lines board says SEE YOU IN SEPTEMBER. Preseason: the ticket is headed "2027 · Week 1", and before the schedule is in it still shows its places waiting (Soon); the Big Board waits on the kickoff day, no places or arrows yet. In season nothing changes. The logic lives in src/lib/clubhouse-season.js.
+
 ## 2026-12-12 — The classic Slate within reach (audit A4)
 
 - A team's name was 13 tall (36 to the finger with its unseen edge); the edge now reaches 1rem above and below, 45 tall. The x that takes a pick off the receipt (10 tall) gets an unseen edge to 44. The week list is 44 tall (was 32).
