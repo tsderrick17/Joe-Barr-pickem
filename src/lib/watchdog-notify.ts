@@ -80,7 +80,10 @@ const NOTE_KINDS = {
   readiness: { subject: "Pick'em Week 1 readiness", footer: "Sent a week before Week 1's first line lock, and again the day before when something needed fixing. The checks only read; nothing is changed.", tag: "week-one-readiness", mailTag: "pickem-week-one-readiness" },
 } as const;
 
-export async function noteCommissioners(note: { verdict: string; lines: string[]; pushBody: string; kind?: keyof typeof NOTE_KINDS }) {
+/** Each note's footer line, for a note that lays out its own email (the weekly note). */
+export const NOTE_FOOTERS = { weekly: NOTE_KINDS.weekly.footer } as const;
+
+export async function noteCommissioners(note: { verdict: string; lines: string[]; pushBody: string; kind?: keyof typeof NOTE_KINDS; /** the email laid out by the note itself (the weekly note); otherwise the plain list */ html?: string }) {
   const kind = NOTE_KINDS[note.kind ?? "weekly"];
   const { data: commissioners, error } = await supabaseAdmin.from("players").select("id, notification_email").eq("active", true).eq("is_commissioner", true);
   if (error) throw new Error("Commissioner note recipients could not be loaded.");
@@ -100,7 +103,7 @@ export async function noteCommissioners(note: { verdict: string; lines: string[]
         sender: { name: "Joe Barr Pick'em", email: sender },
         to: emails.map((address) => ({ email: address })),
         subject: `[${kind.subject}] ${note.verdict}`,
-        htmlContent: `<main style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h1 style="font-size:20px">${escapeHtml(note.verdict)}</h1><ul style="list-style:none;padding:0">${items}</ul><p><a href="https://pickemjb.vercel.app/admin">Open the Commissioner Desk</a></p><p style="color:#57534e;font-size:12px">${escapeHtml(kind.footer)}</p></main>`,
+        htmlContent: note.html ?? `<main style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h1 style="font-size:20px">${escapeHtml(note.verdict)}</h1><ul style="list-style:none;padding:0">${items}</ul><p><a href="https://pickemjb.vercel.app/admin">Open the Commissioner Desk</a></p><p style="color:#57534e;font-size:12px">${escapeHtml(kind.footer)}</p></main>`,
         textContent: `${note.verdict}\n\n${note.lines.join("\n")}\n\nCommissioner Desk: https://pickemjb.vercel.app/admin`,
         tags: [kind.mailTag],
       }),

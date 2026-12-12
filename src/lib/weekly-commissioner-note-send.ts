@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { composeWeeklyNote, noteSlot, weekAhead, type WeekFacts } from "@/lib/weekly-commissioner-note.js";
-import { noteCommissioners } from "@/lib/watchdog-notify";
+import { layoutWeeklyNote, noteSlot, weekAhead, weeklyNoteHtml, type WeekFacts } from "@/lib/weekly-commissioner-note.js";
+import { currentSeasonYear } from "@/lib/season";
+import { noteCommissioners, NOTE_FOOTERS } from "@/lib/watchdog-notify";
 import { bowlWindowIsOpen, currentSeasonPhase } from "@/lib/season-phase";
 import { loadAccountCapacity } from "@/lib/account-capacity";
 import { overLimit } from "@/lib/free-limit-warnings.js";
@@ -12,7 +13,10 @@ import { overLimit } from "@/lib/free-limit-warnings.js";
 const DISRUPTED = ["postponed", "cancelled", "no_contest"];
 const DAY = 24 * 60 * 60 * 1000;
 
-const kickoffWords = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+/** The week's first kickoff, short ("Thu 8:15 PM"): it is never more than a week away. */
+const kickoffWords = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }).replace(",", "");
+/** A bowl's day, short: "Sat Dec 13" (the note is read on a phone). */
+const dayWords = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }).replace(",", "");
 
 async function gatherWeekFacts(now: Date, creditsLeft: number | null): Promise<WeekFacts> {
   const slot = noteSlot(now);
@@ -25,7 +29,7 @@ async function gatherWeekFacts(now: Date, creditsLeft: number | null): Promise<W
     supabaseAdmin.from("push_reminders").select("status, sent_at").eq("category", "weekly_recap").gte("scheduled_for", from).order("scheduled_for", { ascending: false }).limit(5),
     supabaseAdmin.from("automation_alerts").select("id, resolved_at").gte("detected_at", from),
     supabaseAdmin.from("automation_alerts").select("id", { count: "exact", head: true }).is("resolved_at", null),
-    supabaseAdmin.from("operational_warnings").select("id", { count: "exact", head: true }).gte("last_seen_at", from),
+    supabaseAdmin.from("operational_warnings").select("message, occurrences").gte("last_seen_at", from).order("occurrences", { ascending: false }),
     supabaseAdmin.from("scoring_periods").select("id, display_name, display_order, status").in("status", ["active", "upcoming"]).order("display_order").limit(2),
   ]);
 
@@ -73,7 +77,25 @@ async function gatherWeekFacts(now: Date, creditsLeft: number | null): Promise<W
     ? null
     : { corrections: corrections.count ?? 0, bowlChanges: bowlChanges.count ?? 0, scheduleReviews: scheduleReviews.count ?? 0 };
 
-  return { lines, games: gameFacts, picks, recap: recapFacts, incidents, warnings: warnings.error ? null : warnings.count ?? 0, credits: creditsLeft, next, limits, decisions };
+  // Each warning by name (the five seen most), so the note says what was worked around, not just how many (owner, 2026-12-09).
+  const warningRows = warnings.error ? null : warnings.data ?? [];
+  const warningList = warningRows ? warningRows.slice(0, 5).map((row) => ({ message: row.message, occurrences: row.occurrences ?? 1 })) : null;
+
+  // The Bowl Pool, while its window is open: how many are in, and when the first bowl kicks off if it is still ahead.
+  let bowl: WeekFacts["bowl"];
+  if (await bowlWindowIsOpen(now).catch(() => false)) {
+    bowl = null;
+    const season = await supabaseAdmin.from("bowl_pool_seasons").select("id").eq("season_year", currentSeasonYear()).maybeSingle();
+    if (!season.error && season.data) {
+      const [entries, first] = await Promise.all([
+        supabaseAdmin.from("bowl_pool_entries").select("id", { count: "exact", head: true }).eq("season_id", season.data.id).in("status", ["active", "complete"]),
+        supabaseAdmin.from("bowl_pool_games").select("kickoff_at").eq("season_id", season.data.id).gte("kickoff_at", now.toISOString()).order("kickoff_at").limit(1),
+      ]);
+      if (!entries.error && !first.error) bowl = { players: entries.count ?? 0, firstBowl: first.data?.[0]?.kickoff_at ? dayWords(first.data[0].kickoff_at) : null };
+    }
+  }
+
+  return { lines, games: gameFacts, picks, recap: recapFacts, incidents, warnings: warningRows ? warningRows.length : null, warningList, bowl, credits: creditsLeft, next, limits, decisions };
 }
 
 /** Whether the note has anything to report: the season is on, or the Bowl Pool is running. Off-season Tuesdays stay quiet. */
@@ -86,7 +108,8 @@ export async function weeklyNoteActive(now: Date) {
 /** Builds and sends this week's note; returns what was said, for the watchdog's run record. */
 export async function sendWeeklyCommissionerNote(now: Date, creditsLeft: number | null) {
   const facts = await gatherWeekFacts(now, creditsLeft);
-  const note = composeWeeklyNote(facts);
-  const recipients = await noteCommissioners({ verdict: note.verdict, lines: note.text, pushBody: note.pushBody });
+  const note = layoutWeeklyNote(facts);
+  const html = weeklyNoteHtml(note, { footer: NOTE_FOOTERS.weekly, link: "https://pickemjb.vercel.app/admin" });
+  const recipients = await noteCommissioners({ verdict: note.verdict, lines: note.text, pushBody: note.pushBody, html });
   return { verdict: note.verdict, looks: note.looks, unknowns: note.unknowns, recipients };
 }
