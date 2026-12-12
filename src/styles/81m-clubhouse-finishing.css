@@ -103,7 +103,7 @@
    Where linear() cannot be drawn, the old curves stay. Pop-up tabs change at once: they are tapped too often to animate. With reduced
    motion asked for, none of it runs. */
 @media (prefers-reduced-motion: no-preference) { @supports (transition-timing-function: linear(0, 1)) {
-  .clubhouse-page .cw-sheet[open] { animation: club-rise .38s var(--spring-launch); }
+  .clubhouse-page .cw-sheet[open] { animation: club-rise .47s var(--spring-open); }   /* rises, carries a little past, springs back */
   .clubhouse-page .club-savebar.is-pinned { animation: savebar-up .38s var(--spring-launch); }
   .clubhouse-page .club-notify-fold svg { transition: transform .38s var(--spring-launch); }
   .clubhouse-page .club-seg-knob { transition: translate .36s var(--spring-snap); }
