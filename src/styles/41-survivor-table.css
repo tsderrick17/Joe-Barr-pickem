@@ -49,7 +49,7 @@
    ink, so each state is a class and the row's ink is a role. */
 .survivor-sticky-status.is-in { color: var(--color-green-800); }
 .survivor-sticky-status.is-out { color: var(--color-red-700); }
-.survivor-sticky-name.is-inactive { color: var(--color-slate-500); }
+.survivor-sticky-name.is-inactive { color: var(--color-slate-600); }   /* struck through, still 4.5:1 to read (audit A2) */
 .viewer-row .survivor-sticky-status.is-in { color: var(--viewer-in-ink); }
 .viewer-row .survivor-sticky-status.is-out { color: var(--viewer-out-ink); }
 .viewer-row .survivor-sticky-name.is-inactive { color: var(--viewer-muted-ink); }

@@ -9,7 +9,8 @@
 .club-bowl-gauge .bowl-score-tile.is-large .bowl-flap-half > span { font-size: 1.4rem; }
 /* The sheet's win counts: navy flaps with cream figures, like the games-left counter (the ticket's cream ink once fell on cream flaps). */
 .club-bowl-sheet-rec .bowl-score-tile { --flap-bg: rgb(15 24 48); --flap-edge: rgba(179, 139, 77, .75); --flap-ink: rgb(240 232 214); --flap-seam: rgba(255, 255, 255, .14); }
-.club-bowl-ticket .club-ticket-switch.club-ticket-action button { background: rgb(18 28 50); min-height: 30px; padding-block: 2px; }   /* a solid navy face: the ticket's linen never shows through a button (owner, 2026-11-28) */
+.club-bowl-ticket .club-ticket-switch.club-ticket-action button { background: rgb(18 28 50); min-height: 30px; padding-block: 2px; position: relative; }
+.club-bowl-ticket .club-ticket-switch.club-ticket-action button::after { content: ""; inset: -8px 0; position: absolute; }   /* Picks and Sheet: 44 tall to the finger, the pills themselves no bigger */   /* a solid navy face: the ticket's linen never shows through a button (owner, 2026-11-28) */
 .club-bowl-gauge-face { fill: rgb(18 28 50); }   /* solid: the cloth never shows through the dial */
 .club-bowl-gauge-track { fill: none; stroke-linecap: round; stroke-width: 5; stroke: rgb(45 53 72); }   /* solid, the old faint cream laid on the navy face */
 .club-bowl-gauge-bezel { fill: none; stroke: rgba(226, 182, 70, .55); stroke-width: .8; }

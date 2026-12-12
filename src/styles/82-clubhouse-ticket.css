@@ -88,7 +88,7 @@
    The heading folds away; every pick stays, lying on its side (logo, then team and line over the note), and the stub keeps its word.
    The fold settles with a small spring, the picks pop back into place one after another, and the arrow flips with a little overshoot. */
 .club-ticket-tab { align-items: center; background: var(--ticket-card); border: 0; border-radius: 12px 12px 0 0; bottom: 100%; color: rgb(108 99 84); cursor: pointer; display: grid; height: 24px; left: 0; padding: 0 16px; place-items: center; position: absolute; transform-origin: 0 100%; transition: transform .12s ease-out; }
-.club-ticket-tab::before { content: ""; inset: -12px -10px 0; position: absolute; }
+.club-ticket-tab::before { content: ""; inset: -20px -10px 0; position: absolute; }   /* 44 tall to the finger; the tab itself stays small */
 .club-ticket-tab:hover { color: rgb(33 29 23); }
 .club-ticket-tab:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
 /* The arrow says where the ticket is (owner, 2026-12-09): straight up when it is whole, straight down when tucked away, and while it is
