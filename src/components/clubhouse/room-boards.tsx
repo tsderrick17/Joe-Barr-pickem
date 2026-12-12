@@ -131,7 +131,7 @@ export function RoomNews({ picture, frame, feed, night }: { picture: Picture; fr
                   };
                   const when = game.final ? `FINAL · ${game.kickoff.split(" ")[0].toUpperCase()}` : game.kickoff.toUpperCase();
                   const live = game.at !== undefined && game.at <= now && !game.final;
-                  return <p className={game.bowl ? "is-bowl" : undefined} key={`${game.id}-${index}`}><small>{live ? <i aria-hidden="true" className="club-room-live-light" /> : null}<span>{game.bowl ? `${game.bowl} · ${when}` : when}</span></small>{side("away")}{side("home")}</p>;
+                  return <p className={game.bowl ? "is-bowl" : undefined} key={`${game.id}-${index}`}><small>{live ? <i aria-hidden="true" className="club-room-live-light" /> : null}{game.bowl ? <><span className="club-ticker-bowl">{game.bowl}</span><span>{`\u2009·\u2009${when}`}</span></> : <span>{when}</span>}</small>{side("away")}{side("home")}</p>;
                 })}
               </div>
             ))}
