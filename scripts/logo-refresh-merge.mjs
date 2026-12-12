@@ -30,10 +30,26 @@ export function checksVerdict(rollup) {
   return { verdict: "ready", why: "every check passed" };
 }
 
+/** A logo whose difference from the saved one is above this is a redesign or a different picture, not a touch-up (scripts/refresh-logos.mjs measures 0-255; under 6 counts as the same). */
+export const REDESIGN = 30;
+
+/**
+ * Why the pull request must wait for a person even if every check passes (automation audit 2026-12-06, item 3), or null.
+ * @param {{ largest?: string, outside?: string }} facts LARGEST and OUTSIDE from the workflow
+ */
+export function needsAPerson({ largest = "", outside = "" }) {
+  if (largest === "new") return "a logo is new (none was saved before), so a person should look at it";
+  if (Number(largest) > REDESIGN) return `a logo changed a lot (difference ${largest}, over ${REDESIGN}): a redesign, or the wrong picture, needs a person's look`;
+  if (Number(outside) > 0) return `${outside} picture${Number(outside) === 1 ? "" : "s"} of a screen with no Bowl logo changed too`;
+  return null;
+}
+
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function main(url) {
+  const person = needsAPerson({ largest: process.env.LARGEST, outside: process.env.OUTSIDE });
+  if (person) return leave(url, person);
   const deadline = Date.now() + 80 * 60_000;
   let updates = 0;
   for (;;) {

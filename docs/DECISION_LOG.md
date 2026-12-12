@@ -28,6 +28,13 @@ at the start of every change, so short is cheaper.)
 
 - **Item 4:** the after-deploy production check runs as vercel[bot], so GitHub's failure email reached nobody. A failed run now opens one issue, "Production check failed after deploy" (or comments on it if it is still open); issue notifications reach the owner.
 - **Item 5:** on Vercel Hobby a function is stopped at 300 seconds, but four jobs (reminders, reminder schedule, season bootstrap, schedule refresh) had a 540-second deadline and a 600-second lease, and no route set `maxDuration`. Every route that runs a leased job now sets `maxDuration = 300`, and those four jobs have a 270-second deadline and a 300-second lease, like the score worker. Everything they do is safe to repeat, so a run that needs longer stops itself, records it, and the next run carries on.
+## 2026-12-11 — The yearly logo refresh: records its pictures, can't miss its day, and waits for a person on a big change (audit items 1, 2, 3, 8)
+
+- **Item 1:** the pictures job runs in the Playwright container, whose `sh` has no `pipefail`, so the Dec 4 run never committed its pictures. That job now runs its steps in bash.
+- **Item 2:** GitHub starts scheduled jobs hours late (or not at all), and the refresh read the day from the runner's UTC clock, so a late Friday or July 31 run did nothing. It now wakes every day of a two-week window (Nov 30 - Dec 13, Jul 28 - Aug 10), works out the date in Eastern time (`scripts/logo-refresh-window.mjs`), and runs once the first day has come if this year's refresh hasn't happened: a finished run leaves the tag `logo-refresh-<kind>-<year>`, and a logo pull request from this year also counts.
+- **Item 3:** the self-merge now waits for the Commissioner, with a note saying why, when a logo is new, when a logo changed a lot (difference over 30 on the 0-255 scale; under 6 counts as the same), or when a bowl refresh re-recorded a picture of a screen with no Bowl logo.
+- **Item 8:** the routine calendar now says the logo refresh does August and December by itself; the keepalive comment says two days, as the backup monitor does.
+- **Item 9** (the site address typed into about 8 jobs): no change now, as the audit says; only matters if the address changes.
 
 ## 2026-12-11 — Bowl ticket header counts down to the first bowl
 

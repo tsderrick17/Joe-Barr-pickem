@@ -4,15 +4,18 @@ name: Logo refresh
 # request (GitHub emails the owner), starts its required checks and, once every check has passed, merges it (owner 2026-12-05: "we can
 # automatically refresh the logos each year without commish intervention"; scripts/logo-refresh-merge.mjs). A failed check leaves the
 # pull request open for the Commissioner with a note saying why. If the pull request cannot be opened, an issue says where the branch is.
-#   Bowl logos: the Friday two days before Selection Sunday. Selection Sunday is the day after the first Saturday of December, so
-#   it falls Dec 2-8 and its Friday Nov 30 - Dec 6; the job wakes on each of those days and runs only on the Friday.
-#   NFL logos: July 31.
+#   Bowl logos: from the Friday two days before Selection Sunday (Selection Sunday is the day after the first Saturday of December,
+#   so that Friday falls Nov 30 - Dec 6). NFL logos: from July 31.
+#   GitHub starts scheduled jobs hours late and sometimes not at all (automation audit 2026-12-06, item 2), so the job wakes every day
+#   of a two-week window (Nov 30 - Dec 13, Jul 28 - Aug 10), works out the date in Eastern time, and runs once the first day has come
+#   if this year's refresh has not happened yet: a finished refresh leaves the tag logo-refresh-<kind>-<year>.
 
 on:
   schedule:
     - cron: "0 14 30 11 *"
-    - cron: "0 14 1-6 12 *"
-    - cron: "0 14 31 7 *"
+    - cron: "0 14 1-13 12 *"
+    - cron: "0 14 28-31 7 *"
+    - cron: "0 14 1-10 8 *"
   # A change to the refresh itself is tried out on its pull request: both kinds are fetched and compared, nothing is pushed.
   pull_request:
     paths:
@@ -70,19 +73,31 @@ jobs:
     outputs:
       branch: ${{ steps.push.outputs.branch }}
       kind: ${{ steps.pick.outputs.kind }}
+      largest: ${{ steps.refresh.outputs.largest }}
     steps:
+      - uses: actions/checkout@v7
       - name: Decide which logos
         id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          CHOSEN: ${{ inputs.kind }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then kind="${{ inputs.kind }}"
-          elif [ "$(date -u +%m)" = "07" ]; then kind=nfl
-          elif [ "$(date -u +%u)" = "5" ]; then kind=bowl
-          else kind=""; fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then kind="$CHOSEN"; year=$(TZ=America/New_York date +%Y)
+          else
+            # kind and year due today (Eastern), or nothing: scripts/logo-refresh-window.mjs
+            due=$(node scripts/logo-refresh-window.mjs); kind=""; year=""
+            if [ -n "$due" ]; then kind=${due% *}; year=${due#* }; fi
+            # Already done this year: the tag a finished refresh leaves, or a logo pull request from this year (one opened before the tag existed).
+            if [ -n "$kind" ] && { gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/logo-refresh-$kind-$year" >/dev/null 2>&1 \
+                || gh pr list --repo "$GITHUB_REPOSITORY" --state all --limit 200 --json headRefName --jq '.[].headRefName' | grep -q "^logo-refresh-$kind-$year-"; }; then
+              echo "This year's $kind refresh already ran."; kind=""
+            fi
+          fi
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
-          echo "Logos to refresh: ${kind:-none today (not the Friday before Selection Sunday)}"
-      - if: steps.pick.outputs.kind != ''
-        uses: actions/checkout@v7
+          echo "year=${year:-}" >> "$GITHUB_OUTPUT"
+          echo "Logos to refresh: ${kind:-none today}"
       - if: steps.pick.outputs.kind != ''
         uses: actions/setup-node@v7
         with:
@@ -122,6 +137,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           KIND: ${{ steps.pick.outputs.kind }}
         run: gh issue create --title "Some ${KIND} logos could not be checked" --body-file "${{ runner.temp }}/logo-summary.md"
+      # This year's refresh is done (whether or not a logo changed), so the rest of the window's days do nothing.
+      - if: steps.pick.outputs.kind != '' && github.event_name == 'schedule'
+        name: Mark this year's refresh done
+        env:
+          TAG: logo-refresh-${{ steps.pick.outputs.kind }}-${{ steps.pick.outputs.year }}
+        run: |
+          git tag "$TAG" "${{ github.sha }}"
+          git push origin "refs/tags/$TAG"
 
   # The new logos' Linux pictures, recorded on the logo branch the same way "Record Linux visual baselines" does, and committed there.
   baselines:
@@ -130,10 +153,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     container: mcr.microsoft.com/playwright:v1.65.2-noble
+    # The container's default shell is sh, which has no pipefail (automation audit 2026-12-06, item 1: the Dec 4 run's pictures were never committed).
+    defaults:
+      run:
+        shell: bash
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     outputs:
       recorded: ${{ steps.commit.outputs.recorded }}
+      outside: ${{ steps.commit.outputs.outside }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -156,6 +184,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add test/visual
           if git diff --cached --quiet; then echo "recorded=none" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Bowl logos appear only on Bowl screens: a re-recorded picture of any other screen is not the logos' doing (audit item 3).
+          outside=0
+          if [ "${{ needs.refresh.outputs.kind }}" = "bowl" ]; then outside=$(git diff --cached --name-only | grep -Eiv 'bowl|pennant|logo' | grep -c . || true); fi
+          echo "outside=$outside" >> "$GITHUB_OUTPUT"
           git commit -m "Linux baselines for the new logos"
           git push origin HEAD:${{ needs.refresh.outputs.branch }}
           echo "recorded=${{ steps.record.outcome }}" >> "$GITHUB_OUTPUT"
@@ -210,7 +242,7 @@ jobs:
 
   # Merges the pull request once every check has passed (a failed check leaves it open, with a note, for the Commissioner).
   merge:
-    needs: open-pr
+    needs: [refresh, baselines, open-pr]
     if: ${{ !cancelled() && needs.open-pr.outputs.url != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 100
@@ -222,4 +254,6 @@ jobs:
       - name: Wait for the checks, then merge
         env:
           GH_TOKEN: ${{ github.token }}
+          LARGEST: ${{ needs.refresh.outputs.largest }}
+          OUTSIDE: ${{ needs.baselines.outputs.outside }}
         run: node scripts/logo-refresh-merge.mjs "${{ needs.open-pr.outputs.url }}"

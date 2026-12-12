@@ -5,12 +5,14 @@ import { checksVerdict } from "../scripts/logo-refresh-merge.mjs";
 
 const workflow = readFileSync(new URL("../.github/workflows/logo-refresh.yml", import.meta.url), "utf8");
 
-test("the logo refresh runs on the Friday before Selection Sunday (bowls) and July 31 (NFL), and never pushes to main itself", () => {
-  // Selection Sunday falls Dec 2-8, so its Friday falls Nov 30 - Dec 6; the job only acts on the Friday.
-  assert.match(workflow, /- cron: "0 14 30 11 \*"/);
-  assert.match(workflow, /- cron: "0 14 1-6 12 \*"/);
-  assert.match(workflow, /- cron: "0 14 31 7 \*"/);
-  assert.match(workflow, /date -u \+%u\)" = "5" \]; then kind=bowl/);
+test("the logo refresh wakes every day of its windows, runs once a year, and never pushes to main itself (audit items 1, 2)", () => {
+  // Bowl: Nov 30 - Dec 13; NFL: Jul 28 - Aug 10. scripts/logo-refresh-window.mjs says which is due in Eastern time.
+  for (const cron of ["0 14 30 11 *", "0 14 1-13 12 *", "0 14 28-31 7 *", "0 14 1-10 8 *"]) assert.ok(workflow.includes(`- cron: "${cron}"`), cron);
+  assert.match(workflow, /node scripts\/logo-refresh-window\.mjs/);
+  assert.match(workflow, /git\/ref\/tags\/logo-refresh-\$kind-\$year/, "a finished refresh's tag stops the rest of the window");
+  assert.match(workflow, /git push origin "refs\/tags\/\$TAG"/);
+  // The baselines job runs in the Playwright container, whose sh has no pipefail.
+  assert.match(workflow, /baselines:[\s\S]*?defaults:\s*\n\s*run:\s*\n\s*shell: bash/);
   assert.doesNotMatch(workflow, /git push origin main|gh pr merge/, "only the merge script merges, and only through the pull request");
 });
 
