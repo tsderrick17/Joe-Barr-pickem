@@ -34,6 +34,11 @@ at the start of every change, so short is cheaper.)
 - **Owner's report:** the team colours on the clubhouse Bowl picks were not all the same size; "Northwestern" ran into its spread and the "C" of "C Michigan" sat on a line of its own.
 - **Decision:** every school's bar is 6px, its two colours in equal halves (one solid colour when the school has only one). A one- or two-letter first word stays with the next word, and a name with a word of ten letters or more is set smaller, sized to the box, so it never runs under the spread.
 - **Why:** same-size bars read as a set; names stay whole and readable at phone width.
+## 2026-12-09 — Bowl picks: (QF) and (SF) by one shared rule
+
+- **Owner's report:** the picks page didn't show the SF/QF designations.
+- **Cause:** the classic Bowl Pool picks page looked for "quarter" or "semi" in a game's key or name; synced games are keyed by ESPN's id and named for the bowl ("Fiesta Bowl"), so it never found one. The clubhouse Picks tab relied only on ESPN's playoff flag, while the Sheet also fell back to the bowl's name.
+- **Decision:** both pages use `cfpRounds`: a round the game names, else ESPN's playoff flag by kickoff order, else the Bowl Card's (QF) or (SF) from the bowl's own name. Picks, Sheet, Bowl Card and the classic page now agree.
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 
