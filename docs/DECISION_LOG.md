@@ -24,6 +24,10 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — Never stuck on the loading football
+
+The owner signed in on an iPhone and the clubhouse's loading football spun forever (the header's name never came either). Production answered normally, so a request on the phone had stalled: nothing the page waited on had a time limit, and the clubhouse's account check and room read had no second try. Now every read through fetchWithSession gives up after 15 seconds and reading the saved sign-in after 10 (neither ever counts as signed out); the clubhouse asks for the account again (1, 3, 6 seconds) and reads the room again (1, 4 seconds) by itself, then says it could not load with a Try again button. A failed account read no longer counts as "not let in" (it used to switch the clubhouse off on that device and send the player to the Standings).
+
 ## 2026-12-12 — The 24-team playoff's second round matches ESPN by name, like the first
 
 The yearly ESPN schedule pull matches our Bowl Pool rows to ESPN's games by name; the first round's campus games already shared one name ("CFP First Round"), the second round (new with the 24-team playoff in 2027) did not, so a second-round row not yet linked to ESPN would have been added again. Both rounds now reduce to one shared name, the closest kickoff picking the game. Layouts checked with a full 2027-28 bracket (23 playoff games, 16 on campus, plus 18 bowls) in the clubhouse Bowl Pool, phone and desktop: picks and sheet hold up, each campus game told apart by its city.

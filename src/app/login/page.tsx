@@ -18,7 +18,8 @@ export default function LoginPage() {
     let active = true;
 
     async function redirectSignedInPlayer() {
-      const session = await getFreshSession();
+      // A saved sign-in that cannot be read in time just leaves the PIN pad up.
+      const session = await getFreshSession().catch(() => null);
       if (!active || !session) return;
 
       // A locally persisted Supabase session is not enough to prove that the

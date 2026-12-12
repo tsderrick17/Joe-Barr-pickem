@@ -112,3 +112,7 @@
 @media (prefers-reduced-motion: reduce) {
   .club-room-screen.is-spreads.is-owed { animation: none; box-shadow: 0 0 14px 3px rgba(255, 176, 46, .5); }
 }
+
+/* The room could not load (src/app/clubhouse/page.tsx): the message, then a plain button to try again, big enough to press. */
+.clubhouse-page > .dash-error { margin: 2rem auto; max-width: 30rem; padding: 0 1.25rem; text-align: center; }
+.dash-retry { background: none; border: 1.5px solid currentColor; border-radius: 999px; color: inherit; display: block; font: inherit; margin: .9rem auto 0; min-height: 44px; padding: 0 1.4rem; }

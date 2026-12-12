@@ -12,6 +12,9 @@ import { useStableCallback } from "@/lib/use-stable-callback";
 
 const REFRESH_MS = 5 * 60_000;       // as often as the Standings itself reads again
 const RETURN_GAP_MS = 30_000;        // coming back to the app sooner than this reads nothing new
+// A first read that fails or stalls (each read gives up after 15 seconds, see auth-session.ts) is tried again by itself after these waits
+// before the room says it could not load; the loading football never spins forever (owner, 2026-12-12).
+const FIRST_READ_RETRY_MS = [1_000, 4_000];
 
 export type Room = { feed: RoomFeed; ticket: RoomTicketData | null; home: StandingsResponse; board: SlateResponse };
 
@@ -57,25 +60,30 @@ export function useRoomRead(access: string, paneOpen: boolean) {
   // Each pull-down refresh that finishes blinks every lit lamp once, so a refresh is never silent (the page's own timed reads stay quiet).
   const [blinks, setBlinks] = useState(0);
   const lastRead = useRef(0);
-  const read = useStableCallback(async (first: boolean) => {
-    try {
-      // The Slate's read needs a week: bootstrap=1 asks for the default week, as the Slate itself does on first load.
-      const [homeResponse, boardResponse] = await Promise.all([fetchWithSession("/api/home"), fetchWithSession("/api/board?bootstrap=1")]);
-      const home = await homeResponse.json() as StandingsResponse;
-      if (!homeResponse.ok) throw new Error(home.error ?? "The clubhouse could not be loaded.");
-      // Without the week's games the room still opens: the standings on the Big Board, the games board dark, no ticket.
-      const board = boardResponse.ok ? await boardResponse.json() as SlateResponse : { games: [], myPicks: [], serverTime: home.serverTime } as unknown as SlateResponse;
-      lastRead.current = Date.now();
-      // The room is drawn at once; last week's totals (only the Big Board's ▲▼ use them) follow, and are asked for once a visit.
-      const ready = totalsByWeek.size > 0 ? null : clubhouseFeed({ home, board, before: null });
-      if (ready) setRoom({ ...(ready as Omit<Room, "home" | "board">), home, board });
-      const before = await standingsBefore(board);
-      setRoom({ ...(clubhouseFeed({ home, board, before }) as Omit<Room, "home" | "board">), home, board });
-      setError("");
-    } catch (reason) {
-      if (reason instanceof SessionUnavailableError) window.location.replace("/login");
-      // A later read that fails leaves the room as it was; only the first one has nothing to show.
-      else if (first) setError(reason instanceof Error ? reason.message : "The clubhouse could not be loaded.");
+  const read = useStableCallback(async (first: boolean): Promise<void> => {
+    for (let tries = 0; ; tries += 1) {
+      try {
+        // The Slate's read needs a week: bootstrap=1 asks for the default week, as the Slate itself does on first load.
+        const [homeResponse, boardResponse] = await Promise.all([fetchWithSession("/api/home"), fetchWithSession("/api/board?bootstrap=1")]);
+        const home = await homeResponse.json() as StandingsResponse;
+        if (!homeResponse.ok) throw new Error(home.error ?? "The clubhouse could not be loaded.");
+        // Without the week's games the room still opens: the standings on the Big Board, the games board dark, no ticket.
+        const board = boardResponse.ok ? await boardResponse.json() as SlateResponse : { games: [], myPicks: [], serverTime: home.serverTime } as unknown as SlateResponse;
+        lastRead.current = Date.now();
+        // The room is drawn at once; last week's totals (only the Big Board's ▲▼ use them) follow, and are asked for once a visit.
+        const ready = totalsByWeek.size > 0 ? null : clubhouseFeed({ home, board, before: null });
+        if (ready) setRoom({ ...(ready as Omit<Room, "home" | "board">), home, board });
+        const before = await standingsBefore(board);
+        setRoom({ ...(clubhouseFeed({ home, board, before }) as Omit<Room, "home" | "board">), home, board });
+        setError("");
+        return;
+      } catch (reason) {
+        if (reason instanceof SessionUnavailableError) { window.location.replace("/login"); return; }
+        // A later read that fails leaves the room as it was; only the first one has nothing to show, and is tried again before saying so.
+        if (!first) return;
+        if (tries >= FIRST_READ_RETRY_MS.length) { setError("The clubhouse could not be loaded. Check your connection and try again."); return; }
+        await new Promise((resolve) => window.setTimeout(resolve, FIRST_READ_RETRY_MS[tries]));
+      }
     }
   });
 
