@@ -190,3 +190,15 @@ test("a synced playoff bowl gets its round from ESPN's playoff flag, or else fro
   const view = bowlTicketView({ games }, { now: Date.parse("2026-12-01T12:00:00Z") });
   assert.equal(view.games.find((game) => game.id === "qf").round, "Quarterfinal");
 });
+
+// Owner, 2026-12-11: the header counts down to the first bowl only, and the countdown is gone once it kicks off.
+test("the header's countdown runs to the first bowl's set kickoff, and only until then", () => {
+  const games = [
+    { id: "b", bowl_name: "Later Bowl", kickoff_at: "2026-12-20T20:00:00Z", status: "scheduled" },
+    { id: "a", bowl_name: "First Bowl", kickoff_at: "2026-12-13T18:00:00Z", status: "scheduled" },
+  ];
+  assert.equal(bowlTicketView({ games }, { now: Date.parse("2026-12-11T12:00:00Z") }).firstKickoffAt, Date.parse("2026-12-13T18:00:00Z"));
+  assert.equal(bowlTicketView({ games }, { now: Date.parse("2026-12-13T18:00:00Z") }).firstKickoffAt, null);
+  // a first bowl whose time is not set yet: no countdown to a guess
+  assert.equal(bowlTicketView({ games: [{ ...games[1], time_confirmed: false }, games[0]] }, { now: Date.parse("2026-12-11T12:00:00Z") }).firstKickoffAt, null);
+});

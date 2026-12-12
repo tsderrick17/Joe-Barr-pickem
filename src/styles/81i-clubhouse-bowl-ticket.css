@@ -19,6 +19,14 @@
 .club-bowl-gauge-tick.is-passed { stroke: rgba(240, 210, 140, .75); }
 .club-bowl-gauge-pin { fill: rgb(18 28 50); }
 /* Your picks under the title: two figures, how many to make (gold) and how many are in. */
+/* The countdown to the first bowl (owner, 2026-12-11): a small label over days, hours and minutes on flip-clock tiles, gone at kickoff. */
+.club-bowl-countdown { display: grid; gap: 3px; grid-area: clock; justify-items: start; margin: 2px 0 4px; }
+.club-bowl-countdown-label { color: var(--bowl-gold-lt); font-size: .6875rem; letter-spacing: .16em; text-transform: uppercase; }
+.club-bowl-countdown-tiles { display: flex; gap: 6px; }
+.club-bowl-countdown-tile { display: grid; gap: 2px; justify-items: center; }
+.club-bowl-countdown-tile > b { background: linear-gradient(rgb(22 31 58) 0 50%, rgb(14 21 42) 50%); border: 1px solid rgba(201, 164, 95, .7); border-radius: 5px; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .5), 0 1px 2px rgba(0, 0, 0, .45); color: rgb(240 232 214); font: 400 1.15rem/1 var(--font-graduate), Georgia, serif; min-width: 2.15em; padding: 5px 5px 4px; position: relative; text-align: center; }
+.club-bowl-countdown-tile > b::after { background: rgba(0, 0, 0, .55); content: ""; height: 1px; left: 0; position: absolute; right: 0; top: 50%; }   /* the flap's hinge */
+.club-bowl-countdown-tile > small { color: rgba(240, 232, 214, .6); font-size: .5625rem; letter-spacing: .16em; text-transform: uppercase; }
 .club-bowl-counts { display: flex; gap: 14px; margin: 0; }
 .club-bowl-counts > .is-left { border-left: 1px solid rgba(179, 139, 77, .35); padding-left: 14px; }   /* the season's figure, set off from your own */
 .club-bowl-counts > .is-clear dd { color: rgba(240, 232, 214, .7); font-size: .9rem; line-height: 1.33; }

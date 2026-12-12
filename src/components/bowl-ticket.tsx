@@ -22,6 +22,8 @@ type BowlTicketData = {
   decided: number;
   owed: number;
   picked?: number;
+  /** the first bowl's kickoff (ms) while it is still ahead and its time is set; the header counts down to it */
+  firstKickoffAt?: number | null;
   standings: Array<{ id: string; name: string; trophies?: string[]; holdsTrophy?: boolean; wins: number; losses: number; you: boolean; place: number; tied: boolean }>;
   /** Everyone's picks on every bowl (the classic Bowl Card), when the Bowl Pool's read is the real one. */
   sheet?: BowlSheetData;
@@ -108,6 +110,7 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
       {/* One compact block: the title over a single row of figures (to pick, picked, games left, all alike), the season dial beside both. */}
       <header className="club-bowl-head">
         <h3>Bowl Pool</h3>
+        {!outsider && view.firstKickoffAt ? <KickoffCountdown at={view.firstKickoffAt} /> : null}
         {outsider ? <p className="club-bowl-outsider">{past ? "You sat this one out." : "You sat this one out. Follow along on the Sheet; the Bowl Pool opens again next December."}</p> : <dl className="club-bowl-counts">
           {/* Your picks at a glance: how many are still to make (gold while any are) and how many are in. */}
           {view.owed ? <>
@@ -116,7 +119,7 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
           </> : <div className="is-clear"><dt>Picks</dt><dd>{view.decided === view.total && view.total ? "All decided" : "All in"}</dd></div>}
           {view.total > view.decided ? <div className="is-left"><dt>{view.total - view.decided === 1 ? "Game left" : "Games left"}</dt><dd>{view.total - view.decided}</dd></div> : null}
         </dl>}
-        <BowlGauge bare played={view.decided} total={view.total} />
+        <BowlGauge bare plain played={view.decided} total={view.total} />
       </header>
 
       {outsider ? null : <div aria-label="Bowl Pool view" className="club-chips club-ticket-switch club-ticket-action" role="group">
@@ -206,6 +209,31 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
         </section>
       )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The countdown to the first bowl (owner, 2026-12-11: the line under the title, in the flip-clock tiles): days, hours and minutes on
+ * small navy tiles, ticking each minute. It disappears at kickoff; the parent stops rendering it once the time has passed.
+ */
+function KickoffCountdown({ at }: { at: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(tick);
+  }, []);
+  const left = Math.max(0, at - now);
+  if (!left) return null;
+  const minutes = Math.floor(left / 60_000);
+  const parts: Array<[string, number]> = [["Days", Math.floor(minutes / 1440)], ["Hrs", Math.floor(minutes / 60) % 24], ["Min", minutes % 60]];
+  const said = parts.map(([unit, value]) => `${value} ${unit.toLowerCase()}`).join(" ");
+  return (
+    <div aria-label={`First kickoff in ${said}`} className="club-bowl-countdown" role="timer">
+      <span aria-hidden="true" className="club-bowl-countdown-label">First kickoff in</span>
+      <span aria-hidden="true" className="club-bowl-countdown-tiles">
+        {parts.map(([unit, value]) => <span className="club-bowl-countdown-tile" key={unit}><b>{String(value).padStart(2, "0")}</b><small>{unit}</small></span>)}
+      </span>
     </div>
   );
 }

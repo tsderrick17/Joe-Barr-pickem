@@ -24,7 +24,7 @@ a.club-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: 
    Every bowl flies a pennant: gold while you owe its pick, navy once picked, grey when it kicked off without one. The header's gauge
    shows how much of bowl season is played. */
 .club-bigboard.club-bowl-ticket { gap: 6px; --bowl-ink: rgb(240 232 214); --bowl-gold-lt: rgb(222 192 136); background: rgb(18 28 50); border-color: rgb(12 19 36); box-shadow: inset 0 0 0 1px rgba(179, 139, 77, .6), 0 8px 18px rgba(0, 0, 0, .35); color: var(--bowl-gold-lt); font-family: var(--font-graduate), Georgia, serif; }
-.club-bowl-ticket .club-bowl-head { align-items: center; border-bottom: 1px solid rgba(179, 139, 77, .5); column-gap: 10px; display: grid; grid-template-areas: "title dial" "counts dial"; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 6px; row-gap: 3px; }
+.club-bowl-ticket .club-bowl-head { align-items: center; border-bottom: 1px solid rgba(179, 139, 77, .5); column-gap: 10px; display: grid; grid-template-areas: "title dial" "clock dial" "counts dial"; grid-template-columns: minmax(0, 1fr) auto; padding: 0 0 6px; row-gap: 3px; }
 .club-bowl-ticket .club-bowl-head > h3 { grid-area: title; }
 .club-bowl-ticket .club-bowl-head > :is(.club-bowl-counts, .club-bowl-outsider) { grid-area: counts; }
 .club-bowl-outsider { color: var(--bowl-ink); font: italic .82rem/1.35 Georgia, serif; margin: 0; opacity: .85; }   /* a player who sat the year out, in place of the counts */

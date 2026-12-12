@@ -24,6 +24,11 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-11 — Bowl ticket header counts down to the first bowl
+
+- **Owner's choice:** the countdown as a line under the title (option A), in option B's flip-clock tiles, keeping the dial but a little simpler; it counts to the first game only and then disappears.
+- **Decision:** `bowlTicketView` gives `firstKickoffAt` (the first non-cancelled bowl's kickoff, only while its time is set and still ahead). The header shows "First kickoff in" over days / hours / minutes tiles, ticking every 15 seconds and gone at kickoff. The header's dial keeps its quarter ticks and drops the small ones.
+
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 
 - **Owner's ask:** a slide-to-confirm for forfeiting in the clubhouse.

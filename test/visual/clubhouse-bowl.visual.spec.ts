@@ -1,6 +1,7 @@
 // The Bowl Pool in the clubhouse: the Bowl ticket, its Sheet, the dial, claiming a seat and the bowls on the ticker.
 import { expect, test } from "@playwright/test";
 
+import { boardResponse } from "./slate-fixtures.mjs";
 import { SIZES, sent, openClubhouse, openPastSeason, heldColumnsFlush, bowlRead, bowlReadPlayed } from "./clubhouse-helpers";
 import { imagesLoaded } from "./images-loaded";
 
@@ -679,4 +680,23 @@ test("the Las Vegas Bowl's pennant: its logo looks centred on the cloth", async 
   await imagesLoaded(page);
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
   await expect(flag).toHaveScreenshot("clubhouse-bowl-pennant-las-vegas-phone-390.png", { maxDiffPixels: 30 });
+});
+
+// The countdown to the first bowl (owner, 2026-12-11: the line under the title, in flip-clock tiles, the dial kept but simpler; first game
+// only, then gone). Days, hours and minutes to the first kickoff; at kickoff it disappears.
+test("before the first bowl, the Bowl ticket's header counts down to its kickoff, and the countdown is gone once it kicks off", async ({ page }) => {
+  const read = bowlRead() as { games: Array<Record<string, unknown>>; ownPicks: unknown[] };
+  // The page's clock is the Slate read's server time; the first bowl is 2 days, 14 hours and 6 minutes after it, the rest later.
+  const now = Date.parse(boardResponse("upcoming-picked").serverTime);
+  const first = now + ((2 * 24 + 14) * 60 + 6) * 60_000 + 45_000;   // and 45 seconds, for the time the page takes to open
+  const starts = [first, first + 6 * 3_600_000, first + 7 * 86_400_000, first + 37 * 86_400_000].map((at) => new Date(at).toISOString());
+  read.games = read.games.map((game, index) => ({ ...game, kickoff_at: starts[index], status: "scheduled", away_score: null, home_score: null }));
+  read.ownPicks = [];
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: read });
+  const head = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-head");
+  await expect(head.getByRole("timer")).toHaveAccessibleName("First kickoff in 2 days 14 hrs 6 min", { timeout: 30_000 });
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  await expect(head).toHaveScreenshot("clubhouse-bowl-countdown-phone-390.png", { maxDiffPixels: 40 });
+  await page.clock.fastForward(((2 * 24 + 14) * 60 + 8) * 60_000);
+  await expect(head.getByRole("timer")).toHaveCount(0);
 });
