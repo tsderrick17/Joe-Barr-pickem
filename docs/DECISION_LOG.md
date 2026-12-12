@@ -24,6 +24,9 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — Vercel CPU estimate recalibrated to 1h 41m
+
+The owner read Vercel's Usage page: Fluid Active CPU 1h 41m of 4h for the last 30 days (down from 2h 55m on 2026-10-23). The Health page's estimate now matches it: the background jobs use today's cron cadence (watchdog every 15 minutes, email schedule every 30), and each active player costs 7.3 CPU seconds a day (was 18.3), taking the pool's usual 11 players. Functions Storage read 3.18 GB of 10 GB; that estimate is left alone (it needs the deployment count, which the Health page reads itself).
 ## 2026-12-12 — Never stuck on the loading football
 
 The owner signed in on an iPhone and the clubhouse's loading football spun forever (the header's name never came either). Production answered normally, so a request on the phone had stalled: nothing the page waited on had a time limit, and the clubhouse's account check and room read had no second try. Now every read through fetchWithSession gives up after 15 seconds and reading the saved sign-in after 10 (neither ever counts as signed out); the clubhouse asks for the account again (1, 3, 6 seconds) and reads the room again (1, 4 seconds) by itself, then says it could not load with a Try again button. A failed account read no longer counts as "not let in" (it used to switch the clubhouse off on that device and send the player to the Standings).
