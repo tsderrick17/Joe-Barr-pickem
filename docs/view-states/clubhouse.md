@@ -24,6 +24,7 @@ For the Commissioner and the players let into the clubhouse beta. Pictured on a 
 - The front door (`clubhouse-front-door.visual.spec.ts`): with the clubhouse switch up, the sign-in page is a cream card over the blurred room, the PIN as four boxes and a walnut Come in; with "Forgot it? Ask Tyler." under the button; pictured with two digits typed at phone-390 by day and night and desktop-1280 by day. Behaviour tests: a tap on a box types into the one PIN field, each digit fills a box, the fourth enables Come in; with the switch down the classic sign-in shows (pictured in `account.visual.spec.ts`).
 - The Survivor table's Make pick opens your ticket on Survivor (behavior test).
 - The Bowl ticket's game days are cards with a gold weekday tab and its gauge is the moon waxing new to full.
+- Every school's colour bar on the Bowl ticket is the same width, and a long (Northwestern) or two-part (C Michigan) name stays clear of the spread (`clubhouse-bowl-long-names`, `clubhouse-bowl-colour-bars`).
 - Every bowl logo is the same size on a clear canvas (unit test).
 - On a desktop only the board scrolls, never the switch above it (behavior test).
 - The Big Board's tabs read Big Board / Survivor, its week is a button that shows the pool as it stood at the end of another week (that week's picks, and every player's wins added up through it; no Survivor column, no ticket bar; behavior test), the ticket has the Slate's All games / Pool action switch (behavior test), and with every pick in and locked there is no ticket bar (unit test).
