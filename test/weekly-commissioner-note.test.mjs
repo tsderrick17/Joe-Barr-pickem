@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { composeWeeklyNote, noteSlot, weeklyNoteDue, weekAhead } from "../src/lib/weekly-commissioner-note.js";
+import { composeWeeklyNote, layoutWeeklyNote, noteSlot, weeklyNoteDue, weeklyNoteHtml, weekAhead } from "../src/lib/weekly-commissioner-note.js";
 
 // Tuesday 2026-12-01 7:30 AM Eastern is 12:30 UTC (standard time); Tuesday 2026-10-06 7:30 AM Eastern is 11:30 UTC (daylight time).
 const at = (iso) => new Date(iso);
@@ -91,4 +91,43 @@ test("decisions waiting in the note: each kind named with where to settle it, a 
   assert.equal(waiting.verdict, "3 things to look at");
   assert.ok(composeWeeklyNote({ ...good, decisions: null }).text.includes("? Decisions waiting for you could not be read."));
   assert.ok(!composeWeeklyNote(good).text.some((line) => /decision/i.test(line)), "left out when the note was built without them");
+});
+
+// Owner, 2026-12-11: the redesign as shown. The week in four short tables, every warning by name (2026-12-09: "what are the 3 small problems?").
+const week = {
+  lines: { locked: 14, due: 14 }, games: { final: 14, kickedOff: 14 }, picks: { graded: 22, pending: 0 }, recap: { sent: true, scheduled: false },
+  incidents: { open: 0, openedThisWeek: 0, resolvedThisWeek: 0 }, warnings: 3, credits: 447,
+  warningList: [{ message: "ESPN could not be read for postponed or cancelled NFL games.", occurrences: 428 }, { message: "Health check (score workers) answered slowly.", occurrences: 1 }, { message: "Health check (line-lock workers) answered slowly.", occurrences: 1 }],
+  next: { name: "Week 15", games: 15, firstKickoff: "Thu 8:15 PM" }, bowl: { players: 6, firstBowl: "Sat Dec 13" },
+  limits: [], decisions: { corrections: 0, bowlChanges: 0, scheduleReviews: 0 },
+};
+
+test("the note is laid out in four tables, each warning named with how often it was seen", () => {
+  const note = layoutWeeklyNote(week);
+  assert.equal(note.verdict, "All good");
+  assert.equal(note.subtitle, "The pool ran itself. Nothing needs you.");
+  assert.deepEqual(note.sections.map((section) => section.title), ["Last week", "Worked around · 3", "Coming up", "Accounts"]);
+  assert.deepEqual(note.sections[0].rows.map((row) => `${row.label}: ${row.value}`), ["Lines locked on time: 14 / 14", "Games final: 14 / 14", "Picks graded: 22 / 22", "Weekly recap: Sent", "Incidents: None"]);
+  assert.deepEqual(note.sections[1].rows.map((row) => row.value), ["Seen 428 times", "Seen 1 time", "Seen 1 time"]);
+  assert.deepEqual(note.sections[2].rows.map((row) => `${row.label}: ${row.value}`), ["Week 15: 15 games · Thu 8:15 PM", "Bowl Pool: 6 players · first bowl Sat Dec 13"]);
+  assert.deepEqual(note.sections[3].rows.map((row) => `${row.label}: ${row.value}`), ["Odds credits: 447 left this month", "Free limits: All under 80%", "Waiting on you: Nothing"]);
+});
+
+test("a part that needs a look or could not be read is marked so, never shown as fine", () => {
+  const note = layoutWeeklyNote({ ...week, picks: { graded: 20, pending: 2 }, credits: null, warnings: 7, decisions: { corrections: 1, bowlChanges: 0, scheduleReviews: 0 } });
+  assert.equal(note.verdict, "2 things to look at");
+  assert.equal(note.subtitle, "2 things below need a look.");
+  assert.deepEqual(note.sections[0].rows[2], { label: "Picks graded", value: "20 / 22", mark: "look" });
+  assert.equal(note.sections[1].rows.at(-1).label, "4 others on Health");
+  assert.deepEqual(note.sections[3].rows[0], { label: "Odds credits", value: "Could not be read", mark: "unknown" });
+  assert.deepEqual(note.sections[3].rows.at(-1), { label: "Waiting on you", value: "1 score correction (Game day)", mark: "look" });
+});
+
+test("the email carries every row, escaped, with the Desk button and the footer", () => {
+  const html = weeklyNoteHtml(layoutWeeklyNote({ ...week, warningList: [{ message: "A <b> & \"quoted\" warning", occurrences: 2 }], warnings: 1 }), { footer: "Every Tuesday.", link: "https://pickemjb.vercel.app/admin" });
+  assert.match(html, /A &lt;b&gt; &amp; &quot;quoted&quot; warning/);
+  assert.match(html, /Seen 2 times/);
+  assert.match(html, /href="https:\/\/pickemjb\.vercel\.app\/admin"/);
+  assert.match(html, /Every Tuesday\./);
+  assert.doesNotMatch(html, /<b> &/);
 });

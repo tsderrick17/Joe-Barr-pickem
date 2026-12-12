@@ -33,6 +33,10 @@ at the start of every change, so short is cheaper.)
 - **Owner's report:** Health's "Warnings this week" showed "ESPN could not be read for postponed or cancelled NFL games" x428.
 - **Cause:** ESPN's scoreboard stopped answering a range of dates (`dates=YYYYMMDD-YYYYMMDD` now returns 400 "Failed to get events endpoint"). The postponed/cancelled check failed every 30 minutes, and the finals comparison (score corrections), which runs after it, never ran.
 - **Decision:** `readEspnScoreboard` asks for each Eastern day from the earliest kickoff to the latest (ESPN files a game under its Eastern date) and joins them, each game once; any refused day still fails the read so the warning stays honest. Both checks use it. Checked live against Week 15 (15 games). The two one-off "answered slowly" health warnings need nothing.
+## 2026-12-11 — Weekly Commissioner note redesigned
+
+- **Owner's choice:** build the redesign as shown (2026-12-09 mockup).
+- **Decision:** the Tuesday email is dark and phone-width: the verdict and one line under it, then Last week (lines, finals, grading, recap, incidents), Worked around (each warning by name with how often it was seen, the five most seen, the rest counted), Coming up (the next week's games and first kickoff; the Bowl Pool's players and first bowl while its window is open) and Accounts (odds credits, free limits, waiting on you), and the gold Desk button. A figure that needs a look is amber with "!"; one that could not be read says so in grey. The phone notification and the plain-text email are unchanged.
 
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 
