@@ -700,3 +700,34 @@ test("before the first bowl, the Bowl ticket's header counts down to its kickoff
   await page.clock.fastForward(((2 * 24 + 14) * 60 + 8) * 60_000);
   await expect(head.getByRole("timer")).toHaveCount(0);
 });
+
+// Owner, 2026-12-12: on the ticker a bowl's school ran over its line, and the bowl's kickoff wrapped onto a second line. Each bowl card
+// keeps its school and line apart and its kickoff on one line (the bowl's name cut short first); and a player not in the Bowl Pool sees
+// no bowls on the ticker at all.
+test("the ticker's bowl cards keep each school clear of its line and the kickoff on one line", async ({ page }) => {
+  await openClubhouse(page, { size: { width: 820, height: 1180 }, bowl: bowlRead(), homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
+  const cards = page.locator(".club-room-screen.is-spreads p.is-bowl");
+  await expect(cards.first()).toBeAttached({ timeout: 30_000 });
+  const problems = await cards.evaluateAll((all) => all.flatMap((card) => {
+    const small = card.querySelector("small")!;
+    const wrapped = small.getBoundingClientRect().height > 16 ? [`kickoff on two lines: ${small.textContent}`] : [];
+    const overlaps = [...card.querySelectorAll(":scope > span")].flatMap((side) => {
+      const letters = (node: Element) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };   // the letters, not the box they may spill out of
+      const school = letters(side.querySelector("b")!), line = letters(side.querySelector("em")!);
+      return school.right > line.left + 0.5 ? [`${side.textContent} runs over its line`] : [];
+    });
+    // The day and time always whole and inside the card, whatever the bowl is called.
+    const time = card.querySelector(".club-ticker-bowl + span")!.getBoundingClientRect(), box = card.getBoundingClientRect();
+    const cut = time.right > box.right + 0.5 ? [`kickoff cut off: ${small.textContent}`] : [];
+    const lines = [...card.querySelectorAll(":scope > span em")].filter((line) => line.getBoundingClientRect().right > box.right + 0.5).map((line) => `line off the card: ${line.textContent}`);
+    return [...wrapped, ...overlaps, ...cut, ...lines];
+  }));
+  expect(problems).toEqual([]);
+});
+
+test("a player not in the Bowl Pool sees no bowls on the ticker", async ({ page }) => {
+  await openClubhouse(page, { bowl: bowlRead(false), homeExtra: { survivorComplete: true, survivorChampionName: "Walt", survivorCrownedAt: "2026-09-20T12:00:00Z", serverTime: "2026-12-10T18:00:00Z" } });
+  await expect(page.locator(".club-room-screen.is-spreads p").first()).toBeAttached({ timeout: 30_000 });
+  await expect(page.locator(".club-room-tag.is-bowl-pool small")).toHaveText("Claim your seat", { timeout: 30_000 });
+  await expect(page.locator(".club-room-screen.is-spreads p.is-bowl")).toHaveCount(0);
+});

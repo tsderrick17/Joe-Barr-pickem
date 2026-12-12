@@ -68,11 +68,13 @@ export function bowlPlateNews(payload, viewerPlayerId, now) {
 /**
  * The bowls for the room's ticker, from the Bowl Pool's own read: each bowl from three days back to three days ahead (finals with their
  * score and who covered, the rest with their line), by the schools' short names, the bowl's short name over it, and the viewer's own
- * pick lit. A postponed or cancelled bowl, or one with no teams yet, is left off.
+ * pick lit. A postponed or cancelled bowl, or one with no teams yet, is left off. Only a player in the Bowl Pool sees bowls on the ticker
+ * (owner, 2026-12-12: a player not in it does not care about them).
  * @param {BowlRead} payload  the Bowl Pool's read (/api/bowl-pool)
  * @param {number} now
  */
 export function bowlTickerGames(payload, now) {
+  if (!payload?.optedIn) return [];
   const own = new Map((payload?.ownPicks ?? []).map((pick) => [pick.game_id, pick.selected_team_id]));
   const reach = BOWL_TICKER_DAYS * 86_400_000;
   return (payload?.games ?? []).flatMap((game) => {
