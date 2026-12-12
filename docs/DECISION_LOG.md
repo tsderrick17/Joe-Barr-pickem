@@ -24,6 +24,10 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — The Bowl Pool countdown sits under the dial
+
+Owner: the countdown needs to go below the dial. The clubhouse Bowl Pool heading is now two columns: the title over your pick counts on the left, the dial over the First kickoff in tiles on the right. With larger text (340 wide and under) the counts take the full width and the countdown drops to a row of its own, still on the right under the dial.
+
 ## 2026-12-12 — Vercel CPU estimate recalibrated to 1h 41m
 
 The owner read Vercel's Usage page: Fluid Active CPU 1h 41m of 4h for the last 30 days (down from 2h 55m on 2026-10-23). The Health page's estimate now matches it: the background jobs use today's cron cadence (watchdog every 15 minutes, email schedule every 30), and each active player costs 7.3 CPU seconds a day (was 18.3), taking the pool's usual 11 players. Functions Storage read 3.18 GB of 10 GB; that estimate is left alone (it needs the deployment count, which the Health page reads itself).
