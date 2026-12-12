@@ -158,6 +158,27 @@ export function isWeeklyStoragePruneDue(lastPrunedAt, now = new Date()) {
 // the commissioner receives one useful message instead of a reopen/notify loop.
 const WATCHDOG_REPEAT_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 
+/**
+ * A critical incident that stays open is sent again 1 hour and 3 hours after its first alert (audit D3, owner 2026-12-11): one message at 8:15
+ * on a Sunday morning is easy to miss (asleep, phone on silent, mail in spam) while picks wait or credits drain. Warnings stay one message.
+ */
+export const CRITICAL_REMINDER_MINUTES = [60, 180];
+
+/**
+ * Whether an open, already-sent critical incident is due its next reminder. Each send (first alert or reminder) records its attempt time, so the
+ * next reminder is the first mark after the last attempt; a reminder that fails is not retried, the next mark still comes.
+ * @param {{ severity: string, notified_at: string | null, notification_attempted_at: string | null }} alert
+ * @param {Date} now
+ */
+export function isCriticalReminderDue(alert, now = new Date()) {
+  if (alert.severity !== "critical" || !alert.notified_at) return false;
+  const first = Date.parse(alert.notified_at);
+  const attempted = Date.parse(alert.notification_attempted_at ?? alert.notified_at);
+  if (!Number.isFinite(first)) return false;
+  const next = CRITICAL_REMINDER_MINUTES.map((minutes) => first + minutes * 60_000).find((mark) => !(Number.isFinite(attempted) && attempted >= mark));
+  return next !== undefined && now.getTime() >= next;
+}
+
 /** @param {string | null | undefined} lastNotifiedAt */
 export function isWatchdogRepeatNotificationDue(lastNotifiedAt, now = new Date()) {
   if (!lastNotifiedAt) return true;
