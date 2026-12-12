@@ -1,7 +1,7 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --official-line-color: #008c82;
+  --official-line-color: #00736b;   /* official lines and their key, 4.5:1 or better on every day paper (audit A2; was #008c82, 3.3-4.1:1) */
   /* Shared visual system primitives used by pool surfaces and email artwork. */
   --pool-paper: #f7f3e8;
   --page-cream: #f7f3e8;
@@ -268,7 +268,7 @@
   --slate-card-edge: var(--themed-border-10);
   --slate-card-bg: var(--themed-bg-16);
   --slate-card-ink: #17354d;
-  --slate-help-accent: #00756e;
+  --slate-help-accent: #00736b;
   --slate-howto-rule: var(--themed-border-12);
   --slate-howto-bg: transparent;
   --slate-howto-ink: currentcolor;

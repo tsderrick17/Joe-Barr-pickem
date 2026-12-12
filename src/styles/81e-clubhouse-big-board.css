@@ -67,7 +67,7 @@
 /* Survivor: the real chip, centred in its column, its W or L lamp beside it. */
 .club-tote .club-tote-surv { text-align: center; }
 /* The chip's W or L sits on a small black lamp at its lower right, inside the column. */
-.club-tote-out { color: rgba(240, 236, 226, .35); font-size: .6875rem; font-weight: 800; letter-spacing: .12em; }
+.club-tote-out { color: rgba(240, 236, 226, .55); font-size: .6875rem; font-weight: 800; letter-spacing: .12em; }
 /* Sealed: a small gold seal stamped over the panel. */
 /* Face down: the panel turned over, its back in the Survivor chip's pattern. */
 /* The Survivor table in the same housing: it scrolls sideways, the status and the name stay put, and each week's team has the lit ring a win or a loss gets on the board. */
@@ -83,7 +83,7 @@
 /* Your row, said quietly: the warm tint and gold name, a hairline YOU, no bar down its edge. */
 .club-survivor-scroll tr.is-you .club-survivor-name { box-shadow: 2px 0 0 rgb(18 40 30); color: rgb(255 214 120); }
 .club-survivor-scroll tr.is-you > * { background: rgb(27 25 19); }
-.club-survivor-scroll tr.is-out .club-survivor-name { color: rgba(240, 236, 226, .4); }   /* out: dimmed, not crossed off */
+.club-survivor-scroll tr.is-out .club-survivor-name { color: rgba(240, 236, 226, .55); }   /* out: dimmed, not crossed off, still 4.5:1 to read (audit A2) */
 .club-survivor-scroll tr.is-out .club-tote-logo:not(.is-l) { opacity: .5; }
 .club-survivor-scroll .club-tote-cover { justify-content: center; padding-left: 0; }
 .club-survivor-note { color: var(--cw-cream); margin: 8px 4px; }
@@ -192,6 +192,7 @@
 .club-seg.is-right .club-seg-knob { translate: 100% 0; }
 .club-seg button { align-items: center; background: none; border: 0; border-radius: 999px; color: rgba(240, 232, 214, .75); cursor: pointer; display: flex; font: 700 .78rem/1 Georgia, serif; gap: 5px; justify-content: center; letter-spacing: .03em; min-height: 34px; min-width: 0; padding: 0 4px; position: relative; transition: color .2s; white-space: nowrap; z-index: 1; }
 .club-seg button[aria-pressed="true"] { color: rgb(20 16 8); }
+.club-seg button::after { content: ""; inset: -5px 0; position: absolute; }   /* each half 44 tall to the finger, out to the switch's edge */
 .club-seg button:active { scale: .96; }
 .club-seg button em { background: rgba(201, 164, 95, .18); border-radius: 999px; color: rgb(226 196 130); font: 700 .62rem/1 ui-monospace, Menlo, monospace; font-style: normal; padding: 3px 5px; transition: background .2s, color .2s; }
 .club-seg button[aria-pressed="true"] em { background: rgba(0, 0, 0, .18); color: rgb(20 16 8); }

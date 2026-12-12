@@ -33,6 +33,8 @@ body {
   position: relative;
 }
 .view-switch.is-small { height: 1.7rem; padding: 0 .3rem; }
+/* The sign and the day/night button stay small to look at, but each is 44 tall to the finger, sharing the gap between them. */
+.view-switch::after, .theme-toggle::after { content: ""; inset: -9px -4px; position: absolute; }
 .view-switch-neon { animation: neon-stutter 9s steps(1, end) infinite; color: rgba(255, 150, 190, .26); font: 800 .78rem/1 Arial, sans-serif; letter-spacing: .14em; text-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
 .view-switch.is-small .view-switch-neon { font-size: .7rem; }
 .view-switch[data-on="true"] .view-switch-neon { animation: neon-on .9s steps(1, end) both; color: rgb(255 214 232); text-shadow: 0 0 2px rgb(255 120 170), 0 0 6px rgb(255 70 140), 0 0 12px rgba(255, 60, 130, .75); }

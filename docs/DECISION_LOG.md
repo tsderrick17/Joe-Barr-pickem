@@ -24,6 +24,10 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — Easy to read and easy to reach: contrast and tap sizes (audit A2 + A3)
+
+- **Contrast (A2):** "OUT" and the names of players who are out, on the Big Board and the Survivor table, go from 2.8 and 3.4:1 to 5.4:1 (cream at 55%, by day and night; still dimmed, not crossed off). The classic pages: struck-through Survivor names use slate-600 (6.3:1), and the day teal of official lines and the Slate's labels goes from #008c82 / #00756e to #00736b (4.5:1 or better on every day paper; night unchanged).
+- **Tap sizes (A3):** the day/night button, the OPEN sign, "Tuck your ticket away", the ticket's Pick'em | Survivor halves and the Bowl Pool's Picks | Sheet are each 44 tall to the finger through an unseen edge; nothing looks bigger. The notification switches already were (the whole row is the switch). The sheet's thin pull handle stays: a sheet also closes by a tap above it or a drag. Held by `test/visual/clubhouse-reach-and-read.visual.spec.ts`.
 ## 2026-12-12 — Larger text: the clubhouse keeps every word whole (audit A1)
 
 - iPhone Larger Text lays the clubhouse out 320 wide; Safari text zoom 150% about 260 and 200% about 195. Names on the Big Board were cut ("CONNO"), headings ran together, the ticket's teams ran into their lines, and at 260 the tabs and room plates collided.
