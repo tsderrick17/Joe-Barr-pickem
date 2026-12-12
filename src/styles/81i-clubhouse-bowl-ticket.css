@@ -21,7 +21,7 @@
 .club-bowl-gauge-pin { fill: rgb(18 28 50); }
 /* Your picks under the title: two figures, how many to make (gold) and how many are in. */
 /* The countdown to the first bowl (owner, 2026-12-11): a small label over days, hours and minutes on flip-clock tiles, gone at kickoff. */
-.club-bowl-countdown { display: grid; gap: 3px; grid-area: clock; justify-items: start; margin: 2px 0 4px; }
+.club-bowl-countdown { display: grid; gap: 3px; grid-area: clock; justify-items: center; margin: 2px 0 4px; }   /* under the dial, centred on it (owner, 2026-12-12) */
 .club-bowl-countdown-label { color: var(--bowl-gold-lt); font-size: .6875rem; letter-spacing: .16em; text-transform: uppercase; }
 .club-bowl-countdown-tiles { display: flex; gap: 6px; }
 .club-bowl-countdown-tile { display: grid; gap: 2px; justify-items: center; }
