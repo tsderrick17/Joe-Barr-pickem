@@ -44,6 +44,11 @@ at the start of every change, so short is cheaper.)
 - **Owner's report:** opening the site with the clubhouse switch up sometimes showed the classic page headings while it loaded.
 - **Cause:** "/" drew the classic Standings, and only after the page's code had loaded did it move to /clubhouse.
 - **Decision:** the inline head script (which already marks a clubhouse device before the first paint) now sends "/" to /clubhouse (keeping any #hash) and the Bowl Pool's page without ?season= to /clubhouse#bowl, before anything is drawn. The in-app redirect stays as a back-up.
+## 2026-12-09 — Season Snapshot 6 Wk: Start at 0 (clubhouse)
+
+- **Owner's ask:** in the clubhouse 6-week view, a pop-up option like the ticket's Pool action that sets everyone to zero at the start of the six-week stretch.
+- **Decision:** on the chalkboard, choosing 6 Wk shows a small "Start at 0" switch (the Pool action toggle, in chalk) to the left of All / 6 Wk, so the All / 6 Wk switch never moves when it appears. On, every line counts from zero at the stretch's first whole week and follows the stretch as the rail moves it. Off by default, not remembered; All and the playoff chart never show it. The name list keeps the season totals.
+- **Why:** shows who has won the most in those six weeks without changing anyone's record.
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 

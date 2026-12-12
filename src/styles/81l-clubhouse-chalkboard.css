@@ -47,3 +47,7 @@
 .is-chalkboard .season-snapshot-show-all[aria-pressed="true"] { background: var(--chalk); color: rgb(33 38 36); }
 .is-chalkboard .season-snapshot-count { color: var(--chalk-dim); }
 .is-chalkboard .season-snapshot-message { color: var(--chalk-dim); }
+/* The 6 Wk "Start at 0" switch: the ticket's Pool action toggle, in chalk. */
+.is-chalkboard .season-snapshot-zero button { border-color: var(--chalk-dim); color: var(--chalk); font-size: .75rem; }
+.is-chalkboard .season-snapshot-zero { align-items: center; align-self: center; display: flex; height: 0; margin-left: auto; }   /* takes no height: the row keeps the switch's, so nothing shifts */
+.is-chalkboard .season-snapshot-zero + .season-snapshot-range { margin-left: .5rem; }

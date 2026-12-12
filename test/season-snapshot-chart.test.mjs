@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { roundedEdge, snapshotRibbonPath } from "../src/lib/season-snapshot-chart.js";
+import { roundedEdge, snapshotFromZero, snapshotRibbonPath } from "../src/lib/season-snapshot-chart.js";
 
 // Each cubic segment as [x0,y0, c1x,c1y, c2x,c2y, x1,y1].
 function segments(path) {
@@ -64,4 +64,18 @@ test("a tap picks the line nearest the finger within a fingertip, the top one on
   assert.equal(snapshotNearestLine(ribbons, 150, 52), "twin-over", "lines on one path: the one drawn on top");
   assert.equal(snapshotNearestLine(ribbons, 205, 40), "twin-over", "just past the last week still counts");
   assert.equal(snapshotNearestLine(ribbons, 50, 80 + SNAPSHOT_TAP_REACH + 1), null);
+});
+
+// Owner, 2026-12-09: in the clubhouse 6 Wk view, a switch that sets everyone to zero at the start of the six-week stretch.
+test("Start at 0 counts every total from the stretch's first week; earlier weeks go below zero; a player missing that week keeps their last total", () => {
+  const weeks = [
+    { scores: [{ playerId: "a", wins: 1 }, { playerId: "b", wins: 0 }] },
+    { scores: [{ playerId: "a", wins: 3 }] },
+    { scores: [{ playerId: "a", wins: 4 }, { playerId: "b", wins: 4 }] },
+  ];
+  const zeroed = snapshotFromZero(weeks, {}, 2);
+  assert.deepEqual(zeroed.weeks[1].scores, [{ playerId: "a", wins: 0 }], "the stretch's first week is zero");
+  assert.deepEqual(zeroed.weeks[2].scores, [{ playerId: "a", wins: 1 }, { playerId: "b", wins: 4 }], "b had 0 when last seen, so all 4 count");
+  assert.deepEqual(zeroed.weeks[0].scores, [{ playerId: "a", wins: -2 }, { playerId: "b", wins: 0 }]);
+  assert.deepEqual(snapshotFromZero(weeks, { a: 5 }, 0).baseline, { a: 0, b: 0 }, "from the very start, the baseline is zero");
 });
