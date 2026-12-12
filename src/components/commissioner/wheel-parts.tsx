@@ -3,6 +3,7 @@
 import { haptic } from "@/lib/haptics-client";
 import { useEffect, useRef, type ReactNode } from "react";
 import { WheelIcon } from "@/components/commissioner/wheel-icons";
+import { settleSpring } from "@/lib/springs";
 
 export type SpokeState = "ok" | "warn" | "bad" | "idle";
 
@@ -42,7 +43,8 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
   const leaving = useRef<number | null>(null);
 
   // Springs the sheet back to (or follows the finger from) where it rests.
-  const lift = (dy: number, animate: boolean) => { const node = body.current; if (node) { node.style.transition = animate ? "transform .2s ease-out" : "none"; node.style.transform = dy > 0 ? `translateY(${dy}px)` : ""; } };
+  const lift = (dy: number, animate: boolean) => { const node = body.current; if (node) { const spring = settleSpring({ duration: 200, easing: "ease-out" });
+      node.style.transition = animate ? `transform ${spring.duration}ms ${spring.easing}` : "none"; node.style.transform = dy > 0 ? `translateY(${dy}px)` : ""; } };
   // Slides the sheet down off the screen from wherever it is, then closes the dialog (whose close event tells the page).
   const slideAway = (forced = false) => {
     const dialog = ref.current;

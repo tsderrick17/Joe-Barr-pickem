@@ -24,6 +24,10 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — The clubhouse moves on springs
+
+The owner saw a video on why springs feel alive and flat easing feels cheap. The clubhouse's pieces now move on two springs drawn as CSS linear() curves sampled from a damped spring (src/lib/springs.ts): a settle spring (ratio .82, about half a second, 1% past the mark) for pop-ups rising, a pop-up springing back after a short drag, the ticket folding and following a pull, the save bar, the season picker and the Notifications folds; and a bounce spring (ratio .55, about 13% past) for small things: the segment and filter knobs, the switch knobs, the forfeit slider's thumb coming home and the ticket's arrow. The pop-up tabs now change at once, as they are tapped too often to animate (the Picks / Sheet chips already did). With reduced motion nothing springs; a browser without linear() keeps the old curves. Closing a pop-up stays a quick slide down. Carrying a flick's speed into the slide (the video's momentum point) is left for later, if the owner likes the feel.
+
 ## 2026-12-12 — The Bowl Pool countdown sits under the dial
 
 Owner: the countdown needs to go below the dial. The clubhouse Bowl Pool heading is now two columns: the title over your pick counts on the left, the dial over the First kickoff in tiles on the right. With larger text (340 wide and under) the counts take the full width and the countdown drops to a row of its own, still on the right under the dial.
