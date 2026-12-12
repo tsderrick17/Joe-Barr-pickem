@@ -24,6 +24,11 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — Larger text: the clubhouse keeps every word whole (audit A1)
+
+- iPhone Larger Text lays the clubhouse out 320 wide; Safari text zoom 150% about 260 and 200% about 195. Names on the Big Board were cut ("CONNO"), headings ran together, the ticket's teams ran into their lines, and at 260 the tabs and room plates collided.
+- `src/styles/84-clubhouse-larger-text.css` holds every rule, only at 340 and under (with steps at 280 and 220), so usual phones and desktops are unchanged. Big Board: a pick's line under its team; 3-pick weeks, playoff rounds and anything at 280 or under put each player on two lines (name over picks, the headings read aloud only). Ticket: team over line. Tabs two rows at 280. Bowl names may wrap here (at usual sizes they still never wrap). Trophy Room plaques two to a row.
+- At 200% (195) the board and ticket are usable but tight; the Big Board drops its bar to your ticket (the Ticket tab is the same) and the room's ticket shows logos only. Held by `test/visual/clubhouse-larger-text.visual.spec.ts` (no cut words at 320 and 260 in a regular week, a 3-pick week, the Wild Card round and the Bowl Pool, plus six pictures).
 ## 2026-12-11 — After-deploy check failures reach the owner; every job fits Vercel's limit (audit items 4 and 5)
 
 - **Item 4:** the after-deploy production check runs as vercel[bot], so GitHub's failure email reached nobody. A failed run now opens one issue, "Production check failed after deploy" (or comments on it if it is still open); issue notifications reach the owner.
