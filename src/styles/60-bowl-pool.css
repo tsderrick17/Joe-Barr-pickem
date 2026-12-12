@@ -257,7 +257,7 @@
    the button never stretches wider than the link above it. */
 .slate-receipt-actions { display: grid; gap: inherit; justify-items: stretch; max-width: 100%; width: max-content; }
 .slate-receipt-actions .slate-receipt-print { margin-inline: 0; width: 100%; }
-.slate-receipt-actions a { justify-self: center; }
+.slate-receipt-actions a { justify-self: center; margin: -24px -10px -6px; padding: 24px 10px 6px; }   /* FULL TICKET: taller to the finger, its words and place unchanged (audit A4) */
 .bowl-receipt-strip .slate-receipt-print { margin-bottom: auto; margin-top: auto; max-width: 100%; width: 13.9rem; }
 @media (max-width: 767px) { .bowl-receipt-strip .slate-receipt-print { width: 4.4rem; } }
 

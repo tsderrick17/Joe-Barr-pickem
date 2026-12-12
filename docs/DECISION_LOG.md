@@ -24,6 +24,11 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — The classic Slate within reach (audit A4)
+
+- A team's name was 13 tall (36 to the finger with its unseen edge); the edge now reaches 1rem above and below, 45 tall. The x that takes a pick off the receipt (10 tall) gets an unseen edge to 44. The week list is 44 tall (was 32).
+- FULL TICKET sits between the receipt's title and Submit; padding with a matching negative margin (its words and place unchanged) takes it from 15 to 33 tall to the finger, as much as the receipt allows. Submit stays 26 tall: it clips its own stamp art, and 26 passes the 24 floor.
+- Held by `test/visual/slate-reach.visual.spec.ts`.
 ## 2026-12-12 — Easy to read and easy to reach: contrast and tap sizes (audit A2 + A3)
 
 - **Contrast (A2):** "OUT" and the names of players who are out, on the Big Board and the Survivor table, go from 2.8 and 3.4:1 to 5.4:1 (cream at 55%, by day and night; still dimmed, not crossed off). The classic pages: struck-through Survivor names use slate-600 (6.3:1), and the day teal of official lines and the Slate's labels goes from #008c82 / #00756e to #00736b (4.5:1 or better on every day paper; night unchanged).
