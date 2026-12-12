@@ -104,6 +104,8 @@ test("a bowl's name reduces to the words that identify it", () => {
   assert.deepEqual(bowlNameWords("Hawaiʻi"), bowlNameWords("Sheraton Hawaiʻi Bowl").slice(1));
   assert.deepEqual(bowlNameWords("Duke's Mayo"), ["dukes", "mayo"]);
   assert.deepEqual(bowlNameWords("CFP First Round 3"), bowlNameWords("College Football Playoff First Round Game"));
+  assert.deepEqual(bowlNameWords("CFP Second Round"), bowlNameWords("College Football Playoff Second Round Game"), "the 24-team playoff's second round matches by name like the first");
+  assert.notDeepEqual(bowlNameWords("CFP Second Round"), bowlNameWords("CFP First Round"));
   assert.deepEqual(bowlNameWords("Frisco Football Classic"), ["frisco", "football", "classic"], "a Classic that is part of the name is kept");
   assert.deepEqual(bowlNameWords("Orange Bowl (CFP Semifinal)"), ["orange"]);
 });

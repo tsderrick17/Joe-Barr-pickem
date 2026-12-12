@@ -24,6 +24,10 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — The 24-team playoff's second round matches ESPN by name, like the first
+
+The yearly ESPN schedule pull matches our Bowl Pool rows to ESPN's games by name; the first round's campus games already shared one name ("CFP First Round"), the second round (new with the 24-team playoff in 2027) did not, so a second-round row not yet linked to ESPN would have been added again. Both rounds now reduce to one shared name, the closest kickoff picking the game. Layouts checked with a full 2027-28 bracket (23 playoff games, 16 on campus, plus 18 bowls) in the clubhouse Bowl Pool, phone and desktop: picks and sheet hold up, each campus game told apart by its city.
+
 ## 2026-12-12 — The clubhouse opens itself on August 1, 2027 (audit O2)
 
 The clubhouse now opens to every player by itself at 3 AM Eastern on August 1, 2027, the way the Bowl Pool opens on its day; nobody has to remember to flip the switch. The Commissioner's switch on the Players page stays as an override: Open to everyone opens it early, Close to everyone holds it closed even after the date, and Follow Aug 1 hands it back to the date. The stored setting is now null for "follow the date" (the migration turns the never-used "off" into that). No email or phone alert goes out when it opens (owner, 2026-12-11). The date and the rule live in src/lib/clubhouse-opens.js.

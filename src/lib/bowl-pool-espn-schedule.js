@@ -90,6 +90,8 @@ export function bowlNameWords(raw) {
   if (host) text = host[1];
   text = text.replace(/\bpresented by\b.*$/, " ");
   if (/\bfirst round\b/.test(text)) return ["cfp", "first", "round"];
+  // The 24-team playoff's second round (from the 2027 season) is played on campus like the first, under one shared headline.
+  if (/\bsecond round\b/.test(text)) return ["cfp", "second", "round"];
   text = text.replace(/[ʻʼ'’`]/g, "").replace(/\bbowl classic\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
   return text.split(" ").filter((word) => word && word !== "bowl");
 }
