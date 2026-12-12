@@ -82,7 +82,7 @@
 button.slate-team-side:not(:disabled) { position: relative; }
 button.slate-team-side:not(:disabled)::after {
   content: "";
-  inset: -.7rem -.35rem;
+  inset: -1rem -.35rem;   /* 45 tall to the finger round the 13-tall name (audit A4) */
   position: absolute;
   z-index: -1;
 }

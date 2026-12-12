@@ -338,8 +338,10 @@
 }
 .slate-receipt-selection-chip.is-sealed small { color: var(--receipt-sealed-small-ink); }
 .slate-receipt-selection-chip small.is-official { color: var(--receipt-chip-official-ink); }
+.slate-receipt-selection-chip button::after { content: ""; inset: -17px -8px; position: absolute; }   /* the small x: 44 tall to the finger (audit A4) */
 .slate-receipt-selection-chip button {
   background: transparent;
+  position: relative;
   border: 0;
   color: var(--gray-40);
   cursor: pointer;

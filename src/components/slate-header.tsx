@@ -66,7 +66,7 @@ function SlateHeader({ week, availableWeeks, onChooseWeek, actionOnlyActive, onT
           </label>
 
           <select
-            className="mt-1 border border-(color:--themed-border-10) bg-(color:--themed-bg-26) px-3 py-1.5 text-sm font-semibold text-(color:--themed-text-18)"
+            className="mt-1 min-h-11 border border-(color:--themed-border-10) bg-(color:--themed-bg-26) px-3 py-1.5 text-sm font-semibold text-(color:--themed-text-18)"
             id="week-selector"
             onChange={onChooseWeek}
             value={week.id}
