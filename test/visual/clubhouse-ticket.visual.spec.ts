@@ -734,15 +734,15 @@ for (const [scenario, says] of [
   });
 }
 
-// The arrow says where the ticket is (owner, 2026-12-09): up when it is whole, down when tucked, and it turns with a pull, all the way
-// over at the point where letting go will fold it.
-test("the ticket's arrow points up when whole, down when tucked, and turns with the pull", async ({ page }) => {
+// The arrow points the way the ticket will go (owner, 2026-12-11, flipping 2026-12-09's): down when it is whole, up when tucked, and it
+// turns with a pull, all the way over at the point where letting go will fold it.
+test("the ticket's arrow points down when whole, up when tucked, and turns with the pull", async ({ page }) => {
   await openClubhouse(page);
   const ticket = page.locator(".clubhouse-page .club-room-ticket");
   await expect(ticket).toBeVisible({ timeout: 30_000 });
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
   const turn = () => page.locator(".club-ticket-arrow").evaluate((node) => parseFloat(getComputedStyle(node).rotate) || 0);
-  expect(await turn(), "whole: straight up").toBe(180);
+  expect(await turn(), "whole: straight down").toBe(0);
   const start = (await ticket.boundingBox())!;
   const x = start.x + start.width * 0.4;
   const y = start.y + start.height * 0.5;
@@ -753,10 +753,10 @@ test("the ticket's arrow points up when whole, down when tucked, and turns with 
   expect(half, "half way to the mark: on its side").toBeGreaterThan(60);
   expect(half).toBeLessThan(120);
   await page.mouse.move(x, y + 60, { steps: 4 });
-  expect(await turn(), "past the mark: all the way down").toBe(0);
+  expect(await turn(), "past the mark: all the way up").toBe(180);
   await page.mouse.up();
   await expect(ticket.locator(".slip")).toHaveClass(/is-tucked/);
-  expect(await turn(), "tucked: straight down").toBe(0);
+  expect(await turn(), "tucked: straight up").toBe(180);
   const low = (await ticket.boundingBox())!;
   await page.mouse.move(x, low.y + low.height / 2);
   await page.mouse.down();
@@ -765,7 +765,7 @@ test("the ticket's arrow points up when whole, down when tucked, and turns with 
   expect(rising, "pulled up half way: on its side").toBeGreaterThan(60);
   expect(rising).toBeLessThan(120);
   await page.mouse.up();
-  expect(await turn(), "let go short: back down").toBe(0);
+  expect(await turn(), "let go short: back up").toBe(180);
 });
 
 // On a desktop the whole ticket covered the Bowl Pool plate on the poker table (owner, 2026-12-09): a label the ticket would cover steps
