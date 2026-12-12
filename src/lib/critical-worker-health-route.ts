@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkCriticalWorkerHealth, type CriticalWorkerName } from "@/lib/critical-worker-health";
 import { criticalWorkerCdnSeconds, healthProbeCacheControl } from "@/lib/health-cache";
+import { seasonalCdnSeconds } from "@/lib/health-cache-season";
 import { isProbeHealthyAfterDebounce } from "@/lib/health-probe-debounce.js";
 import { noteProbeFailure, withinProbeLimit } from "@/lib/health-probe-limit";
 import { supabaseAdmin } from "@/lib/supabase-admin";
@@ -61,6 +62,6 @@ async function answer(probeName: string, checkedAt: Date, worker?: CriticalWorke
   }
   return NextResponse.json(
     { status: debouncedHealthy ? "ok" : "unavailable", checkedAt: checkedAt.toISOString() },
-    { status: debouncedHealthy ? 200 : 503, headers: { "Cache-Control": healthProbeCacheControl(debouncedHealthy, criticalWorkerCdnSeconds(worker)) } },
+    { status: debouncedHealthy ? 200 : 503, headers: { "Cache-Control": healthProbeCacheControl(debouncedHealthy, debouncedHealthy ? await seasonalCdnSeconds(criticalWorkerCdnSeconds(worker)) : 0) } },
   );
 }

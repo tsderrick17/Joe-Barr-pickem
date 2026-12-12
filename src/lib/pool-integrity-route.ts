@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { healthProbeCacheControl } from "@/lib/health-cache";
+import { seasonalCdnSeconds } from "@/lib/health-cache-season";
 import type { ProbeOutcome } from "@/lib/pool-integrity-probes";
 import { withinProbeLimit } from "@/lib/health-probe-limit";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
@@ -16,7 +17,7 @@ export async function poolIntegrityResponse(label: string, cdnSeconds: number, c
     if (!outcome.healthy) await noteOperationalWarning("pool_integrity", `${label} is unhealthy.`, { reason: outcome.reason ?? null });
     return NextResponse.json(
       outcome.healthy ? { status: "ok", checkedAt: checkedAt.toISOString() } : { status: "unavailable", checkedAt: checkedAt.toISOString() },
-      { status: outcome.healthy ? 200 : 503, headers: { "Cache-Control": healthProbeCacheControl(outcome.healthy, cdnSeconds) } },
+      { status: outcome.healthy ? 200 : 503, headers: { "Cache-Control": healthProbeCacheControl(outcome.healthy, outcome.healthy ? await seasonalCdnSeconds(cdnSeconds, checkedAt) : cdnSeconds) } },
     );
   } catch (error) {
     await noteOperationalWarning("pool_integrity", `${label} could not be completed.`, { name: error instanceof Error ? error.name : "UnknownError", message: error instanceof Error ? error.message : String(error) });

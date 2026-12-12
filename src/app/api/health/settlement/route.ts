@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { HEALTH_CDN_SECONDS, healthProbeCacheControl } from "@/lib/health-cache";
+import { seasonalCdnSeconds } from "@/lib/health-cache-season";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { noteProbeFailure, withinProbeLimit } from "@/lib/health-probe-limit";
 
@@ -20,7 +21,7 @@ export async function GET() {
     const { data: games, error } = await withinProbeLimit("Health check (settlement)", async () => supabaseAdmin.from("games").select("id, kickoff_at, status").lte("kickoff_at", cutoff).not("status", "in", `(${SETTLED_STATUSES.join(",")})`));
     if (error) throw error;
     if ((games ?? []).length > 0) return NextResponse.json({ status: "unavailable", checkedAt: checkedAt.toISOString() }, { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } });
-    return NextResponse.json({ status: "ok", checkedAt: checkedAt.toISOString() }, { headers: { "Cache-Control": healthProbeCacheControl(true, HEALTH_CDN_SECONDS.settlement) } });
+    return NextResponse.json({ status: "ok", checkedAt: checkedAt.toISOString() }, { headers: { "Cache-Control": healthProbeCacheControl(true, await seasonalCdnSeconds(HEALTH_CDN_SECONDS.settlement, checkedAt)) } });
   } catch (error) {
     console.error("Settlement freshness check could not be completed.", { name: error instanceof Error ? error.name : "UnknownError", message: error instanceof Error ? error.message : String(error) });
     await noteProbeFailure("Health check (settlement)", error);
