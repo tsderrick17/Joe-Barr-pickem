@@ -912,8 +912,7 @@ test("the clubhouse opens itself on Aug 1; a switch set by hand can be handed ba
   const sent: unknown[] = [];
   await page.route("**/api/admin/players", async (route) => {
     if (route.request().method() === "PATCH") { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { clubhouseOpen: false, clubhouseAuto: true } }); }
-    const response = await route.fetch();
-    return route.fulfill({ response, json: { ...(await response.json()), clubhouseOpen: true, clubhouseAuto: false } });
+    return route.fulfill({ json: { ...PLAYERS, clubhouseOpen: true, clubhouseAuto: false } });
   });
   await page.goto("/admin/players");
   const launch = page.getByRole("group", { name: "Clubhouse for everyone" });
