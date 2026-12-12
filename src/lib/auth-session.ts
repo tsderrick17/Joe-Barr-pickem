@@ -3,12 +3,24 @@
 import type { Session } from "@supabase/auth-js";
 import { supabaseAuth } from "@/lib/supabase-auth";
 import { executeAuthenticatedRequest } from "@/lib/authenticated-request";
-import { createSharedReadCache } from "@/lib/shared-read-cache";
+import { createSharedReadCache, isReadRequest } from "@/lib/shared-read-cache";
 import { takeEarlyRead, untilAborted } from "@/lib/early-read.js";
 
 const SESSION_REFRESH_WINDOW_MS = 60_000;
 const TRANSIENT_READ_RETRY_DELAY_MS = 650;
 let inFlightSessionRead: Promise<Session | null> | null = null;
+// Nothing a page waits on may hang forever (owner, 2026-12-12: stuck on the loading football after signing in on an iPhone). A read that
+// has not answered in READ_DEADLINE_MS is given up as a failure the page retries; so is reading the saved sign-in (Supabase's lock can
+// stall on a resumed phone). Neither ever counts as signed out.
+const READ_DEADLINE_MS = 15_000;
+const SESSION_DEADLINE_MS = 10_000;
+
+/** The promise, or a failure once ms have passed without an answer. */
+function withDeadline<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); });
+  return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
+}
 
 export class SessionUnavailableError extends Error {
   constructor(message = "Your sign-in session is unavailable.") {
@@ -79,11 +91,12 @@ export async function getFreshSession(): Promise<Session | null> {
   // local/session refresh instead of making both wait on duplicate auth work.
   // This is deliberately in-flight-only: sign-out and expiry are never cached.
   if (inFlightSessionRead) return inFlightSessionRead;
-  inFlightSessionRead = loadFreshSession();
+  const read = withDeadline(loadFreshSession(), SESSION_DEADLINE_MS, "The saved sign-in could not be read in time.");
+  inFlightSessionRead = read;
   try {
-    return await inFlightSessionRead;
+    return await read;
   } finally {
-    inFlightSessionRead = null;
+    if (inFlightSessionRead === read) inFlightSessionRead = null;
   }
 }
 
@@ -109,12 +122,14 @@ export async function fetchWithSession(
 ): Promise<Response> {
   // The page's first read may already be on its way, started in <head> before this code arrived (see early-read.js).
   const early = takeEarlyRead(input, init);
+  // A read the page set no limit on gets one (READ_DEADLINE_MS); a page that passes its own signal keeps it.
+  const bounded = (): RequestInit => (!init.signal && isReadRequest(init) ? { ...init, signal: AbortSignal.timeout(READ_DEADLINE_MS) } : init);
   if (early) {
     // Still start the sign-in client now, as the page's own request would have: the page's next request (the Bowl
     // Card's, the navigation's) then finds the session ready instead of waiting for it to start.
     void getFreshSession().catch(() => undefined);
     try {
-      const response = await untilAborted(early, init.signal);
+      const response = await untilAborted(early, bounded().signal);
       if (response.ok) return response;
     } catch (error) {
       // The page gave up waiting (a hung request on a backgrounded phone): it retries by itself, as with its own request.
@@ -122,7 +137,8 @@ export async function fetchWithSession(
       /* otherwise fall back to the page's own request */
     }
   }
-  return sharedReads.run(input, init, () => fetchWithSessionOnce(input, init));
+  // Shared by its own (unlimited) request shape, so two parts of the page asking at once still share one read.
+  return sharedReads.run(input, init, () => fetchWithSessionOnce(input, bounded()));
 }
 
 async function fetchWithSessionOnce(

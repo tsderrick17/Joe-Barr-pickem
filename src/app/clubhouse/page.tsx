@@ -55,7 +55,7 @@ const PAGES: Record<"standings" | "slate", ReturnType<typeof dynamic>> = {
 
 
 export default function ClubhousePage() {
-  const access = useClubhouseAccess();   // the Commissioner and the clubhouse beta's players
+  const { access, retry: retryAccess } = useClubhouseAccess();   // the Commissioner and the clubhouse beta's players
   const router = useRouter();
   const [chatOpen, setChatOpen] = useState(false);
   const [pane, setPane] = useState<Pane | null>(null);
@@ -212,7 +212,9 @@ export default function ClubhousePage() {
   // The poker table is the Bowl Pool's in bowl season (once Survivor is no longer being played).
   const paneOfSpot = (spot: string): Pane | null => (spot === "survivor" && room && !room.feed.survivorActive && room.feed.bowl ? "bowl" : SPOT_PANE[spot] ?? null);
 
-  if (error) return <main className="clubhouse-page"><p className="dash-error" role="alert">{error}</p></main>;
+  // Never a football that spins forever: when the account or the room could not be read after a few tries, say so, with a way to try again.
+  const stalled = access === "unreachable" ? "The clubhouse could not be loaded. Check your connection and try again." : error;
+  if (stalled) return <main className="clubhouse-page"><p className="dash-error" role="alert">{stalled} <button className="dash-retry" onClick={() => { if (access === "unreachable") retryAccess(); else void read(true); }} type="button">Try again</button></p></main>;
   if (!room) return <FootballLoadingScreen background="bg-(color:--themed-bg-18) text-(color:--themed-text-18)" />;
   return (
     <main aria-label="Clubhouse" className={`clubhouse-page${blinks ? ` is-blink-${blinks % 2}` : ""}`} ref={main}>

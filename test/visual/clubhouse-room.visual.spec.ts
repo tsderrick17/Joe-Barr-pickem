@@ -605,3 +605,36 @@ for (const label of ["phone-390", "desktop-1280"] as const) {
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(11);
   });
 }
+
+// Never stuck on the loading football (owner, 2026-12-12: after signing in on an iPhone the football spun forever). A read that stalls is
+// given up after 15 seconds and asked again; a server that keeps failing gets a plain message and a Try again button, never a bounce.
+test("a stalled sign-in check and a stalled room read are given up and asked again: the room still opens", async ({ page }) => {
+  test.setTimeout(120_000);
+  await openClubhouse(page);
+  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
+  const stalled = new Set<string>();
+  // The first account read and the first room read after the reload never answer, as on a phone that dropped them.
+  for (const path of ["**/api/profile**", "**/api/home**"]) {
+    await page.route(path, async (route) => { if (stalled.has(path)) return route.fallback(); stalled.add(path); await new Promise(() => {}); });
+  }
+  await page.reload();
+  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 90_000 });
+  expect([...stalled].sort()).toEqual(["**/api/home**", "**/api/profile**"]);
+  await expect(page).toHaveURL(/\/clubhouse$/);
+});
+
+test("when the account cannot be read at all the clubhouse says so with Try again, and stays the clubhouse", async ({ page }) => {
+  test.setTimeout(90_000);
+  await openClubhouse(page);
+  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
+  let down = true;
+  await page.route("**/api/profile**", (route) => (down ? route.fulfill({ status: 500, json: { error: "down" } }) : route.fallback()));
+  await page.reload();
+  const tryAgain = page.getByRole("button", { name: "Try again" });
+  await expect(tryAgain).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("The clubhouse could not be loaded.")).toBeVisible();
+  await expect(page).toHaveURL(/\/clubhouse$/);   // a failed read is not a no: nobody is sent away
+  down = false;
+  await tryAgain.click();
+  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
+});
