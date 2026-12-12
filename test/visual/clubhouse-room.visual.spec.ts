@@ -662,9 +662,22 @@ test("the clubhouse's rounded corners are smooth: they ease into the bend instea
   const sheet = page.getByRole("dialog").first();
   await expect(sheet).toBeVisible({ timeout: 30_000 });
   const shapes = await page.evaluate(() => CSS.supports("corner-shape", "superellipse(1.4)")
-    ? [...document.querySelectorAll(".clubhouse-page button, .clubhouse-page [role=dialog]")].slice(0, 12).map((n) => getComputedStyle(n).getPropertyValue("corner-shape"))
+    ? [...document.querySelectorAll(".clubhouse-page [role=dialog], .clubhouse-page .club-deck-tabs button")].map((n) => getComputedStyle(n).getPropertyValue("corner-shape"))
     : null);
   test.skip(shapes === null, "this browser has no corner-shape");
   expect(shapes!.length).toBeGreaterThan(3);
   for (const shape of shapes!) expect(shape).toContain("superellipse(1.4)");
+  // Circles stay true circles (lamps, logo discs, dots, knobs): anything as wide as tall and fully rounded keeps the plain round corner.
+  for (const pane of ["standings", "slate", "survivor", "trophies", "notifications"]) {
+    await page.evaluate((p) => { window.location.hash = p; }, pane);
+    await page.waitForTimeout(800);
+    const squared = await page.evaluate(() => [...document.querySelectorAll(".clubhouse-page *")].flatMap((node) => [null, "::before", "::after"].map((pe) => {
+      const s = getComputedStyle(node, pe); if (pe && s.content === "none") return "";
+      if (!s.getPropertyValue("corner-shape").includes("superellipse(1.4)")) return "";
+      const box = node.getBoundingClientRect(); const w = pe ? parseFloat(s.width) : box.width, h = pe ? parseFloat(s.height) : box.height;
+      const r = /%/.test(s.borderTopLeftRadius) ? parseFloat(s.borderTopLeftRadius) / 100 * Math.min(w, h) : parseFloat(s.borderTopLeftRadius);
+      return w > 3 && Math.abs(w - h) < 2 && r >= w / 2 - 1 ? `${node.tagName}.${node.className}${pe ?? ""}` : "";
+    })).filter(Boolean));
+    expect(squared, `circles squared off on ${pane}`).toEqual([]);
+  }
 });

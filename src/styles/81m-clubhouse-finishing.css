@@ -118,3 +118,8 @@
    all at once, the way an iPhone's app icons do. One rule covers them all; a browser without corner-shape keeps plain round corners. */
 :is(.clubhouse-page, [data-clubhouse-mode] .club-door), :is(.clubhouse-page, [data-clubhouse-mode] .club-door) *,
 :is(.clubhouse-page, [data-clubhouse-mode] .club-door) *::before, :is(.clubhouse-page, [data-clubhouse-mode] .club-door) *::after { corner-shape: superellipse(1.4); }
+/* Circles stay true circles: the lamps, dots, logo discs, rings, switch knobs and arrow buttons. */
+.clubhouse-page :is(.club-room-dots i, .club-room-live-light, .club-room-tag i, .club-tote-logo, .club-room-lamp, .forfeit-slide-thumb, .club-lamp,
+  .club-tote-owed-ring, .club-app-dot, .club-app-num, .slip-ring, .slip-medal, .trophy-turn-arrow, .club-pool-filter i, .club-room-dots em,
+  .club-seg button em, .club-tote-ticket-title em),
+.clubhouse-page :is(.club-tote-logo, .club-pool-filter i, .club-switch, .club-board-at, .club-room-dots i)::after { corner-shape: round; }
