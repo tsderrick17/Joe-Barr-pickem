@@ -1,15 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { drawSpring, LAUNCH, SNAP, slideFrom } from "../src/lib/springs.ts";
 
-const css = readFileSync(new URL("../src/styles/81h-clubhouse-page.css", import.meta.url), "utf8");
 const at = (curve, share) => { const points = curve.easing.slice(7, -1).split(", ").map(Number); return points[Math.round(share * (points.length - 1))]; };
-
-test("the clubhouse's CSS springs are the same curves the code draws", () => {
-  assert.ok(css.includes(`--spring-launch: ${drawSpring(LAUNCH).easing};`), "--spring-launch is out of step with springs.ts");
-  assert.ok(css.includes(`--spring-snap: ${drawSpring(SNAP).easing};`), "--spring-snap is out of step with springs.ts");
-});
 
 test("the springs launch with speed instead of starting from a standstill, then settle softly and soon", () => {
   const launch = drawSpring(LAUNCH), snap = drawSpring(SNAP);

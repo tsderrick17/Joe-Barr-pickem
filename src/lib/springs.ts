@@ -10,7 +10,7 @@
  *    Ratio .85, stiffness 350, launched at 14/s: 46% of the way at a tenth of its time, about 1% past the mark, settled in about 0.38 s.
  *  - snap: the small pieces (segment and filter knobs, switch knobs, the forfeit slider's thumb, the ticket's arrow). Ratio .65, stiffness
  *    700, launched at 18/s: a quick move with a visible bounce (about 10% past), settled in about 0.36 s.
- * The same curves live in CSS as --spring-launch / --spring-snap (81h-clubhouse-page.css); a unit test keeps the two in step. Where
+ * The same curves live in CSS as --spring-launch / --spring-snap (81h-clubhouse-page.css); the clubhouse room visual test keeps the two in step. Where
  * linear() cannot be drawn, the old curves stay. Things done many times a minute (switching pop-up tabs, Picks / Sheet) stay instant.
  */
 

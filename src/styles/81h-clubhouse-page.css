@@ -12,7 +12,7 @@
    sides (or top and bottom) like a photo, never stretched, so every spot stays on its thing. The ticket rides at the foot of the screen. */
 .clubhouse-page {
   background: var(--club-page); display: grid;
-  /* The springs (src/lib/springs.ts draws them; test/springs.test.mjs keeps these in step). Used in 81m-clubhouse-finishing.css. */
+  /* The springs (src/lib/springs.ts draws them; test/visual/clubhouse-room.visual.spec.ts keeps these in step). Used in 81m-clubhouse-finishing.css. */
   --spring-launch: linear(0, 0.109, 0.21, 0.305, 0.392, 0.471, 0.543, 0.608, 0.666, 0.717, 0.762, 0.802, 0.837, 0.867, 0.893, 0.915, 0.934, 0.95, 0.963, 0.975, 0.984, 0.991, 0.997, 1.001, 1.005, 1.007, 1.009, 1.011, 1.011, 1.012, 1.012, 1.012, 1.011, 1.011, 1.01, 1.009, 1.009, 1.008, 1.007, 1.007, 1.006, 1.005, 1.005, 1.004, 1.004, 1.003, 1.003, 1.002, 1);
   --spring-snap: linear(0, 0.136, 0.272, 0.401, 0.522, 0.632, 0.729, 0.814, 0.886, 0.945, 0.992, 1.029, 1.058, 1.077, 1.089, 1.095, 1.096, 1.094, 1.089, 1.082, 1.073, 1.064, 1.055, 1.046, 1.038, 1.03, 1.023, 1.017, 1.011, 1.007, 1.003, 1, 0.998, 0.996, 0.995, 0.994, 0.994, 0.994, 0.994, 0.994, 0.995, 0.995, 0.996, 0.996, 0.997, 0.998, 0.998, 0.999, 1);
 }
