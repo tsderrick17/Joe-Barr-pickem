@@ -234,3 +234,10 @@ test("from 2027 a host bowl's round comes from its name, not a fixed list; the t
   assert.equal(view.games.find((game) => game.id === "r").bowl, "Rose");
   assert.equal(view.games.find((game) => game.id === "r").logo, "rose");
 });
+
+// 24-team check, 2026-12-11: a sponsor's "presented by" tail made a five-line column heading on the Bowl sheet.
+test("the Bowl sheet heads a bowl without its sponsor's 'presented by' tail, keeping its round", () => {
+  const games = [{ id: "r", bowl_name: "Rose Bowl Game presented by Prudential (SF)", kickoff_at: "2028-01-01T22:00:00Z", status: "scheduled" }];
+  const view = bowlTicketView({ games, standings: [], publicPicks: [], automaticResults: [], privatePickMarkers: [] }, { now: Date.parse("2027-12-20T12:00:00Z") });
+  assert.equal(view.sheet.games[0].name, "Rose Bowl Game (SF)");
+});

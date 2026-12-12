@@ -278,7 +278,8 @@ function bowlSheet(payload, games, standings, now, viewerPlayerId) {
   return {
     // The Bowl Card's name, its (QF) or (SF) from the schedule's own round.
     games: games.map((game) => {
-      const name = bowlColumnName(raw.get(game.id) ?? {}), base = name.replace(/\s*\((QF|SF)\)$/, "");
+      // Without a sponsor's "presented by …" tail, as the ticket says it: "Rose Bowl Game presented by Prudential (SF)" took five lines.
+      const full = bowlColumnName(raw.get(game.id) ?? {}), round = full.match(/\s*\((QF|SF)\)$/)?.[0] ?? "", base = full.replace(/\s*\((QF|SF)\)$/, "").replace(/\s+presented by .*$/i, ""), name = base + round;
       return { id: game.id, name: game.round === "Quarterfinal" ? `${base} (QF)` : game.round === "Semifinal" ? `${base} (SF)` : name, day: game.day, locked: game.locked, matchup: matchup(raw.get(game.id)) };
     }),
     todayIndex: games.findIndex((game) => game.day === today),
