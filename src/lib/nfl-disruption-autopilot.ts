@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { decideDisruption, findEspnGame, parseScoreboard, scoreboardRange } from "@/lib/nfl-espn-status.js";
+import { decideDisruption, findEspnGame, parseScoreboard, readEspnScoreboard } from "@/lib/nfl-espn-status.js";
 import { getLineLock } from "@/lib/schedule-time.js";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
 import { notifyCommissioners } from "@/lib/watchdog-notify";
@@ -10,7 +10,6 @@ import { notifyCommissioners } from "@/lib/watchdog-notify";
  * with Undo (Game day). What ESPN said the first time is kept in the audit log ("provider_status_seen"), so the second look can confirm it.
  */
 type Decision = { type: "seen"; status: string; kickoffAt: string } | { type: "record"; status: string } | { type: "reschedule" | "moved"; kickoffAt: string } | null;
-const SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard";
 const HOUR = 60 * 60 * 1000;
 
 type GameRow = { id: string; status: string; kickoff_at: string; gameweek_key: string; away_team_id: string; home_team_id: string };
@@ -29,9 +28,7 @@ export async function checkNflDisruptions(now = new Date()) {
   if (teamsError) throw new Error("The NFL teams could not be loaded.");
   const abbreviation = new Map((teams ?? []).map((team) => [team.id, team.abbreviation]));
 
-  const response = await fetch(`${SCOREBOARD}?dates=${scoreboardRange(games.map((game) => game.kickoff_at))}&limit=100`, { signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`ESPN's NFL scoreboard answered ${response.status}.`);
-  const events = parseScoreboard(await response.json());
+  const events = parseScoreboard(await readEspnScoreboard(games.map((game) => game.kickoff_at)));
 
   const { data: seenRows } = await supabaseAdmin.from("audit_logs").select("entity_id, details, created_at")
     .eq("action", "provider_status_seen").eq("entity_type", "game").in("entity_id", games.map((game) => game.id))

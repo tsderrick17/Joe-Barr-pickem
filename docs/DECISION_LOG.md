@@ -28,6 +28,11 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's choice:** the countdown as a line under the title (option A), in option B's flip-clock tiles, keeping the dial but a little simpler; it counts to the first game only and then disappears.
 - **Decision:** `bowlTicketView` gives `firstKickoffAt` (the first non-cancelled bowl's kickoff, only while its time is set and still ahead). The header shows "First kickoff in" over days / hours / minutes tiles, ticking every 15 seconds and gone at kickoff. The header's dial keeps its quarter ticks and drops the small ones.
+## 2026-12-11 — ESPN's NFL scoreboard read a day at a time
+
+- **Owner's report:** Health's "Warnings this week" showed "ESPN could not be read for postponed or cancelled NFL games" x428.
+- **Cause:** ESPN's scoreboard stopped answering a range of dates (`dates=YYYYMMDD-YYYYMMDD` now returns 400 "Failed to get events endpoint"). The postponed/cancelled check failed every 30 minutes, and the finals comparison (score corrections), which runs after it, never ran.
+- **Decision:** `readEspnScoreboard` asks for each Eastern day from the earliest kickoff to the latest (ESPN files a game under its Eastern date) and joins them, each game once; any refused day still fails the read so the warning stays honest. Both checks use it. Checked live against Week 15 (15 games). The two one-off "answered slowly" health warnings need nothing.
 
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 

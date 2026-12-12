@@ -104,11 +104,38 @@ export function decideDisruption({ game, espn, seen, now }) {
 const sameAsSeen = (seen, observation) => Boolean(seen && seen.status === observation.status && seen.kickoffAt === observation.kickoffAt);
 
 /**
- * The ESPN scoreboard's date range (YYYYMMDD-YYYYMMDD) covering the given kickoffs, a day either side.
+ * The Eastern days ESPN's scoreboard is asked for, one by one: every day from the earliest kickoff to the latest (ESPN files a game under its
+ * Eastern date, so a 8:15 PM Thursday game is Thursday's though it is Friday in UTC). ESPN stopped answering a range of dates in December 2026
+ * ("Failed to get events endpoint", 400), so each day is its own read.
  * @param {string[]} kickoffs
+ * @returns {string[]} YYYYMMDD
  */
-export function scoreboardRange(kickoffs) {
+export function scoreboardDays(kickoffs) {
   const times = kickoffs.map((value) => Date.parse(value)).filter(Number.isFinite);
-  const day = (/** @type {number} */ time) => new Date(time).toISOString().slice(0, 10).replaceAll("-", "");
-  return `${day(Math.min(...times) - 24 * 60 * 60 * 1000)}-${day(Math.max(...times) + 24 * 60 * 60 * 1000)}`;
+  if (!times.length) return [];
+  const eastern = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+  const day = (/** @type {number} */ time) => eastern.format(new Date(time)).replaceAll("-", "");
+  const last = day(Math.max(...times));
+  const days = [];
+  for (let time = Math.min(...times); days.length < 21; time += 24 * 60 * 60 * 1000) {
+    days.push(day(time));
+    if (days.at(-1) === last) break;
+  }
+  return [...new Set(days)];
+}
+
+/**
+ * ESPN's NFL scoreboard for those days, read a day at a time and joined into one scoreboard (each game once).
+ * @param {string[]} kickoffs
+ * @param {typeof fetch} [read]
+ */
+export async function readEspnScoreboard(kickoffs, read = fetch) {
+  const pages = await Promise.all(scoreboardDays(kickoffs).map(async (day) => {
+    const response = await read(`https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=${day}&limit=100`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error(`ESPN's NFL scoreboard answered ${response.status} for ${day}.`);
+    return response.json();
+  }));
+  const seen = new Set();
+  const events = pages.flatMap((page) => page?.events ?? []).filter((event) => !seen.has(event?.id) && seen.add(event?.id));
+  return { events };
 }
