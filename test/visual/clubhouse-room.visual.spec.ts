@@ -655,4 +655,16 @@ test("the clubhouse moves on springs: pop-ups settle, the pop-up tabs change at 
   test.skip(!motion.springs, "this browser has no linear() easing");
   expect(motion.sheet).toMatch(/^linear\(0 0%, 0\.018 /);
   expect(motion.tab).toBe("0s");
+
+// Smooth corners (owner, 2026-12-12): the clubhouse's curves ease into the bend, Apple style, wherever the browser can draw it.
+test("the clubhouse's rounded corners are smooth: they ease into the bend instead of turning all at once", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#standings" });
+  const sheet = page.getByRole("dialog").first();
+  await expect(sheet).toBeVisible({ timeout: 30_000 });
+  const shapes = await page.evaluate(() => CSS.supports("corner-shape", "superellipse(1.4)")
+    ? [...document.querySelectorAll(".clubhouse-page button, .clubhouse-page [role=dialog]")].slice(0, 12).map((n) => getComputedStyle(n).getPropertyValue("corner-shape"))
+    : null);
+  test.skip(shapes === null, "this browser has no corner-shape");
+  expect(shapes!.length).toBeGreaterThan(3);
+  for (const shape of shapes!) expect(shape).toContain("superellipse(1.4)");
 });

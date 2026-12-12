@@ -113,3 +113,8 @@
   .clubhouse-page .club-ticket-arrow { transition: transform .56s var(--spring-bounce), rotate .56s var(--spring-bounce); }
 } }
 .clubhouse-page .club-deck-tabs button { transition: none; }
+
+/* Smooth corners (owner, 2026-12-12, after a video on Apple's corners): every curve in the clubhouse eases into its bend instead of turning
+   all at once, the way an iPhone's app icons do. One rule covers them all; a browser without corner-shape keeps plain round corners. */
+:is(.clubhouse-page, [data-clubhouse-mode] .club-door), :is(.clubhouse-page, [data-clubhouse-mode] .club-door) *,
+:is(.clubhouse-page, [data-clubhouse-mode] .club-door) *::before, :is(.clubhouse-page, [data-clubhouse-mode] .club-door) *::after { corner-shape: superellipse(1.4); }
