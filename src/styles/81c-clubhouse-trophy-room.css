@@ -82,4 +82,5 @@
 .lab-pad-cover { display: block; font-size: .7rem; text-align: center; }
 .lab-pad-note { font-size: .75rem; letter-spacing: .06em; margin: 8px 0 0; opacity: .75; text-align: center; }
 /* Text pass (owner, 2026-12-05): the table's column names read at 11px on a phone in the clubhouse (the classic page keeps its own). */
-@media (max-width: 639px) { .clubhouse-page .trophy-table thead th { font-size: .6875rem; } }
+/* Small text pass, 2026-12-11: the table headings read at 11px at every width (they were 9.6px on a desktop). */
+.clubhouse-page .trophy-table thead th { font-size: .6875rem; }

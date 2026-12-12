@@ -593,3 +593,15 @@ for (const width of [1280, 1920]) {
     await expect.poll(async () => Math.abs(await middle(shelf.boundingBox()) - await middle(sheet.locator(".cw-handle").boundingBox())), { message: "shelf and handle share a centre" }).toBeLessThanOrEqual(1);
   });
 }
+
+// Small text pass (owner, 2026-12-11): the Trophy Room's table headings read at 11px or more at every width (they were 9.6px on a desktop).
+for (const label of ["phone-390", "desktop-1280"] as const) {
+  test(`the Trophy Room's table headings are at least 11px, ${label}`, async ({ page }) => {
+    await openClubhouse(page, { size: SIZES[label] });
+    await page.getByRole("navigation", { name: "Clubhouse rooms" }).getByRole("button", { name: "Trophy Room", exact: true }).click({ timeout: 30_000 });
+    const heads = page.getByRole("dialog", { name: "Trophy Room" }).locator(".trophy-table thead th");
+    await expect(heads.first()).toBeVisible({ timeout: 30_000 });
+    const sizes = await heads.evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(11);
+  });
+}

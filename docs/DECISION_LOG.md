@@ -70,6 +70,10 @@ at the start of every change, so short is cheaper.)
 
 - **Problem:** the screenshot workflow's own commit started pull-request runs as its bot; GitHub held them as "action required" or failed them with no jobs, so the Actions list showed red that was not real.
 - **Decision:** that commit says `[skip ci]`, so it starts no runs of its own; the workflow's next step already starts Application quality and Isolated integration on it, and the branch's own "Run checks" commit runs everything as before.
+## 2026-12-11 — Clubhouse small text, second pass
+
+- **Owner:** "do the small text pass". The first pass (#1006, 2026-12-05) left nothing under 11px in the clubhouse but the shared header line and the chart axis.
+- **Re-measured** every clubhouse room and sheet in a browser, phone and desktop, with the Bowl Pool live. One new gap: the Trophy Room's table headings were 9.6px on a desktop (11px on a phone). They are now 11px at every width; they still fit on one line.
 
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 
