@@ -66,6 +66,10 @@ at the start of every change, so short is cheaper.)
   - Its public heartbeat (/api/health/automation) allows 75 minutes instead of 35 in the off-season, so the uptime monitor needs no change and raises no false alarm.
   - The game-day health probes (lines, recap, week handoff, settlement, the worker probes) keep a healthy answer at the edge for 6 hours in the off-season, so the uptime monitor's checks rarely reach Vercel. From August to January they never ask the database which phase it is.
   - Unchanged: the database-gated jobs (already idle off-season at no Vercel cost), the Bowl Pool window, the August bootstrap, and the GitHub jobs (backup, rehearsals, smoke, keepalives): they run on GitHub for free and the daily backup is the safety net, so it stays daily.
+## 2026-12-11 — No more held or failed runs after a screenshot recording (audit item 7)
+
+- **Problem:** the screenshot workflow's own commit started pull-request runs as its bot; GitHub held them as "action required" or failed them with no jobs, so the Actions list showed red that was not real.
+- **Decision:** that commit says `[skip ci]`, so it starts no runs of its own; the workflow's next step already starts Application quality and Isolated integration on it, and the branch's own "Run checks" commit runs everything as before.
 
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 
