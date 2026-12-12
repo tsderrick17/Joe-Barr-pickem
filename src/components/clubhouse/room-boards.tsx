@@ -52,7 +52,9 @@ type RoomGame = { id: string; kickoff: string; at?: number; away: string; home: 
  * there), the line of news on a label, whether a pick is owed, a new chat message, and whether it is bowl season (from the Bowl Pool's opening day: it takes the poker table once Survivor is done, and the chalkboard turns between the two pools). The Lab
  * fills it with the sample league; the real clubhouse with the pool's own data, the same data the classic pages show.
  */
-export type RoomFeed = { week: string; standings: RoomStanding[]; games: RoomGame[]; mine: string[]; news: Partial<Record<string, string>>; owed: boolean; mail: boolean; bowl: boolean; survivorOver?: boolean; survivorShown?: boolean; survivorActive?: boolean };
+/** Between seasons (src/lib/clubhouse-season.js): the off-season or the preseason, the season's year, Week 1's kickoff day, the Pick'em champion. */
+export type RoomSeason = { phase: "off" | "pre"; year: number; kickoff: string | null; champion: string | null };
+export type RoomFeed = { season?: RoomSeason; week: string; standings: RoomStanding[]; games: RoomGame[]; mine: string[]; news: Partial<Record<string, string>>; owed: boolean; mail: boolean; bowl: boolean; survivorOver?: boolean; survivorShown?: boolean; survivorActive?: boolean };
 
 export function RoomNews({ picture, frame, feed, night }: { picture: Picture; frame: { width: number; height: number } | null; feed: RoomFeed; night: boolean }) {
   const rows = feed.standings;
@@ -69,7 +71,11 @@ export function RoomNews({ picture, frame, feed, night }: { picture: Picture; fr
     return () => window.clearInterval(timer);
   }, [pages]);
   const standings = board[page % pages] ?? [];
-  const games = feed.games;
+  const season = feed.season;
+  // The preseason before anyone has a win: the board waits on the kickoff, no places yet.
+  const fresh = season?.phase === "pre" && rows.every((row) => !row.wins);
+  // The off-season's lines board says when the pool is back; so does the preseason's before the schedule is in.
+  const games = season?.phase === "off" ? [] : feed.games;
   // A game under way (kicked off, not yet final) shows a red LIVE light by its kickoff.
   const [now] = useState(() => Date.now());
   // The games stand two wide and two rows deep, so four whole games are always up. Every 7 seconds the board shifts up one row, like a
@@ -90,19 +96,20 @@ export function RoomNews({ picture, frame, feed, night }: { picture: Picture; fr
       <Screen box={frame} className="is-board" corners={picture.screens?.board} h={196} w={267}>
         {/* One family of video board (owner, 2026-11-28): a gold band across the top (the week, then a dot a page; owner, 2026-12-03: no "PICK’EM"), the
             leader on a gold slab, each page turning over a row at a time. */}
-        <header><b>{boardTitle(feed.week)}</b><span><span className="club-room-dots">{Array.from({ length: pages }, (_, at) => <i className={at === page ? "is-on" : undefined} key={at} />)}</span><span className="sr-only">{page + 1}/{pages}</span></span></header>
-        {leaders.length ? <p className="club-room-leader"><i>{leaders.length === 1 ? "LEAD" : "TIED"}</i><span>{leaders.length === 1 ? leaders[0].name : `${leaders.length}-WAY TIE`}</span><b>{leaders[0].wins}</b></p> : null}
+        <header><b>{season ? `${season.year} · ${season.phase === "off" ? "FINAL" : "WEEK 1"}` : boardTitle(feed.week)}</b><span><span className="club-room-dots">{Array.from({ length: pages }, (_, at) => <i className={at === page ? "is-on" : undefined} key={at} />)}</span><span className="sr-only">{page + 1}/{pages}</span></span></header>
+        {fresh ? <p className="club-room-leader"><i>KICKOFF</i><span>{season?.kickoff ?? "SOON"}</span><b /></p> : leaders.length ? <p className="club-room-leader"><i>{leaders.length === 1 ? (season?.phase === "off" ? "CHAMP" : "LEAD") : "TIED"}</i><span>{leaders.length === 1 ? leaders[0].name : `${leaders.length}-WAY TIE`}</span><b>{leaders[0].wins}</b></p> : null}
         <div className="club-roll">
           <ol data-page={page + 1} key={page}>
             {standings.map((row, index) => (
               <li key={`${row.name}-${index}`} style={{ ["--row" as string]: index }}>
-                <i>{row.tied ? <small>T</small> : null}{row.place}</i><span>{row.name}</span>{row.move ? <em className={row.move > 0 ? "is-up" : "is-down"}>{row.move > 0 ? "▲" : "▼"}{Math.abs(row.move)}</em> : <em />}<b>{row.wins}</b>
+                <i>{fresh ? "–" : <>{row.tied ? <small>T</small> : null}{row.place}</>}</i><span>{row.name}</span>{row.move && !fresh ? <em className={row.move > 0 ? "is-up" : "is-down"}>{row.move > 0 ? "▲" : "▼"}{Math.abs(row.move)}</em> : <em />}<b>{row.wins}</b>
               </li>
             ))}
           </ol>
         </div>
       </Screen>
       <Screen box={frame} className={`is-spreads${feed.owed ? " is-owed" : ""}`} corners={picture.screens?.spreads} h={SPREADS_H} w={360}>
+        {season && !games.length ? <div className="club-room-message">{season.phase === "off" ? <><b>SEE YOU IN</b><b>SEPTEMBER</b><small>{season.year + 1} SEASON</small></> : <><b>WEEK 1</b><b>{season.kickoff ? season.kickoff.toUpperCase() : "COMING SOON"}</b><small>PICKS OPEN WHEN THE LINES POST</small></>}</div> : null}
         <div className="club-ticker-view">
           <div className={`club-ticker${step === 0 ? " is-snap" : ""}${rowCount === 1 ? " is-single" : ""}`} onTransitionEnd={() => setStep((at) => (at >= rowCount ? 0 : at))} style={{ ["--rows" as string]: gameRows.length, ["--step" as string]: step }}>
             {gameRows.map((row, index) => (
