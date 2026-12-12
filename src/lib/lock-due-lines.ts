@@ -3,6 +3,7 @@ import { checkpoint, providerSignal } from "@/lib/execution-context";
 import { voidDisruptedPicks } from "@/lib/void-disrupted-picks";
 import { isFallbackLineFresh } from "@/lib/line-fallback-policy.js";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
+import { lineAskIsDue, lineMisses } from "@/lib/line-lock-backoff.js";
 
 type DueGame = {
   id: string;
@@ -62,6 +63,8 @@ type LockLinesResult = {
   fallbackLocks: number;
   pickEmLocks: number;
   missingGames: string[];
+  /** Games still without a line, waiting out their retry time (audit D1): no credit is spent on them this run. */
+  waitingGames?: number;
   providerAvailable: boolean;
   requestsRemaining: string | null;
   requestsUsed?: string | null;
@@ -151,9 +154,45 @@ async function lockDueLinesInternal(
     (existingLines ?? []).map((line) => line.game_id),
   );
 
-  const dueGames = candidateGames.filter(
+  const unlockedGames = candidateGames.filter(
     (game) => !alreadyLocked.has(game.id),
   );
+
+  // A game that has already come back without a line waits 1, 5, 15, then 30 minutes between paid asks, up to a set number (audit D1).
+  checkpoint("read earlier line asks");
+  const earliestLock = unlockedGames.reduce((min, game) => (game.line_lock_at < min ? game.line_lock_at : min), checkedAt);
+  const { data: earlierRuns, error: earlierRunsError } = unlockedGames.length === 0
+    ? { data: [], error: null }
+    : await supabaseAdmin
+      .from("sync_runs")
+      .select("completed_at, details")
+      .eq("job_type", "line_locks")
+      .eq("status", "success")
+      .gte("completed_at", earliestLock)
+      .order("completed_at", { ascending: false })
+      .limit(500);
+  if (earlierRunsError) throw new Error("Earlier line checks could not be read.");
+  const misses = lineMisses(earlierRuns ?? [], unlockedGames);
+  const dueGames = unlockedGames.filter((game) => {
+    const seen = misses.get(game.id);
+    return lineAskIsDue(seen?.misses ?? 0, seen?.lastMissAt ?? null, currentTime);
+  });
+  const waitingGames = unlockedGames.length - dueGames.length;
+  if (dueGames.length === 0 && waitingGames > 0) {
+    // Nothing is asked for and nothing is recorded: the wait costs nothing.
+    return {
+      checkedAt,
+      dueGames: 0,
+      lockedGames: 0,
+      fallbackLocks: 0,
+      pickEmLocks: 0,
+      missingGames: [],
+      waitingGames,
+      providerAvailable: true,
+      requestsRemaining: null,
+      warnings,
+    };
+  }
 
   if (dueGames.length === 0) {
     return {
@@ -286,6 +325,7 @@ async function lockDueLinesInternal(
 
   const decisions: LockDecision[] = [];
   const missingGames: string[] = [];
+  const missingGameIds: string[] = [];
 
   for (const game of dueGames) {
     const event = game.odds_event_id
@@ -381,6 +421,7 @@ async function lockDueLinesInternal(
       teamNameById.get(game.home_team_id) ?? "Unknown team";
 
     missingGames.push(`${awayTeam} at ${homeTeam}`);
+    missingGameIds.push(game.id);
     if (previousLine?.favorite_team_id) {
       const ageMilliseconds =
         Date.parse(checkedAt) - Date.parse(previousLine.captured_at);
@@ -440,6 +481,12 @@ async function lockDueLinesInternal(
       (decision) => decision.wasPickEm,
     ).length,
     missingGames,
+    missingGameIds,
+    waitingGames,
+    // The paid ask was made (it counts toward each missing game's retry wait), and a run that left a game without a line needs the
+    // Commissioner's eye; the watchdog's missed-lock alert says so.
+    providerRequested: true,
+    needsAttention: missingGames.length > 0,
     providerAvailable,
     requestsRemaining,
     requestsUsed,

@@ -31,13 +31,16 @@ const odds = [
   spreads("ev-fav", [{ name: "Buffalo Bills", point: -3.5 }, { name: "Miami Dolphins", point: 3.5 }]),
   spreads("ev-pk", [{ name: "New York Jets", point: 0 }, { name: "New England Patriots", point: 0 }]),
 ];
-globalThis.fetch = async () => new Response(JSON.stringify(odds), { status: 200, headers: { "x-requests-remaining": "400" } });
+let fetches = 0;
+globalThis.fetch = async () => (fetches++, new Response(JSON.stringify(odds), { status: 200, headers: { "x-requests-remaining": "400" } }));
 
-const setUp = ({ lockAnswer = (args) => ({ data: args.decisions.length, error: null }) } = {}) => {
+const setUp = ({ lockAnswer = (args) => ({ data: args.decisions.length, error: null }), earlierRuns = [] } = {}) => {
   fixture.warnings = [];
+  fetches = 0;
   fixture.database = recordingDatabase((table) => {
     if (table === "games") return { data: games, error: null };
     if (table === "teams") return { data: teams, error: null };
+    if (table === "sync_runs") return { data: earlierRuns, error: null };
     return { data: [], error: null };
   }, { rpc: (name, args) => (name === "lock_official_lines_atomically" ? lockAnswer(args) : { data: null, error: null }) });
   return fixture.database;
@@ -69,7 +72,19 @@ test("when the atomic save is refused the run stops with that reason and is reco
   for (const lockAnswer of [() => ({ data: null, error: { message: "refused" } }), () => ({ data: null, error: null })]) {
     const database = setUp({ lockAnswer });
     await assert.rejects(lockDueLines(NOW), { message: "The official game lines could not be saved." });
-    const runs = database.queries.filter((query) => query.table === "sync_runs").map((query) => query.calls.find(([name]) => name === "insert")?.[1][0]);
+    const runs = database.queries.filter((query) => query.table === "sync_runs").map((query) => query.calls.find(([name]) => name === "insert")?.[1][0]).filter(Boolean);   // the read of earlier asks is not a record
     assert.deepEqual(runs.map((run) => [run.status, run.error_message]), [["failed", "The official game lines could not be saved."]]);
   }
+});
+
+// Audit D1: a game that came back without a line half a minute ago waits before the next paid ask, and the wait is not recorded.
+test("a game that just came back without a line is not asked for again yet", async () => {
+  const earlierRuns = [{ completed_at: new Date(NOW.getTime() - 30_000).toISOString(), details: { providerRequested: true, missingGameIds: ["g-fav", "g-pk"] } }];
+  const database = setUp({ earlierRuns });
+  const result = await lockDueLines(NOW);
+  assert.deepEqual([result.dueGames, result.waitingGames, fetches], [0, 2, 0], "no Odds credit spent");
+  assert.equal(database.queries.some((query) => query.table === "sync_runs" && query.calls.some(([name]) => name === "insert")), false);
+  // A minute on, it is asked for again.
+  const later = await lockDueLines(new Date(NOW.getTime() + 60_000));
+  assert.deepEqual([later.lockedGames, fetches], [2, 1]);
 });

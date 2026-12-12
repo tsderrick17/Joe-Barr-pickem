@@ -46,6 +46,10 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's choice:** with Start at 0 on, the names list shows each player's wins in the six-week stretch (recommended option).
 - **Decision:** the chart reports each player's total at the stretch's last whole week, counted from zero, and the legend and the picker list show those (and sort by them) while Start at 0 is on in 6 Wk; off, or in All, they show the season's totals as before.
+## 2026-12-11 — A game with no line waits between paid asks (audit D1)
+
+- **Problem:** a game with no DraftKings line after its lock time was asked for every minute until kickoff, one Odds credit each (about 300 to 740 credits for one game, against 500 a month).
+- **Decision (owner said go, 2026-12-11):** each such game waits 1, 5, 15, then 30 minutes between paid asks, and is asked at most 16 times (`line-lock-backoff.js`). A run that asks records the missing games' ids and `needsAttention`; a run that only waits spends nothing and records nothing. The watchdog's missed-lock alert and the Commissioner's Game day line are unchanged.
 
 ## 2026-12-09 — Clubhouse Forfeit: slide to confirm
 
