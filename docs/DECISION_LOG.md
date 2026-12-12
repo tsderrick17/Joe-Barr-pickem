@@ -24,6 +24,11 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-11 — After-deploy check failures reach the owner; every job fits Vercel's limit (audit items 4 and 5)
+
+- **Item 4:** the after-deploy production check runs as vercel[bot], so GitHub's failure email reached nobody. A failed run now opens one issue, "Production check failed after deploy" (or comments on it if it is still open); issue notifications reach the owner.
+- **Item 5:** on Vercel Hobby a function is stopped at 300 seconds, but four jobs (reminders, reminder schedule, season bootstrap, schedule refresh) had a 540-second deadline and a 600-second lease, and no route set `maxDuration`. Every route that runs a leased job now sets `maxDuration = 300`, and those four jobs have a 270-second deadline and a 300-second lease, like the score worker. Everything they do is safe to repeat, so a run that needs longer stops itself, records it, and the next run carries on.
+
 ## 2026-12-11 — Bowl ticket header counts down to the first bowl
 
 - **Owner's choice:** the countdown as a line under the title (option A), in option B's flip-clock tiles, keeping the dial but a little simpler; it counts to the first game only and then disappears.

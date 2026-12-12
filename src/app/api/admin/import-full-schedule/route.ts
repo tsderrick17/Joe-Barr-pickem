@@ -4,6 +4,9 @@ import { bootstrapFullSchedule, prepareFullSchedule } from "@/lib/full-schedule-
 import { commissionerAccess } from "@/lib/require-commissioner";
 import { accessDenied } from "@/lib/access-response";
 
+// Vercel's limit on Hobby with Fluid compute; the job's own deadline (automation-execution-lease.ts) is shorter, so it stops cleanly first.
+export const maxDuration = 300;
+
 /** The refusal to send when the caller is not the signed-in Commissioner, or null when they are. */
 async function authorize(request: NextRequest) {
   const access = await commissionerAccess(request);

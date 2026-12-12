@@ -4,6 +4,9 @@ import { skipOutsideSeason } from "@/lib/off-season-gate";
 import { AutomationAlreadyRunningError, runWithAutomationLease } from "@/lib/automation-execution-lease";
 import { recordNextScoreWork } from "@/lib/score-worker-schedule";
 
+// Vercel's limit on Hobby with Fluid compute; the job's own deadline (automation-execution-lease.ts) is shorter, so it stops cleanly first.
+export const maxDuration = 300;
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
