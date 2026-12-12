@@ -93,9 +93,9 @@
 .club-ticket-tab:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
 /* The arrow says where the ticket is (owner, 2026-12-09): straight up when it is whole, straight down when tucked away, and while it is
    being pulled it turns with the pull, all the way over at the point where letting go will fold it (--turn, set by the pull). */
-.club-ticket-arrow { rotate: calc(var(--turn, 180) * 1deg); transition: transform .42s cubic-bezier(.32, .72, 0, 1), rotate .42s cubic-bezier(.32, .72, 0, 1); }
+.club-ticket-arrow { rotate: calc(var(--turn, 0) * 1deg); transition: transform .42s cubic-bezier(.32, .72, 0, 1), rotate .42s cubic-bezier(.32, .72, 0, 1); }
 .club-ticket-tab:active .club-ticket-arrow { transform: scale(.82); }
-.club-ticket-dock.is-tucked { --turn: 0; }
+.club-ticket-dock.is-tucked { --turn: 180; }
 .club-ticket-dock.is-pulling .club-ticket-arrow { transition: transform .12s ease-out; }
 .club-ticket-tab:active { transform: translateY(2px) scale(.94); }
 /* Tucked, the heading leaves the flow (so the fold can fade it where it stood) and stays out of sight and out of reach. */

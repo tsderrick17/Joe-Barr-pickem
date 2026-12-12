@@ -132,7 +132,8 @@ function useTicketDrag(tucked: boolean, onPull: (tucked: boolean) => void) {
     // The arrow turns with the pull: from up (whole) toward down (tucked), or back, all the way over once letting go will do it.
     const turned = Math.min(1, Math.max(0, (tucked ? -offset : offset) / PULL));
     if (settle || !offset) node.style.removeProperty("--turn");
-    else node.style.setProperty("--turn", String(tucked ? 180 * turned : 180 - 180 * turned));
+    // The arrow points the way the ticket will go (owner, 2026-12-11): down while whole, up while tucked, turning over as it is pulled.
+    else node.style.setProperty("--turn", String(tucked ? 180 - 180 * turned : 180 * turned));
   };
   // The way it goes (down to tuck, up to open) follows the finger up to REACH, then gives a quarter as much, at most 20px more, so it never
   // leaves the screen however far the finger goes (owner, 2026-12-03: it could be dragged clear off the bottom). The other way gives a third
