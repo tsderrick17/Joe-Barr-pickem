@@ -5,9 +5,16 @@ import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from 
 const config = isolatedTestConfig();
 const skip = !config && "Set the isolated PICKEM_TEST_SUPABASE_* variables to run database integration tests.";
 
-/** A season in the playoffs: one Wild Card round with two games, one about to start and one a day away. */
+/**
+ * A season in the playoffs: one Wild Card round with two games, one about to start and one a day away. The forfeit takes the newest open
+ * playoff round, and a run cut off mid-test (a dropped database connection, 2026-12-12) can leave another one open behind it, so this
+ * season's year sits above every season that has one.
+ */
 async function playoffSeason(admin, token, { roundStatus = "active" } = {}) {
-  const year = await freshYear(admin, 8000, 900);
+  const { data: open, error: openError } = await admin.from("scoring_periods").select("season:seasons(year)").eq("period_type", "playoff").eq("status", "active");
+  assert.equal(openError, null, openError?.message);
+  const newest = Math.max(0, ...open.map((row) => Number(row.season?.year ?? 0)));
+  const year = newest >= 8000 ? await freshYear(admin, newest + 1, 900) : await freshYear(admin, 8000, 900);
   const { data: season, error: seasonError } = await admin.from("seasons").insert({ year, state: "playoffs" }).select("id").single();
   assert.equal(seasonError, null, seasonError?.message);
   const { data: period, error: periodError } = await admin
