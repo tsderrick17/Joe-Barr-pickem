@@ -37,6 +37,9 @@ async function difference(a, b) {
 }
 const SAME = 6;
 
+// The biggest change among the logos that changed (Infinity for a logo with none saved before): a redesign waits for a person (audit item 3).
+let largest = 0;
+
 async function refreshBowls() {
   const folder = new URL("assets/bowl-logos/", root);
   const saved = readdirSync(folder);
@@ -63,6 +66,7 @@ async function refreshBowls() {
       if (old) rmSync(new URL(old, folder));
       writeFileSync(new URL(`${name}.${extension}`, folder), image);
       changed.push(`${name} (${page.title}, ${Number.isFinite(apart) ? `difference ${apart.toFixed(1)}` : "new"})`);
+      largest = Math.max(largest, apart);
       execFileSync(process.execPath, [fileURLToPath(new URL("scripts/fit-bowl-logos.mjs", root)), name], { stdio: "inherit" });
     } catch (error) {
       missed.push(`${name} (${article}): ${error.message}`);
@@ -84,6 +88,7 @@ async function refreshNfl() {
       if (apart < SAME) continue;
       writeFileSync(new URL(file, folder), fresh);
       changed.push(`${team} (difference ${apart.toFixed(1)})`);
+      largest = Math.max(largest, apart);
     } catch (error) {
       missed.push(`${team}: ${error.message}`);
     }
@@ -104,4 +109,4 @@ const summary = [
 ].join("\n");
 console.log(summary);
 if (process.env.LOGO_SUMMARY) writeFileSync(process.env.LOGO_SUMMARY, summary);
-if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `changed=${changed.length}\nmissed=${missed.length}\n`, { flag: "a" });
+if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `changed=${changed.length}\nmissed=${missed.length}\nlargest=${Number.isFinite(largest) ? largest.toFixed(1) : "new"}\n`, { flag: "a" });

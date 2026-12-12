@@ -27,8 +27,8 @@ guarded recovery tools for a specific observed condition.
 | December 1 (Eastern) | The Bowl Pool window opens: the dispatcher starts calling the Bowl worker | Check Bowl readiness once the schedule is imported |
 | 8 AM Eastern on a Bowl game day | The Bowl line locks (teal) | Act only if health reports a started game missing a locked line |
 | August 1 onward | Create the next blank season, certify the prior season, run guarded annual cleanup once, then import the complete schedule | Review Schedule only if turnover lists a blocker or bootstrap remains incomplete |
-| August, once the schedule is imported | Nothing automatic: NFL team logos are files | Look at the Survivor board; replace any changed team logo ([operations/bowl-pool.md](operations/bowl-pool.md#logos-every-year)) |
-| December, once the Bowl schedule is imported | College team colours refresh from ESPN by themselves | Check the Bowl ticket's pennants; add or update any bowl logo ([operations/bowl-pool.md](operations/bowl-pool.md#bowl-logos-every-december)) |
+| August, once the schedule is imported | The logo refresh fetches the NFL team logos (from July 31) and merges them itself once every check passes; a new or much-changed logo waits for the Commissioner | Look at the Survivor board; merge or fix a logo pull request left open ([operations/bowl-pool.md](operations/bowl-pool.md#logos-every-year)) |
+| December, once the Bowl schedule is imported | College team colours refresh from ESPN by themselves; the logo refresh fetches the bowl logos (from the Friday before Selection Sunday) and merges them itself once every check passes; a new or much-changed logo, or a changed picture of a non-Bowl screen, waits for the Commissioner | Check the Bowl ticket's pennants; merge or fix a logo pull request left open ([operations/bowl-pool.md](operations/bowl-pool.md#bowl-logos-every-december)) |
 
 ## Choose the right procedure
 
