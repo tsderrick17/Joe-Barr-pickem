@@ -24,6 +24,10 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-12 — A tighter Bowl Pool heading
+
+Owner: be a tad more space efficient with the Bowl Pool header. The same pieces in the same places, each a little smaller and closer: the title 1rem (was 1.15), the dial 84px wide (was 108), the countdown tiles .95rem with smaller labels, the pick counts 1.05rem, tighter gaps. On a phone the heading goes from 143px to 108px (from 183 to 144 with larger text), so a fourth game nearly fits.
+
 ## 2026-12-12 — The clubhouse moves on springs
 
 The owner saw a video on why springs feel alive and flat easing feels cheap. The clubhouse's pieces now move on two springs drawn as CSS linear() curves sampled from a damped spring (src/lib/springs.ts): a settle spring (ratio .82, about half a second, 1% past the mark) for pop-ups rising, a pop-up springing back after a short drag, the ticket folding and following a pull, the save bar, the season picker and the Notifications folds; and a bounce spring (ratio .55, about 13% past) for small things: the segment and filter knobs, the switch knobs, the forfeit slider's thumb coming home and the ticket's arrow. The pop-up tabs now change at once, as they are tapped too often to animate (the Picks / Sheet chips already did). With reduced motion nothing springs; a browser without linear() keeps the old curves. Closing a pop-up stays a quick slide down. Carrying a flick's speed into the slide (the video's momentum point) is left for later, if the owner likes the feel.
