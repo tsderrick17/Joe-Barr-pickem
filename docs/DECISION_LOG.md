@@ -57,6 +57,10 @@ at the start of every change, so short is cheaper.)
 
 - **Owner's report:** the number flaps across the Commissioner pages were sloppy; the classic Bowl view's tiles are the example to follow.
 - **Decision:** `Readout` now builds every figure from the Bowl Card's split-flap card (`bowl-flap`: top and bottom halves, the seam, the board's round O for zero) in the desk's amber on near-black. Every letter and digit sits on a card of one size, punctuation on a narrow card, a dash (a PIN not set) on a full card; words stay whole and wrap only between words; values over six characters use smaller cards so they fit a half-width gauge on a phone. The Lab's Treasurer uses the same Readout. The cards stand still (no spin-in).
+## 2026-12-09 — The ticket's arrow shows where it is; room labels stay clear of it
+
+- **Owner's report:** on a desktop the whole ticket covered the Bowl Pool plate on the poker table; the ticket's top-left corner left a sloppy gap under the arrow tab; and the arrow should turn as the ticket is pulled, straight up when whole and straight down when tucked.
+- **Decision:** the arrow now points up on a whole ticket and down on a tucked one, and while the ticket is pulled it turns with the pull, all the way over at the point where letting go will fold it (it springs back with the ticket if let go short). Any room label the ticket would cover is measured and stepped up until it sits just above the arrow tab, at every window size, and steps back down when the ticket is tucked. On a desktop the ticket's top-left corner is square where the tab stands on it.
 
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 

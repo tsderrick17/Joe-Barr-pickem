@@ -91,10 +91,12 @@
 .club-ticket-tab::before { content: ""; inset: -12px -10px 0; position: absolute; }
 .club-ticket-tab:hover { color: rgb(33 29 23); }
 .club-ticket-tab:focus-visible { outline: 2px solid var(--cw-gold-lt); outline-offset: 2px; }
-.club-ticket-arrow { transition: transform .42s cubic-bezier(.32, .72, 0, 1); }
+/* The arrow says where the ticket is (owner, 2026-12-09): straight up when it is whole, straight down when tucked away, and while it is
+   being pulled it turns with the pull, all the way over at the point where letting go will fold it (--turn, set by the pull). */
+.club-ticket-arrow { rotate: calc(var(--turn, 180) * 1deg); transition: transform .42s cubic-bezier(.32, .72, 0, 1), rotate .42s cubic-bezier(.32, .72, 0, 1); }
 .club-ticket-tab:active .club-ticket-arrow { transform: scale(.82); }
-.club-ticket-dock.is-tucked .club-ticket-arrow { transform: rotate(-180deg); }
-.club-ticket-dock.is-tucked .club-ticket-tab:active .club-ticket-arrow { transform: rotate(-180deg) scale(.82); }
+.club-ticket-dock.is-tucked { --turn: 0; }
+.club-ticket-dock.is-pulling .club-ticket-arrow { transition: transform .12s ease-out; }
 .club-ticket-tab:active { transform: translateY(2px) scale(.94); }
 /* Tucked, the heading leaves the flow (so the fold can fade it where it stood) and stays out of sight and out of reach. */
 .slip.is-tucked .slip-head { left: 16px; opacity: 0; pointer-events: none; position: absolute; right: 14px; top: 13px; }
@@ -155,7 +157,7 @@
 /* On a desktop the ticket sits centred at the foot of the screen, the place every pop-up rises from, notched at both ends. */
 @media (min-width: 900px) {
   .club-ticket-dock { bottom: 14px; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .34)) drop-shadow(0 1px 2px rgba(0, 0, 0, .22)); left: 50%; max-width: 34rem; right: auto; transform: translateX(-50%); width: calc(100% - 32px); }
-  .club-ticket-dock .slip { border-radius: 12px; -webkit-mask: radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 100%, transparent 96%, black) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 100%, transparent 96%, black) bottom / 100% 51% no-repeat; }
+  .club-ticket-dock .slip { border-radius: 0 12px 12px; -webkit-mask: radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 100%, transparent 96%, black) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 100%, transparent 96%, black) bottom / 100% 51% no-repeat; }
   .club-ticket-dock:has(.slip.is-round) { max-width: 58rem; }
   .club-ticket-dock .slip-body { padding-bottom: 12px; }
   .club-ticket-dock .slip-body::before { bottom: 5px; }
