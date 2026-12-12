@@ -46,7 +46,10 @@ playoff wins.
   three separate clicks on three different questions ("Forfeit?", "Don't give
   up, you still have a chance! Still want to forfeit?", "I understand this
   can't be undone and my Pick'em season would end."); only the third sends
-  anything, and a "Never mind" link backs out at any point.
+  anything, and a "Never mind" link backs out at any point. In the clubhouse
+  ticket (owner, 2026-12-09) the last two steps are one: after "Forfeit?" the
+  warning shows with a "Slide to forfeit" bar whose thumb must be dragged the
+  whole way across; let go early and it springs back, so a tap never forfeits.
 - `forfeit_pickem_season` records one forfeit per player and season
   (`pickem_forfeits`) and, in the same transaction, voids the player's pending
   picks on playoff games that have not started (excluded from totals, never

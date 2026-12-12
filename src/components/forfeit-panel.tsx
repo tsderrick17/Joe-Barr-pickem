@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
+import ForfeitSlide from "@/components/forfeit-slide";
 
 /**
  * The Forfeit link at the very bottom of the Slate, once the playoffs are open. It takes three separate clicks, each on a different
@@ -13,7 +14,8 @@ const STEPS = [
   "I understand this can’t be undone and my Pick’em season would end.",
 ] as const;
 
-export default function ForfeitPanel({ onForfeited }: { onForfeited?: () => Promise<void> | void } = {}) {
+/** In the clubhouse (`slide`), the second step is the warning with a slide-to-forfeit under it: a drag the whole way across, never a tap. */
+export default function ForfeitPanel({ onForfeited, slide = false }: { onForfeited?: () => Promise<void> | void; slide?: boolean } = {}) {
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -34,14 +36,17 @@ export default function ForfeitPanel({ onForfeited }: { onForfeited?: () => Prom
 
   return (
     <section aria-label="Forfeit the Pick’em season" className="forfeit-panel" data-step={step}>
-      <button
+      {slide && step > 0 ? <>
+        <p className="forfeit-warning">Don’t give up, you still have a chance! Forfeiting can’t be undone, and your Pick’em season would end.</p>
+        <ForfeitSlide disabled={busy} key={busy ? "busy" : "ready"} label={busy ? "Forfeiting…" : "Slide to forfeit"} onConfirm={() => void forfeit()} />
+      </> : <button
         className="forfeit-button"
         disabled={busy}
         onClick={() => { if (step < STEPS.length - 1) setStep(step + 1); else void forfeit(); }}
         type="button"
       >
         {busy ? "Forfeiting…" : STEPS[step]}
-      </button>
+      </button>}
       {step > 0 && !busy ? <button className="forfeit-cancel" onClick={() => { setStep(0); setMessage(""); }} type="button">Never mind, I’m staying in</button> : null}
       {message ? <p className="forfeit-message" role="alert">{message}</p> : null}
     </section>

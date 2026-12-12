@@ -442,7 +442,22 @@ test("Forfeit sits inside the ticket, and forfeiting reads the clubhouse again i
   const panel = ticket.locator(".club-window .forfeit-panel");
   await expect(panel).toBeVisible({ timeout: 30_000 });   // inside the ticket's own housing, not below it
   await page.evaluate(() => { (window as unknown as { stayed: boolean }).stayed = true; });
-  for (const step of [/^Forfeit\?$/, /Still want to forfeit/, /I understand/]) await panel.getByRole("button", { name: step }).click();
+  await panel.getByRole("button", { name: /^Forfeit\?$/ }).click();
+  const thumb = panel.getByRole("slider", { name: "Slide to forfeit" });
+  await thumb.scrollIntoViewIfNeeded();
+  await expect(panel).toHaveScreenshot("clubhouse-forfeit-slide.png");
+  const track = await panel.locator(".forfeit-slide").boundingBox();
+  const box = await thumb.boundingBox();
+  if (!track || !box) throw new Error("the slide is not on screen");
+  const y = box.y + box.height / 2;
+  // Let go halfway: it springs back and nothing is sent.
+  await page.mouse.move(box.x + box.width / 2, y); await page.mouse.down();
+  await page.mouse.move(track.x + track.width / 2, y, { steps: 8 }); await page.mouse.up();
+  await expect(thumb).toHaveAttribute("aria-valuenow", "0");
+  expect(forfeits.length).toBe(0);
+  // The whole way across: forfeited.
+  await page.mouse.move(box.x + box.width / 2, y); await page.mouse.down();
+  await page.mouse.move(track.x + track.width - 4, y, { steps: 12 }); await page.mouse.up();
   await expect.poll(() => forfeits.length).toBe(1);
   await expect(page).toHaveURL(/\/clubhouse#standings$/);
   expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);   // the same page: no reload

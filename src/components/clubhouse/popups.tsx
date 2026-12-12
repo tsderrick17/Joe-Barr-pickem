@@ -120,7 +120,7 @@ export function TicketPanel({ view, onSent, onChanged, onWeek, year, startOn = "
     <>
       {/* In the playoffs, Forfeit sits at the very foot of the ticket, inside it, as on the Slate: three questions, and only the last one
           acts. Once it does, the room and the board are read again in place (no reload) and the Big Board shows the FORFEITED row. */}
-      <TicketForm footer={view.playoff?.you.forfeitAvailable ? <ForfeitPanel onForfeited={async () => { await onChanged(); onSent(); }} /> : null} key={`${view.weekId ?? ""}-${startOn}`} onDirty={onDirty} onPoolAction={choosePoolAction} onSubmit={submit} onWeek={onWeek} poolAction={poolAction} startOn={startOn} view={view} year={year} />
+      <TicketForm footer={view.playoff?.you.forfeitAvailable ? <ForfeitPanel slide onForfeited={async () => { await onChanged(); onSent(); }} /> : null} key={`${view.weekId ?? ""}-${startOn}`} onDirty={onDirty} onPoolAction={choosePoolAction} onSubmit={submit} onWeek={onWeek} poolAction={poolAction} startOn={startOn} view={view} year={year} />
     </>
   );
 }

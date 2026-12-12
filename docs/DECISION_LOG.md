@@ -24,6 +24,12 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+## 2026-12-09 — Clubhouse Forfeit: slide to confirm
+
+- **Owner's ask:** a slide-to-confirm for forfeiting in the clubhouse.
+- **Decision:** in the clubhouse ticket, "Forfeit?" opens the warning and a red "Slide to forfeit" bar. The thumb must travel the whole way; let go early and it springs back. Arrow keys and End move it for keyboard users. The classic Slate keeps its three questions.
+- **Why:** a drag the whole way across can't happen by a stray tap, and it is one deliberate action instead of two more questions.
+
 ## 2026-12-07 — Bowl lines: already-saved lines get the half point at the next run
 
 - **Owner's report:** after the half-point fix, the Bowl Pool still showed whole-number spreads (Tulsa 7, Fresno 6, UConn 3).
