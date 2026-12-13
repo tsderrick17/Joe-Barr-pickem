@@ -407,6 +407,34 @@ export function snapshotAxis(min, max, fromZero) {
   return { low, ceiling: low + span, tickStep: span / gapsFor(span) };
 }
 
+/**
+ * The wins axis with room for the chalkboard's legend (owner, 2026-12-13: it still covered lines when no clear spot was left). The axis
+ * as `snapshotAxis` draws it when the legend fits clear of every line; otherwise a little more room over the leader (or, when the axis
+ * does not start at zero, under the lowest line), a win at a time, until it does, giving up at about half as much again. With no fit,
+ * the axis as drawn.
+ * @param {number} min
+ * @param {number} max
+ * @param {boolean} fromZero
+ * @param {(axis: { low: number, ceiling: number, tickStep: number }) => boolean} fits
+ */
+export function snapshotAxisWithRoom(min, max, fromZero, fits) {
+  const base = snapshotAxis(min, max, fromZero);
+  if (fits(base)) return base;
+  const tried = new Set([`${base.low}:${base.ceiling}`]);
+  const most = Math.ceil((base.ceiling - base.low) / 2);
+  for (let extra = 1; extra <= most; extra += 1) {
+    const choices = [snapshotAxis(min, max + extra, fromZero)];
+    if (!fromZero && Math.floor(min) - extra >= 0) choices.push(snapshotAxis(min - extra, max, fromZero));
+    for (const axis of choices) {
+      const key = `${axis.low}:${axis.ceiling}`;
+      if (tried.has(key)) continue;
+      tried.add(key);
+      if (fits(axis)) return axis;
+    }
+  }
+  return base;
+}
+
 /** A pool this size or smaller opens its Season Snapshot with everyone on it; a bigger one opens on you and the top five. */
 export const SNAPSHOT_ALL_UP_TO = 8;
 
@@ -486,7 +514,7 @@ export const LEGEND_CORNERS = /** @type {const} */ (["top-left", "top-right", "b
  * @param {Array<{ width: number, height: number }>} shapes  the legend's size in each shape, the preferred first
  * @param {Array<[number, number]>} points  points along the lines on screen
  * @param {number} [gap]  room kept around the box: a line that close counts as covered
- * @returns {{ shape: number, corner: typeof LEGEND_CORNERS[number] | null, left: number, top: number }}
+ * @returns {{ shape: number, corner: typeof LEGEND_CORNERS[number] | null, left: number, top: number, clear: boolean }}
  */
 export function snapshotLegendSpot(plot, shapes, points, gap = 4) {
   // The points binned into a grid of small cells, summed so any box's count is four lookups.
@@ -514,7 +542,7 @@ export function snapshotLegendSpot(plot, shapes, points, gap = 4) {
   for (let shape = 0; shape < shapes.length; shape += 1) {
     const size = shapes[shape];
     const clear = corners(size).find((spot) => count(spot.left, spot.top, size, gap) === 0);
-    if (clear) return { shape, ...clear };
+    if (clear) return { shape, ...clear, clear: true };
     // Anywhere else in the plot, every few pixels: the open spot with the most room around it.
     const maxLeft = plot.right - size.width, maxTop = plot.bottom - size.height;
     /** @type {{ left: number, top: number, room: number, edge: number } | null} */
@@ -526,7 +554,7 @@ export function snapshotLegendSpot(plot, shapes, points, gap = 4) {
       const edge = Math.min(left - plot.left, maxLeft - left) + Math.min(top - plot.top, maxTop - top);
       if (!best || room > best.room || (room === best.room && edge < best.edge)) best = { left, top, room, edge };
     }
-    if (best) return { shape, corner: null, left: best.left, top: best.top };
+    if (best) return { shape, corner: null, left: best.left, top: best.top, clear: true };
   }
   // No open room for any shape: the last shape where it covers the least line (a corner first when it ties).
   const shape = shapes.length - 1, size = shapes[shape];
@@ -535,7 +563,41 @@ export function snapshotLegendSpot(plot, shapes, points, gap = 4) {
     const covered = count(left, top, size, gap);
     if (covered < least.covered) least = { corner: /** @type {typeof least.corner} */ (/** @type {unknown} */ (null)), left, top, covered };
   }
-  return { shape, corner: least.corner, left: least.left, top: least.top };
+  return { shape, corner: least.corner, left: least.left, top: least.top, clear: false };
+}
+
+/**
+ * Points along both edges of every ribbon, every few pixels across, as the ribbons are drawn (a rounded piece is the same curve
+ * `snapshotRibbonPath` draws): what the chalkboard's legend keeps clear of, worked out from the lines' places rather than read
+ * off the screen, so the legend can move the moment the lines start to.
+ * @param {Array<{ points: Array<{ x: number, top: number, bottom: number, slopeTop?: number, slopeBottom?: number }> }>} ribbons
+ * @param {number} from  the leftmost x wanted
+ * @param {number} to  the rightmost x wanted
+ * @param {boolean} [round]
+ * @param {number} [every]  pixels between points
+ * @returns {Array<[number, number]>}
+ */
+export function snapshotRibbonSamples(ribbons, from, to, round = false, every = 5) {
+  /** @type {Array<[number, number]>} */
+  const out = [];
+  for (const { points } of ribbons) {
+    for (let index = 0; index + 1 < points.length; index += 1) {
+      const a = points[index], b = points[index + 1];
+      if (Math.max(a.x, b.x) < from || Math.min(a.x, b.x) > to) continue;
+      const curved = round && points.length === 2 && a.slopeTop !== undefined && a.slopeBottom !== undefined && b.slopeTop !== undefined && b.slopeBottom !== undefined;
+      const third = (b.x - a.x) / 3, count = Math.max(1, Math.ceil(Math.abs(b.x - a.x) / every));
+      for (const [ya, yb, sa, sb] of /** @type {Array<[number, number, number, number]>} */ ([[a.top, b.top, a.slopeTop ?? 0, b.slopeTop ?? 0], [a.bottom, b.bottom, a.slopeBottom ?? 0, b.slopeBottom ?? 0]])) {
+        for (let step = 0; step <= count; step += 1) {
+          const t = step / count, x = a.x + (b.x - a.x) * t;
+          if (x < from || x > to) continue;
+          const u = 1 - t;
+          const y = curved ? u * u * u * ya + 3 * u * u * t * (ya + sa * third) + 3 * u * t * t * (yb - sb * third) + t * t * t * yb : ya + (yb - ya) * t;
+          out.push([x, y]);
+        }
+      }
+    }
+  }
+  return out;
 }
 
 /**

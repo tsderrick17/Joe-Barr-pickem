@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { snapshotAxis, snapshotMixPoints, snapshotNearestLine, snapshotFromZero, snapshotRibbons, snapshotRibbonPath, snapshotRoundGroups, snapshotRoundLines, snapshotStackOrder, snapshotStretch, snapshotWeekLines, snapshotWindowRange, snapshotX } from "@/lib/season-snapshot-chart.js";
+import { snapshotAxisWithRoom, snapshotLegendSpot, snapshotMixPoints, snapshotRibbonSamples, snapshotNearestLine, snapshotFromZero, snapshotRibbons, snapshotRibbonPath, snapshotRoundGroups, snapshotRoundLines, snapshotStackOrder, snapshotStretch, snapshotWeekLines, snapshotWindowRange, snapshotX } from "@/lib/season-snapshot-chart.js";
 import { WINDOW_WEEKS, type Player, type Week } from "./season-snapshot-data";
 import { useStableCallback } from "@/lib/use-stable-callback";
 import { SnapshotRail, usePlotDrag, useSpringAxis } from "./season-snapshot-motion";
@@ -19,6 +19,11 @@ const PLOT_TOP = 10;
 const PLOT_BOTTOM = 18;
 /** A playoff round's name may take two lines under its week line; each line past the first needs this much more room. */
 const LABEL_LINE = 11;
+/** The chalkboard legend's size in one column and in two, and where it goes over the chart (in the chart's scroll box's pixels). */
+export type LegendShape = { width: number; height: number };
+export type LegendPlace = { left: number; top: number; two: boolean };
+/** How far the legend keeps in from the scroll box's edges: off the axis side, the top, the right end of the lines and the week names. */
+const LEGEND_INSET = { left: 12, top: 4, right: 16, bottom: 22 };
 /** How long the lines take to glide to their new places when a switch changes the chart. */
 const GLIDE_MS = 420;
 type Ribbon = ReturnType<typeof snapshotRibbons>[number];
@@ -29,7 +34,7 @@ export const KEY_MIN_REM = 6.6;
 export const CHALK_KEY_MIN_REM = 5.8;
 
 export function SnapshotChart({
-  title, showTitle, weeks: allWeeks, players, colors, baseline: startBaseline, hoverId, onHover, isPlayoff, windowed = false, axisName, chalk = false, fromZero = false, onStretch, reveal = true, onDrawn,
+  title, showTitle, weeks: allWeeks, players, colors, baseline: startBaseline, hoverId, onHover, isPlayoff, windowed = false, axisName, chalk = false, fromZero = false, onStretch, reveal = true, onDrawn, legendShapes = null, onLegendPlace,
 }: {
   title: string;
   showTitle: boolean;
@@ -48,6 +53,10 @@ export function SnapshotChart({
   /** Draw the lines in from the left as the chart appears (the first chart shown); otherwise they fade in where they sit. */
   reveal?: boolean;
   /** Told once the chart is on screen. */
+  /** The chalkboard legend's size in each shape (one column, two): the chart finds it a spot clear of the lines, making room on the axis if it must. */
+  legendShapes?: LegendShape[] | null;
+  /** Told where the legend goes, as soon as the lines are on their way to where it was worked out from. */
+  onLegendPlace?: (spot: LegendPlace | null) => void;
   onDrawn?: () => void;
   /** The 6 Wk view's "Start at 0": every line starts at zero at the stretch's first week, and follows the stretch as it slides. */
   fromZero?: boolean;
@@ -152,7 +161,37 @@ export function SnapshotChart({
     if (!onStretch) return;
     onStretch(stretchKey ? new Map(stretchKey.split(",").map((pair) => { const at = pair.lastIndexOf(":"); return [pair.slice(0, at), Number(pair.slice(at + 1))] as [string, number]; })) : null);
   }, [onStretch, stretchKey]);
-  const target = snapshotAxis(range.min, range.max, !scrolls && !isPlayoff);
+  // Lines that share a path stack by who held the greater total most recently.
+  // Painting runs bottom lane first so the line that was ahead most recently is on top.
+  const stacked = useMemo(() => snapshotStackOrder(valueWeeks, players, baseline), [valueWeeks, players, baseline]);
+  // The 6-week view starts its lines at the whole week at or before its left edge: the starting points show only when
+  // the window rests on a week, and while it moves between weeks they slide out of view instead of jumping in.
+  const firstWeek = scrolls ? Math.floor(edges.from) : 0;
+  // The axis, with room for the chalkboard's legend when it finds no clear spot (owner, 2026-12-13), and the legend's spot: both worked
+  // out from where the lines are heading, for the window where the 6 Wk view comes to rest.
+  const plotHeightAhead = height - PLOT_TOP - bottom;
+  const restLeft = scrolls ? Math.round(edges.from) * step : 0;
+  const { target, legendPlace } = useMemo(() => {
+    const startsAtZero = !scrolls && !isPlayoff;
+    if (!legendShapes) return { target: snapshotAxisWithRoom(range.min, range.max, startsAtZero, () => true), legendPlace: null };
+    const area = { left: LEGEND_INSET.left, top: LEGEND_INSET.top, right: viewport - LEGEND_INSET.right, bottom: height - LEGEND_INSET.bottom };
+    const xAt = (weekIndex: number) => snapshotX(weekIndex, weekCount, plotWidth, PLOT_LEFT, right);
+    const spotFor = (axis: { low: number; ceiling: number }) => {
+      const yAt = (wins: number) => PLOT_TOP + plotHeightAhead * (1 - (wins - axis.low) / (axis.ceiling - axis.low));
+      const lines = snapshotRibbons(valueWeeks, stacked, baseline, xAt, yAt, 3, firstWeek);
+      const points = snapshotRibbonSamples(lines, restLeft + area.left, restLeft + area.right, chalk).map(([px, py]) => [px - restLeft, py] as [number, number]);
+      return snapshotLegendSpot(area, legendShapes, points);
+    };
+    const axis = snapshotAxisWithRoom(range.min, range.max, startsAtZero, (candidate) => spotFor(candidate).clear);
+    const spot = spotFor(axis);
+    return { target: axis, legendPlace: { left: spot.left, top: spot.top, two: spot.shape === 1 } };
+  }, [legendShapes, range.min, range.max, scrolls, isPlayoff, viewport, height, weekCount, plotWidth, right, plotHeightAhead, valueWeeks, stacked, baseline, firstWeek, restLeft, chalk]);
+  const placeKey = legendPlace ? `${Math.round(legendPlace.left)}:${Math.round(legendPlace.top)}:${legendPlace.two}` : "";
+  useLayoutEffect(() => {
+    if (!onLegendPlace) return;
+    const [left, top, two] = placeKey.split(":");
+    onLegendPlace(placeKey ? { left: Number(left), top: Number(top), two: two === "true" } : null);
+  }, [onLegendPlace, placeKey]);
   const { low, ceiling, ticks, leaving } = useSpringAxis(target);
   const plotHeight = height - PLOT_TOP - bottom;
   const x = (weekIndex: number) => snapshotX(weekIndex, weekCount, plotWidth, PLOT_LEFT, right);
@@ -162,12 +201,6 @@ export function SnapshotChart({
   // How the lines first appear is settled when the chart does, so a later change of the prop never restarts the animation.
   const [entrance] = useState(() => (reveal ? "" : " is-faded-in"));
   useEffect(() => { onDrawn?.(); }, [onDrawn]);
-  // Lines that share a path stack by who held the greater total most recently.
-  // Painting runs bottom lane first so the line that was ahead most recently is on top.
-  const stacked = useMemo(() => snapshotStackOrder(valueWeeks, players, baseline), [valueWeeks, players, baseline]);
-  // The 6-week view starts its lines at the whole week at or before its left edge: the starting points show only when
-  // the window rests on a week, and while it moves between weeks they slide out of view instead of jumping in.
-  const firstWeek = scrolls ? Math.floor(edges.from) : 0;
   // The lines are drawn once for the axis they are heading to, and only stretched while the axis glides there (owner, 2026-11-30:
   // redrawing every line on every frame made the 6 Wk scrolling stutter). At rest the stretch is none, so they sit exactly as drawn.
   // The ribbons in the order they are painted (bottom lane first): drawn below, and the map a tap is read against.
@@ -213,10 +246,13 @@ export function SnapshotChart({
     lastDrawn.current = { key: glideKey, ribbons, scroll, low: target.low, ceiling: target.ceiling, plotHeight, xAt };
     const running = glide.current.running;
     cancelAnimationFrame(glide.current.frame);
-    // A switch starts a glide; while one runs, each further step the chart takes on its way (the axis, the totals settling) re-aims it
-    // from wherever the lines are at that moment. Anything else (scrolling the 6 Wk view) draws the lines where they belong at once.
-    if (!before || (before.key === glideKey && !running) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { settle(); return; }
-    const shift = scroll - before.scroll;
+    // A switch, or a slide of the 6 Wk view to other weeks (owner, 2026-12-13), starts a glide; while one runs, each further step the
+    // chart takes on its way (the axis, the totals settling) re-aims it from wherever the lines are at that moment.
+    if (!before || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { settle(); return; }
+    // A switch keeps each line where it was on screen while the track resizes under it; a slide of the 6 Wk view leaves the track as it
+    // is (the scroll itself carries the lines sideways), so only the heights move.
+    const sameChart = before.key === glideKey;
+    const shift = sameChart ? 0 : scroll - before.scroll;
     const wins = (y: number) => before.low + (1 - (y - PLOT_TOP) / before.plotHeight) * (before.ceiling - before.low);
     const toY = (value: number) => PLOT_TOP + plotHeight * (1 - (value - target.low) / (target.ceiling - target.low));
     const yScale = (plotHeight / (target.ceiling - target.low)) / (before.plotHeight / (before.ceiling - before.low));
@@ -237,12 +273,19 @@ export function SnapshotChart({
     });
     // The week lines and names slide with the lines.
     const weekShift = new Map(weeks.map((week, index) => [week.id, (glide.current.weekShift.get(week.id) ?? 0) * (running ? 1 : 0) + before.xAt(index + 1) + shift - xAt(index + 1)]));
+    // Only what changes is redrawn each frame; when nothing does (the axis alone moved: its own glide carries the lines), no glide at all.
+    const apart = (a: Ribbon["points"], b: Ribbon["points"]) => a.length !== b.length || a.some((point, index) => Math.abs(point.x - b[index].x) > 0.3 || Math.abs(point.top - b[index].top) > 0.3 || Math.abs(point.bottom - b[index].bottom) > 0.3);
+    const changing = new Set(moves.filter((move) => move.joins || apart(move.from, move.to)).map((move) => move.key));
+    if (!changing.size && !leaving.length && [...weekShift.values()].every((dx) => Math.abs(dx) < 0.3)) {
+      if (running) settle();
+      return;
+    }
     const paint = (t: number) => {
       const eased = 1 - (1 - t) ** 3;
       shown.current = new Map();
       for (const move of moves) {
         const points = snapshotMixPoints(move.from, move.to, eased);
-        drawRibbon(ribbonGroups.current.get(move.key), points);
+        if (changing.has(move.key)) drawRibbon(ribbonGroups.current.get(move.key), points);
         shown.current.set(move.key, { points, ribbon: move.ribbon, leaving: false });
       }
       for (const ghost of leaving) {

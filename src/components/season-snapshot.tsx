@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { SNAPSHOT_ALL_UP_TO, snapshotKeyColumns, snapshotLegendSpot, snapshotPreset } from "@/lib/season-snapshot-chart.js";
+import { SNAPSHOT_ALL_UP_TO, snapshotKeyColumns, snapshotPreset } from "@/lib/season-snapshot-chart.js";
 import { hiddenKey, loadSeasonSnapshot, POOL_KEY, RANGE_KEY, readSavedSnapshot, readSetting, saveSetting, snapshotColors, snapshotRefreshKey, VIEW_KEY, type Player, type Range, type Snapshot, type SnapshotPreset, type Week } from "./season-snapshot-data";
-import { KEY_MIN_REM, CHALK_KEY_MIN_REM, SnapshotChart } from "./season-snapshot-plot";
+import { KEY_MIN_REM, CHALK_KEY_MIN_REM, SnapshotChart, type LegendPlace, type LegendShape } from "./season-snapshot-plot";
 import { haptic } from "@/lib/haptics-client";
 export { loadSeasonSnapshot, snapshotColors, snapshotRefreshKey, type Snapshot };
 
 /** How far inside the plot's box the chalkboard's legend sits: clear of the axis on the left, the week names below, and the last week's line. */
-const LEGEND_INSET_LEFT = 12, LEGEND_INSET_TOP = 4, LEGEND_INSET_RIGHT = 16, LEGEND_INSET_BOTTOM = 22;
 
 /** The chart and its player key. Kept separate from loading so it renders from plain data. */
 function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bowl = false, chalk = false, viewerId, fromZero = false, reveal = true, onDrawn }: { standings: Player[]; snapshot: Snapshot; isPlayoff: boolean; range?: Range; fromZero?: boolean; reveal?: boolean; onDrawn?: () => void; view?: "regular" | "playoffs"; bowl?: boolean; chalk?: boolean; viewerId?: string | null }) {
@@ -97,53 +96,48 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
     return () => observer.disconnect();
   }, [names, chalk, picking]);   // measured once the list is open (it is not there while closed)
 
-  // The chalkboard's legend keeps off the lines (owner, 2026-12-13): it moves to a corner no line runs through, else to open room elsewhere,
-  // and when one column finds no room it goes to two columns (it never goes away). Worked out again whenever the chart settles (a slide of the 6 Wk view, a player shown or hidden, the axis moving).
+  // The chalkboard's legend keeps off the lines (owner, 2026-12-13): the chart works out where it goes (a corner no line runs through, else open
+  // room, in one column or two, making a little room on the axis when there is none) from where its lines are heading, so the legend
+  // moves the moment the lines do and arrives with them. Here: the legend's size in each shape, and its place over the chart.
   const chartsRef = useRef<HTMLDivElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
-  const [spot, setSpot] = useState<{ left: number; top: number; two: boolean } | null>(null);
+  const [legendShapes, setLegendShapes] = useState<LegendShape[] | null>(null);
   useLayoutEffect(() => {
-    const charts = chartsRef.current, picker = pickerRef.current, legend = legendRef.current;
-    if (!chalk || !charts || !picker || !legend) return;
+    const picker = pickerRef.current, legend = legendRef.current;
+    if (!chalk || !picker || !legend) return;
     const measure = () => {
-      const scroller = charts.querySelector<HTMLElement>(".season-snapshot-plot-scroll"), home = picker.offsetParent;
-      if (!scroller || !home) return;
-      const box = scroller.getBoundingClientRect(), origin = home.getBoundingClientRect();
-      const plot = { left: box.left - origin.left + LEGEND_INSET_LEFT, top: box.top - origin.top + LEGEND_INSET_TOP, right: box.right - origin.left - LEGEND_INSET_RIGHT, bottom: box.bottom - origin.top - LEGEND_INSET_BOTTOM };
-      // Points along every line in view, every few pixels, in the same pixels as the legend's spot.
-      const from = box.left + LEGEND_INSET_LEFT, to = box.right - LEGEND_INSET_RIGHT;
-      const points: Array<[number, number]> = [];
-      charts.querySelectorAll<SVGPathElement>(".season-snapshot-lines .season-snapshot-ribbon > path:first-child").forEach((path) => {
-        const reach = path.getBoundingClientRect(), matrix = path.getScreenCTM();
-        if (!matrix || reach.right < from || reach.left > to) return;
-        const length = path.getTotalLength(), count = Math.max(2, Math.ceil(length / 5));
-        for (let index = 0; index <= count; index += 1) {
-          const at = path.getPointAtLength((length * index) / count);
-          const x = matrix.a * at.x + matrix.c * at.y + matrix.e, y = matrix.b * at.x + matrix.d * at.y + matrix.f;
-          if (x >= from && x <= to) points.push([x - origin.left, y - origin.top]);
-        }
-      });
-      // The legend's size in one column and in two, measured both ways and put back as it was.
+      // Measured both ways and put back as it was.
       const wasTwo = legend.classList.contains("is-two");
       legend.classList.remove("is-two");
       const one = { width: picker.offsetWidth, height: picker.offsetHeight };
       legend.classList.add("is-two");
       const two = { width: picker.offsetWidth, height: picker.offsetHeight };
       legend.classList.toggle("is-two", wasTwo);
-      const next = snapshotLegendSpot(plot, [one, two], points);
-      const nextTwo = next.shape === 1;
-      setSpot((current) => current && Math.abs(current.left - next.left) < 1 && Math.abs(current.top - next.top) < 1 && current.two === nextTwo ? current : { left: next.left, top: next.top, two: nextTwo });
+      setLegendShapes((current) => current && current[0].width === one.width && current[0].height === one.height && current[1].width === two.width && current[1].height === two.height ? current : [one, two]);
     };
     measure();
-    let timer = 0;
-    const settle = () => { window.clearTimeout(timer); timer = window.setTimeout(measure, 160); };
-    const mutations = new MutationObserver(settle);
-    mutations.observe(charts, { attributes: true, childList: true, subtree: true });
-    const sizes = new ResizeObserver(settle);
-    sizes.observe(charts);
+    const sizes = new ResizeObserver(measure);
     sizes.observe(legend);
-    return () => { window.clearTimeout(timer); mutations.disconnect(); sizes.disconnect(); };
+    return () => sizes.disconnect();
   }, [chalk]);
+  // The chart's answer is in its own scroll box's pixels; the legend sits in the picker's frame.
+  const placed = useRef<LegendPlace | null>(null);
+  const [spot, setSpot] = useState<{ left: number; top: number; two: boolean } | null>(null);
+  const place = useCallback((next: LegendPlace | null) => {
+    placed.current = next;
+    const scroller = chartsRef.current?.querySelector<HTMLElement>(".season-snapshot-plot-scroll"), home = pickerRef.current?.offsetParent;
+    if (!next || !scroller || !home) { setSpot(null); return; }
+    const box = scroller.getBoundingClientRect(), origin = home.getBoundingClientRect();
+    const left = box.left - origin.left + next.left, top = box.top - origin.top + next.top;
+    setSpot((current) => current && Math.abs(current.left - left) < 1 && Math.abs(current.top - top) < 1 && current.two === next.two ? current : { left, top, two: next.two });
+  }, []);
+  useLayoutEffect(() => {
+    const charts = chartsRef.current;
+    if (!chalk || !charts) return;
+    const sizes = new ResizeObserver(() => place(placed.current));
+    sizes.observe(charts);
+    return () => sizes.disconnect();
+  }, [chalk, place]);
   const legendSpot = spot && !picking ? spot : null;
 
   return <div className="season-snapshot-layout">
@@ -151,8 +145,8 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
       {/* The playoff chart replaces the regular-season chart; it starts from each
           player's final regular-season total. */}
       {showPlayoffs
-        ? <SnapshotChart baseline={playoffBaseline} chalk={chalk} onDrawn={onDrawn} reveal={reveal} colors={colors} hoverId={hoverId} isPlayoff onHover={setHoverId} players={visible} showTitle={false} title="Playoffs" weeks={snapshot.playoffs} />
-        : <SnapshotChart baseline={{}} chalk={chalk} onDrawn={onDrawn} reveal={reveal} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} fromZero={fromZero && range === "six"} onStretch={setStretchTotals} />}
+        ? <SnapshotChart baseline={playoffBaseline} chalk={chalk} legendShapes={chalk ? legendShapes : null} onLegendPlace={place} onDrawn={onDrawn} reveal={reveal} colors={colors} hoverId={hoverId} isPlayoff onHover={setHoverId} players={visible} showTitle={false} title="Playoffs" weeks={snapshot.playoffs} />
+        : <SnapshotChart baseline={{}} chalk={chalk} legendShapes={chalk ? legendShapes : null} onLegendPlace={place} onDrawn={onDrawn} reveal={reveal} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} fromZero={fromZero && range === "six"} onStretch={setStretchTotals} />}
     </div>
     {chalk ? <>
       {/* One running list of who is drawn, in the chart's top left; tapping it opens the list of everyone to choose from (owner, 2026-11-29). */}

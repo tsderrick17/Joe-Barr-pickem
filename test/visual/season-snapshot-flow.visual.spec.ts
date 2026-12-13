@@ -223,8 +223,9 @@ test("in 6 Wk the starting points show only when a week rests at the left edge; 
   expect(resting.inside).toBe(0);
   const step = await plot.evaluate((scroll) => (scroll.clientWidth - 20) / 6);
   await plot.evaluate((scroll, back) => { scroll.scrollLeft -= back; }, step * 1.5);
+  // The lines that leave fade out as they go, so the points are gone once that settles.
   await expect.poll(async () => (await points()).inside, "between weeks no point shows inside the window").toBe(0);
-  expect((await points()).onEdge, "the points slid out of view with the window").toBe(0);
+  await expect.poll(async () => (await points()).onEdge, "the points slid out of view with the window").toBe(0);
 });
 
 test("hiding a player removes their line and rescales the axis; nobody's color moves; All restores", async ({ page }) => {

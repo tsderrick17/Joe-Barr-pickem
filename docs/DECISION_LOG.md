@@ -31,6 +31,9 @@ Owner screenshot: on /admin/players the "Clubhouse for everyone · Off" name was
 ## 2026-12-13 - Ticket: no "No picks" label under a final score
 
 Owner: drop the NO PICKS label. A final side nobody picked shows its score alone (Pick'em and Bowl tickets).
+## 2026-12-13 - Snapshot legend moves with the lines, never covers them; 6 Wk slides glide
+
+Owner: the legend's move lagged the lines; the two-column legend still covered lines; sliding the 6 Wk weeks should glide like the switches. The chart now works out the legend's spot from where the lines are heading (not read off the screen after they settle), so the legend moves the moment the lines do, over the same 0.42 s. When no spot is clear in one or two columns, the axis adds room a win at a time (over the leader, or under the lowest line when it does not start at zero), up to half as much again; only then does it fall back to the least-covered spot. Sliding the 6 Wk view glides the lines to their new heights (Start at 0 re-counts as it slides).
 
 ## 2026-12-13 — Start at 0 sits closer to the All / 6 Wk switch
 
