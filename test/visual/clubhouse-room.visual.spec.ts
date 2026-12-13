@@ -176,12 +176,13 @@ test("the rules' list of articles scrolls to the article and stays on the rules"
   await expect(rules).not.toContainText("Everything you need to know");
   expect((await rules.locator("h2").boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
   // The contents (owner, 2026-12-03; two columns 2026-12-13): the articles under their three parts, Pick'em's three down the left and
-  // Survivor's and the Bowl Pool's beside them, every row the same width.
+  // Survivor's and the Bowl Pool's beside them (a little wider, so "The Bowl Pool" keeps to one line); rows level within each column.
   const contents = rules.getByRole("navigation", { name: "Articles" });
   await expect(contents.locator("p")).toHaveText(["PICK’EM", "SURVIVOR", "THE BOWL POOL"]);
   const rows = await contents.getByRole("link").evaluateAll((links) => links.map((link) => { const box = link.getBoundingClientRect(); return [Math.round(box.x), Math.round(box.width)]; }));
   expect(rows.length).toBe(5);
-  for (const row of rows) expect(row[1]).toBe(rows[0][1]);
+  for (const row of rows) expect(row[1]).toBe(rows[row === rows[3] || row === rows[4] ? 3 : 0][1]);
+  expect(await contents.getByRole("link").last().evaluate((link) => link.getBoundingClientRect().height)).toBeLessThan(50);   // one line
   expect(rows.slice(0, 3).every(([x]) => x === rows[0][0]) && rows.slice(3).every(([x]) => x === rows[3][0])).toBe(true);
   expect(rows[3][0]).toBeGreaterThan(rows[0][0] + rows[0][1]);
   await contents.getByRole("link").nth(3).click();

@@ -20,12 +20,15 @@ export function Constitution() {
           each a row with its numeral beside its title and an arrow, jumping to the article; Pick'em in one column and the other two parts
           beside it, so the contents take half the room (owner, 2026-12-13). */}
       <nav aria-label="Articles" className="club-rules-index">
-        {POOL_CONSTITUTION.map(({ part, articles: list }) => <div key={part}>
-          <p>{part.replace(/^\d+ · /, "")}</p>
-          {list.map(({ title }) => {
-            const [number, name] = title.split(" · ");
-            return <a href={`#${idFor(title)}`} key={title} onClick={(event) => { event.preventDefault(); document.getElementById(idFor(title))?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><b>{number.replace("Article ", "")}</b>{name}<i aria-hidden="true">›</i></a>;
-          })}
+        {/* Pick'em on its own; the rest together beside it once there is room for two columns. */}
+        {[POOL_CONSTITUTION.slice(0, 1), POOL_CONSTITUTION.slice(1)].map((parts, column) => <div className="club-rules-index-column" key={column}>
+          {parts.map(({ part, articles: list }) => <div key={part}>
+            <p>{part.replace(/^\d+ · /, "")}</p>
+            {list.map(({ title }) => {
+              const [number, name] = title.split(" · ");
+              return <a href={`#${idFor(title)}`} key={title} onClick={(event) => { event.preventDefault(); document.getElementById(idFor(title))?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><b>{number.replace("Article ", "")}</b>{name}<i aria-hidden="true">›</i></a>;
+            })}
+          </div>)}
         </div>)}
       </nav>
       {POOL_CONSTITUTION.map(({ part, articles: list }) => (
