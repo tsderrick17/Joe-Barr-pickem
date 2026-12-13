@@ -13,7 +13,9 @@ globalThis.sessionFixtureAuth = {
   async refreshSession() { refreshCalls += 1; return refreshResult; },
   onAuthStateChange(callback) { globalThis.sessionFixtureAuthChanged = callback; },
 };
-globalThis.window = { location: { origin: "http://localhost" }, setTimeout: (callback) => { callback(); return 0; }, clearTimeout() {} };
+const stored = new Map();
+const localStorage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => { stored.set(key, String(value)); }, removeItem: (key) => { stored.delete(key); } };
+globalThis.window = { location: { origin: "http://localhost" }, setTimeout: (callback) => { callback(); return 0; }, clearTimeout() {}, localStorage };
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "@/lib/supabase-auth") return { url: "data:text/javascript,export const supabaseAuth = globalThis.sessionFixtureAuth;", shortCircuit: true };
@@ -28,7 +30,7 @@ globalThis.fetch = async (input, init) => {
   return new Response(JSON.stringify({ ok: serverStatus === 200 }), { status: serverStatus });
 };
 
-const { getFreshSession, fetchWithSession, SessionUnavailableError } = await import("../src/lib/auth-session.ts");
+const { getFreshSession, fetchWithSession, SessionUnavailableError, signInRefusal, clearSignInRefusal } = await import("../src/lib/auth-session.ts");
 
 const inSeconds = (seconds) => Math.floor(Date.now() / 1000) + seconds;
 const sessionFor = (name, expiresInSeconds = 3600) => ({ access_token: `token-${name}`, expires_at: inSeconds(expiresInSeconds), user: { id: name } });
@@ -142,4 +144,20 @@ test("a request made with a session about to expire goes out with the renewed to
   };
   await fetchWithSession("/api/slate");
   assert.deepEqual(sent.map((entry) => entry.token), ["Bearer token-a-renewed"]);
+});
+
+test("a refused sign-in is noted for the PIN page until a PIN signs in, and only while fresh, so the two pages can never bounce forever", async () => {
+  reset();
+  stored.clear();
+  assert.equal(signInRefusal(), null);
+  session = sessionFor("a");
+  refreshResult = { data: { session: null }, error: { message: "refresh token revoked" } };
+  globalThis.fetch = async () => new Response("{}", { status: 401 });
+  await assert.rejects(() => fetchWithSession("/api/survivor"), (error) => error instanceof SessionUnavailableError);
+  assert.equal(signInRefusal(), "Your sign-in expired. Please enter your PIN again.");
+  assert.equal(signInRefusal(), "Your sign-in expired. Please enter your PIN again.", "read twice (React runs a page's first look twice in development), still there");
+  clearSignInRefusal();
+  assert.equal(signInRefusal(), null);
+  stored.set("pickem-sign-in-refused", JSON.stringify({ at: Date.now() - 3 * 60_000, message: "old" }));
+  assert.equal(signInRefusal(), null);
 });

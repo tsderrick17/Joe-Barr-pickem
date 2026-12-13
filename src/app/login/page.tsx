@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getFreshSession } from "@/lib/auth-session";
+import { clearSignInRefusal, getFreshSession, signInRefusal } from "@/lib/auth-session";
 import { supabaseAuth } from "@/lib/supabase-auth";
 import { haptic } from "@/lib/haptics-client";
 
@@ -10,6 +10,8 @@ export default function LoginPage() {
   const router = useRouter();
   const [pin, setPin] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  // Set when the app just refused this phone's sign-in: the page then says so and waits for the PIN.
+  const [refusal, setRefusal] = useState("");
   // A wrong PIN (or any answer that is not a sign-in) is felt as well as read.
   useEffect(() => { if (errorMessage) haptic("warning"); }, [errorMessage]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -18,6 +20,15 @@ export default function LoginPage() {
     let active = true;
 
     async function redirectSignedInPlayer() {
+      // Sent here because the app just refused the saved sign-in: forget it on this phone and ask for the PIN, never send the player
+      // straight back (the page would refuse it again, and the two would bounce forever).
+      const refused = signInRefusal();
+      if (refused !== null) {
+        await supabaseAuth.signOut({ scope: "local" }).catch(() => undefined);
+        if (active) setRefusal(refused.includes("PIN") ? refused : "Your sign-in needs your PIN again.");
+        return;
+      }
+
       // A saved sign-in that cannot be read in time just leaves the PIN pad up.
       const session = await getFreshSession().catch(() => null);
       if (!active || !session) return;
@@ -99,6 +110,7 @@ export default function LoginPage() {
         return;
       }
 
+      clearSignInRefusal();
       router.replace("/");
     } catch {
       setErrorMessage(
@@ -125,7 +137,7 @@ export default function LoginPage() {
         </h1>
 
         <p className="club-door-intro mt-3 text-(color:--themed-text-29)">
-          Enter your private PIN to log in and make selections.
+          {refusal || "Enter your private PIN to log in and make selections."}
         </p>
 
         <form

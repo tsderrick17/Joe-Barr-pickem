@@ -24,6 +24,16 @@ every entry but the newest day or two into a file under `docs/decisions/` (one p
 half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
+
+## 2026-12-12 — A refused sign-in stops at the PIN page, never bounces
+
+The owner's installed app flipped between the loading football and the PIN page on its own after opening Notifications (screen recording,
+7:08 PM PT). A page the server refused sent the phone to the PIN page, and the PIN page, finding a saved sign-in it could still use,
+sent it straight back. Now every `SessionUnavailableError` leaves a note (when, and why) in localStorage; a PIN page that finds a note
+under two minutes old signs the saved session out on this phone, shows the reason in place of its intro line, and waits for the PIN. A
+PIN that signs in clears the note. Covered by test/auth-session.test.mjs and a browser test in account.visual.spec.ts that fails on the
+old code. What the server refused on the owner's phone is still unknown; the reason line on the PIN page will say which refusal it was.
+
 ## 2026-12-12 — A pop-up pushed up past its rest gives, like an iPhone sheet
 
 Owner: the pop-ups' springiness was not satisfying to play with; a player should be able to drag one up past where it lands, as Apple's sheets do. Pushed up from content with nothing more to scroll to (or from the handle or heading), the pop-up now follows the finger on the iPhone's rubber band, (1 - 1 / (x × 0.55 / 140 + 1)) × 140: about 40px for the first 100px of finger, 60px for 200, never past 140. Let go, it settles back down on a smooth spring (ratio 1, stiffness 380) starting at the finger's speed. A long list with more below still scrolls instead. A pop-up caught mid-move, above or below its rest, is taken up from where it is. Phone pop-ups in the clubhouse float above the bottom edge, so no gap opens under a stretch.
