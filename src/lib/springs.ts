@@ -93,6 +93,29 @@ export function drawBounce(past: number, up: number, within = 0.002): Spring {
 export const OPEN_BOUNCE = { past: 0.03, up: 280 };
 
 /**
+ * Pushed up past where it rests (owner, 2026-12-12: like an iPhone sheet), a pop-up gives less and less the further the finger goes: the
+ * rubber band of an iPhone's scroll view, (1 - 1 / (x × 0.55 / 140 + 1)) × 140. The first 100px of finger lift it about 40px, 200px about
+ * 60px, and it never goes past 140px however far. unstretch is the other way round: the finger travel a stretch needs.
+ */
+export const STRETCH = 140;
+export function stretch(travel: number) {
+  return (1 - 1 / ((Math.max(0, travel) * 0.55) / STRETCH + 1)) * STRETCH;
+}
+export function unstretch(lift: number) {
+  const share = Math.min(0.99, Math.max(0, lift) / STRETCH);
+  return ((1 / (1 - share) - 1) * STRETCH) / 0.55;
+}
+
+/**
+ * Let go while stretched up `distance` px past its rest, a pop-up settles back down to it: quick, smooth, no bounce below (ratio 1,
+ * stiffness 380), starting at the finger's speed (`velocity`, px/ms, downward positive) when it was already on its way down.
+ */
+export function springUp(distance: number, velocity: number, fallback: Spring): Spring {
+  if (!supported() || !(distance > 0.5)) return fallback;
+  return drawSpring({ ratio: 1, stiffness: 380, launch: Math.min(40, Math.max(0, (velocity * 1000) / distance)) }, { within: 0.5 / distance, cap: 1.01 });
+}
+
+/**
  * A slide off the screen that starts at the finger's speed: a flick hands its speed on, a slow drag gets the usual quick slide. Covers the
  * rest of `distance` in about 1.4 times what the flick's own speed would take (it eases a little), never under 140ms or over the fallback.
  */
