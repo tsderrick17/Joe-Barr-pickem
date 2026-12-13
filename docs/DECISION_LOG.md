@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-13 — Start at 0 sits closer to the All / 6 Wk switch
 
 Owner: the chalkboard's Start at 0 toggle should sit slightly closer to the switch. The gap is 12px (was 24px).
+## 2026-12-13 — An app left open picks up a new build when it comes back
+
+The owner's phone showed the room ticker's bowls overlapping their lines, and the Season Snapshot with sharp bends, after the fixes for both were live (#1079, #1082): the installed app had stayed open since before those deploys. An iPhone home-screen app keeps the page it loaded, and the clubhouse is one page with no navigations, so Next's deployment-id reload never fires. Every API answer now carries `X-App-Release` (the build's id). When the room is read on coming back to the app, or on a pull-down refresh with no pop-up open, a newer live build loads the page fresh, once per build (`src/lib/app-release.js`). It never reloads under an open pop-up, so picks not yet sent are never lost.
 
 ## 2026-12-13 — The chalkboard's legend keeps off the lines
 

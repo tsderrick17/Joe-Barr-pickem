@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { reloadForNewRelease } from "@/lib/app-release.js";
 import { PULL_REFRESH_EVENT } from "@/components/pull-to-refresh";
 import type { RoomFeed } from "@/components/clubhouse/room-boards";
 import type { RoomTicketData } from "@/components/clubhouse/room-ticket";
@@ -60,11 +61,13 @@ export function useRoomRead(access: string, paneOpen: boolean) {
   // Each pull-down refresh that finishes blinks every lit lamp once, so a refresh is never silent (the page's own timed reads stay quiet).
   const [blinks, setBlinks] = useState(0);
   const lastRead = useRef(0);
-  const read = useStableCallback(async (first: boolean): Promise<void> => {
+  // `fresh`: a read on coming back to the app or pulling down, when a newer build than the one on screen loads the page fresh instead.
+  const read = useStableCallback(async (first: boolean, fresh = false): Promise<void> => {
     for (let tries = 0; ; tries += 1) {
       try {
         // The Slate's read needs a week: bootstrap=1 asks for the default week, as the Slate itself does on first load.
         const [homeResponse, boardResponse] = await Promise.all([fetchWithSession("/api/home"), fetchWithSession("/api/board?bootstrap=1")]);
+        if (fresh && reloadForNewRelease(homeResponse)) return;
         const home = await homeResponse.json() as StandingsResponse;
         if (!homeResponse.ok) throw new Error(home.error ?? "The clubhouse could not be loaded.");
         // Without the week's games the room still opens: the standings on the Big Board, the games board dark, no ticket.
@@ -92,20 +95,20 @@ export function useRoomRead(access: string, paneOpen: boolean) {
   useEffect(() => {
     const refresh = (event: Event) => {
       event.preventDefault();
-      const done = read(false);
+      const done = read(false, !paneOpen);   // never reloads under an open pop-up (picks there may not be sent yet)
       (event as CustomEvent<{ done: Promise<void> | null }>).detail.done = done;
       void done.then(() => setBlinks((count) => count + 1));
     };
     window.addEventListener(PULL_REFRESH_EVENT, refresh);
     return () => window.removeEventListener(PULL_REFRESH_EVENT, refresh);
-  }, [read]);
+  }, [read, paneOpen]);
 
   // The room is read again when the app returns to the front after a while, and every five minutes while the room itself is what is on
   // screen. (A pick sent from the ticket reads it again straight away; closing a pop-up that changed nothing does not.)
   useEffect(() => {
     if (access !== "allowed" || paneOpen) return;
     const timer = window.setInterval(() => void read(false), REFRESH_MS);
-    const back = () => { if (document.visibilityState === "visible" && Date.now() - lastRead.current > RETURN_GAP_MS) void read(false); };
+    const back = () => { if (document.visibilityState === "visible" && Date.now() - lastRead.current > RETURN_GAP_MS) void read(false, true); };
     document.addEventListener("visibilitychange", back);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", back); };
   }, [access, paneOpen, read]);
