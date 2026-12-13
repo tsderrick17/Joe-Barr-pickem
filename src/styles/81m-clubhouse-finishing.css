@@ -104,6 +104,7 @@
    motion asked for, none of it runs. */
 @media (prefers-reduced-motion: no-preference) { @supports (transition-timing-function: linear(0, 1)) {
   .clubhouse-page .cw-sheet[open] { animation: club-rise .47s var(--spring-open); }   /* rises, carries a little past, springs back */
+  html[data-bounce="off"] .clubhouse-page .cw-sheet[open] { animation-timing-function: var(--spring-launch); }   /* the Commissioner's switch: no carry past */
   .clubhouse-page .club-savebar.is-pinned { animation: savebar-up .38s var(--spring-launch); }
   .clubhouse-page .club-notify-fold svg { transition: transform .38s var(--spring-launch); }
   .clubhouse-page .club-seg-knob { transition: translate .36s var(--spring-snap); }
