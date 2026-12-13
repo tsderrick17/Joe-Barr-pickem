@@ -79,7 +79,13 @@
 /* ---- Treasurer (owner, 2026-12-05): Steve's page, on the Commissioner's desk ----
    A gauge a pool with its paid-out switch under the figure; then the book, a row a player: a lamp (green square, amber owes), the name,
    and a brass-ringed box a pool, ticked gold when paid; a dash where the player is not in that pool. */
-.lab-treasurer-gauge .cd-switch { margin-top: 10px; width: 100%; }
+/* The three pools side by side on one line, phone included (owner, 2026-12-13), each a narrow gauge. */
+.lab-treasurer .cd-gauges { gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lab-treasurer .cd-gauges > :last-child:nth-child(odd) { grid-column: auto; }
+.lab-treasurer-gauge { padding: 10px 8px; text-align: center; }
+.lab-treasurer-gauge .cd-gauge-name { justify-content: center; letter-spacing: .08em; white-space: nowrap; }
+.lab-treasurer-gauge .cd-seg { height: 24px; width: 14px; }
+.lab-treasurer-gauge .cd-switch { margin-top: 10px; padding-inline: 4px; width: 100%; }
 .lab-treasurer-row { align-items: center; display: grid; gap: 10px; grid-template-columns: auto minmax(0, 1fr) repeat(3, 58px); min-height: 48px; }
 .lab-treasurer-row.is-head { min-height: 0; padding-bottom: 6px; }
 .lab-treasurer-row.is-head > span { width: 10px; }
