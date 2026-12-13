@@ -120,7 +120,7 @@ export function RoomNews({ picture, frame, feed, night }: { picture: Picture; fr
                   // A game that is over shows each side's final score instead of its line, the side that covered lit, and says FINAL.
                   // The spread stays on the card once the game is over, small beside the score: it is what the score was measured against. The logo
                   // gives way to make room for it (team, spread and score do not fit beside a logo in half a screen).
-                  // A bowl in bowl season reads the same way, by the schools' short names (no NFL logo), its bowl's short name in the corner, and
+                  // A bowl in bowl season reads the same way, the favourite on top, by the schools' short names (no NFL logo), its bowl's short name in the corner, and
                   // your own bowl pick lit.
                   const side = (where: "away" | "home") => {
                     const team = game[where];

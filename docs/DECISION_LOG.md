@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-12 — The chalkboard's Season Snapshot lines really round their bends
 
 The owner asked about the corner smoothing on the snapshot. The rounded bends added for the clubhouse in #864 never drew: the chart paints each line a week at a time, and a one-week piece has no bend to round, so every piece stayed straight. Each piece now carries the slope its line has at either end, worked out over the player's whole run of weeks (the same Fritsch-Carlson rounding as before, so a curve never swings past a score nobody had), and the pieces meet on one curve. The classic Pad keeps its straight lines.
+## 2026-12-12 — Bowls list the favorite first on the clubhouse ticket and ticker
+
+The owner asked what order the bowl teams are in and said the favorite should go first. The Bowl Sheet and the classic Bowl Card already listed the favorite first, but the clubhouse Bowl ticket and the room ticker went away then home, which means little at a neutral-site bowl. Both now put the favorite first; a pick'em keeps the away team first. The Pick'em Big Board and NFL ticker games stay away @ home.
 
 ## 2026-12-12 — A Pop-up bounce switch for the Commissioner
 

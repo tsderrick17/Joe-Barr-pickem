@@ -145,7 +145,7 @@ test("Survivor stays on the screens while it runs and for 8 days after it is dec
   assert.equal(survivorStillShown({ survivorAvailable: false }, now), false);
 });
 
-test("the ticker's bowls, for a player in the Bowl Pool only: three days either side, finals with who covered against the locked line, the viewer's pick lit, cancelled ones left off", () => {
+test("the ticker's bowls, for a player in the Bowl Pool only: three days either side, the favourite on top, finals with who covered against the locked line, the viewer's pick lit, cancelled ones left off", () => {
   const now = Date.parse("2026-12-27T18:00:00Z");
   const team = (id, abbreviation, short_name) => ({ id, abbreviation, short_name });
   const payload = {
@@ -160,10 +160,12 @@ test("the ticker's bowls, for a player in the Bowl Pool only: three days either 
   };
   const games = bowlTickerGames(payload, now);
   assert.deepEqual(games.map((game) => game.id), ["bowl-b1", "bowl-b2"]);
-  assert.deepEqual(games[0].final, { away: { score: 20, covered: false }, home: { score: 24, covered: true } });
-  assert.equal(games[0].picked, "home");
+  // Georgia, the home team, is favoured: it goes on top.
+  assert.deepEqual([games[0].away, games[0].home], ["UGA", "IND"]);
+  assert.deepEqual(games[0].final, { away: { score: 24, covered: true }, home: { score: 20, covered: false } });
+  assert.equal(games[0].picked, "away");
   assert.equal(games[0].bowl, "SUGAR");
-  assert.equal(games[0].homeLine, "-3.5");
+  assert.deepEqual([games[0].awayLine, games[0].homeLine], ["-3.5", "+3.5"]);
   assert.equal(games[1].away, "DUKE");
   assert.equal(games[1].awayLine, "—");
   // Not in the Bowl Pool: no bowls on the ticker at all.

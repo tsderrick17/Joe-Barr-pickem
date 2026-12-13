@@ -41,9 +41,9 @@ test("the Bowl ticket marks each bowl owed, picked, missed, done or off, and cou
   assert.equal(view.games[0].bowl, "Rose Bowl Game");
 });
 
-test("a finished bowl shows each side's score, its line, and who covered", () => {
+test("a finished bowl shows each side's score, its line, and who covered, the favourite first even when it is the home team", () => {
   const [rose] = bowlTicketView(payload, { now: NOW }).games;
-  assert.deepEqual(rose.cells.map((cell) => [cell.name, cell.line, cell.score, cell.covered]), [["Indiana", "+3.5", 20, false], ["Ohio State", "-3.5", 27, true]]);
+  assert.deepEqual(rose.cells.map((cell) => [cell.name, cell.line, cell.score, cell.covered]), [["Ohio State", "-3.5", 27, true], ["Indiana", "+3.5", 20, false]]);
   const open = bowlTicketView(payload, { now: NOW }).games[2];
   assert.deepEqual(open.cells.map((cell) => cell.line), ["—", "—"]);
   assert.deepEqual(open.cells.map((cell) => cell.score), [null, null]);
