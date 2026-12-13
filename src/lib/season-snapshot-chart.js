@@ -537,3 +537,18 @@ export function snapshotLegendSpot(plot, shapes, points, gap = 4) {
   }
   return { shape, corner: least.corner, left: least.left, top: least.top };
 }
+
+/**
+ * A ribbon's points part way from one shape to another (\`t\` from 0 to 1), for the lines gliding to their new places when a switch
+ * changes the chart (owner, 2026-12-13). Both shapes have a point for each end of the week.
+ * @param {Array<{ x: number, top: number, bottom: number, slopeTop?: number, slopeBottom?: number }>} from
+ * @param {Array<{ x: number, top: number, bottom: number, slopeTop?: number, slopeBottom?: number }>} to
+ * @param {number} t
+ */
+export function snapshotMixPoints(from, to, t) {
+  const mix = (/** @type {number | undefined} */ a, /** @type {number | undefined} */ b) => (a === undefined || b === undefined ? b : a + (b - a) * t);
+  return to.map((end, index) => {
+    const start = from[index] ?? end;
+    return { x: /** @type {number} */ (mix(start.x, end.x)), top: /** @type {number} */ (mix(start.top, end.top)), bottom: /** @type {number} */ (mix(start.bottom, end.bottom)), slopeTop: mix(start.slopeTop, end.slopeTop), slopeBottom: mix(start.slopeBottom, end.slopeBottom) };
+  });
+}

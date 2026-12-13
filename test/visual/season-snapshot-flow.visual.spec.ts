@@ -217,8 +217,9 @@ test("in 6 Wk the starting points show only when a week rests at the left edge; 
     }
     return found;
   });
+  // The lines glide into the 6 Wk view; once they settle, the starting points sit on the window's left edge.
+  await expect.poll(async () => (await points()).onEdge, "resting on a week, the points sit on the edge").toBeGreaterThan(0);
   const resting = await points();
-  expect(resting.onEdge, "resting on a week, the points sit on the edge").toBeGreaterThan(0);
   expect(resting.inside).toBe(0);
   const step = await plot.evaluate((scroll) => (scroll.clientWidth - 20) / 6);
   await plot.evaluate((scroll, back) => { scroll.scrollLeft -= back; }, step * 1.5);
@@ -242,8 +243,8 @@ test("hiding a player removes their line and rescales the axis; nobody's color m
   const leader = keyRows(page).first();
   await leader.click();
   await expect(leader).toHaveAttribute("aria-pressed", "false");
-  const fillsAfter = await ribbonFills(page);
-  expect(fillsAfter.length).toBeLessThan(fillsBefore.length);
+  // The hidden player's line fades out as the rest glide to the new axis, then is gone.
+  await expect.poll(async () => (await ribbonFills(page)).length).toBeLessThan(fillsBefore.length);
   // The axis glides to its new range; the numbers that leave it fade out and are gone once it settles.
   await expect.poll(() => axisScale(page), { message: "the axis rescales to whoever remains" }).not.toEqual(ticksBefore);
   // Everyone still on the chart keeps the color they had.
@@ -256,7 +257,7 @@ test("hiding a player removes their line and rescales the axis; nobody's color m
   await showAll.click();
   await expect(showAll).toHaveAttribute("aria-pressed", "true");
   await expect(choices).toContainText(`${count} of ${count} shown`);
-  expect(await ribbonFills(page)).toEqual(fillsBefore);
+  await expect.poll(() => ribbonFills(page)).toEqual(fillsBefore);
 });
 
 test("chart choices are remembered on this device", async ({ page }) => {

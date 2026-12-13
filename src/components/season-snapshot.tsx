@@ -11,7 +11,7 @@ export { loadSeasonSnapshot, snapshotColors, snapshotRefreshKey, type Snapshot }
 const LEGEND_INSET_LEFT = 12, LEGEND_INSET_TOP = 4, LEGEND_INSET_RIGHT = 16, LEGEND_INSET_BOTTOM = 22;
 
 /** The chart and its player key. Kept separate from loading so it renders from plain data. */
-function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bowl = false, chalk = false, viewerId, fromZero = false }: { standings: Player[]; snapshot: Snapshot; isPlayoff: boolean; range?: Range; fromZero?: boolean; view?: "regular" | "playoffs"; bowl?: boolean; chalk?: boolean; viewerId?: string | null }) {
+function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bowl = false, chalk = false, viewerId, fromZero = false, reveal = true, onDrawn }: { standings: Player[]; snapshot: Snapshot; isPlayoff: boolean; range?: Range; fromZero?: boolean; reveal?: boolean; onDrawn?: () => void; view?: "regular" | "playoffs"; bowl?: boolean; chalk?: boolean; viewerId?: string | null }) {
   // Once the playoffs begin the chart can show either half; before then, only the regular season.
   const showPlayoffs = !bowl && (view ? view === "playoffs" : isPlayoff || snapshot.playoffs.length > 0);
   // The Bowl Pool's chart (a point a bowl day) keeps its own hidden players.
@@ -151,8 +151,8 @@ function SnapshotView({ standings, snapshot, isPlayoff, range = "all", view, bow
       {/* The playoff chart replaces the regular-season chart; it starts from each
           player's final regular-season total. */}
       {showPlayoffs
-        ? <SnapshotChart baseline={playoffBaseline} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff onHover={setHoverId} players={visible} showTitle={false} title="Playoffs" weeks={snapshot.playoffs} />
-        : <SnapshotChart baseline={{}} chalk={chalk} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} fromZero={fromZero && range === "six"} onStretch={setStretchTotals} />}
+        ? <SnapshotChart baseline={playoffBaseline} chalk={chalk} onDrawn={onDrawn} reveal={reveal} colors={colors} hoverId={hoverId} isPlayoff onHover={setHoverId} players={visible} showTitle={false} title="Playoffs" weeks={snapshot.playoffs} />
+        : <SnapshotChart baseline={{}} chalk={chalk} onDrawn={onDrawn} reveal={reveal} colors={colors} hoverId={hoverId} isPlayoff={false} onHover={setHoverId} players={visible} showTitle={false} axisName={bowl ? "Bowl day" : undefined} title={bowl ? "Bowl Pool" : "Regular season"} weeks={snapshot.regular} windowed={range === "six"} fromZero={fromZero && range === "six"} onStretch={setStretchTotals} />}
     </div>
     {chalk ? <>
       {/* One running list of who is drawn, in the chart's top left; tapping it opens the list of everyone to choose from (owner, 2026-11-29). */}
@@ -218,6 +218,10 @@ type BowlChart = { weeks: Week[]; players: Player[] };
 export default function SeasonSnapshot({ standings, refreshKey, isPlayoff, active, bowl, chalk = false, viewerId = null }: { standings: Player[]; refreshKey: string; isPlayoff: boolean; active: boolean; bowl?: BowlChart | null; chalk?: boolean; viewerId?: string | null }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [error, setError] = useState("");
+  // The lines draw in from the left the first time the chart shows; switching to another pool or half of the season after that fades the
+  // new chart in where it sits instead of drawing it again (owner, 2026-12-13).
+  const [drawnOnce, setDrawnOnce] = useState(false);
+  const onDrawn = useCallback(() => setDrawnOnce(true), []);
   const [retry, setRetry] = useState(0);
   const [opened, setOpened] = useState(false);
   const [range, setRange] = useState<Range>("all");
@@ -300,7 +304,7 @@ export default function SeasonSnapshot({ standings, refreshKey, isPlayoff, activ
       </div> : null}
     </div>
     <div className="season-snapshot-body">
-      {onBowl && bowl ? (bowl.weeks.length === 0 ? <p className="season-snapshot-message">The Bowl Pool&rsquo;s chart starts once the first bowl day is final.</p> : <SnapshotView fromZero={fromZero} viewerId={viewerId} bowl chalk={chalk} key="bowl" range={range} snapshot={{ regular: bowl.weeks, playoffs: [], colorOrder: snapshot?.colorOrder ?? [] }} standings={bowl.players} isPlayoff={false} view="regular" />) : error ? <div className="season-snapshot-message" role="alert">{error} <button className="underline" onClick={() => setRetry((current) => current + 1)} type="button">Retry</button></div> : !snapshot ? <p className="season-snapshot-message">Loading scores…</p> : <SnapshotView fromZero={fromZero} viewerId={viewerId} chalk={chalk} isPlayoff={isPlayoff} key={showPlayoffs ? "playoffs" : "regular"} range={range} snapshot={snapshot} standings={standings} view={shownView} />}
+      {onBowl && bowl ? (bowl.weeks.length === 0 ? <p className="season-snapshot-message">The Bowl Pool&rsquo;s chart starts once the first bowl day is final.</p> : <SnapshotView fromZero={fromZero} viewerId={viewerId} bowl chalk={chalk} onDrawn={onDrawn} reveal={!drawnOnce} key="bowl" range={range} snapshot={{ regular: bowl.weeks, playoffs: [], colorOrder: snapshot?.colorOrder ?? [] }} standings={bowl.players} isPlayoff={false} view="regular" />) : error ? <div className="season-snapshot-message" role="alert">{error} <button className="underline" onClick={() => setRetry((current) => current + 1)} type="button">Retry</button></div> : !snapshot ? <p className="season-snapshot-message">Loading scores…</p> : <SnapshotView fromZero={fromZero} viewerId={viewerId} chalk={chalk} onDrawn={onDrawn} reveal={!drawnOnce} isPlayoff={isPlayoff} key={showPlayoffs ? "playoffs" : "regular"} range={range} snapshot={snapshot} standings={standings} view={shownView} />}
     </div>
   </div>;
 }
