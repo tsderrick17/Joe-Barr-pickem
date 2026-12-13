@@ -31,6 +31,9 @@ Owner: the Notifications pop-up was slow to appear. It waited for its code and t
 ## 2026-12-13 - The trophy table spins with weight
 
 Owner: the Trophy Room spin is almost there but choppy and not satisfying to spin. The eased 1.5 s turn (slow start, slow end, where each 3-degree picture lingered) became a spring: a tap shoves the table, it reaches the next trophy in about half a second, swings about 5 degrees past and settles back within a second. A tap while it is turning adds a trophy to where it is heading and keeps its speed, so quick taps spin it round in one run. Top speed stays under 7 degrees a frame (the pedestal flutes). Arrows only, as before.
+## 2026-12-13 - Tied players with a pick still open list first
+
+Owner: when players are level on wins, the one with a pick still open this week sits higher, but it is still a tie for the place. Rows now carry openPicks (a count of this week's ungraded picks, never which games); Standings, the clubhouse leaderboard and the Big Board order by wins, then open picks, then name. Places are unchanged (level players share them). Past weeks on the Big Board have nothing open.
 
 ## 2026-12-13 - Commissioner plate buttons drop under a long name on phones
 

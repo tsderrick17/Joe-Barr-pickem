@@ -91,6 +91,8 @@ type StandingsRow = {
   /** True only for the Pick'em champion(s) of the latest season that has one. */
   holdsPickemTrophy?: boolean;
   picks: StandingsPick[];
+  /** How many of this week's picks are not graded yet: tied players with one still open sit higher (they still share the place). */
+  openPicks?: number;
 };
 
 export type StandingsResponse = {

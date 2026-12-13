@@ -26,6 +26,7 @@
  * @typedef {import("./api-contracts").SlateResponse} SlateResponse
  * @typedef {{ hidden: boolean, team: string | null, line: string | null, result: "W" | "L" | null, kickoffAt?: string | null }} PlacedPick
  */
+import { compareStandings } from "./standings-order.js";
 import { coverMargin, kickoffLabel, lineFor } from "./game-lines.js";
 import { venueLabel } from "./international-venues.js";
 import { survivorStillShown } from "./clubhouse-feed.js";
@@ -161,7 +162,8 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
     ? (home.rows ?? []).map((row) => ({ ...row, picks: undefined, slate: slatePicks(row.firstName), wins: totals ? totals[row.id] ?? 0 : slatePicks(row.firstName).filter((pick) => pick.result === "W").length }))
     : (home.rows ?? []);
   const leaderWins = Math.max(0, ...(home.rows ?? []).map((row) => row.wins));
-  const rows = [...sourceRows].sort((a, b) => b.wins - a.wins || a.firstName.localeCompare(b.firstName)).map((row) => {
+  // A past week has nothing open; this week, level players with a pick still open come first (they still share the place).
+  const rows = [...sourceRows].sort((a, b) => compareStandings(lookBack ? { ...a, openPicks: 0 } : a, lookBack ? { ...b, openPicks: 0 } : b)).map((row) => {
     const you = row.id === home.viewerPlayerId;
     /** @type {PlacedPick[]} */
     const base = you ? mySlats : lookBack ? ("slate" in row ? row.slate : []) : (row.picks ?? []).map((pick) => (pick.isHidden ? { hidden: true, team: null, line: null, result: null, kickoffAt: pick.kickoffAt ?? null } : { hidden: false, team: pick.abbreviation ?? pick.label ?? null, line: pick.spread ?? null, result: mark(pick.resultMark) }));
