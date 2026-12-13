@@ -2,7 +2,7 @@
    in pale gold), the gold track filling behind the needle. */
 .club-bowl-gauge { background: radial-gradient(ellipse 80% 90% at 50% 100%, rgba(60, 84, 140, .38), rgba(10, 18, 36, .2) 70%, transparent); border-radius: 14px 14px 8px 8px; align-items: center; column-gap: 6px; display: grid; grid-template-columns: auto 5.2rem; margin: 0; padding: 2px 4px; }   /* games left to the left of the dial (owner, 2026-11-25) */
 .club-bowl-gauge svg { display: block; overflow: visible; width: 100%; }
-.club-bowl-gauge figcaption { align-items: center; color: rgba(240, 232, 214, .75); display: flex; flex-direction: column; font-size: .6875rem; gap: 3px; letter-spacing: .14em; order: -1; white-space: nowrap; }
+.club-bowl-gauge figcaption { align-items: center; color: rgba(240, 232, 214, .75); display: flex; flex-direction: column; font-size: .75rem; gap: 3px; letter-spacing: .14em; order: -1; white-space: nowrap; }
 /* The games left turn on split-flap tiles, the classic Bowl Card's own, in the ticket's navy and gold. */
 .club-bowl-gauge .bowl-score-tile.is-large { --flap-bg: rgb(15 24 48); --flap-ink: rgb(230 214 180); --flap-edge: rgb(179 139 77); --flap-seam: rgba(255, 255, 255, .18); font-size: .85rem; letter-spacing: 0; margin-top: 0; }
 .club-bowl-gauge .bowl-score-tile.is-large .bowl-flap { height: 1.9rem; width: 1.2rem; }
@@ -27,14 +27,14 @@
 .club-bowl-counts { align-items: end; display: flex; gap: 10px; }
 .club-bowl-group, .club-bowl-countdown { display: grid; gap: 4px; justify-items: start; }
 .club-bowl-group.is-left { border-left: 1px solid rgba(179, 139, 77, .3); padding-left: 10px; }   /* the season's figure, set off from your own */
-.club-bowl-group-label { color: rgb(230 207 152); font: 700 .625rem/1 var(--font-graduate), Georgia, serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
-.club-bowl-group dl, .club-bowl-countdown-tiles { display: flex; gap: 4px; margin: 0; }
+.club-bowl-group-label { color: rgb(230 207 152); font: 700 .75rem/1 var(--font-graduate), Georgia, serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.club-bowl-group dl, .club-bowl-countdown-tiles { display: flex; gap: 8px; margin: 0; }
 .club-bowl-group dl > div, .club-bowl-countdown-tile { display: grid; gap: 3px; justify-items: center; }
 .club-bowl-group dd, .club-bowl-countdown-tile > b { background: linear-gradient(rgb(22 31 58) 0 50%, rgb(14 21 42) 50%); border: 1px solid rgba(201, 164, 95, .7); border-radius: 5px; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .5), 0 1px 2px rgba(0, 0, 0, .45); box-sizing: border-box; color: rgb(240 232 214); display: grid; font: 400 .95rem/1 var(--font-graduate), Georgia, serif; height: 1.625rem; margin: 0; min-width: 2.5rem; padding: 0 5px; place-items: center; position: relative; }
 .club-bowl-countdown-tile > b::after { background: rgba(0, 0, 0, .55); content: ""; height: 1px; left: 0; position: absolute; right: 0; top: 50%; }   /* the flap's hinge */
 .club-bowl-group .is-owed dd { color: var(--bowl-gold-lt); }   /* gold while picks are owed */
 .club-bowl-group .is-clear dd { font-size: .8rem; padding: 0 8px; white-space: nowrap; }
-.club-bowl-group dt, .club-bowl-countdown-tile > small { color: rgba(240, 232, 214, .6); font-size: .5rem; letter-spacing: .14em; line-height: 1; order: 2; text-transform: uppercase; white-space: nowrap; }
+.club-bowl-group dt, .club-bowl-countdown-tile > small { color: rgba(240, 232, 214, .6); font-size: .75rem; letter-spacing: .04em; line-height: 1; order: 2; text-transform: uppercase; white-space: nowrap; }
 .club-bowl-gauge-fill { fill: none; filter: drop-shadow(0 0 2px rgba(226, 182, 70, .35)); stroke-linecap: round; stroke-width: 5; stroke: var(--bowl-slip-gold); }
 .club-bowl-moon-dark { fill: rgb(30 42 70); stroke: rgba(240, 232, 214, .28); stroke-width: .8; }
 .club-bowl-moon-lit { fill: rgb(89 96 112); }   /* solid, as the dial is */
@@ -48,11 +48,11 @@
 .club-bowl-ticket .club-window-part { gap: 12px; }
 .club-bowl-day { background: rgba(240, 232, 214, .035); border: 1px solid rgba(179, 139, 77, .32); border-radius: 12px; display: grid; gap: 2px; overflow: hidden; padding: 0 10px 2px; }
 .club-bowl-day h4 { align-items: center; background: rgba(8, 14, 28, .45); border-bottom: 1px solid rgba(179, 139, 77, .35); color: var(--bowl-gold-lt); display: flex; font-size: .9rem; gap: 10px; letter-spacing: .12em; margin: 0 -10px; padding: 8px 12px; }
-.club-bowl-day h4 small { color: rgba(240, 232, 214, .55); font-size: .6875rem; letter-spacing: .14em; margin-left: auto; }
+.club-bowl-day h4 small { color: rgba(240, 232, 214, .55); font-size: .75rem; letter-spacing: .14em; margin-left: auto; }
 /* The day's calendar leaf (owner, 2026-12-03; redrawn 2026-12-05, option C3 "gold band"): a navy leaf edged in gold, the month on a
    brushed-gold band in the varsity letters, the date large in the Bowl serif with lining figures (so no digit drops below the line). */
 .club-bowl-leaf { background: rgb(12 20 40); border-radius: 6px; box-shadow: 0 0 0 1px rgba(214, 176, 98, .9), 0 4px 8px rgba(0, 0, 0, .55); color: rgb(244 238 224); display: grid; flex: none; grid-template-rows: 16px 27px; overflow: hidden; text-align: center; width: 42px; }
-.club-bowl-leaf b { background: linear-gradient(rgb(240 210 140), rgb(196 152 72)); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .35); color: rgb(14 22 44); font: 400 .6875rem/16px var(--font-graduate), Georgia, serif; letter-spacing: .1em; padding-left: .1em; }
+.club-bowl-leaf b { background: linear-gradient(rgb(240 210 140), rgb(196 152 72)); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .35); color: rgb(14 22 44); font: 400 .75rem/16px var(--font-graduate), Georgia, serif; letter-spacing: .1em; padding-left: .1em; }
 .club-bowl-leaf strong { font: 700 1.5rem/27px var(--font-cormorant), Georgia, serif; font-variant-numeric: lining-nums; letter-spacing: 0; }
 .club-bowl-dayname { align-items: baseline; color: rgb(240 232 214); display: flex; flex: 1; font: 700 1rem/1.15 Georgia, serif; gap: 10px; letter-spacing: .04em; min-width: 0; }
 .club-bowl-day h4 .club-bowl-dayname small { margin-left: auto; white-space: nowrap; }
@@ -62,9 +62,9 @@
 .club-bowl-ticket .club-bowl-game.is-owed { background: linear-gradient(90deg, rgba(179, 139, 77, .14), transparent 60%); border-left-color: var(--bowl-slip-gold); }
 .club-bowl-name { align-items: center; display: flex; gap: 10px; grid-column: 1 / -1; min-width: 0; }
 .club-bowl-name > span:last-child { display: grid; min-width: 0; }
-.club-bowl-round { color: var(--bowl-slip-gold); font-size: .6875rem; font-style: normal; font-weight: 800; letter-spacing: .14em; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }   /* which playoff round a bowl hosts */
+.club-bowl-round { color: var(--bowl-slip-gold); font-size: .75rem; font-style: normal; font-weight: 800; letter-spacing: .14em; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }   /* which playoff round a bowl hosts */
 .club-bowl-name b { color: var(--bowl-ink); font-size: .82rem; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* a game's name never wraps (owner, 2026-11-25) */
-.club-bowl-name small { color: rgba(240, 232, 214, .6); font-family: Georgia, serif; font-size: .7rem; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.club-bowl-name small { color: rgba(240, 232, 214, .6); font-family: Georgia, serif; font-size: .75rem; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .club-bowl-game.is-owed .club-bowl-name small { color: var(--bowl-gold-lt); font-weight: 700; }
 .club-bowl-game.is-missed .club-bowl-name small { color: rgb(236 150 132); }
 .club-bowl-ticket .club-board-at { display: none; }
@@ -124,27 +124,27 @@
 .club-bowl-sheet-col-game { width: 6.6rem; }
 .club-bowl-sheet-col-tb { width: 6.2rem; }
 .club-bowl-sheet .club-bowl-sheet-tb { border-left: 1px solid rgba(179, 139, 77, .45); color: var(--bowl-ink); font-family: "Courier New", monospace; font-size: .9rem; font-weight: 800; }   /* the title-game guess, last, as on the Bowl Card */
-.club-bowl-sheet thead th.club-bowl-sheet-tb { box-shadow: inset 0 -1px 0 rgba(179, 139, 77, .35); color: var(--bowl-slip-gold); font-family: inherit; font-size: .6875rem; vertical-align: bottom; }
+.club-bowl-sheet thead th.club-bowl-sheet-tb { box-shadow: inset 0 -1px 0 rgba(179, 139, 77, .35); color: var(--bowl-slip-gold); font-family: inherit; font-size: .75rem; vertical-align: bottom; }
 .club-bowl-sheet th, .club-bowl-sheet td { border-bottom: 1px solid rgba(240, 232, 214, .08); height: 2.6rem; overflow: hidden; padding: 0 6px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .club-bowl-sheet thead th {
   height: auto;
   padding-block: 6px;
   color: var(--bowl-slip-gold);
-  font-size: .6875rem;
+  font-size: .75rem;
   letter-spacing: .1em;
   vertical-align: bottom;
   background: rgb(18 28 50);
   border-bottom: 0;
 }
-.club-bowl-sheet thead th span { display: block; font-size: .6875rem; line-height: 1.25; white-space: normal; }   /* the Bowl Card's own bowl names, wrapped to the column */
-.club-bowl-sheet thead th small { color: rgba(240, 232, 214, .55); display: block; font-family: Georgia, serif; font-size: .6875rem; letter-spacing: .04em; }
+.club-bowl-sheet thead th span { display: block; font-size: .75rem; line-height: 1.25; white-space: normal; }   /* the Bowl Card's own bowl names, wrapped to the column */
+.club-bowl-sheet thead th small { color: rgba(240, 232, 214, .55); display: block; font-family: Georgia, serif; font-size: .75rem; letter-spacing: .04em; }
 .club-bowl-sheet .club-bowl-sheet-rec { background: rgb(18 28 50); box-shadow: -8px 0 0 rgb(18 28 50); color: var(--bowl-gold-lt); font-family: "Courier New", monospace; font-weight: 800; left: 0; min-width: 3.2rem; position: sticky; z-index: 1; }
 .club-bowl-sheet .club-bowl-sheet-name { background: rgb(18 28 50); position: sticky; z-index: 1; box-shadow: 4px 0 6px -4px rgba(0, 0, 0, .6); color: var(--bowl-ink); font-family: Georgia, serif; font-size: .95rem; left: 3.2rem; max-width: 7rem; min-width: 5.5rem; overflow: hidden; text-align: left; text-overflow: ellipsis; }
 .club-bowl-sheet tbody tr.is-you > * { background: rgb(40 44 58); }
 /* The matchup under each bowl's name: favourite over underdog, each with its line, in quiet small type (the same size on every screen);
    one "Teams TBD" before the schools are set. */
 .club-bowl-sheet thead th .club-bowl-sheet-matchup { display: grid; gap: 1px; margin: 4px 0 2px; }
-.club-bowl-sheet thead th .club-bowl-sheet-matchup > span { color: var(--bowl-ink); font-family: Georgia, serif; font-size: .7rem; letter-spacing: .02em; line-height: 1.25; white-space: nowrap; }
+.club-bowl-sheet thead th .club-bowl-sheet-matchup > span { color: var(--bowl-ink); font-family: Georgia, serif; font-size: .75rem; letter-spacing: .02em; line-height: 1.25; white-space: nowrap; }
 .club-bowl-sheet-matchup b { font-weight: 700; }
 .club-bowl-sheet-matchup i { color: var(--bowl-gold-lt); font-style: normal; }
 .club-bowl-sheet thead th .club-bowl-sheet-matchup > .is-tbd { color: rgba(240, 232, 214, .5); font-style: italic; }
@@ -161,7 +161,7 @@
 .club-bowl-sheet thead th:is(.club-bowl-sheet-rec, .club-bowl-sheet-name) { box-shadow: inset 0 -1px 0 rgba(179, 139, 77, .35); vertical-align: bottom; z-index: 1; }
 .club-bowl-sheet thead th.club-bowl-sheet-name { box-shadow: inset 0 -1px 0 rgba(179, 139, 77, .35), 4px 0 6px -4px rgba(0, 0, 0, .6); }
 /* each day over its bowls, as the classic Bowl Card clumps them, with a fine gold rule down the left of every day; the day's label rides along its band as the bowls scroll by, just right of the held columns, so a long day never hides its date */
-.club-bowl-sheet thead th.club-bowl-sheet-day { border-bottom: 1px solid rgba(179, 139, 77, .3); color: var(--bowl-gold-lt); font-size: .6875rem; letter-spacing: .14em; overflow: visible; padding: 4px 0 3px; text-align: left; }
+.club-bowl-sheet thead th.club-bowl-sheet-day { border-bottom: 1px solid rgba(179, 139, 77, .3); color: var(--bowl-gold-lt); font-size: .75rem; letter-spacing: .14em; overflow: visible; padding: 4px 0 3px; text-align: left; }
 .club-bowl-sheet thead th.club-bowl-sheet-day > span { left: 8.7rem; letter-spacing: inherit; padding-left: .14em; position: sticky; text-align: center; width: 6.6rem; }   /* centred (its letter spacing evened) over the day's first bowl, and over the first one in view as the sheet slides */
 .club-bowl-sheet .is-day-start { border-left: 1px solid rgba(179, 139, 77, .3); }
 /* the bowl names, centred on one line with each other however many lines each takes */
@@ -185,7 +185,7 @@
    artwork), with no ring round it: a win wears a small green tick at its corner, a loss is greyed with a red cross over it. */
 .club-tote table.is-playoff .club-tote-logo .club-room-logo { height: 100%; object-fit: contain; width: 100%; }
 .club-tote table.is-playoff .club-tote-logo:is(.is-w, .is-l) { box-shadow: none; }
-.club-tote table.is-playoff .club-tote-logo.is-w::after { background: rgb(46 160 98); border-radius: 50%; color: rgb(255 255 255); content: "\2713"; font-size: 9px; font-weight: 900; height: 13px; line-height: 13px; position: absolute; right: -4px; text-align: center; top: -4px; width: 13px; z-index: 1; }
+.club-tote .club-tote-logo.is-w::after { background: rgb(46 160 98); border-radius: 50%; color: rgb(255 255 255); content: "\2713"; font-size: 11px; font-weight: 900; height: 15px; line-height: 15px; position: absolute; right: -4px; text-align: center; top: -4px; width: 15px; z-index: 1; }
 .club-tote table.is-playoff .club-tote-logo.is-l .club-room-logo { filter: grayscale(1); opacity: .55; }
 .club-tote table.is-playoff .club-tote-logo.is-l::after { background: none; color: rgb(226 92 76); content: "\00d7"; display: grid; font-size: 2rem; font-weight: 600; height: auto; inset: 0; line-height: 1; place-items: center; text-shadow: 0 0 2px rgb(0 0 0); top: 0; transform: none; }
 /* Owner, 2026-12-06: a hidden or empty pick sits in the middle of its game's column, like the logos (the Pick columns' left start is for
@@ -198,14 +198,14 @@
   .club-tote table.is-playoff .club-tote-logo { height: 26px; width: 26px; }
   .club-tote table.is-playoff .club-tote-name small { letter-spacing: .02em; }
 }
-.club-tote th.club-tote-game { display: table-cell; font-size: .6875rem; letter-spacing: .04em; line-height: 1.15; padding: 0 0 3px; text-align: center; }
+.club-tote th.club-tote-game { display: table-cell; font-size: .75rem; letter-spacing: .04em; line-height: 1.15; padding: 0 0 3px; text-align: center; }
 .club-tote th.club-tote-game span { display: block; }
-.club-tote th.club-tote-game small { color: rgb(224 192 128); display: block; font-size: .625rem; font-weight: 700; letter-spacing: 0; }   /* the favourite's line, under that team */
+.club-tote th.club-tote-game small { color: rgb(224 192 128); display: block; font-size: .75rem; font-weight: 700; letter-spacing: 0; }   /* the favourite's line, under that team */
 .club-tote th.club-tote-game .is-home::before { content: "@"; display: block; opacity: .6; }
-.club-tote-name small { color: rgba(240, 236, 226, .6); display: block; font-size: .6875rem; font-weight: 800; letter-spacing: .12em; line-height: 1.2; }
+.club-tote-name small { color: rgba(240, 236, 226, .6); display: block; font-size: .75rem; font-weight: 800; letter-spacing: .12em; line-height: 1.2; }
 .club-tote tr.is-out .club-tote-player { color: rgba(240, 236, 226, .45); }   /* out of the race: dimmed, not crossed off */
 .club-tote tr.is-out .club-tote-wins, .club-tote tr.is-out .club-tote-logo:not(.is-l) { opacity: .5; }   /* the loss that put a player out keeps its logo in full colour */
-.club-tote-race { color: rgb(240 236 226); font-size: .74rem; font-weight: 700; letter-spacing: .04em; margin: 0 4px 6px; }
+.club-tote-race { color: rgb(240 236 226); font-size: .75rem; font-weight: 700; letter-spacing: .04em; margin: 0 4px 6px; }
 .club-tote-owed-ring { animation: owed-breathe 7.6s ease-in-out infinite; border: 1.5px dashed rgb(255 176 46); border-radius: 50%; display: inline-block; height: 26px; position: relative; vertical-align: middle; width: 26px; }
 /* Your pick still to make: the dashed ring holds a plus, not a word squeezed in (owner, 2026-12-06: "the PICK button looks terrible"). */
 .club-tote-owed-ring::before { background: linear-gradient(rgb(255 176 46), rgb(255 176 46)) center / 12px 2px no-repeat, linear-gradient(rgb(255 176 46), rgb(255 176 46)) center / 2px 12px no-repeat; content: ""; inset: 0; position: absolute; }

@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-13 - The trophy table clicks into place
 
 Owner: the new spin is really smooth except the end, which looked horrible and choppy. The spring swung about 5 degrees past and crept back, so the last pictures (3 degrees apart) stepped one by one. The table now slows evenly and stops on the trophy while still moving at 120 degrees a second, like a detent clicking in: no swing past, no creep. One trophy takes about 0.6 s; quick taps still carry on in one run.
+## 2026-12-13 - Clubhouse readability pass
+
+Owner approved the UX audit's readability pass (findings 1-3). On a phone every word in the clubhouse is at least 12 px (sizes only, same fonts; the Bowl counters were 8 px), every control reaches 44 x 44 px to the finger through an invisible layer (nothing looks bigger; the Pick'em/Survivor switch no longer clips its halves so their layers are not clipped), and the Big Board marks each graded pick with a check or a cross beside its colour, with a check badge on winning logos. Held by test/visual/clubhouse-readability.visual.spec.ts (fails on the old code). Wording changes wait for the owner's OK on each word.
 
 ## 2026-12-13 - The Constitution is the Rulebook; contents in two columns
 

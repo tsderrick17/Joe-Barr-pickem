@@ -179,14 +179,14 @@
 /* Wins & hit rate / Streaks & more: one quiet two-option control, the chosen half filled with the table's green. */
 .trophy-view-switch { border: 1px solid var(--club-forest); border-radius: .35rem; display: inline-flex; overflow: hidden; }
 /* Two halves of exactly the same size (a width, not the words), so the switch is always symmetrical; "Other Stats" takes two rows. Either half flips to the other view. */
-.trophy-view-switch button { background: transparent; color: var(--club-forest); cursor: pointer; flex: none; font: 700 .72rem/1.15 Arial, sans-serif; letter-spacing: .04em; min-height: 2.75rem; padding: .4rem .3rem; text-align: center; width: 4.6rem; }
+.trophy-view-switch button { background: transparent; color: var(--club-forest); cursor: pointer; flex: none; font: 700 .75rem/1.15 Arial, sans-serif; letter-spacing: .04em; min-height: 2.75rem; padding: .4rem .3rem; text-align: center; width: 4.6rem; }
 .trophy-view-switch button + button { border-left: 1px solid var(--club-forest); }
 .trophy-view-switch button.is-active { background: var(--club-forest); color: var(--sand-93); }
 .trophy-view-switch button:focus-visible { outline: 2px solid var(--club-gold-dk); outline-offset: -3px; }
 /* The best run is set like every other number in the row and sits exactly in the middle of it; the current run is lowered under it, small. */
 .trophy-streak { padding-block: 1.15rem; position: relative; }
 .trophy-streak-best { display: block; }
-.trophy-streak-now { bottom: .3rem; color: var(--club-muted); display: block; font: 400 .66rem/1.2 Arial, sans-serif; left: 0; position: absolute; right: 0; }
+.trophy-streak-now { bottom: .3rem; color: var(--club-muted); display: block; font: 400 .75rem/1.2 Arial, sans-serif; left: 0; position: absolute; right: 0; }
 
 /* Bowl Card result cells: the colour of a pick's result. (Day: Tailwind's green, red and greys; the "open" dot and the pick itself are
    recoloured by the Bowl Card rules.) */

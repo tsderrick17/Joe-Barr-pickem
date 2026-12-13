@@ -113,6 +113,8 @@ function WeekFace({ view, open }: { view: BoardView; open: (() => void) | null }
                     : row.you ? cell(`Pick ${index + 1}: ${index >= view.maxPicks ? "extra pick, if you want it. " : "not picked. "}Open your ticket`, <span className="club-tote-owed">PICK</span>) : <NoPick label={`Pick ${index + 1}: none yet`} />)
                     : slat.hidden ? <HiddenPick /> : cell(`Pick ${index + 1}: ${slat.team} ${slat.line}. Open your ticket`, (
                       <span className={`club-tote-slip ${slat.result ? `is-${slat.result.toLowerCase()}` : ""}`}>
+                        {/* A mark as well as the colour (UX audit 2026-12-13: about 1 man in 12 can't tell the red from the green). */}
+                        {slat.result ? <i aria-hidden="true" className="club-tote-mark">{slat.result === "W" ? "✓" : "✗"}</i> : null}
                         <b>{slat.team}</b>
                         <small>{slat.line}</small>
                         <span className="sr-only">{slat.result === "W" ? "win" : slat.result === "L" ? "loss" : "not final"}</span>

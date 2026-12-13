@@ -44,7 +44,7 @@
 .club-plaque-rule::before { background: rgba(42, 31, 0, .6); content: ""; height: 4px; left: calc(50% - 2px); position: absolute; top: 1.5px; transform: rotate(45deg); width: 4px; }
 .club-plaque dl { display: grid; gap: 5px; margin: 0; }
 .club-plaque dl div { align-items: baseline; display: flex; font-size: .8rem; gap: 5px; }
-.club-plaque dt { align-items: baseline; display: flex; flex: 1; font-size: .6875rem; font-weight: 800; gap: 5px; letter-spacing: .1em; min-width: 0; text-transform: uppercase; white-space: nowrap; }
+.club-plaque dt { align-items: baseline; display: flex; flex: 1; font-size: .75rem; font-weight: 800; gap: 5px; letter-spacing: .1em; min-width: 0; text-transform: uppercase; white-space: nowrap; }
 .club-plaque dt::after { border-bottom: 1px dotted rgba(42, 31, 0, .5); content: ""; flex: 1; min-width: .5rem; }
 .club-plaque dd { color: rgb(20 14 0); font-family: var(--font-serif); font-weight: 700; margin: 0; text-shadow: 0 1px 0 rgba(255, 253, 247, .45); white-space: nowrap; }
 /* A champion is crowned: their pennant swings down from the rod and settles, once. */
@@ -83,4 +83,4 @@
 .lab-pad-note { font-size: .75rem; letter-spacing: .06em; margin: 8px 0 0; opacity: .75; text-align: center; }
 /* Text pass (owner, 2026-12-05): the table's column names read at 11px on a phone in the clubhouse (the classic page keeps its own). */
 /* Small text pass, 2026-12-11: the table headings read at 11px at every width (they were 9.6px on a desktop). */
-.clubhouse-page .trophy-table thead th { font-size: .6875rem; }
+.clubhouse-page .trophy-table thead th { font-size: .75rem; }

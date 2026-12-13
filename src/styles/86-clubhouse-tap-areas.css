@@ -1,0 +1,13 @@
+/* Tap areas (UX audit 2026-12-13, finding 2): every control a finger uses reaches at least 44 x 44 px, though none looks any bigger. An invisible
+   layer reaches past each small control's edges on every side where it is under 44 px (the layer's edges sit at 50% - 22 px, never inside the
+   control). Each uses whichever of its two layers the control leaves free. Held by "every control is at least 44 px to the finger" in
+   test/visual/clubhouse-readability.visual.spec.ts. */
+:is(.theme-toggle, .view-switch, .club-deck-tabs button, .club-pool-filter button, .club-survivor-pick, .club-ticket-switch button, .trophy-turn-arrow, .trophy-sort, .season-snapshot-range button)::before,
+:is(.club-ticket-tab, .cw-handle, .club-tote-week, .season-snapshot-legend-open)::after {
+  content: "";
+  inset: min(0px, calc(50% - 22px));
+  position: absolute;
+}
+/* (The Pick'em / Survivor switch no longer clips its halves to the pill, which would clip their layers too: each half rounds its own outer end.) */
+/* The layer is placed against the control itself, so each of these (laid out in the flow) is made the layer's frame. */
+:is(.club-deck-tabs button, .club-pool-filter button, .club-survivor-pick, .club-ticket-switch button, .trophy-sort, .season-snapshot-range button, .season-snapshot-legend-open) { position: relative; }
