@@ -907,6 +907,7 @@ test("Players: a player list that cannot be reached says to check the connection
 });
 
 test("the clubhouse opens itself on Aug 1; a switch set by hand can be handed back to the date", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
   await signIn(page, "day");
   await serve(page, "healthy");
   const sent: unknown[] = [];
@@ -917,6 +918,12 @@ test("the clubhouse opens itself on Aug 1; a switch set by hand can be handed ba
   await page.goto("/admin/players");
   const launch = page.getByRole("group", { name: "Clubhouse for everyone" });
   await expect(launch).toContainText("Clubhouse for everyone · On", { timeout: 30_000 });
+  // On a phone the two buttons drop under the name rather than squeezing it until its words spill over them (owner, 2026-12-13).
+  const name = await launch.locator("h2").boundingBox();
+  const buttons = await launch.locator(".cd-actions").boundingBox();
+  expect(name && buttons && name.y + name.height <= buttons.y + 0.5, "the buttons sit under the name").toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(launch).toHaveScreenshot("commissioner-clubhouse-switch-by-hand-phone-390.png");
   await launch.getByRole("button", { name: "Follow Aug 1" }).click();
   await expect.poll(() => sent).toEqual([{ clubhouseOpen: null }]);
   await expect(launch).toContainText("Clubhouse for everyone · Off · opens Aug 1");
