@@ -25,6 +25,13 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-12 — A Pop-up bounce switch for the Commissioner
+
+The owner was not sold on the carry past rest (#1073, #1074) and asked to toggle it off to compare. The Commissioner's name menu has
+"Pop-up bounce: On/Off", kept per device in localStorage (`pickem-bounce`). Off, a throw settles with the plain launch spring (only a hair
+past) and a pop-up opens on --spring-launch (`html[data-bounce="off"]`). The stretch past the top (#1078) is unchanged. Players never see
+the switch and always get the default (on).
+
 ## 2026-12-12 — A refused sign-in stops at the PIN page, never bounces
 
 The owner's installed app flipped between the loading football and the PIN page on its own after opening Notifications (screen recording,

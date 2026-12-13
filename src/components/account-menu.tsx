@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { bounceOn, setBounce, showBounce } from "@/lib/springs";
 
 /**
  * The signed-in player's menu: tap your name for Notifications (and the Commissioner desk on a phone) and Sign out.
@@ -23,6 +24,9 @@ export default function AccountMenu({ playerName, isCommissioner, showCommission
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  // The Commissioner's "Pop-up bounce" switch (src/lib/springs.ts): the page follows it from the start, the menu reads it on opening.
+  const [bounce, setBounceShown] = useState(true);
+  useEffect(() => { if (isCommissioner) showBounce(); }, [isCommissioner]);
 
   useEffect(() => {
     if (!open) return;
@@ -37,7 +41,7 @@ export default function AccountMenu({ playerName, isCommissioner, showCommission
   const item = "account-menu-item";
   return (
     <div className={`account-menu ${compact ? "is-compact" : ""}`} ref={box}>
-      <button aria-expanded={open} aria-haspopup="menu" className="account-menu-button" onClick={() => { setOpen((current) => !current); setConfirming(false); }} type="button">
+      <button aria-expanded={open} aria-haspopup="menu" className="account-menu-button" onClick={() => { setOpen((current) => !current); setConfirming(false); setBounceShown(bounceOn()); }} type="button">
         {compact ? null : <span className="account-menu-signed">Signed in as</span>}
         {getTheApp ? <span aria-hidden="true" className="club-app-dot" /> : null}
         <strong>{playerName}</strong>
@@ -56,6 +60,7 @@ export default function AccountMenu({ playerName, isCommissioner, showCommission
               {getTheApp ? <a className={`${item} club-app-item`} href="/clubhouse#app" onClick={() => setOpen(false)} role="menuitem"><span aria-hidden="true" className="club-app-dot" />Get the app</a> : null}
               {showTrophyRoom ? <Link className={item} href="/trophy-room" onClick={() => setOpen(false)} role="menuitem">Trophy Room</Link> : null}
               {showNotifications ? <Link className={item} href="/profile" onClick={() => setOpen(false)} role="menuitem">Notifications</Link> : null}
+              {isCommissioner ? <button aria-checked={bounce} className={item} onClick={() => { setBounce(!bounce); setBounceShown(!bounce); }} role="menuitemcheckbox" type="button">Pop-up bounce: {bounce ? "On" : "Off"}</button> : null}
               {isCommissioner && showCommissionerLink ? <Link className={item} href="/admin" onClick={() => setOpen(false)} role="menuitem">Commissioner</Link> : null}
               <button className={item} onClick={() => setConfirming(true)} role="menuitem" type="button">Sign out</button>
             </>
