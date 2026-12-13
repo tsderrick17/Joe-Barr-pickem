@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-13 — Start at 0 sits closer to the All / 6 Wk switch
+
+Owner: the chalkboard's Start at 0 toggle should sit slightly closer to the switch. The gap is 12px (was 24px).
+
 ## 2026-12-13 — The chalkboard's legend keeps off the lines
 
 The owner showed the 6 Wk view with the legend over several lines and asked for a more dynamic legend; folding it away to its tab was tried and turned down ("we still need it"). Each time the chart settles, the legend now takes the first corner of the plot no line runs through (top left, top right, bottom right, bottom left), else the open spot with the most room around it. When one tall column finds no room anywhere it goes to two short columns, placed wherever it covers the least line. It never hides, and while the player list is open it sits in the top left as before. Placement is `snapshotLegendSpot` in `src/lib/season-snapshot-chart.js`, unit-tested; the component samples the drawn lines on screen.
