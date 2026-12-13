@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-13 - Commissioner plate buttons drop under a long name on phones
 
 Owner screenshot: on /admin/players the "Clubhouse for everyone · Off" name was squeezed by Follow Aug 1 + Open to everyone until its words spilled over the buttons. Plate heads now wrap: name and buttons share a line when they fit, otherwise the buttons take their own line under the name and fill it evenly. Phone test added for the switch set by hand (two buttons).
+## 2026-12-13 - Ticket: no "No picks" label under a final score
+
+Owner: drop the NO PICKS label. A final side nobody picked shows its score alone (Pick'em and Bowl tickets).
 
 ## 2026-12-13 — Start at 0 sits closer to the All / 6 Wk switch
 
