@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { roundedEdge, snapshotFromZero, snapshotRibbonPath } from "../src/lib/season-snapshot-chart.js";
+import { roundedEdge, snapshotFromZero, snapshotRibbonPath, snapshotRibbons } from "../src/lib/season-snapshot-chart.js";
 
 // Each cubic segment as [x0,y0, c1x,c1y, c2x,c2y, x1,y1].
 function segments(path) {
@@ -30,6 +30,27 @@ test("a flat stretch stays flat, and the straight ribbon is unchanged unless rou
   const points = [{ x: 0, top: 50, bottom: 54 }, { x: 40, top: 30, bottom: 34 }];
   assert.equal(snapshotRibbonPath(points), "M0,50 L40,30 L40,34 L0,54 Z");
   assert.match(snapshotRibbonPath([...points, { x: 80, top: 10, bottom: 14 }], 0, 1, true), /^M0,50 C.* L80,14 C.* Z$/);
+});
+
+test("on the chalkboard a line drawn a week at a time still rounds its bends: each week's piece meets the next on the same curve", () => {
+  // One player: a win, a loss week (flat), then two wins. The chart paints a piece a week.
+  const weeks = [1, 1, 3].map((wins) => ({ scores: [{ playerId: "a", wins }] }));
+  const ribbons = snapshotRibbons(weeks, [{ id: "a" }], {}, (week) => week * 40, (wins) => 100 - wins * 20, 3);
+  assert.equal(ribbons.length, 3);
+  const curves = ribbons.map((ribbon) => segments(snapshotRibbonPath(ribbon.points, 0, 1, true))[0]);
+  curves.forEach((curve) => assert.equal(curve.length, 8, "each piece's top edge is a curve, not a straight line"));
+  for (let i = 0; i + 1 < curves.length; i += 1) {
+    const [, , , , c2x, c2y, x1, y1] = curves[i];
+    const [x0, y0, c1x, c1y] = curves[i + 1];
+    assert.deepEqual([x1, y1], [x0, y0], "the pieces meet");
+    const out = (y1 - c2y) / (x1 - c2x), into = (c1y - y0) / (c1x - x0);
+    assert.ok(Math.abs(out - into) < 0.02, `same slope either side of the join (${out} vs ${into})`);
+  }
+  // Into the flat week the rise eases off: the first piece arrives level, not at its own straight slope.
+  const [x0, y0, , , c2x, c2y, x1, y1] = curves[0];
+  assert.ok(Math.abs((y1 - c2y) / (x1 - c2x)) < Math.abs((y1 - y0) / (x1 - x0)) - 0.1);
+  // The classic Pad keeps its straight lines.
+  assert.doesNotMatch(snapshotRibbonPath(ribbons[0].points), /C/);
 });
 
 import { SNAPSHOT_ALL_UP_TO, snapshotPreset } from "../src/lib/season-snapshot-chart.js";

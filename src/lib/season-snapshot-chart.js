@@ -205,22 +205,54 @@ export function snapshotRibbons(weeks, standings, baseline, x, y, thickness = 3,
     const top = middle + known(lanes[k], id) * thickness - thickness / 2;
     return { top, bottom: top + thickness };
   };
-  return snapshotLayers(weeks, standings, baseline).segments.flatMap((segment) => [...segment.playerIds].reverse().map((playerId) => ({
+  const ribbons = snapshotLayers(weeks, standings, baseline).segments.flatMap((segment) => [...segment.playerIds].reverse().map((playerId) => ({
     playerId,
     weekIndex: segment.weekIndex,
+    /** @type {Array<{ x: number, top: number, bottom: number, slopeTop?: number, slopeBottom?: number }>} */
     points: [{ x: x(segment.weekIndex), ...at(segment.weekIndex, playerId) }, { x: x(segment.weekIndex + 1), ...at(segment.weekIndex + 1, playerId) }],
   })));
+  // Each week is painted as its own piece, so each piece carries the slope its line has at either end, worked out over the player's
+  // whole run of weeks: a rounded piece then meets the next one on the same curve, and the bend is rounded where the weeks join.
+  /** @type {Map<string, typeof ribbons>} */
+  const byPlayer = new Map();
+  for (const ribbon of ribbons) byPlayer.set(ribbon.playerId, [...(byPlayer.get(ribbon.playerId) ?? []), ribbon]);
+  for (const pieces of byPlayer.values()) {
+    pieces.sort((a, b) => a.weekIndex - b.weekIndex);
+    for (let first = 0; first < pieces.length;) {
+      let last = first;
+      while (last + 1 < pieces.length && pieces[last + 1].weekIndex === pieces[last].weekIndex + 1) last += 1;
+      const run = pieces.slice(first, last + 1);
+      const ends = [run[0].points[0], ...run.map((piece) => piece.points[1])];
+      const tops = monotoneTangents(ends.map((point) => /** @type {[number, number]} */ ([point.x, point.top])));
+      const bottoms = monotoneTangents(ends.map((point) => /** @type {[number, number]} */ ([point.x, point.bottom])));
+      run.forEach((piece, index) => piece.points.forEach((point, end) => {
+        point.slopeTop = tops[index + end];
+        point.slopeBottom = bottoms[index + end];
+      }));
+      first = last + 1;
+    }
+  }
+  return ribbons;
 }
 
 /**
- * A filled strip, including inset bevel strips that never extend outside it.
- * @param {Array<{ x: number, top: number, bottom: number }>} points
+ * A filled strip, including inset bevel strips that never extend outside it. Rounded, a strip whose points carry their line's slopes
+ * (one week, from `snapshotRibbons`) curves to meet the weeks either side of it; one without them is rounded through its own points.
+ * @param {Array<{ x: number, top: number, bottom: number, slopeTop?: number, slopeBottom?: number }>} points
  * @param {number} [upper]
  * @param {number} [lower]
  * @param {boolean} [round]
  */
 export function snapshotRibbonPath(points, upper = 0, lower = 1, round = false) {
   const edge = (/** @type {number} */ fraction) => points.map((point) => /** @type {[number, number]} */ ([point.x, point.top + (point.bottom - point.top) * fraction]));
+  if (round && points.length === 2 && points.every((point) => point.slopeTop !== undefined && point.slopeBottom !== undefined)) {
+    const [a, b] = points, third = (b.x - a.x) / 3;
+    const y = (/** @type {typeof a} */ point, /** @type {number} */ fraction) => point.top + (point.bottom - point.top) * fraction;
+    const slope = (/** @type {typeof a} */ point, /** @type {number} */ fraction) => /** @type {number} */ (point.slopeTop) + (/** @type {number} */ (point.slopeBottom) - /** @type {number} */ (point.slopeTop)) * fraction;
+    const ya = y(a, upper), yb = y(b, upper), za = y(a, lower), zb = y(b, lower);
+    return `M${r2(a.x)},${r2(ya)} C${r2(a.x + third)},${r2(ya + slope(a, upper) * third)} ${r2(b.x - third)},${r2(yb - slope(b, upper) * third)} ${r2(b.x)},${r2(yb)}`
+      + ` L${r2(b.x)},${r2(zb)} C${r2(b.x - third)},${r2(zb - slope(b, lower) * third)} ${r2(a.x + third)},${r2(za + slope(a, lower) * third)} ${r2(a.x)},${r2(za)} Z`;
+  }
   if (round) return `${roundedEdge(edge(upper), "M")} ${roundedEdge(edge(lower).reverse(), "L")} Z`;
   const straight = (/** @type {Array<[number, number]>} */ pairs) => pairs.map(([x, y]) => `${x},${y}`);
   return `M${straight(edge(upper)).join(" L")} L${straight(edge(lower).reverse()).join(" L")} Z`;
@@ -243,6 +275,24 @@ export function roundedEdge(pairs, lead) {
   if (n === 0) return "";
   const start = `${lead}${r2(pairs[0][0])},${r2(pairs[0][1])}`;
   if (n < 3) return [start, ...pairs.slice(1).map(([x, y]) => `L${r2(x)},${r2(y)}`)].join(" ");
+  const tangent = monotoneTangents(pairs);
+  const parts = [start];
+  for (let i = 0; i < n - 1; i += 1) {
+    const [x0, y0] = pairs[i], [x1, y1] = pairs[i + 1], third = (x1 - x0) / 3;
+    parts.push(`C${r2(x0 + third)},${r2(y0 + tangent[i] * third)} ${r2(x1 - third)},${r2(y1 - tangent[i + 1] * third)} ${r2(x1)},${r2(y1)}`);
+  }
+  return parts.join(" ");
+}
+
+/**
+ * The slope at each point of a line rounded through them (Fritsch-Carlson): zero at a peak, a dip or the end of a flat stretch, and never
+ * so steep that the curve swings past the points either side.
+ * @param {Array<[number, number]>} pairs
+ * @returns {number[]}
+ */
+function monotoneTangents(pairs) {
+  const n = pairs.length;
+  if (n < 2) return pairs.map(() => 0);
   /** @type {number[]} */
   const dx = [], slope = [];
   for (let i = 0; i < n - 1; i += 1) {
@@ -257,12 +307,7 @@ export function roundedEdge(pairs, lead) {
     const a = tangent[i] / slope[i], b = tangent[i + 1] / slope[i], h = a * a + b * b;
     if (h > 9) { const t = 3 / Math.sqrt(h); tangent[i] = t * a * slope[i]; tangent[i + 1] = t * b * slope[i]; }
   }
-  const parts = [start];
-  for (let i = 0; i < n - 1; i += 1) {
-    const [x0, y0] = pairs[i], [x1, y1] = pairs[i + 1], third = dx[i] / 3;
-    parts.push(`C${r2(x0 + third)},${r2(y0 + tangent[i] * third)} ${r2(x1 - third)},${r2(y1 - tangent[i + 1] * third)} ${r2(x1)},${r2(y1)}`);
-  }
-  return parts.join(" ");
+  return tangent;
 }
 
 /**

@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-12 — The chalkboard's Season Snapshot lines really round their bends
+
+The owner asked about the corner smoothing on the snapshot. The rounded bends added for the clubhouse in #864 never drew: the chart paints each line a week at a time, and a one-week piece has no bend to round, so every piece stayed straight. Each piece now carries the slope its line has at either end, worked out over the player's whole run of weeks (the same Fritsch-Carlson rounding as before, so a curve never swings past a score nobody had), and the pieces meet on one curve. The classic Pad keeps its straight lines.
+
 ## 2026-12-12 — A Pop-up bounce switch for the Commissioner
 
 The owner was not sold on the carry past rest (#1073, #1074) and asked to toggle it off to compare. The Commissioner's name menu has
