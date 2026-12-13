@@ -4,6 +4,9 @@ import { buildSeasonSnapshot, unsettledPlayoffDay } from "../src/lib/season-snap
 import { FIRST_SCORE_CHECK_DELAY_MINUTES } from "../src/lib/score-window.js";
 import { snapshotAxis, snapshotKeyColumns, snapshotRoundGroups, snapshotRoundLines, snapshotWeekLines, snapshotLayers, snapshotRailStop, snapshotRibbons, snapshotStackOrder, snapshotStretch, snapshotWindowRange, snapshotX } from "../src/lib/season-snapshot-chart.js";
 
+// Where a ribbon's end sits (its points also carry the line's slope there, for rounding).
+const ends = (/** @type {{ x: number, top: number, bottom: number }} */ { x, top, bottom }) => ({ x, top, bottom });
+
 test("the active week waits until its last pick settles, then plots everyone and carries totals into playoffs", () => {
   const periods = [
     { id: "wild", display_name: "Wild Card", display_order: 19, period_type: "playoff", max_picks: 2, status: "active" },
@@ -224,7 +227,7 @@ test("tied ribbons touch without overlap in standings order and join across week
     }
     // At both ends of the week the bundle is centered on the score.
     [0, 1].forEach((end) => assert.ok(Math.abs((bundle[0].points[end].top + bundle.at(-1).points[end].bottom) / 2 - (200 - (week + end) * 40)) < 1e-9));
-    if (week === 0) bundle.forEach((ribbon) => assert.deepEqual(ribbon.points[0], { x: 0, top: 200, bottom: 200 }));
+    if (week === 0) bundle.forEach((ribbon) => assert.deepEqual(ends(ribbon.points[0]), { x: 0, top: 200, bottom: 200 }));
     if (week > 0) bundle.forEach((ribbon) => {
       const previous = ribbons.find((entry) => entry.weekIndex === week - 1 && entry.playerId === ribbon.playerId);
       assert.deepEqual(previous.points.at(-1), ribbon.points[0]);
@@ -239,7 +242,7 @@ test("in the 6 Wk view every line starts from a point at the window's first week
   const ribbons = snapshotRibbons(weeks, standings, {}, (week) => week * 100, y, 3, 1);
   for (const ribbon of ribbons.filter((entry) => entry.weekIndex === 1)) {
     const wins = weeks[0].scores.find((entry) => entry.playerId === ribbon.playerId).wins;
-    assert.deepEqual(ribbon.points[0], { x: 100, top: y(wins), bottom: y(wins) }, ribbon.playerId);
+    assert.deepEqual(ends(ribbon.points[0]), { x: 100, top: y(wins), bottom: y(wins) }, ribbon.playerId);
   }
   const later = ribbons.filter((entry) => entry.weekIndex === 2);
   assert.ok(later.every((ribbon) => ribbon.points[0].bottom - ribbon.points[0].top === 3), "the following weeks keep their full width");
