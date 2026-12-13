@@ -72,6 +72,30 @@ test("the sign-in page offers password managers a username without showing one",
   await expect(page.locator("#pin")).toBeFocused();
 });
 
+// Owner, 2026-12-12: the installed app flipped between the loading football and the PIN page on its own. A page the server refuses
+// (here the Standings, while the PIN page's own check still passes) sends the player to the PIN page, and the PIN page then asks for the
+// PIN, with the reason, instead of sending them straight back to be refused again.
+test("a sign-in the app refuses lands on the PIN page and stays there, never bouncing back and forth", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await signIn(page, "day");
+  await serve(page, {});
+  await page.route("**/api/home**", (route) => route.fulfill({ status: 401, json: { error: "Sign in again." } }));
+  await page.route("https://placeholder.invalid/auth/**", (route) => route.fulfill({ status: 400, json: { code: "refresh_token_already_used", error: "invalid_grant", error_description: "Invalid Refresh Token: Already Used" } }));
+  const pages: string[] = [];
+  page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) pages.push(new URL(frame.url()).pathname); });
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/, { timeout: 30_000 });
+  await expect(page.locator(".club-door-intro")).toHaveText("Your sign-in expired. Please enter your PIN again.");
+  await page.waitForTimeout(1_000);
+  const landed = pages.length;
+  await page.clock.runFor(5_000);
+  await page.waitForTimeout(3_000);
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.locator("#pin")).toBeVisible();
+  expect(pages.slice(landed), "no page after the PIN page").toEqual([]);
+  expect(await page.evaluate(() => Object.keys(window.localStorage).filter((key) => key.includes("auth-token")))).toEqual([]);
+});
+
 // The loading screen before anything has answered (what a phone shows on its way to the PIN page): the site heading, its tabs
 // already in their final places (decided before the first paint, so they never slide), and the football.
 for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as const) {

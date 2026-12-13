@@ -22,11 +22,33 @@ function withDeadline<T>(promise: Promise<T>, ms: number, message: string): Prom
   return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
 }
 
+// A sign-in the app refuses must never bounce between a page and the PIN page forever (owner, 2026-12-12: the installed app flipped
+// between the loading football and the PIN page on its own). Every refusal is noted here, with when; the PIN page that follows within
+// REFUSAL_FRESH_MS asks for the PIN instead of sending the player straight back on the saved sign-in.
+const REFUSAL_KEY = "pickem-sign-in-refused";
+const REFUSAL_FRESH_MS = 2 * 60_000;
+
 export class SessionUnavailableError extends Error {
   constructor(message = "Your sign-in session is unavailable.") {
     super(message);
     this.name = "SessionUnavailableError";
+    try { window.localStorage.setItem(REFUSAL_KEY, JSON.stringify({ at: Date.now(), message })); } catch { /* not in a browser, or storage is off */ }
   }
+}
+
+/** The PIN page's question: did the app just refuse this phone's sign-in? Its words if so, else null. The note stays until a PIN signs in. */
+export function signInRefusal(): string | null {
+  try {
+    const note = JSON.parse(window.localStorage.getItem(REFUSAL_KEY) ?? "null") as { at?: number; message?: string } | null;
+    return note && typeof note.at === "number" && Date.now() - note.at < REFUSAL_FRESH_MS ? note.message ?? "" : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A PIN signed in: the last refusal is behind us. */
+export function clearSignInRefusal() {
+  try { window.localStorage.removeItem(REFUSAL_KEY); } catch { /* storage is off */ }
 }
 
 async function waitForTransientReadRetry(signal?: AbortSignal): Promise<void> {
