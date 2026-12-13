@@ -216,8 +216,8 @@ export function frond({ L = 1.6, HW = 0.47, pleats = 17, droop = 0.11, keel = 0.
 }
 // One palm-leaf fan blade and the rib along its underside (stout at the root, drawn out to nothing at the tip). Its pleats follow
 // the fibres drawn in bladeWood.
-export function palmBlade(L = 1.6, droop = 0.11) {
-  const leaf = frond({ L, droop });
+export function palmBlade(L = 1.6, droop = 0.11, HW = 0.47) {
+  const leaf = frond({ L, droop, HW });
   const SEG = 40, RAD = 8, curve = new THREE.CatmullRomCurve3(Array.from({ length: 12 }, (_, k) => { const u = (k / 11) * 0.97; return new THREE.Vector3(u * L, -droop * u * u - 0.008, 0); }));
   const rib = new THREE.TubeGeometry(curve, SEG, 0.02, RAD), rp = rib.attributes.position;
   for (let i = 0; i <= SEG; i++) { const centre = curve.getPointAt(i / SEG), k = 1 - 0.82 * (i / SEG); for (let j = 0; j <= RAD; j++) { const n = i * (RAD + 1) + j; rp.setXYZ(n, centre.x + (rp.getX(n) - centre.x) * k, centre.y + (rp.getY(n) - centre.y) * k, centre.z + (rp.getZ(n) - centre.z) * k); } }
