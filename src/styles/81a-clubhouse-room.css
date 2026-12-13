@@ -61,6 +61,12 @@
 .club-room-screen.is-spreads small span { text-box: trim-both cap alphabetic; }   /* the kickoff's box trimmed to its capitals, so the LIVE dot centres on the letters whatever the phone's font measures (owner, iPhone) */
 .club-room-screen.is-spreads p > span { align-items: center; border-radius: 2px; display: grid; gap: 7px; grid-template-columns: 22px 1fr auto; line-height: 1; min-height: 0; overflow: hidden; padding: 0 4px; }   /* the line as tall as the type, so two rows of cards fit whatever the phone's fonts measure */
 .club-room-screen.is-spreads .club-room-logo { height: 20px; width: 20px; }
+/* A bowl has no logo, so its school takes the logo's place and its line keeps its own column (owner, 2026-12-12: the school ran over the
+   line). Its kickoff stays on one line: the bowl's name gives way first, cut short with an ellipsis, the day and time always whole. */
+.club-room-screen.is-spreads p.is-bowl > span:not(.is-final) { grid-template-columns: 1fr auto; }
+.club-room-screen.is-spreads p.is-bowl small { letter-spacing: .05em; min-width: 0; overflow: hidden; white-space: nowrap; }
+.club-room-screen.is-spreads .club-ticker-bowl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.club-room-screen.is-spreads .club-ticker-bowl + span { flex: none; }
 .club-room-screen.is-spreads p > span + span { border-top: 1px solid rgba(255, 255, 255, .1); }
 .club-room-screen.is-spreads p b { font-size: 17px; letter-spacing: .1em; }
 .club-room-screen.is-spreads p em { color: rgb(255 176 46); font-size: 17px; font-style: normal; text-shadow: 0 0 6px rgba(240, 180, 41, .5); }

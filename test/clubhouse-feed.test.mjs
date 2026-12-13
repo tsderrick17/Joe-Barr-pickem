@@ -145,10 +145,11 @@ test("Survivor stays on the screens while it runs and for 8 days after it is dec
   assert.equal(survivorStillShown({ survivorAvailable: false }, now), false);
 });
 
-test("the ticker's bowls: three days either side, finals with who covered against the locked line, the viewer's pick lit, cancelled ones left off", () => {
+test("the ticker's bowls, for a player in the Bowl Pool only: three days either side, finals with who covered against the locked line, the viewer's pick lit, cancelled ones left off", () => {
   const now = Date.parse("2026-12-27T18:00:00Z");
   const team = (id, abbreviation, short_name) => ({ id, abbreviation, short_name });
   const payload = {
+    optedIn: true,
     ownPicks: [{ game_id: "b1", selected_team_id: "uga" }],
     games: [
       { id: "b1", bowl_name: "Sugar Bowl", kickoff_at: "2026-12-26T01:00:00Z", status: "final", away_team_id: "ind", home_team_id: "uga", awayTeam: team("ind", "IND"), homeTeam: team("uga", "UGA"), away_score: 20, home_score: 24, line: { favorite_team_id: "uga", locked_spread: 3.5 } },
@@ -165,6 +166,8 @@ test("the ticker's bowls: three days either side, finals with who covered agains
   assert.equal(games[0].homeLine, "-3.5");
   assert.equal(games[1].away, "DUKE");
   assert.equal(games[1].awayLine, "—");
+  // Not in the Bowl Pool: no bowls on the ticker at all.
+  assert.deepEqual(bowlTickerGames({ ...payload, optedIn: false }, now), []);
 });
 
 test("the ticker's order: today's NFL games, then today's bowls, then two NFL games to a bowl", () => {

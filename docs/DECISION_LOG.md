@@ -38,6 +38,9 @@ The Hobby plan's 100 deployments a day ran out twice on 2026-12-12 and held back
 ## 2026-12-12 — Pop-ups open with the same bounce
 
 Owner: add the same bounce when opening pop-ups. A clubhouse pop-up now rises fast, carries 3% of its rise past where it rests (about 18px on a tall pop-up, 10px on a short one), slowing evenly to a stop there, then springs home on the throw's spring (stiffness 700, ratio .55): about 0.47 s all told. One shared drawBounce in src/lib/springs.ts draws both the throw and the opening; the CSS copy (--spring-open) is checked against it in the room visual test. With reduced motion asked for, no animation.
+## 2026-12-12 — Ticker bowls: only for Bowl Pool players, and no overlap
+
+Owner: on the room's ticker a bowl's school ran over its line and its kickoff wrapped; and a player not in the Bowl Pool does not care about bowls. Bowls now join the ticker only for a player in the Bowl Pool (bowlTickerGames returns none otherwise). A bowl card has no logo, so its school now takes the logo's place (columns 1fr auto) instead of squeezing into the 22px logo column; its kickoff stays on one line, the bowl's name cut short with an ellipsis first and the day and time always whole (tighter spacing, thin spaces round the dot, so a short name like SALUTE fits whole). The test measures the letters, not their boxes, and fails on the old layout.
 
 ## 2026-12-12 — A pop-up thrown back up bounces past its rest
 
