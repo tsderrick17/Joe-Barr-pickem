@@ -1,3 +1,4 @@
+import { compareStandings } from "./standings-order.js";
 import { comparePickColumns } from "@/lib/pick-column-order.js";
 import { shouldRevealPick } from "@/lib/pick-visibility";
 import { countPickemWins } from "@/lib/standings";
@@ -19,7 +20,7 @@ export function signedSpread(selectedTeamId: string, favoriteTeamId: string | nu
   return selectedTeamId === favoriteTeamId ? `-${displayValue}` : `+${displayValue}`;
 }
 
-/** One row per player: season wins, trophies, and the current week's picks in kickoff order, sorted by wins then name. */
+/** One row per player: season wins, trophies, and the current week's picks in kickoff order, sorted by wins, then picks still open, then name. */
 export function shapePadRows({
   players,
   allPicks,
@@ -96,7 +97,9 @@ export function shapePadRows({
         playoffEliminated: playoffEliminatedPlayerIds.has(player.id),
         forfeited: forfeitedPlayerIds.has(player.id),
         picks: weeklyPicks,
+        // How many of this week's picks are not graded yet (a count only, never which games).
+        openPicks: currentWeekPicks.filter((pick) => pick.player_id === player.id && pick.result === "pending").length,
       };
     })
-    .sort((first, second) => second.wins - first.wins || first.firstName.localeCompare(second.firstName));
+    .sort(compareStandings);
 }

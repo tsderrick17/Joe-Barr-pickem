@@ -10,6 +10,7 @@ import { ET, coverMargin, kickoffLabel, lineFor } from "./game-lines.js";
 import { roomTicket } from "./clubhouse-ticket.js";
 import { championNames, seasonMoment, seasonTicket } from "./clubhouse-season.js";
 import { bowlTicketView } from "./bowl-ticket-view.js";
+import { compareStandings } from "./standings-order.js";
 
 export { coverMargin, kickoffLabel, lineFor };
 
@@ -22,12 +23,12 @@ export { coverMargin, kickoffLabel, lineFor };
  */
 
 /**
- * Standings by wins, most first: each with a place (level players share it) and whether it is shared.
- * @param {Array<{ id: string, firstName: string, wins: number }>} rows
+ * Standings by wins, most first (level players with a pick still open first): each with a place (level players share it) and whether it is shared.
+ * @param {Array<{ id: string, firstName: string, wins: number, openPicks?: number }>} rows
  * @returns {PlacedRow[]}
  */
 export function placedStandings(rows) {
-  const sorted = [...rows].sort((a, b) => b.wins - a.wins || a.firstName.localeCompare(b.firstName));
+  const sorted = [...rows].sort(compareStandings);
   return sorted.map((row) => {
     const above = sorted.filter((other) => other.wins > row.wins).length;
     const level = sorted.filter((other) => other.wins === row.wins).length;
