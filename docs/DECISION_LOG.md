@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-13 - Notifications opens already filled in
 
 Owner: the Notifications pop-up was slow to appear. It waited for its code and then the player's profile read. The clubhouse now reads both ahead 3 s after the room is up (beside the chat and Trophy Room), and the profile read is kept for five minutes (updated on save), so the pop-up opens filled in.
+## 2026-12-13 - The trophy table spins with weight
+
+Owner: the Trophy Room spin is almost there but choppy and not satisfying to spin. The eased 1.5 s turn (slow start, slow end, where each 3-degree picture lingered) became a spring: a tap shoves the table, it reaches the next trophy in about half a second, swings about 5 degrees past and settles back within a second. A tap while it is turning adds a trophy to where it is heading and keeps its speed, so quick taps spin it round in one run. Top speed stays under 7 degrees a frame (the pedestal flutes). Arrows only, as before.
 
 ## 2026-12-13 - Commissioner plate buttons drop under a long name on phones
 
