@@ -4,5 +4,14 @@
     "autoJobCancellation": false
   },
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",
-  "regions": ["pdx1"]
+  "regions": [
+    "pdx1"
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true,
+      "preview/**": true
+    }
+  }
 }
