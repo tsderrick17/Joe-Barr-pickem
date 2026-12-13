@@ -759,3 +759,53 @@ for (const [name, scenario] of [["regular", "upcoming-unpicked"], ["playoff", "p
     await expect(dock).toHaveScreenshot(`clubhouse-ticket-${name}-tucked-tablet-820.png`, { maxDiffPixels: 30 });
   });
 }
+
+// Owner, 2026-12-12: like an iPhone sheet, a pop-up pushed up past where it rests gives, less and less the further the finger goes, and
+// settles back down when let go.
+test("a pop-up pushed up past its rest gives, less the further it goes, and settles back when let go", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#standings" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator(".clubhouse-page .cw-sheet[open]")).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(700);
+  const lifts = await page.evaluate(async () => {
+    const target = document.querySelector(".cw-sheet[open] .cw-handle")!;
+    const body = document.querySelector<HTMLElement>(".cw-sheet[open] .cw-sheet-body")!;
+    const box = target.getBoundingClientRect();
+    const touch = (y: number) => new Touch({ identifier: 1, target, clientX: box.x + box.width / 2, clientY: box.y + 4 + y });
+    const send = (type: string, y: number | null) => target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: y === null ? [] : [touch(y)], changedTouches: [touch(y ?? -200)] }));
+    const where = () => new DOMMatrixReadOnly(getComputedStyle(body).transform).m42;
+    send("touchstart", 0);
+    const seen: number[] = [];
+    for (const y of [-10, -50, -100, -200]) { await new Promise((done) => setTimeout(done, 30)); send("touchmove", y); seen.push(where()); }
+    send("touchend", null);
+    return seen;
+  });
+  // Up it goes, less than the finger, and less again the further it goes.
+  expect(lifts[2]).toBeLessThan(-30);
+  expect(lifts[2]).toBeGreaterThan(-50);
+  expect(lifts[3] - lifts[2]).toBeGreaterThan(-30);   // the next 100px of finger lift it less than 30px more
+  await expect.poll(() => page.locator(".cw-sheet[open] .cw-sheet-body").evaluate((body) => new DOMMatrixReadOnly(getComputedStyle(body).transform).m42), { timeout: 2_000 }).toBe(0);
+  await expect(page.locator(".clubhouse-page .cw-sheet[open]")).toBeVisible();
+});
+
+test("pushing up on a long list that has more below scrolls the list: the pop-up does not stretch", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#rules" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator(".clubhouse-page .cw-sheet[open]")).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(700);
+  const moved = await page.evaluate(async () => {
+    const body = document.querySelector<HTMLElement>(".cw-sheet[open] .cw-sheet-body")!;
+    const scroller = [...body.querySelectorAll<HTMLElement>("*")].find((node) => node.scrollHeight > node.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(node).overflowY));
+    if (!scroller) return "no long list";
+    const target = scroller.firstElementChild ?? scroller;
+    const box = scroller.getBoundingClientRect();
+    const touch = (y: number) => new Touch({ identifier: 1, target, clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 + y });
+    const send = (type: string, y: number | null) => target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: y === null ? [] : [touch(y)], changedTouches: [touch(y ?? -120)] }));
+    send("touchstart", 0);
+    for (const y of [-20, -60, -120]) { await new Promise((done) => setTimeout(done, 20)); send("touchmove", y); }
+    const at = new DOMMatrixReadOnly(getComputedStyle(body).transform).m42;
+    send("touchend", null);
+    return at;
+  });
+  expect(moved).toBe(0);
+});

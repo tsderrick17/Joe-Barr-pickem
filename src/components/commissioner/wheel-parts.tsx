@@ -3,7 +3,7 @@
 import { haptic } from "@/lib/haptics-client";
 import { useEffect, useRef, type ReactNode } from "react";
 import { WheelIcon } from "@/components/commissioner/wheel-icons";
-import { slideFrom, springFrom } from "@/lib/springs";
+import { slideFrom, springFrom, springUp, stretch, unstretch } from "@/lib/springs";
 
 export type SpokeState = "ok" | "warn" | "bad" | "idle";
 
@@ -39,7 +39,10 @@ const SLIDE_MS = 240;
 export function Sheet({ open, onClose, title, children, bare = false, untitled = false, guard, closeSignal = 0 }: { open: boolean; onClose: () => void; title: string; children: ReactNode; bare?: boolean; untitled?: boolean; guard?: () => boolean; closeSignal?: number }) {
   const ref = useRef<HTMLDialogElement | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
-  const drag = useRef<{ x: number; y: number; dy: number; down: boolean | null; trail: { t: number; dy: number }[] } | null>(null);
+  // A finger on the sheet: where it started (y already allowing for where the sheet was), how far it has gone (dy, 1:1 with the finger),
+  // where the sheet is (at: dy going down, stretched going up), which way it was locked (null until it has moved 6px; "none" leaves it to
+  // the content), whether it may go down (content at its top) or up (content at its end), and its recent marks for the finger's speed.
+  const drag = useRef<{ x: number; y: number; dy: number; at: number; way: "down" | "up" | "none" | null; mayDown: boolean; mayUp: boolean; trail: { t: number; at: number }[] } | null>(null);
   const leaving = useRef<number | null>(null);
   const leavingForced = useRef(false);
 
@@ -49,9 +52,10 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
   const lift = (dy: number, animate: boolean, from = 0, velocity = 0) => {
     const node = body.current;
     if (!node) return;
-    const spring = springFrom(from, -velocity, { duration: 200, easing: "ease-out" });
+    // From below its rest it springs up (and on past it, by how hard it was thrown); from above (stretched up) it settles back down.
+    const spring = from < 0 ? springUp(-from, velocity, { duration: 260, easing: "ease-out" }) : springFrom(from, -velocity, { duration: 200, easing: "ease-out" });
     node.style.transition = animate && !stillPlease() ? `transform ${spring.duration}ms ${spring.easing}` : "none";
-    node.style.transform = dy > 0 ? `translateY(${dy}px)` : "";
+    node.style.transform = dy !== 0 ? `translateY(${dy}px)` : "";
   };
   // Where the sheet is right now, mid-move included: a finger can catch it springing back or sliding away and carry on from there.
   const whereNow = () => { const node = body.current; return node ? new DOMMatrixReadOnly(getComputedStyle(node).transform).m42 : 0; };
@@ -99,8 +103,15 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
     for (let node = target; node && node !== body.current?.parentElement; node = node.parentElement) if (node.scrollTop > 0) return false;
     return true;
   };
+  // Whether the finger is on content with nothing more to scroll to below (scrolled to its end, or too short to scroll at all).
+  const atEnd = (target: Element | null) => {
+    for (let node = target; node && node !== body.current?.parentElement; node = node.parentElement) if (node.scrollHeight - node.clientHeight - node.scrollTop > 1 && /auto|scroll/.test(getComputedStyle(node).overflowY)) return false;
+    return true;
+  };
   // Sliding it down with a finger puts it away. A pull only counts from the top of the content (otherwise it is the content scrolling) and
   // only when it goes mostly down (a swipe along a chart is the chart's); it follows the finger, and springs back unless it went far enough.
+  // Pushed up past where it rests (owner, 2026-12-12: like an iPhone sheet), it gives, harder the further it goes, and settles back when
+  // let go; that only from content with nothing more to scroll to, so a long list still scrolls.
   return <dialog
     aria-label={title}
     className={`cw-sheet${bare ? " is-bare" : ""}${untitled ? " is-untitled" : ""}`}
@@ -120,10 +131,11 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
         const now = performance.now();
         const recent = pull.trail.filter((mark) => now - mark.t <= 50);
         const first = recent[0], last = recent[recent.length - 1];
-        const velocity = first && last && last.t - first.t > 8 ? (last.dy - first.dy) / (last.t - first.t) : 0;
-        const from = Math.max(0, pull.dy);
+        const velocity = first && last && last.t - first.t > 8 ? (last.at - first.at) / (last.t - first.t) : 0;
+        const from = pull.at;
+        if (pull.way === "none" || (pull.way === null && from === 0)) return;
         // Put away when pulled far enough and not thrown back up, or when flicked down hard even a short way.
-        if (pull.down && ((from > 90 && velocity > -0.15) || (from > 20 && velocity > 0.6))) slideAway(false, from, velocity);
+        if (from > 0 && pull.mayDown && ((from > 90 && velocity > -0.15) || (from > 20 && velocity > 0.6))) slideAway(false, from, velocity);
         else if (leaving.current === null) lift(0, true, from, velocity);
       }}
       onTouchMove={(event) => {
@@ -131,10 +143,13 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
         if (!pull) return;
         const dx = event.touches[0].clientX - pull.x;
         pull.dy = event.touches[0].clientY - pull.y;
-        pull.trail.push({ t: performance.now(), dy: pull.dy });
+        if (pull.way === null && Math.hypot(dx, pull.dy) > 6) pull.way = Math.abs(pull.dy) <= Math.abs(dx) ? "none" : pull.dy > 0 ? (pull.mayDown ? "down" : "none") : pull.mayUp ? "up" : "none";
+        if (pull.way === null || pull.way === "none") return;
+        // Down it follows the finger; up past its rest it gives, less and less (the further it goes, the harder it gets).
+        pull.at = pull.dy >= 0 ? (pull.mayDown ? pull.dy : 0) : pull.mayUp ? -stretch(-pull.dy) : 0;
+        pull.trail.push({ t: performance.now(), at: pull.at });
         if (pull.trail.length > 12) pull.trail.shift();
-        if (pull.down === null && Math.hypot(dx, pull.dy) > 6) pull.down = pull.dy > Math.abs(dx);
-        if (pull.down && pull.dy > 0) lift(pull.dy, false);
+        lift(pull.at, false);
       }}
       onTouchStart={(event) => {
         const touch = event.touches[0];
@@ -145,9 +160,12 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
           leaving.current = null;
           ref.current?.classList.remove("is-leaving");
         }
-        const at = Math.max(0, whereNow());
-        if (at > 0) lift(at, false);
-        drag.current = at > 0 || atTop(event.target as Element) ? { x: touch.clientX, y: touch.clientY - at, dy: at, down: at > 0 ? true : null, trail: [{ t: performance.now(), dy: at }] } : null;
+        const at = whereNow();
+        if (at !== 0) lift(at, false);
+        // Caught above its rest, the finger takes it from as far up as that stretch would have needed.
+        const dy = at >= 0 ? at : -unstretch(-at);
+        const target = event.target as Element;
+        drag.current = { x: touch.clientX, y: touch.clientY - dy, dy, at, way: at > 0 ? "down" : at < 0 ? "up" : null, mayDown: at !== 0 || atTop(target), mayUp: at !== 0 || atEnd(target), trail: [{ t: performance.now(), at }] };
       }}
       ref={body}
     >
