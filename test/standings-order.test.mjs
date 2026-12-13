@@ -14,5 +14,5 @@ test("players level on wins: whoever still has a pick open sits higher, and they
   const placed = placedStandings(rows);
   assert.deepEqual(placed.map((row) => [row.id, row.place, row.tied]), [["z", 1, true], ["t", 1, true], ["a", 1, true], ["r", 4, false]]);
   // Nothing open (or not known): by name, as before.
-  assert.deepEqual(placedStandings(rows.map(({ openPicks, ...row }) => row)).map((row) => row.id), ["a", "t", "z", "r"]);
+  assert.deepEqual(placedStandings(rows.map((row) => ({ ...row, openPicks: undefined }))).map((row) => row.id), ["a", "t", "z", "r"]);
 });
