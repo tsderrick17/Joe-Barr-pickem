@@ -22,6 +22,8 @@ function configuredSupabaseSources() {
 }
 
 const supabaseSources = configuredSupabaseSources();
+// This build's id (none outside Vercel): Next's deployment id, and the build an app left open compares with the live one (src/lib/app-release.js).
+const release = deploymentIdFor(process.env.VERCEL_GIT_COMMIT_SHA, process.env.VERCEL_DEPLOYMENT_ID);
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -45,7 +47,7 @@ const nextConfig: NextConfig = {
   // A phone that kept the app open across a deploy still runs the old build. With an id per deploy, Next notices on the next tap and loads the
   // page fresh; without one the links on that old page quietly stop working. Builds outside Vercel (tests, local) have no commit and no id.
   // Each deployment's id is its own, so redeploying the same commit (after adding a secret) is not refused as a repeat.
-  ...(deploymentIdFor(process.env.VERCEL_GIT_COMMIT_SHA, process.env.VERCEL_DEPLOYMENT_ID) ? { deploymentId: deploymentIdFor(process.env.VERCEL_GIT_COMMIT_SHA, process.env.VERCEL_DEPLOYMENT_ID) } : {}),
+  ...(release ? { deploymentId: release, env: { NEXT_PUBLIC_APP_RELEASE: release } } : {}),
   // Browser rehearsals run beside a normal local server. Give that temporary
   // server its own build directory so Next never contends for .next/dev.
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
@@ -64,6 +66,8 @@ const nextConfig: NextConfig = {
     // refreshed in the background, instead of being re-checked one by one on every page view. A re-rendered trophy shows within a day.
     const keptForADay = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }];
     return [
+      // Every API answer names the live build, so an app left open across a deploy loads the new one when it comes back (owner, 2026-12-13).
+      ...(release ? [{ source: "/api/:path*", headers: [{ key: "X-App-Release", value: release }] }] : []),
       { source: "/trophies/:path*", headers: keptForADay },
       { source: "/team-logos/:path*", headers: keptForADay },
       { source: "/football-spin.webp", headers: keptForADay },
