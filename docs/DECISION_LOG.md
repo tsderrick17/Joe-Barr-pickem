@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-13 — The chalkboard's legend keeps off the lines
+
+The owner showed the 6 Wk view with the legend over several lines and asked for a more dynamic legend; folding it away to its tab was tried and turned down ("we still need it"). Each time the chart settles, the legend now takes the first corner of the plot no line runs through (top left, top right, bottom right, bottom left), else the open spot with the most room around it. When one tall column finds no room anywhere it goes to two short columns, placed wherever it covers the least line. It never hides, and while the player list is open it sits in the top left as before. Placement is `snapshotLegendSpot` in `src/lib/season-snapshot-chart.js`, unit-tested; the component samples the drawn lines on screen.
+
 ## 2026-12-12 — The chalkboard's Season Snapshot lines really round their bends
 
 The owner asked about the corner smoothing on the snapshot. The rounded bends added for the clubhouse in #864 never drew: the chart paints each line a week at a time, and a one-week piece has no bend to round, so every piece stayed straight. Each piece now carries the slope its line has at either end, worked out over the player's whole run of weeks (the same Fritsch-Carlson rounding as before, so a curve never swings past a score nobody had), and the pieces meet on one curve. The classic Pad keeps its straight lines.
