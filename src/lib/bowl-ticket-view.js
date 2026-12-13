@@ -60,6 +60,16 @@ function sideOf(game, teamId, place = null) {
 }
 
 /**
+ * A game's two teams with the favourite first.
+ * @template {{ side: BowlSide }} T
+ * @param {[T, T]} pair  away, home
+ * @returns {[T, T]}
+ */
+function favoriteFirst([away, home]) {
+  return home.side === "favorite" && away.side !== "favorite" ? [home, away] : [away, home];
+}
+
+/**
  * The team a side is, for a game.
  * @param {BowlReadGame} game @param {BowlSide} side
  */
@@ -190,7 +200,8 @@ export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = nul
       day: Number.isFinite(kickoff) ? EASTERN_DAY.format(new Date(kickoff)).toUpperCase().replace(",", "") : "DATE TBD",
       time: Number.isFinite(kickoff) && game.time_confirmed !== false ? EASTERN_TIME.format(new Date(kickoff)) : "Time TBD",
       place: [game.venue_city, game.venue_state].filter(Boolean).join(", "),
-      cells: [cell(game.awayTeam, game.away_team_id ?? game.awayTeam?.id, game.away_score, "away"), cell(game.homeTeam, game.home_team_id ?? game.homeTeam?.id, game.home_score, "home")],
+      // The favourite first, the way the Bowl Sheet and the Bowl Card list a game (owner, 2026-12-12); a pick'em keeps the away team first.
+      cells: favoriteFirst([cell(game.awayTeam, game.away_team_id ?? game.awayTeam?.id, game.away_score, "away"), cell(game.homeTeam, game.home_team_id ?? game.homeTeam?.id, game.home_score, "home")]),
       locked,
       final,
       note: bowlDisruptionLabel(game.status) ?? bowlGameNote(game, new Date(now)) ?? null,

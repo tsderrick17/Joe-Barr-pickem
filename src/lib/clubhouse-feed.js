@@ -94,17 +94,22 @@ export function bowlTickerGames(payload, now) {
     const pick = own.get(game.id);
     // Both scores are whole numbers once the game is final (checked above).
     const awayScore = /** @type {number} */ (game.away_score), homeScore = /** @type {number} */ (game.home_score);
+    // The favourite on top (owner, 2026-12-12: the bowls list the favourite first everywhere): a bowl is mostly at a neutral site, so its
+    // "home" team means little. The card's upper slot is still called away; a pick'em keeps the away team there.
+    const flip = favorite !== null && favorite === homeId && favorite !== awayId;
+    const [upperId, lowerId] = flip ? [homeId, awayId] : [awayId, homeId];
+    const [upperScore, lowerScore] = flip ? [homeScore, awayScore] : [awayScore, homeScore];
     return [{
       id: `bowl-${game.id}`,
       kickoff: kickoffLabel(game.kickoff_at),
       at,
-      away,
-      home,
-      awayLine: lineOf(awayId),
-      homeLine: lineOf(homeId),
+      away: flip ? home : away,
+      home: flip ? away : home,
+      awayLine: lineOf(upperId),
+      homeLine: lineOf(lowerId),
       bowl: bowlPennant(game.bowl_name).flag,
-      picked: /** @type {"away" | "home" | null} */ (pick ? (pick === awayId ? "away" : pick === homeId ? "home" : null) : null),
-      ...(final ? { final: { away: { score: awayScore, covered: covered(awayId, awayScore, homeScore) }, home: { score: homeScore, covered: covered(homeId, homeScore, awayScore) } } } : {}),
+      picked: /** @type {"away" | "home" | null} */ (pick ? (pick === upperId ? "away" : pick === lowerId ? "home" : null) : null),
+      ...(final ? { final: { away: { score: upperScore, covered: covered(upperId, upperScore, lowerScore) }, home: { score: lowerScore, covered: covered(lowerId, lowerScore, upperScore) } } } : {}),
     }];
   });
 }
