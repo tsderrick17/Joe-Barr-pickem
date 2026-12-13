@@ -72,6 +72,23 @@ test("the banners stay while the table turns, and are replaced by the next troph
   expect(await page.locator(".trophy-banner").first().evaluate((banner) => getComputedStyle(banner).animationName)).toContain("trophy-banner-unfurl");
 });
 
+test("two quick taps spin the table two trophies in one run, without stopping in between", async ({ page }) => {
+  await openTrophyRoom(page);
+  const next = page.getByRole("button", { name: "Bring the next trophy forward" });
+  // Watch the status: it must say "Turning" the whole way, never settle on the Bowl Pool in between.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { seen: string[] }).seen = seen;
+    const status = document.querySelector(".trophy-turn-stage [role=status]")!;
+    new MutationObserver(() => seen.push(status.textContent ?? "")).observe(status, { childList: true, characterData: true, subtree: true });
+  });
+  await next.click();
+  await page.waitForTimeout(150);
+  await next.click();
+  await expect(front(page)).toHaveText("Survivor is at the front");
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).not.toContain("Bowl Pool is at the front");
+});
+
 test("a phone is sent the smaller pictures (the same 120 views at 660 wide), a desktop the full set", async ({ page }) => {
   const requested: string[] = [];
   page.on("request", (request) => { if (/\/trophies\/turntable\/(sm\/)?(frame|rest)-\d+\.webp/.test(request.url())) requested.push(new URL(request.url()).pathname); });
