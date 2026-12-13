@@ -273,7 +273,7 @@ export async function buildRoom(q) {
 
   // Cabana fans: two big ones down the middle of the room. Each blade is a modelled palm leaf (pleated, scalloped at the edge,
   // keeled along its rib) carried on a cast brass iron; a turned timber housing banded in brass, a frosted light under it.
-  const { leaf, rib } = palmBlade(1.05, 0.08);                                                                                         // a real big-room fan: about 2.9 m tip to tip
+  const { leaf, rib } = palmBlade(1.05, 0.08, 0.36);                                                                                       // a real big-room fan: about 2.9 m tip to tip; slim blades (owner, 2026-12-13: wide ones overlapped and read as see-through)
   const bladeMat = new THREE.MeshStandardMaterial({ ...bladeWood(), bumpScale: 0.5, roughness: 0.46, side: THREE.DoubleSide, envMapIntensity: 0.85 });
   const ribMat = std(0x4a2a12, { roughness: 0.5 });
   const housing = new THREE.LatheGeometry([[0, 0.2], [0.06, 0.2], [0.075, 0.15], [0.13, 0.12], [0.21, 0.07], [0.235, 0], [0.22, -0.07], [0.16, -0.11], [0, -0.11]].map(([r, y]) => new THREE.Vector2(r, y)), 40);

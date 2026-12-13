@@ -37,6 +37,9 @@ Owner: the Trophy Room spin is almost there but choppy and not satisfying to spi
 ## 2026-12-13 - Tied players with a pick still open list first
 
 Owner: when players are level on wins, the one with a pick still open this week sits higher, but it is still a tie for the place. Rows now carry openPicks (a count of this week's ungraded picks, never which games); Standings, the clubhouse leaderboard and the Big Board order by wins, then open picks, then name. Places are unchanged (level players share them). Past weeks on the Big Board have nothing open.
+## 2026-12-13 - Slim fan blades
+
+Owner: the fan blades looked translucent. Test renders showed it was not reflections or shadows (both off looked the same) but the wide pleated blades overlapping one another, the pleats running on across the edge. The owner approved slimmer blades (half-width 0.36, was 0.47); every room picture re-rendered.
 
 ## 2026-12-13 - Commissioner plate buttons drop under a long name on phones
 
