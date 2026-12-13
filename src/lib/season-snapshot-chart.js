@@ -473,3 +473,67 @@ export function snapshotFromZero(weeks, baseline, start) {
     weeks: weeks.map((week) => ({ ...week, scores: week.scores.map((score) => ({ ...score, wins: less(score.playerId, score.wins) })) })),
   };
 }
+
+/** The corners the chalkboard's legend may sit in, in the order it prefers them when several are clear. */
+export const LEGEND_CORNERS = /** @type {const} */ (["top-left", "top-right", "bottom-right", "bottom-left"]);
+
+/**
+ * Where the chalkboard's legend goes, and in which shape (owner, 2026-12-13: it covered lines in the 6 Wk view, and must never go away).
+ * Each shape in turn (one column, then two): the first corner of the plot no line runs through, else the open spot with the most room
+ * around it (the nearest a corner when several have the same). With no open room for any shape, the last shape (two columns) wherever it
+ * covers the least line.
+ * @param {{ left: number, top: number, right: number, bottom: number }} plot  the plot's area, in the same pixels as the points
+ * @param {Array<{ width: number, height: number }>} shapes  the legend's size in each shape, the preferred first
+ * @param {Array<[number, number]>} points  points along the lines on screen
+ * @param {number} [gap]  room kept around the box: a line that close counts as covered
+ * @returns {{ shape: number, corner: typeof LEGEND_CORNERS[number] | null, left: number, top: number }}
+ */
+export function snapshotLegendSpot(plot, shapes, points, gap = 4) {
+  // The points binned into a grid of small cells, summed so any box's count is four lookups.
+  const cell = 2, columns = Math.max(1, Math.ceil((plot.right - plot.left) / cell) + 1), rows = Math.max(1, Math.ceil((plot.bottom - plot.top) / cell) + 1);
+  const sums = new Float64Array((columns + 1) * (rows + 1));
+  for (const [x, y] of points) {
+    const column = Math.floor((x - plot.left) / cell), row = Math.floor((y - plot.top) / cell);
+    if (column >= 0 && column < columns && row >= 0 && row < rows) sums[(row + 1) * (columns + 1) + column + 1] += 1;
+  }
+  for (let row = 1; row <= rows; row += 1) for (let column = 1; column <= columns; column += 1) {
+    const at = row * (columns + 1) + column;
+    sums[at] += sums[at - 1] + sums[at - columns - 1] - sums[at - columns - 2];
+  }
+  /** Points within a box (and `room` around it), counting only those inside the plot. */
+  const count = (/** @type {number} */ left, /** @type {number} */ top, /** @type {{ width: number, height: number }} */ size, /** @type {number} */ room) => {
+    const clamp = (/** @type {number} */ value, /** @type {number} */ most) => Math.max(0, Math.min(most, value));
+    const c0 = clamp(Math.floor((left - room - plot.left) / cell), columns), c1 = clamp(Math.ceil((left + size.width + room - plot.left) / cell), columns);
+    const r0 = clamp(Math.floor((top - room - plot.top) / cell), rows), r1 = clamp(Math.ceil((top + size.height + room - plot.top) / cell), rows);
+    return sums[r1 * (columns + 1) + c1] - sums[r0 * (columns + 1) + c1] - sums[r1 * (columns + 1) + c0] + sums[r0 * (columns + 1) + c0];
+  };
+  const corners = (/** @type {{ width: number, height: number }} */ size) => LEGEND_CORNERS.map((corner) => ({
+    corner, left: corner.endsWith("left") ? plot.left : Math.max(plot.left, plot.right - size.width), top: corner.startsWith("top") ? plot.top : Math.max(plot.top, plot.bottom - size.height),
+  }));
+  const step = 6;
+  for (let shape = 0; shape < shapes.length; shape += 1) {
+    const size = shapes[shape];
+    const clear = corners(size).find((spot) => count(spot.left, spot.top, size, gap) === 0);
+    if (clear) return { shape, ...clear };
+    // Anywhere else in the plot, every few pixels: the open spot with the most room around it.
+    const maxLeft = plot.right - size.width, maxTop = plot.bottom - size.height;
+    /** @type {{ left: number, top: number, room: number, edge: number } | null} */
+    let best = null;
+    for (let top = plot.top; top <= maxTop; top += step) for (let left = plot.left; left <= maxLeft; left += step) {
+      if (count(left, top, size, gap) > 0) continue;
+      let room = gap;
+      while (room < 40 && count(left, top, size, room + 4) === 0) room += 4;
+      const edge = Math.min(left - plot.left, maxLeft - left) + Math.min(top - plot.top, maxTop - top);
+      if (!best || room > best.room || (room === best.room && edge < best.edge)) best = { left, top, room, edge };
+    }
+    if (best) return { shape, corner: null, left: best.left, top: best.top };
+  }
+  // No open room for any shape: the last shape where it covers the least line (a corner first when it ties).
+  const shape = shapes.length - 1, size = shapes[shape];
+  let least = corners(size).map((spot) => ({ ...spot, covered: count(spot.left, spot.top, size, gap) })).reduce((a, b) => (b.covered < a.covered ? b : a));
+  for (let top = plot.top; top <= plot.bottom - size.height; top += step) for (let left = plot.left; left <= plot.right - size.width; left += step) {
+    const covered = count(left, top, size, gap);
+    if (covered < least.covered) least = { corner: /** @type {typeof least.corner} */ (/** @type {unknown} */ (null)), left, top, covered };
+  }
+  return { shape, corner: least.corner, left: least.left, top: least.top };
+}

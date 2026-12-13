@@ -100,3 +100,24 @@ test("Start at 0 counts every total from the stretch's first week; earlier weeks
   assert.deepEqual(zeroed.weeks[0].scores, [{ playerId: "a", wins: -2 }, { playerId: "b", wins: 0 }]);
   assert.deepEqual(snapshotFromZero(weeks, { a: 5 }, 0).baseline, { a: 0, b: 0 }, "from the very start, the baseline is zero");
 });
+
+test("the chalkboard's legend takes the first clear corner, else the roomiest open spot, else two columns, and never goes away", async () => {
+  const { snapshotLegendSpot } = await import("../src/lib/season-snapshot-chart.js");
+  const plot = { left: 0, top: 0, right: 300, bottom: 400 };
+  const shapes = [{ width: 100, height: 200 }, { width: 180, height: 100 }];
+  // Nothing drawn: one column in the top left, as before.
+  assert.deepEqual(snapshotLegendSpot(plot, shapes, []), { shape: 0, corner: "top-left", left: 0, top: 0 });
+  // A line through the top left: the top right.
+  assert.deepEqual(snapshotLegendSpot(plot, shapes, [[50, 100]]), { shape: 0, corner: "top-right", left: 200, top: 0 });
+  // Lines in every corner but open room in the middle: one column there, clear of every line.
+  const corners = [[10, 10], [290, 10], [290, 390], [10, 390]];
+  const middle = snapshotLegendSpot(plot, shapes, corners);
+  assert.equal(middle.shape, 0);
+  assert.ok(corners.every(([x, y]) => x < middle.left - 4 || x > middle.left + 104 || y < middle.top - 4 || y > middle.top + 204));
+  // Lines across the chart every 150 pixels: no room for one tall column, but two short ones fit between the lines.
+  const ruled = (/** @type {number} */ every) => { const out = []; for (let y = every / 2; y < 400; y += every) for (let x = 0; x <= 300; x += 2) out.push([x, y]); return out; };
+  const two = snapshotLegendSpot(plot, shapes, ruled(150));
+  assert.equal(two.shape, 1);
+  // Lines every 50 pixels leave room for neither: still two columns, never hidden.
+  assert.equal(snapshotLegendSpot(plot, shapes, ruled(50)).shape, 1);
+});
