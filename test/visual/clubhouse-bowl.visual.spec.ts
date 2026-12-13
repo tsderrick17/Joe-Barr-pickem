@@ -333,14 +333,14 @@ test("the Bowl sheet glides as far as a flick takes it, then rests with a game c
 
 test("on the Bowl ticket only the team you picked is outlined in gold, and you can switch teams or take the pick back", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
-  const row = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-game").nth(3);   // open, its pick already saved (Miami)
+  const row = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-game").nth(3);   // open, its pick already saved (Miami, the underdog: listed second)
   const cells = row.locator("button.club-board-cell");
   const outlined = () => cells.evaluateAll((all) => all.map((cell) => parseFloat(getComputedStyle(cell.querySelector(".club-board-trace")!).borderTopWidth) > 0));
   await expect(cells.first()).toBeVisible({ timeout: 30_000 });
-  await expect.poll(outlined).toEqual([true, false]);
-  await cells.nth(1).click();   // switch teams
   await expect.poll(outlined).toEqual([false, true]);
-  await cells.nth(1).click();   // tapping the pick again takes it back
+  await cells.nth(0).click();   // switch teams
+  await expect.poll(outlined).toEqual([true, false]);
+  await cells.nth(0).click();   // tapping the pick again takes it back
   await expect.poll(outlined).toEqual([false, false]);
 });
 
