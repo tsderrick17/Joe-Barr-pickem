@@ -161,6 +161,8 @@ export default function SiteNav() {
   // site as it is (classic, switch down) and the clubhouse (switch up). It carries no label. Other players never see it. The switch is a mode, remembered on this device: with
   // it up, opening the app (the Standings address) lands in the clubhouse, until it is put back down.
   const inClubhouse = pathname.startsWith("/clubhouse");
+  // The Commissioner's pages carry no Standings / Slate / Bowls tabs: the masthead is the way back home (owner, 2026-12-13).
+  const inCommissioner = pathname === "/admin" || pathname.startsWith("/admin/");
   // In the clubhouse, a device without the app is offered it from the name menu (a gold dot before the name), not the navy bar.
   const getTheApp = useHomeScreen().offered && inClubhouse;
   // Straight from the remembered switch, without waiting for the account to be read, so the classic Standings never flash first; the
@@ -235,6 +237,7 @@ export default function SiteNav() {
         <Link
           className="site-nav-brand font-serif leading-none text-[#f5f0e6]"
           href={home}
+          title="Home"
         >
           <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#e4ded2] md:text-xs">
             Joe Barr Memorial
@@ -246,7 +249,7 @@ export default function SiteNav() {
 
         {/* The same tabs as on a phone (Commissioner is in the name menu), set from the left so a tab that appears later only extends
             the row and never moves the others. */}
-        <div className="site-nav-links flex flex-wrap items-center justify-start gap-x-3 gap-y-2 text-sm sm:gap-x-4 md:ml-6 md:gap-x-8 md:text-base">
+        <div className={`site-nav-links${inCommissioner ? " hidden" : ""} flex flex-wrap items-center justify-start gap-x-3 gap-y-2 text-sm sm:gap-x-4 md:ml-6 md:gap-x-8 md:text-base`}>
           <Link aria-current={pathname === "/" ? "page" : undefined} className={linkStyle("/")} href={home}>
             Standings
           </Link>
@@ -283,7 +286,7 @@ export default function SiteNav() {
     <nav aria-label="Account navigation" className="mobile-account-nav relative border-b border-zinc-700 bg-[#171719] text-[#f5f0e6] md:hidden">
       <div className="mx-auto max-w-6xl px-3 py-2">
         <div className="mobile-account-bar flex items-center justify-between gap-3">
-          <Link className="min-w-0 font-serif leading-none text-[#f5f0e6]" href={home}>
+          <Link className="min-w-0 font-serif leading-none text-[#f5f0e6]" href={home} title="Home">
             <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#e4ded2]">Joe Barr Memorial</span>
             <span className="mt-1 block text-base font-bold">Lead Pipe Locks</span>
           </Link>
@@ -306,7 +309,7 @@ export default function SiteNav() {
         </div>
       </div>
     </nav>
-    <nav aria-label="Primary navigation" className={`mobile-primary-nav border-b-2 border-(color:--themed-border-19) bg-[#171719] text-[#f5f0e6] md:hidden${inClubhouse ? " hidden" : ""}`} ref={mobileNavRef}>
+    <nav aria-label="Primary navigation" className={`mobile-primary-nav border-b-2 border-(color:--themed-border-19) bg-[#171719] text-[#f5f0e6] md:hidden${inClubhouse || inCommissioner ? " hidden" : ""}`} ref={mobileNavRef}>
       <div className="mx-auto flex max-w-6xl items-center justify-center gap-x-12 px-3 py-2 text-sm sm:gap-x-16">
         <Link aria-current={pathname === "/" ? "page" : undefined} className={linkStyle("/")} href={home}>Standings</Link>
         <Link aria-current={pathname.startsWith("/board") ? "page" : undefined} className={linkStyle("/board")} href="/board">The Slate</Link>

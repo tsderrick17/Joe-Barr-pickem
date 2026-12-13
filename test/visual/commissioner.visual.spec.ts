@@ -929,3 +929,19 @@ test("the clubhouse opens itself on Aug 1; a switch set by hand can be handed ba
   await expect(launch).toContainText("Clubhouse for everyone · Off · opens Aug 1");
   await expect(launch.getByRole("button", { name: "Follow Aug 1" })).toHaveCount(0);
 });
+
+// The Commissioner's pages carry no Standings / Slate / Bowls tabs; the masthead is the way back home (owner, 2026-12-13).
+test("Commissioner pages show no Standings, Slate or Bowls tabs; the masthead goes home", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await signIn(page, "day");
+  await serve(page, "healthy");
+  await page.goto("/admin/players");
+  await expect(page.locator(".cw-shell[data-status=ready]")).toBeAttached({ timeout: 30_000 });
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "The Slate" })).toBeHidden();
+  const masthead = page.getByRole("navigation", { name: "Account navigation" }).getByRole("link", { name: /Lead Pipe Locks/ });
+  await expect(masthead).toHaveAttribute("href", "/");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.getByRole("link", { name: "The Slate" })).toBeHidden();
+  await expect(page.locator(".site-nav").getByRole("link", { name: /Lead Pipe Locks/ })).toBeVisible();
+});
