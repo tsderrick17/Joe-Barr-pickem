@@ -12,8 +12,8 @@ import { haptic } from "@/lib/haptics-client";
 /**
  * The three trophies on a mahogany table that turns. The table is a set of pictures, one for every few degrees of a full turn (rendered once, see
  * tools/trophy-render). They are fetched and decoded in the background and drawn onto a canvas, so a spin never waits on an image (swapping an <img>
- * source flashes black while the next picture decodes). Only the arrows at the sides (and the arrow keys) turn the table, slowly and evenly, one
- * trophy at a time: no dragging or swiping (the owner found the arrows cleaner, and a finger on the table never fights scrolling). A phone gets a
+ * source flashes black while the next picture decodes). Only the arrows at the sides (and the arrow keys) turn the table, with weight (see `spin`), one
+ * trophy a tap: no dragging or swiping (the owner found the arrows cleaner, and a finger on the table never fights scrolling). A phone gets a
  * smaller set (the same 120 pictures at 660 wide) because 120 full-size decoded pictures are more than an iPhone lets a page hold: it kills the tab. Every turn shows the nearest single picture, never two laid over each other
  * (a cross-fade of neighbours makes a ghost of every trophy). Two canvases are stacked: a sharp one shown only when the table is at rest (it fades in),
  * and a plain one drawn while it turns, so a turn never reallocates a canvas.
@@ -37,6 +37,8 @@ const TROPHIES = [
   { pool: "survivor", label: "Survivor", tag: "Survivor champion" },
 ] as const;
 
+// The table's spring (per second squared, per second) and top speed (degrees a second): it swings about 5 degrees past a trophy and settles back.
+const SPRING = 50, DAMPING = 10, TOP_SPEED = 420;   // reaches the next trophy in half a second, settles by one
 const BANNER_MAX = 8.6, BANNER_MIN = 6, BANNER_GAP = 0.8;   // rem: a banner's full and smallest one-row width, and the gap at full size
 
 const wrap = (angle: number) => ((angle % 360) + 360) % 360;
@@ -139,20 +141,34 @@ export default function TrophyTurntable({ seasons }: { seasons: Season[] | null 
 
   const set = useCallback((next: number) => { angle.current = next; draw(); }, [draw]);
 
-  /** Turn smoothly to an angle by the short way round, then report which trophy is at the front: slowly and evenly, easing in and out like a heavy
-   *  table, never faster than about 10 degrees a frame (the fluted pedestal repeats every 22.5 degrees, so a faster turn makes its flutes appear to
-   *  roll backwards). */
-  const turnTo = useCallback((target: number) => {
-    if (frame.current !== null) cancelAnimationFrame(frame.current);
-    const from = angle.current, delta = ((target - from + 540) % 360) - 180;
-    const finish = () => { frame.current = null; setFront(frontOf(angle.current)); setMoving(false); };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || delta === 0) { set(from + delta); finish(); return; }
+  /** The table turns like a heavy lazy Susan on a spring (owner, 2026-12-13: the old eased turn was choppy and not satisfying): a tap gives it a shove,
+   *  it runs up to speed, glides, swings a few degrees past the trophy and settles back. A second tap while it is still turning adds another trophy
+   *  to where it is heading and carries its speed on, so quick taps spin it round in one smooth run rather than stopping and starting each time.
+   *  Its speed is capped at 7 degrees a frame (the fluted pedestal repeats every 22.5 degrees; faster makes the flutes appear to roll backwards). */
+  const target = useRef(0);   // where the table is heading (degrees, not wrapped)
+  const speed = useRef(0);    // degrees a second
+  const spin = useCallback(() => {
+    if (frame.current !== null) return;   // already turning: it simply heads for the new target
     setMoving(true);
-    const start = performance.now(), duration = Math.min(1500, 400 + Math.abs(delta) * 9);
+    let last: number | null = null;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration), eased = 0.5 - Math.cos(Math.PI * t) / 2;
-      set(from + delta * eased);
-      if (t < 1) frame.current = requestAnimationFrame(tick); else finish();
+      const elapsed = last === null ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
+      last = now;
+      let at = angle.current, velocity = speed.current;
+      const steps = Math.max(1, Math.ceil(elapsed * 240)), step = elapsed / steps;
+      for (let index = 0; index < steps; index += 1) {
+        velocity += (SPRING * (target.current - at) - DAMPING * velocity) * step;
+        velocity = Math.max(-TOP_SPEED, Math.min(TOP_SPEED, velocity));
+        at += velocity * step;
+      }
+      speed.current = velocity;
+      if (Math.abs(target.current - at) < 0.3 && Math.abs(velocity) < 6) {
+        speed.current = 0; frame.current = null; set(target.current);
+        setFront(frontOf(target.current)); setMoving(false);
+        return;
+      }
+      set(at);
+      frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
   }, [set]);
@@ -165,7 +181,15 @@ export default function TrophyTurntable({ seasons }: { seasons: Season[] | null 
     return () => window.clearTimeout(timer);
   }, [front, shown]);
 
-  const turnBy = useCallback((steps: number) => turnTo(nearestRest(angle.current) + steps * REST), [turnTo]);
+  const turnBy = useCallback((steps: number) => {
+    target.current = (frame.current === null ? nearestRest(angle.current) : target.current) + steps * REST;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null; speed.current = 0; set(target.current); setFront(frontOf(target.current)); setMoving(false);
+      return;
+    }
+    spin();
+  }, [set, spin]);
 
   const roll = seasons ? championRoll(seasons, TROPHIES[shown].pool) : null;
 
