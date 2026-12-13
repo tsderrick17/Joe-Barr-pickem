@@ -7,6 +7,13 @@
 .club-rules header small { color: var(--club-muted); font-size: .8rem; }
 /* The contents: one column, each part in small capitals over its articles, a row each: the numeral beside the title, an arrow at the right. */
 .club-rules-index { margin: 12px 0 2px; }
+/* Two columns once there is room (owner, 2026-12-13: half the room): Pick'em down the left, Survivor and the Bowl Pool stacked beside it. */
+.club-rules-body { container-type: inline-size; }
+@container (min-width: 300px) {
+  .club-rules-index { column-gap: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .club-rules-index > div:first-child { grid-row: span 2; }
+  .club-rules-index > div:nth-child(2) p { margin-top: 0; }
+}
 .club-rules-index p { color: var(--club-gold-dk); font-size: .6875rem; font-weight: 800; letter-spacing: .18em; margin: 12px 0 2px; }
 .club-rules-index > div:first-child p { margin-top: 0; }
 .club-rules-index a { align-items: baseline; border-bottom: 1px solid var(--club-line); color: var(--club-ink); display: flex; font-size: .95rem; font-weight: 700; gap: 10px; min-height: 44px; padding: 12px 2px 8px; text-decoration: none; }

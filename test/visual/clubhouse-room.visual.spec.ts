@@ -170,17 +170,20 @@ test("Notifications is a plate in the room's glass doors, like the others: it op
 
 test("the rules' list of articles scrolls to the article and stays on the rules", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#rules" });
-  const rules = page.getByRole("dialog", { name: "Constitution" });
+  const rules = page.getByRole("dialog", { name: "Rulebook" });
   await expect(rules).toBeVisible({ timeout: 30_000 });
-  // No sub-line under the title, and no second "Constitution" heading above it: the page's own "Pool Constitution" is the only title shown.
+  // No sub-line under the title, and no second "Rulebook" heading above it: the page's own "The Rulebook" is the only title shown.
   await expect(rules).not.toContainText("Everything you need to know");
   expect((await rules.locator("h2").boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
-  // The contents (owner, 2026-12-03): one column, the articles under their three parts, each row the full width.
+  // The contents (owner, 2026-12-03; two columns 2026-12-13): the articles under their three parts, Pick'em's three down the left and
+  // Survivor's and the Bowl Pool's beside them, every row the same width.
   const contents = rules.getByRole("navigation", { name: "Articles" });
   await expect(contents.locator("p")).toHaveText(["PICK’EM", "SURVIVOR", "THE BOWL POOL"]);
   const rows = await contents.getByRole("link").evaluateAll((links) => links.map((link) => { const box = link.getBoundingClientRect(); return [Math.round(box.x), Math.round(box.width)]; }));
   expect(rows.length).toBe(5);
-  for (const row of rows) expect(row).toEqual(rows[0]);
+  for (const row of rows) expect(row[1]).toBe(rows[0][1]);
+  expect(rows.slice(0, 3).every(([x]) => x === rows[0][0]) && rows.slice(3).every(([x]) => x === rows[3][0])).toBe(true);
+  expect(rows[3][0]).toBeGreaterThan(rows[0][0] + rows[0][1]);
   await contents.getByRole("link").nth(3).click();
   await expect(rules).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Your ticket" })).toHaveCount(0);
