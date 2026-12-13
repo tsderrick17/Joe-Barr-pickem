@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { AddToHomeScreen } from "@/components/add-to-home-screen";
 import { HapticTap } from "@/components/haptic-tap";
 import { PhoneNotifications } from "@/components/phone-notifications";
@@ -84,11 +84,50 @@ function FinalLinesChoice({ active, detail, onChoose, title }: { active: boolean
  * A player's notification choices, read from and saved to their profile: shared by the Notifications page and the clubhouse's
  * Notifications pop-up, which look different but save exactly the same thing.
  */
+/** The player's notification choices as saved on their profile. */
+const choicesFrom = (data: Profile): NotificationChoices => ({
+    weekly: data.emailWeeklyEnabled,
+    finalLines: data.emailFinalLinesEnabled,
+    sundayFinalLines: data.emailSundayFinalLinesEnabled,
+    earlyLock: data.emailEarlyLockEnabled,
+    pickDueSundayEarly: data.emailPickDueSundayEarlyEnabled,
+    pickDueSundayAfternoon: data.emailPickDueSundayAfternoonEnabled,
+    pickDuePrimetime: data.emailPickDuePrimetimeEnabled,
+    sundayEarlyReveal: data.emailSundayEarlyRevealEnabled,
+    sundayLateReveal: data.emailSundayLateRevealEnabled,
+    featuredWindowReveal: data.emailFeaturedWindowRevealEnabled,
+    weeklyRecap: data.emailWeeklyRecapEnabled,
+    playoffDayRecap: data.emailPlayoffDayRecapEnabled,
+    playoffPublicReveal: data.emailPlayoffPublicRevealEnabled,
+  });
+
+// The profile read is kept while the app is open, so the clubhouse can read it ahead and the Notifications pop-up opens already filled in
+// (owner, 2026-12-13: it was slow to pop up). A read older than five minutes is read again.
+let profileRead: { at: number; read: Promise<Profile> } | null = null;
+let profileReady: Profile | null = null;
+function readProfile(): Promise<Profile> {
+  if (profileRead && Date.now() - profileRead.at < 300_000) return profileRead.read;
+  const read = (async () => {
+    const response = await fetchWithSession("/api/profile");
+    const data = await response.json() as Profile & { error?: string };
+    if (!response.ok) throw new Error(data.error ?? "Your notification settings could not be loaded.");
+    profileReady = data;
+    return data;
+  })();
+  profileRead = { at: Date.now(), read };
+  read.catch(() => { if (profileRead?.read === read) profileRead = null; });
+  return read;
+}
+/** Reads the player's notification choices ahead, so they are ready when the pop-up opens. */
+export function prefetchNotificationChoices() { void readProfile().catch(() => undefined); }
+
 export function useNotificationChoices() {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [email, setEmail] = useState("");
-  const [enabled, setEnabled] = useState(false);
-  const [preferences, setPreferences] = useState<NotificationChoices>(regular);
+  // Filled in at once from a read already made (the clubhouse reads it ahead); otherwise as soon as the read arrives.
+  const shown = useRef(profileReady);
+  const [profile, setProfile] = useState<Profile | null>(profileReady);
+  const [email, setEmail] = useState(profileReady?.notificationEmail ?? "");
+  const [enabled, setEnabled] = useState(profileReady?.emailNotificationsEnabled ?? false);
+  const [preferences, setPreferences] = useState<NotificationChoices>(() => (profileReady ? choicesFrom(profileReady) : regular));
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -100,28 +139,12 @@ export function useNotificationChoices() {
     let active = true;
     void (async () => {
       try {
-        const response = await fetchWithSession("/api/profile");
-        const data = await response.json() as Profile & { error?: string };
-        if (!response.ok) throw new Error(data.error ?? "Your notification settings could not be loaded.");
-        if (!active) return;
+        const data = await readProfile();
+        if (!active || data === shown.current) return;
         setProfile(data);
         setEmail(data.notificationEmail ?? "");
         setEnabled(data.emailNotificationsEnabled);
-        setPreferences({
-          weekly: data.emailWeeklyEnabled,
-          finalLines: data.emailFinalLinesEnabled,
-          sundayFinalLines: data.emailSundayFinalLinesEnabled,
-          earlyLock: data.emailEarlyLockEnabled,
-          pickDueSundayEarly: data.emailPickDueSundayEarlyEnabled,
-          pickDueSundayAfternoon: data.emailPickDueSundayAfternoonEnabled,
-          pickDuePrimetime: data.emailPickDuePrimetimeEnabled,
-          sundayEarlyReveal: data.emailSundayEarlyRevealEnabled,
-          sundayLateReveal: data.emailSundayLateRevealEnabled,
-          featuredWindowReveal: data.emailFeaturedWindowRevealEnabled,
-          weeklyRecap: data.emailWeeklyRecapEnabled,
-          playoffDayRecap: data.emailPlayoffDayRecapEnabled,
-          playoffPublicReveal: data.emailPlayoffPublicRevealEnabled,
-        });
+        setPreferences(choicesFrom(data));
       } catch (reason) {
         if (reason instanceof SessionUnavailableError) window.location.replace("/login");
         else if (active) setError(reason instanceof Error ? reason.message : "Your notification settings could not be loaded.");
@@ -133,10 +156,7 @@ export function useNotificationChoices() {
   async function save() {
     setSaving(true); setError(""); setMessage("");
     try {
-      const response = await fetchWithSession("/api/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const saved = {
           notificationEmail: email,
           emailNotificationsEnabled: enabled,
           emailWeeklyEnabled: preferences.weekly,
@@ -152,11 +172,13 @@ export function useNotificationChoices() {
           emailWeeklyRecapEnabled: preferences.weeklyRecap,
           emailPlayoffDayRecapEnabled: preferences.playoffDayRecap,
           emailPlayoffPublicRevealEnabled: preferences.playoffPublicReveal,
-        }),
-      });
+      };
+      const response = await fetchWithSession("/api/profile", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saved) });
       const data = await response.json() as { error?: string; message?: string };
       if (!response.ok) throw new Error(data.error ?? "Your notification settings could not be saved.");
       setProfile((current) => current ? { ...current, notificationEmail: email.trim(), emailNotificationsEnabled: enabled } : current);
+      // The next opening shows what was just saved.
+      if (profileReady) { profileReady = { ...profileReady, ...saved, notificationEmail: email.trim() }; profileRead = { at: Date.now(), read: Promise.resolve(profileReady) }; }
       setMessage(data.message ?? "Notification settings saved.");
     } catch (reason) {
       if (reason instanceof SessionUnavailableError) window.location.replace("/login");
