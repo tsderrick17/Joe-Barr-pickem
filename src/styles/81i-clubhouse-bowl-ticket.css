@@ -25,11 +25,11 @@
    flip tile for each figure, a small label under each tile. Your picks and the bowls left sit at the left edge, the countdown to the
    first kickoff at the right (it disappears at kickoff; the parent stops rendering it once the time has passed). */
 .club-bowl-counts { align-items: end; display: flex; gap: 10px; }
-.club-bowl-group, .club-bowl-countdown { display: grid; gap: 4px; justify-items: start; }
+.club-bowl-group, .club-bowl-countdown { display: grid; gap: 2px; justify-items: start; }
 .club-bowl-group.is-left { border-left: 1px solid rgba(179, 139, 77, .3); padding-left: 10px; }   /* the season's figure, set off from your own */
 .club-bowl-group-label { color: rgb(230 207 152); font: 700 .75rem/1 var(--font-graduate), Georgia, serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
 .club-bowl-group dl, .club-bowl-countdown-tiles { display: flex; gap: 8px; margin: 0; }
-.club-bowl-group dl > div, .club-bowl-countdown-tile { display: grid; gap: 3px; justify-items: center; }
+.club-bowl-group dl > div, .club-bowl-countdown-tile { display: grid; gap: 1px; justify-items: center; }
 .club-bowl-group dd, .club-bowl-countdown-tile > b { background: linear-gradient(rgb(22 31 58) 0 50%, rgb(14 21 42) 50%); border: 1px solid rgba(201, 164, 95, .7); border-radius: 5px; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .5), 0 1px 2px rgba(0, 0, 0, .45); box-sizing: border-box; color: rgb(240 232 214); display: grid; font: 400 .95rem/1 var(--font-graduate), Georgia, serif; height: 1.625rem; margin: 0; min-width: 2.5rem; padding: 0 5px; place-items: center; position: relative; }
 .club-bowl-countdown-tile > b::after { background: rgba(0, 0, 0, .55); content: ""; height: 1px; left: 0; position: absolute; right: 0; top: 50%; }   /* the flap's hinge */
 .club-bowl-group .is-owed dd { color: var(--bowl-gold-lt); }   /* gold while picks are owed */
