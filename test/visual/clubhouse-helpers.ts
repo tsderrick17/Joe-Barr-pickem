@@ -5,7 +5,8 @@ import { homeResponse, seasonSnapshotResponse } from "./standings-fixtures.mjs";
 import { boardResponse } from "./slate-fixtures.mjs";
 
 
-export const SIZES = { "phone-390": { width: 390, height: 844 }, "desktop-1280": { width: 1280, height: 800 } } as const;
+// The three sizes every clubhouse screen is built for (owner, 2026-12-12): a phone, the middle (a tablet, a small or scaled laptop window) and a desktop.
+export const SIZES = { "phone-390": { width: 390, height: 844 }, "tablet-820": { width: 820, height: 1180 }, "desktop-1280": { width: 1280, height: 800 } } as const;
 
 export type BoardRead = ReturnType<typeof boardResponse>;
 

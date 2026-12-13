@@ -49,7 +49,7 @@
 .club-plaque dd { color: rgb(20 14 0); font-family: var(--font-serif); font-weight: 700; margin: 0; text-shadow: 0 1px 0 rgba(255, 253, 247, .45); white-space: nowrap; }
 /* A champion is crowned: their pennant swings down from the rod and settles, once. */
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .club-bigboard li { grid-template-columns: 9rem 1fr 1.6rem 1fr; }
   .club-board-time { grid-column: auto; }
   .club-board-at { color: rgba(240, 180, 41, .6); display: block; text-align: center; }

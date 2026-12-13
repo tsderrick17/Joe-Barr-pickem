@@ -68,21 +68,34 @@
 /* A result ("LOST 17–24") is the longest note a place gets: its letters sit closer, so the whole score shows (owner, 2026-12-06: it was cut to "LOST 17…"). */
 .slip-places .slip-place:is(.is-won, .is-lost) small { letter-spacing: .02em; }
 .slip-score { white-space: nowrap; }
-@media (max-width: 899px) {
-  .slip-places.is-many .slip-place { padding: 0 2px; }
+/* The ticket lays out by its own width, not the screen's (owner, 2026-12-12: build for every size): the dock is the container. A ticket under
+   512px wide (a phone's) stands each place upright; from 512px (every ticket on a wider screen is 544) each lies on its side (logo, then team and line over the note), so the ticket is
+   shorter. Five or six places to a round need 900px to lie on their side with their matchups whole: narrower, each is its logo or ring
+   with the line under it, the matchups left to the Big Board (still read aloud). The dock is the container (container: ticket).
+   A game still to pick, in such a tight round, is its ring marked PICK (--pick-mark, set below). */
+.slip-places:is(.is-many, .is-four) .slip-place.is-off .slip-mark::after { color: var(--slip-soft); content: "PICK"; display: var(--pick-mark, none); font-size: .5rem; font-weight: 800; inset: 0; letter-spacing: .06em; place-content: center; position: absolute; }
+@container ticket (max-width: 899px) {
+  .slip-places.is-many .slip-place { grid-template-columns: none; justify-items: center; padding: 0 2px; text-align: center; }
+  .slip-places.is-many .slip-words { justify-items: center; }
   .slip-places.is-many .slip-pick { font-size: .72rem; }
+  .slip-places.is-many .slip-pick b, .slip-places.is-many .slip-pick.is-label, .slip-places.is-many .slip-place small { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+  .slip-places.is-many { --pick-mark: grid; }
+  .slip.is-tucked .slip-places.is-many .slip-place { column-gap: 6px; }   /* tucked, its line sits close by its logo: six to a row have no room to spare */
+}
+@container ticket (max-width: 511px) {
   /* Four across: a game still to pick is its ring marked PICK over Open, its matchup read aloud only. */
   .slip-places.is-four .slip-place:not(.is-survivor) .slip-pick.is-label { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
-  .slip-places.is-many .slip-pick b, .slip-places.is-many .slip-pick.is-label, .slip-places.is-many .slip-place small { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
-  .slip-places:is(.is-many, .is-four) .slip-place.is-off .slip-mark::after { color: var(--slip-soft); content: "PICK"; font-size: .5rem; font-weight: 800; inset: 0; letter-spacing: .06em; place-content: center; position: absolute; display: grid; }
+  .slip-places.is-four { --pick-mark: grid; }
 }
-/* On a desktop each place lies on its side (logo, then team and line over the note), so the ticket is shorter still; a playoff round
-   widens the ticket to keep its places this roomy. */
-@media (min-width: 900px) {
-  .slip-place { column-gap: 8px; grid-template-columns: auto minmax(0, 1fr); justify-items: start; padding: 0 8px; text-align: left; }
-  .slip-places.is-many .slip-place small { letter-spacing: .05em; }
+/* On its side, the place keeps its lamp (which sits just off the logo's corner) clear of the words beside it. */
+@container ticket (min-width: 512px) {
+  .slip-place { column-gap: 14px; grid-template-columns: auto minmax(0, 1fr); justify-items: start; padding: 0 8px; text-align: left; }
   .slip-words { justify-items: start; }
-  .slip-places.is-four .slip-pick, .slip-places.is-many .slip-pick { font-size: .78rem; }
+  .slip-places.is-four .slip-pick { font-size: .78rem; }
+}
+@container ticket (min-width: 900px) {
+  .slip-places.is-many .slip-place small { letter-spacing: .05em; }
+  .slip-places.is-many .slip-pick { font-size: .78rem; }
 }
 /* Tucked away (the real clubhouse): the arrow tab above the ticket folds it to about half its height, and turns over to open it again.
    The heading folds away; every pick stays, lying on its side (logo, then team and line over the note), and the stub keeps its word.
@@ -104,15 +117,15 @@
 .slip.is-tucked .slip-body { padding-bottom: 10px; padding-top: 10px; }
 .club-ticket-dock .slip.is-tucked .slip-body { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 /* Tucked, each place is its mark and words side by side, the pair centred in its share of the ticket (not pushed to the left). */
-.slip.is-tucked .slip-place { align-items: center; column-gap: 8px; grid-template-columns: auto minmax(0, max-content); justify-content: center; justify-items: start; text-align: left; }
+.slip.is-tucked .slip-place { align-items: center; column-gap: 12px; grid-template-columns: auto minmax(0, max-content); justify-content: center; justify-items: start; text-align: left; }
 .slip.is-tucked .slip-mark .club-lamp { height: .5rem; right: -7px; top: -5px; width: .5rem; }
 .slip.is-tucked .slip-words { justify-items: start; }
 .slip.is-tucked .slip-stub { gap: 1px; padding-block: 6px; }
 .slip.is-tucked .slip-stub i { display: none; }
-@media (max-width: 899px) {
+@container ticket (max-width: 511px) {
   .slip.is-tucked { --slip-stub: 64px; }
   .slip.is-tucked .slip-stub b { font-size: .9rem; }
-  .slip.is-tucked .slip-place { column-gap: 8px; padding: 0 2px; }
+  .slip.is-tucked .slip-place { column-gap: 10px; padding: 0 2px; }
   .slip.is-tucked .slip-mark { height: 22px; width: 22px; }
   .slip.is-tucked .slip-mark .club-room-logo { height: 20px; width: 20px; }
   .slip.is-tucked .slip-pick { font-size: .68rem; }
@@ -125,6 +138,7 @@
 /* Docked, the arrow tab and the ticket are one piece: a press sinks both together (no seam opens under the tab), and a pull moves both
    (room-ticket.tsx). The dock takes the pull itself, so the page never scrolls or bounces under the finger. */
 .club-ticket-dock {
+  container: ticket / inline-size;   /* the ticket lays out by its own width (above) */
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -150,12 +164,12 @@
 .club-ticket-dock .slip-body::before { bottom: calc(5px + env(safe-area-inset-bottom)); }
 /* Pulled up, the ticket rises like a drawer out of the foot of the screen (owner, 2026-12-05: pulled up it floated with the floor showing
    under it, "not convincing"): more of the same ticket, paper and dark stub, follows it up from below, so it never leaves the bottom. */
-@media (max-width: 899px) {
+@media (max-width: 599px) {
   .club-ticket-dock .club-room-ticket::after { background: linear-gradient(90deg, var(--slip-paper-2) calc(100% - var(--slip-stub)), rgb(27 23 18) 0); content: ""; height: 140px; left: 0; pointer-events: none; position: absolute; right: 0; top: 100%; }
   .club-ticket-dock:has(.slip.is-tucked) .club-room-ticket::after { --slip-stub: 64px; }
 }
 /* On a desktop the ticket sits centred at the foot of the screen, the place every pop-up rises from, notched at both ends. */
-@media (min-width: 900px) {
+@media (min-width: 600px) {
   .club-ticket-dock { bottom: 14px; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .34)) drop-shadow(0 1px 2px rgba(0, 0, 0, .22)); left: 50%; max-width: 34rem; right: auto; transform: translateX(-50%); width: calc(100% - 32px); }
   .club-ticket-dock .slip { border-radius: 0 12px 12px; -webkit-mask: radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 100%, transparent 96%, black) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 7px at calc(100% - var(--slip-stub)) 100%, transparent 96%, black) bottom / 100% 51% no-repeat; }
   .club-ticket-dock:has(.slip.is-round) { max-width: 58rem; }
@@ -170,7 +184,7 @@ a.club-room-ticket { text-decoration: none; }
 .club-bowl-claim .bowl-claim::before, .club-bowl-claim .bowl-claim::after { display: none; }
 .club-bowl-claim .bowl-claim-stub button { border-radius: 10px; }
 .club-bowl-claim .bowl-claim-main h3 { text-wrap: balance; }
-@media (min-width: 640px) {
+@media (min-width: 600px) {
   .club-bowl-claim .bowl-claim {
     -webkit-mask: radial-gradient(circle 8px at calc(100% - 10rem) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 10rem) 100%, transparent 96%, black) bottom / 100% 51% no-repeat;
     mask: radial-gradient(circle 8px at calc(100% - 10rem) 0, transparent 96%, black) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 10rem) 100%, transparent 96%, black) bottom / 100% 51% no-repeat;

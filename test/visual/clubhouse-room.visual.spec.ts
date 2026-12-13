@@ -724,3 +724,38 @@ test("a pop-up carries the finger's speed: a quick short flick puts it away, a s
   await pull([15, 30, 45, 60], 12);
   await expect(page.locator(".clubhouse-page .cw-sheet[open]")).toHaveCount(0, { timeout: 3_000 });
 });
+
+// Every size (owner, 2026-12-12): only a phone's ticket runs edge to edge. On anything wider it floats, centred, at its natural width, so
+// its picks never spread apart; it lays out by its own width (a six-game round keeps to logos and lines until it has 900px); and the bar
+// across the top stays on one line.
+for (const [name, scenario] of [["regular", "upcoming-unpicked"], ["playoff", "playoff-upcoming"]] as const) {
+  test(`in the middle size (820) the ticket floats centred at its natural width and the bar stays on one line: ${name}`, async ({ page }) => {
+    const size = SIZES["tablet-820"];
+    await openClubhouse(page, { size, scenarios: [scenario] });
+    const dock = page.locator(".club-ticket-dock");
+    await expect(dock).toBeVisible({ timeout: 30_000 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+    await imagesLoaded(page);
+    const box = (await dock.boundingBox())!;
+    expect(Math.abs(box.x + box.width / 2 - size.width / 2)).toBeLessThanOrEqual(1);   // centred
+    expect(box.x).toBeGreaterThanOrEqual(15);   // floating, not edge to edge
+    if (name === "regular") expect(box.width).toBeLessThanOrEqual(545);   // a regular week: the desktop's 34rem
+    // No pick's words cut short, and no lamp over the words beside it.
+    const clipped = await dock.locator(".slip-place").evaluateAll((places) => places.flatMap((place) => {
+      const words = place.querySelector(".slip-words"), lamp = place.querySelector(".club-lamp");
+      const cut = [...place.querySelectorAll(".slip-pick, small")].filter((node) => getComputedStyle(node).position !== "absolute" && node.scrollWidth > node.clientWidth + 1).map((node) => `cut: ${node.textContent}`);
+      const over = words && lamp && getComputedStyle(words).position !== "absolute" && lamp.getBoundingClientRect().right > words.getBoundingClientRect().left + 0.5 && getComputedStyle(place).gridTemplateColumns.split(" ").length > 1 ? [`lamp over: ${words.textContent}`] : [];
+      return [...cut, ...over];
+    }));
+    expect(clipped).toEqual([]);
+    const links = page.locator(".site-nav-links a");
+    const tops = await links.evaluateAll((all) => all.map((link) => Math.round(link.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);   // one line
+    await expect(dock).toHaveScreenshot(`clubhouse-ticket-${name}-tablet-820.png`, { maxDiffPixels: 30 });
+    await page.locator(".club-ticket-tab").click();
+    await expect(dock).toHaveClass(/is-tucked/);
+    await page.waitForTimeout(300);
+    await expect(dock).toHaveScreenshot(`clubhouse-ticket-${name}-tucked-tablet-820.png`, { maxDiffPixels: 30 });
+  });
+}
