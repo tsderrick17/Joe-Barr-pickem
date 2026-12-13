@@ -27,7 +27,7 @@
 .season-snapshot-legend li.is-dim { opacity: .35; }
 .season-snapshot-legend .season-snapshot-swatch { border-radius: 2px; height: 3px; width: .55rem; }
 .season-snapshot-legend strong { color: var(--chalk-dim); font-weight: 800; }
-.season-snapshot-picker { left: 42px; max-width: 60%; position: absolute; top: 4px; transition: left .3s ease, top .3s ease; z-index: 2; }   /* the legend in the chart's top left, the list opening under it; it glides to a corner clear of the lines (owner, 2026-12-13) */
+.season-snapshot-picker { left: 42px; max-width: 60%; position: absolute; top: 4px; transition: left .42s cubic-bezier(.33, 1, .68, 1), top .42s cubic-bezier(.33, 1, .68, 1); z-index: 2; }   /* the legend in the chart's top left, the list opening under it; it glides to a corner clear of the lines (owner, 2026-12-13) */
 .season-snapshot-legend.is-two ol { column-gap: 12px; columns: 2; display: block; }   /* no room for one tall column: two short ones, the leader first down the left (owner, 2026-12-13) */
 .season-snapshot-legend.is-two li { break-inside: avoid; }
 .season-snapshot-picker-caret { font-size: .7rem; transition: transform .2s; }

@@ -106,9 +106,9 @@ test("the chalkboard's legend takes the first clear corner, else the roomiest op
   const plot = { left: 0, top: 0, right: 300, bottom: 400 };
   const shapes = [{ width: 100, height: 200 }, { width: 180, height: 100 }];
   // Nothing drawn: one column in the top left, as before.
-  assert.deepEqual(snapshotLegendSpot(plot, shapes, []), { shape: 0, corner: "top-left", left: 0, top: 0 });
+  assert.deepEqual(snapshotLegendSpot(plot, shapes, []), { shape: 0, corner: "top-left", left: 0, top: 0, clear: true });
   // A line through the top left: the top right.
-  assert.deepEqual(snapshotLegendSpot(plot, shapes, [[50, 100]]), { shape: 0, corner: "top-right", left: 200, top: 0 });
+  assert.deepEqual(snapshotLegendSpot(plot, shapes, [[50, 100]]), { shape: 0, corner: "top-right", left: 200, top: 0, clear: true });
   // Lines in every corner but open room in the middle: one column there, clear of every line.
   const corners = [[10, 10], [290, 10], [290, 390], [10, 390]];
   const middle = snapshotLegendSpot(plot, shapes, corners);
@@ -119,7 +119,35 @@ test("the chalkboard's legend takes the first clear corner, else the roomiest op
   const two = snapshotLegendSpot(plot, shapes, ruled(150));
   assert.equal(two.shape, 1);
   // Lines every 50 pixels leave room for neither: still two columns, never hidden.
-  assert.equal(snapshotLegendSpot(plot, shapes, ruled(50)).shape, 1);
+  const crowded = snapshotLegendSpot(plot, shapes, ruled(50));
+  assert.equal(crowded.shape, 1);
+  assert.equal(crowded.clear, false);
+});
+
+test("the legend's points follow each line as it is drawn, both edges, only within the window", async () => {
+  const { snapshotRibbonSamples, snapshotRibbonPath } = await import("../src/lib/season-snapshot-chart.js");
+  const ribbon = { points: [{ x: 0, top: 100, bottom: 104, slopeTop: 0, slopeBottom: 0 }, { x: 60, top: 40, bottom: 44, slopeTop: 0, slopeBottom: 0 }] };
+  const samples = snapshotRibbonSamples([ribbon], 0, 60, true);
+  assert.ok(samples.length >= 26);
+  // Both ends on the line's ends; flat at each end, so a third of the way across is well below the straight line's height (80).
+  assert.ok(samples.some(([x, y]) => x === 0 && y === 100) && samples.some(([x, y]) => x === 60 && y === 44));
+  const third = samples.find(([x, y]) => x === 20 && y < 100);
+  assert.ok(third && third[1] > 80, "a rounded bend is sampled along its curve");
+  assert.ok(snapshotRibbonPath(ribbon.points, 0, 1, true).startsWith("M0,100 C"));
+  // Only the part within the window.
+  assert.ok(snapshotRibbonSamples([ribbon], 30, 60, true).every(([x]) => x >= 30));
+});
+
+test("the axis makes room for the legend a win at a time, only when the legend has no clear spot", async () => {
+  const { snapshotAxisWithRoom, snapshotAxis } = await import("../src/lib/season-snapshot-chart.js");
+  assert.deepEqual(snapshotAxisWithRoom(3, 18, false, () => true), snapshotAxis(3, 18, false));
+  const roomy = snapshotAxisWithRoom(3, 18, false, (axis) => axis.ceiling >= 22);
+  assert.ok(roomy.ceiling >= 22 && roomy.ceiling <= 24);
+  // Starting below the lowest line also counts when the axis does not start at zero.
+  const lower = snapshotAxisWithRoom(6, 18, false, (axis) => axis.low <= 4);
+  assert.ok(lower.low <= 4 && lower.low < snapshotAxis(6, 18, false).low);
+  // No fit within half as much again: the axis as drawn.
+  assert.deepEqual(snapshotAxisWithRoom(3, 18, false, () => false), snapshotAxis(3, 18, false));
 });
 
 test("a line gliding to its new place passes through every point on the way, from where it was to where it is going", async () => {
