@@ -41,7 +41,7 @@ import { useClubhouseAccess } from "@/lib/use-commissioner-access";
 type Pane = "standings" | "slate" | "survivor" | "trophies" | "bowl" | "rules" | "notifications" | "snapshot" | "app";
 const SPOT_PANE: Record<string, Pane> = { board: "standings", survivor: "survivor", sportsbook: "slate", picks: "slate", trophies: "trophies", bowl: "bowl", constitution: "rules", notify: "notifications", chalkboard: "snapshot", chalkface: "snapshot" };
 const TITLE: Record<Pane, string> = { standings: "The Big Board", slate: "Your ticket", survivor: "Survivor", trophies: "Trophy Room", bowl: "Bowl Pool", rules: "Constitution", notifications: "Notifications", snapshot: "Season Snapshot", app: "Get the app" };
-// Notifications (the app, phone notifications, the email plan) is loaded only when its pop-up is opened.
+// Notifications (the app, phone notifications, the email plan) is kept out of the room's first load and read ahead once the room is up.
 const ClubNotifications = dynamic(() => import("@/components/clubhouse/notifications").then((module) => module.ClubNotifications));
 // Get the app (from the name menu: picture steps for this phone) likewise.
 const ClubGetTheApp = dynamic(() => import("@/components/clubhouse/get-the-app").then((module) => module.ClubGetTheApp));
@@ -204,7 +204,11 @@ export default function ClubhousePage() {
   // the Trophy Room's read (the pool's whole history, the heaviest) is also kept by the browser for five minutes.
   useEffect(() => {
     if (!roomUp) return;
-    const timer = window.setTimeout(() => { void prefetchPoolChat(); void prefetchTrophyRoom(); }, 3000);
+    // Notifications too (owner, 2026-12-13: it was slow to pop up): its code and the player's choices, so it opens already filled in.
+    const timer = window.setTimeout(() => {
+      void prefetchPoolChat(); void prefetchTrophyRoom();
+      void import("@/components/clubhouse/notifications").then((module) => module.prefetchNotificationChoices()).catch(() => undefined);
+    }, 3000);
     return () => window.clearTimeout(timer);
   }, [roomUp]);
   const leave = (...panes: Pane[]) => { if (paneRef.current && panes.includes(paneRef.current)) close(); };

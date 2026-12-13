@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { AddToHomeScreen } from "@/components/add-to-home-screen";
 import { essentials, full, regular, useNotificationChoices, type NotificationChoices } from "@/components/notification-settings";
+export { prefetchNotificationChoices } from "@/components/notification-settings";
 import { PhoneNotifications } from "@/components/phone-notifications";
 import { haptic } from "@/lib/haptics-client";
 

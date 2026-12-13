@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-13 - Notifications opens already filled in
+
+Owner: the Notifications pop-up was slow to appear. It waited for its code and then the player's profile read. The clubhouse now reads both ahead 3 s after the room is up (beside the chat and Trophy Room), and the profile read is kept for five minutes (updated on save), so the pop-up opens filled in.
+
 ## 2026-12-13 - Commissioner plate buttons drop under a long name on phones
 
 Owner screenshot: on /admin/players the "Clubhouse for everyone · Off" name was squeezed by Follow Aug 1 + Open to everyone until its words spilled over the buttons. Plate heads now wrap: name and buttons share a line when they fit, otherwise the buttons take their own line under the name and fill it evenly. Phone test added for the switch set by hand (two buttons).
