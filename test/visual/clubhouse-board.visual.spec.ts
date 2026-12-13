@@ -27,7 +27,7 @@ test("every thing in the room opens its pop-up over it, on the real week, and th
   await opens("The Big Board", "The Big Board", /GARY/);
   await opens("Survivor", "Survivor", /GARY/);
   await opens("Trophy Room", "Trophy Room", /Pennants|No champions yet|20\d\d/);
-  await opens("Constitution", "Constitution", /Constitution/);
+  await opens("Rulebook", "Rulebook", /Rulebook/);
   // The games board in the room opens the same board with your ticket ready.
   await room.getByRole("button", { name: "Make your picks", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Your ticket" })).toBeVisible();
@@ -182,7 +182,7 @@ test("the ticker keeps each game's spread on its card once the game is over, bes
 test("a pop-up has no X: sliding it down, tapping its handle or the space above it puts it away, and each one slides closed", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#rules" });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const sheet = page.getByRole("dialog", { name: "Constitution" });
+  const sheet = page.getByRole("dialog", { name: "Rulebook" });
   await expect(sheet).toBeVisible({ timeout: 30_000 });
   const handle = sheet.getByRole("button", { name: "Close" });
   await expect(sheet.locator(".cw-close")).toHaveCount(0);
@@ -229,7 +229,7 @@ test("a pop-up has no X: sliding it down, tapping its handle or the space above 
 test("sliding a pop-up down with a finger follows the finger, springs back when it is short or sideways, and slides closed when it goes far enough", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#rules" });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const sheet = page.getByRole("dialog", { name: "Constitution" });
+  const sheet = page.getByRole("dialog", { name: "Rulebook" });
   await expect(sheet).toBeVisible({ timeout: 30_000 });
   // A finger from (x0, y0) to (x1, y1) on the sheet; reports what the sheet looks like before the finger lifts, and just after.
   const swipe = (x0: number, y0: number, x1: number, y1: number) => sheet.evaluate((dialog, [fx0, fy0, fx1, fy1]) => {

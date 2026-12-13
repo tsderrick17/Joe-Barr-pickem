@@ -40,7 +40,7 @@ import { useClubhouseAccess } from "@/lib/use-commissioner-access";
 
 type Pane = "standings" | "slate" | "survivor" | "trophies" | "bowl" | "rules" | "notifications" | "snapshot" | "app";
 const SPOT_PANE: Record<string, Pane> = { board: "standings", survivor: "survivor", sportsbook: "slate", picks: "slate", trophies: "trophies", bowl: "bowl", constitution: "rules", notify: "notifications", chalkboard: "snapshot", chalkface: "snapshot" };
-const TITLE: Record<Pane, string> = { standings: "The Big Board", slate: "Your ticket", survivor: "Survivor", trophies: "Trophy Room", bowl: "Bowl Pool", rules: "Constitution", notifications: "Notifications", snapshot: "Season Snapshot", app: "Get the app" };
+const TITLE: Record<Pane, string> = { standings: "The Big Board", slate: "Your ticket", survivor: "Survivor", trophies: "Trophy Room", bowl: "Bowl Pool", rules: "Rulebook", notifications: "Notifications", snapshot: "Season Snapshot", app: "Get the app" };
 // Notifications (the app, phone notifications, the email plan) is kept out of the room's first load and read ahead once the room is up.
 const ClubNotifications = dynamic(() => import("@/components/clubhouse/notifications").then((module) => module.ClubNotifications));
 // Get the app (from the name menu: picture steps for this phone) likewise.
@@ -254,7 +254,7 @@ export default function ClubhousePage() {
         {snapshotOpen || bowlChart ? <SeasonSnapshot active bowl={bowlChart} chalk isPlayoff={room.home.isPlayoff} refreshKey={snapshotKey} standings={snapshotPlayers} viewerId={room.home.viewerPlayerId ?? null} /> : <p className="season-snapshot-message">The Season Snapshot opens once every Week 6 pick has settled.</p>}
       </div><div aria-hidden="true" className="club-chalk-tray"><i className="is-stick is-white" /><i className="is-stick is-orange" /><i className="is-stick is-sky" /><i className="is-stick is-pink" /><i className="is-stick is-lime" /><i className="is-stick is-green" /><i className="is-stick is-violet" /><i className="is-eraser" /></div></Sheet> : null}
       {popup("trophies") ? <Sheet bare onClose={() => leave("trophies")} open title="Trophy Room"><TrophyPopup /></Sheet> : null}
-            {popup("rules") ? <Sheet bare onClose={() => leave("rules")} open title="Constitution"><Constitution /></Sheet> : null}
+            {popup("rules") ? <Sheet bare onClose={() => leave("rules")} open title="Rulebook"><Constitution /></Sheet> : null}
       {popup("notifications") ? <Sheet bare onClose={() => leave("notifications")} open title="Notifications"><ClubNotifications /></Sheet> : null}
       {popup("app") ? <Sheet bare onClose={() => leave("app")} open title="Get the app"><ClubGetTheApp /></Sheet> : null}
       {classic ? <section aria-label="Standings" className="clubhouse-pane" style={{ top: frame.top, ["--site-nav-height" as string]: `${frame.bar}px` }}>

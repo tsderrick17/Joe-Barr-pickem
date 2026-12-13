@@ -25,6 +25,9 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-13 - The Constitution is the Rulebook; contents in two columns
+
+Owner: call it the rulebook, not constitution, and make the table of contents more space efficient (two columns). The pop-up, the wall plate and the page heading say Rulebook / The Rulebook (internal names stay). The contents put Pick'em's three articles down the left and Survivor and the Bowl Pool beside them, once the card is 300 px wide or more (every phone); the right column is a little wider so "The Bowl Pool" keeps to one line.
 ## 2026-12-13 - Notifications opens already filled in
 
 Owner: the Notifications pop-up was slow to appear. It waited for its code and then the player's profile read. The clubhouse now reads both ahead 3 s after the room is up (beside the chat and Trophy Room), and the profile read is kept for five minutes (updated on save), so the pop-up opens filled in.

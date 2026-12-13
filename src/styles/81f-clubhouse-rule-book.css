@@ -8,10 +8,19 @@
 /* The contents: one column, each part in small capitals over its articles, a row each: the numeral beside the title, an arrow at the right. */
 .club-rules-index { margin: 12px 0 2px; }
 .club-rules-index p { color: var(--club-gold-dk); font-size: .6875rem; font-weight: 800; letter-spacing: .18em; margin: 12px 0 2px; }
-.club-rules-index > div:first-child p { margin-top: 0; }
+.club-rules-index-column:first-child > div:first-child p { margin-top: 0; }
 .club-rules-index a { align-items: baseline; border-bottom: 1px solid var(--club-line); color: var(--club-ink); display: flex; font-size: .95rem; font-weight: 700; gap: 10px; min-height: 44px; padding: 12px 2px 8px; text-decoration: none; }
 .club-rules-index a i { color: var(--club-gold-dk); font-style: normal; font-weight: 800; margin-left: auto; }
 .club-rules-index b { color: var(--club-gold-dk); font-family: var(--font-serif); font-size: .8rem; min-width: 1.9rem; text-align: right; }
+/* Two columns once there is room (owner, 2026-12-13: half the room): Pick'em down the left, Survivor and the Bowl Pool stacked beside it. */
+.club-rules-body { container-type: inline-size; }
+@container (min-width: 300px) {
+  .club-rules-index { column-gap: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .club-rules-index-column > div:first-child p { margin-top: 0; }
+  /* A narrower numeral and gap, so every title keeps to one line. */
+  .club-rules-index-column a { gap: 7px; }
+  .club-rules-index-column b { min-width: 1.45rem; }
+}
 .club-rules-part h5 { color: var(--club-gold-dk); font-size: .72rem; font-weight: 800; letter-spacing: .18em; margin: 22px 0 6px; text-align: center; }
 .club-rules-article { border-top: 1px solid var(--club-line); padding: 12px 0 4px; scroll-margin-top: calc(var(--site-nav-height, 0px) + 72px); }
 .club-rules-article h6 { align-items: baseline; display: flex; font-family: var(--font-serif); font-size: 1.15rem; gap: 10px; margin: 0 0 6px; }
