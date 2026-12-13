@@ -37,8 +37,10 @@ const TROPHIES = [
   { pool: "survivor", label: "Survivor", tag: "Survivor champion" },
 ] as const;
 
-// The table's spring (per second squared, per second) and top speed (degrees a second): it swings about 5 degrees past a trophy and settles back.
-const SPRING = 50, DAMPING = 10, TOP_SPEED = 420;   // reaches the next trophy in half a second, settles by one
+// How the table moves, in degrees a second (and a second squared): it speeds up, then slows evenly and stops on the trophy still moving at
+// LANDING speed, like a detent clicking in. It never swings past and creeps back (owner, 2026-12-13: the spring's slow settle back stepped
+// picture by picture, "horrible looking and choppy"). A turn of one trophy takes about 0.6 s.
+const TOP_SPEED = 420, SPEED_UP = 1600, SLOW_DOWN = 900, LANDING = 120;
 const BANNER_MAX = 8.6, BANNER_MIN = 6, BANNER_GAP = 0.8;   // rem: a banner's full and smallest one-row width, and the gap at full size
 
 const wrap = (angle: number) => ((angle % 360) + 360) % 360;
@@ -141,8 +143,8 @@ export default function TrophyTurntable({ seasons }: { seasons: Season[] | null 
 
   const set = useCallback((next: number) => { angle.current = next; draw(); }, [draw]);
 
-  /** The table turns like a heavy lazy Susan on a spring (owner, 2026-12-13: the old eased turn was choppy and not satisfying): a tap gives it a shove,
-   *  it runs up to speed, glides, swings a few degrees past the trophy and settles back. A second tap while it is still turning adds another trophy
+  /** The table turns like a heavy lazy Susan (owner, 2026-12-13: the old eased turn was choppy and not satisfying): a tap gives it a shove,
+   *  it runs up to speed, then slows evenly and clicks into place on the trophy, never crawling the last few degrees. A second tap while it is still turning adds another trophy
    *  to where it is heading and carries its speed on, so quick taps spin it round in one smooth run rather than stopping and starting each time.
    *  Its speed is capped at 7 degrees a frame (the fluted pedestal repeats every 22.5 degrees; faster makes the flutes appear to roll backwards). */
   const target = useRef(0);   // where the table is heading (degrees, not wrapped)
@@ -155,18 +157,18 @@ export default function TrophyTurntable({ seasons }: { seasons: Season[] | null 
       const elapsed = last === null ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
       last = now;
       let at = angle.current, velocity = speed.current;
-      const steps = Math.max(1, Math.ceil(elapsed * 240)), step = elapsed / steps;
-      for (let index = 0; index < steps; index += 1) {
-        velocity += (SPRING * (target.current - at) - DAMPING * velocity) * step;
-        velocity = Math.max(-TOP_SPEED, Math.min(TOP_SPEED, velocity));
-        at += velocity * step;
-      }
-      speed.current = velocity;
-      if (Math.abs(target.current - at) < 0.3 && Math.abs(velocity) < 6) {
+      const left = target.current - at, way = Math.sign(left) || 1;
+      // the speed wanted here: as fast as it can go while still slowing evenly to LANDING speed at the trophy
+      const wanted = way * Math.min(TOP_SPEED, Math.max(LANDING, Math.sqrt(2 * SLOW_DOWN * Math.abs(left))));
+      const change = wanted - velocity, speeding = Math.sign(change) === Math.sign(velocity) || velocity === 0;
+      velocity += Math.sign(change) * Math.min(Math.abs(change), (speeding ? SPEED_UP : SLOW_DOWN * 2) * elapsed);
+      if (Math.sign(velocity) === way && Math.abs(left) <= Math.abs(velocity) * elapsed) {   // it reaches the trophy this frame: stop on it
         speed.current = 0; frame.current = null; set(target.current);
         setFront(frontOf(target.current)); setMoving(false);
         return;
       }
+      at += velocity * elapsed;
+      speed.current = velocity;
       set(at);
       frame.current = requestAnimationFrame(tick);
     };

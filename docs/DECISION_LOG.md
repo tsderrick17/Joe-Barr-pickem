@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-13 - The trophy table clicks into place
+
+Owner: the new spin is really smooth except the end, which looked horrible and choppy. The spring swung about 5 degrees past and crept back, so the last pictures (3 degrees apart) stepped one by one. The table now slows evenly and stops on the trophy while still moving at 120 degrees a second, like a detent clicking in: no swing past, no creep. One trophy takes about 0.6 s; quick taps still carry on in one run.
+
 ## 2026-12-13 - The Constitution is the Rulebook; contents in two columns
 
 Owner: call it the rulebook, not constitution, and make the table of contents more space efficient (two columns). The pop-up, the wall plate and the page heading say Rulebook / The Rulebook (internal names stay). The contents put Pick'em's three articles down the left and Survivor and the Bowl Pool beside them, once the card is 300 px wide or more (every phone); the right column is a little wider so "The Bowl Pool" keeps to one line.
