@@ -304,6 +304,8 @@ body:has(.pickem-scoreboard-ledger) .pool-chat-dock > div:not(.pool-chat) {
 /* Lines draw in from the left once, then fade rather than jump when someone is
    hovered, hidden, or shown. */
 .season-snapshot-lines { animation: season-snapshot-reveal .9s cubic-bezier(.22, .7, .2, 1) both; }
+/* After the first chart, another pool or half of the season fades in where it sits rather than drawing in again. */
+.season-snapshot-lines.is-faded-in { animation-duration: .3s; animation-name: season-snapshot-tick-in; animation-timing-function: ease-out; }
 .season-snapshot-ribbon { transition: opacity .2s ease; }
 .season-snapshot-ribbon.is-dim { opacity: .14; }
 /* Axis numbers and grid lines that join the axis fade in as they slide into place; ones that leave fade out. */

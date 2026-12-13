@@ -121,3 +121,12 @@ test("the chalkboard's legend takes the first clear corner, else the roomiest op
   // Lines every 50 pixels leave room for neither: still two columns, never hidden.
   assert.equal(snapshotLegendSpot(plot, shapes, ruled(50)).shape, 1);
 });
+
+test("a line gliding to its new place passes through every point on the way, from where it was to where it is going", async () => {
+  const { snapshotMixPoints } = await import("../src/lib/season-snapshot-chart.js");
+  const from = [{ x: 0, top: 100, bottom: 103, slopeTop: 0, slopeBottom: 0 }, { x: 40, top: 60, bottom: 63, slopeTop: -1, slopeBottom: -1 }];
+  const to = [{ x: 10, top: 80, bottom: 83, slopeTop: -0.5, slopeBottom: -0.5 }, { x: 70, top: 20, bottom: 23, slopeTop: -1.5, slopeBottom: -1.5 }];
+  assert.deepEqual(snapshotMixPoints(from, to, 0), from);
+  assert.deepEqual(snapshotMixPoints(from, to, 1), to);
+  assert.deepEqual(snapshotMixPoints(from, to, 0.5)[1], { x: 55, top: 40, bottom: 43, slopeTop: -1.25, slopeBottom: -1.25 });
+});

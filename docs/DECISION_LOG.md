@@ -31,6 +31,9 @@ Owner: the chalkboard's Start at 0 toggle should sit slightly closer to the swit
 ## 2026-12-13 — An app left open picks up a new build when it comes back
 
 The owner's phone showed the room ticker's bowls overlapping their lines, and the Season Snapshot with sharp bends, after the fixes for both were live (#1079, #1082): the installed app had stayed open since before those deploys. An iPhone home-screen app keeps the page it loaded, and the clubhouse is one page with no navigations, so Next's deployment-id reload never fires. Every API answer now carries `X-App-Release` (the build's id). When the room is read on coming back to the app, or on a pull-down refresh with no pop-up open, a newer live build loads the page fresh, once per build (`src/lib/app-release.js`). It never reloads under an open pop-up, so picks not yet sent are never lost.
+## 2026-12-13 - Season Snapshot lines glide when a switch changes the chart
+
+Owner: switching All / 6 Wk, Start at 0 or who is shown should move the lines in place, not redraw them. Each line now glides from where it was to its new place over 0.42 s (week lines slide with them); a line that joins fades in, one that leaves fades out as it goes. The left-to-right draw plays only for the first chart; switching Pick'em/Bowl or Season/Playoffs afterwards fades the new chart in. Reduced motion: no glide.
 
 ## 2026-12-13 — The chalkboard's legend keeps off the lines
 

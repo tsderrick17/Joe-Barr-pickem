@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { snapshotAxis, snapshotNearestLine, snapshotFromZero, snapshotRibbons, snapshotRibbonPath, snapshotRoundGroups, snapshotRoundLines, snapshotStackOrder, snapshotStretch, snapshotWeekLines, snapshotWindowRange, snapshotX } from "@/lib/season-snapshot-chart.js";
+import { snapshotAxis, snapshotMixPoints, snapshotNearestLine, snapshotFromZero, snapshotRibbons, snapshotRibbonPath, snapshotRoundGroups, snapshotRoundLines, snapshotStackOrder, snapshotStretch, snapshotWeekLines, snapshotWindowRange, snapshotX } from "@/lib/season-snapshot-chart.js";
 import { WINDOW_WEEKS, type Player, type Week } from "./season-snapshot-data";
+import { useStableCallback } from "@/lib/use-stable-callback";
 import { SnapshotRail, usePlotDrag, useSpringAxis } from "./season-snapshot-motion";
 
 // The Season Snapshot's chart itself: the lines, the axis, the week labels and the player key, drawn from plain data.
@@ -18,6 +19,9 @@ const PLOT_TOP = 10;
 const PLOT_BOTTOM = 18;
 /** A playoff round's name may take two lines under its week line; each line past the first needs this much more room. */
 const LABEL_LINE = 11;
+/** How long the lines take to glide to their new places when a switch changes the chart. */
+const GLIDE_MS = 420;
+type Ribbon = ReturnType<typeof snapshotRibbons>[number];
 /** The radius of a player's starting dot on the playoff chart before any game day is charted. */
 const START_DOT = 5;
 /** The narrowest a name's box in the player key may be, in rem: the same width the stylesheet gives it. */
@@ -25,7 +29,7 @@ export const KEY_MIN_REM = 6.6;
 export const CHALK_KEY_MIN_REM = 5.8;
 
 export function SnapshotChart({
-  title, showTitle, weeks: allWeeks, players, colors, baseline: startBaseline, hoverId, onHover, isPlayoff, windowed = false, axisName, chalk = false, fromZero = false, onStretch,
+  title, showTitle, weeks: allWeeks, players, colors, baseline: startBaseline, hoverId, onHover, isPlayoff, windowed = false, axisName, chalk = false, fromZero = false, onStretch, reveal = true, onDrawn,
 }: {
   title: string;
   showTitle: boolean;
@@ -41,6 +45,10 @@ export function SnapshotChart({
   axisName?: string;
   /** The clubhouse chalkboard: the lines' bends are rounded there (owner, 2026-11-25: try it on the clubhouse first). */
   chalk?: boolean;
+  /** Draw the lines in from the left as the chart appears (the first chart shown); otherwise they fade in where they sit. */
+  reveal?: boolean;
+  /** Told once the chart is on screen. */
+  onDrawn?: () => void;
   /** The 6 Wk view's "Start at 0": every line starts at zero at the stretch's first week, and follows the stretch as it slides. */
   fromZero?: boolean;
   /** With "Start at 0": each player's wins over the stretch shown (its last whole week, counted from zero), so the names list says what the lines say; null otherwise. */
@@ -151,6 +159,9 @@ export function SnapshotChart({
   const y = (wins: number) => PLOT_TOP + plotHeight * (1 - (wins - low) / (ceiling - low));
   const drawnTicks = [...ticks.map((tick) => ({ tick, gone: false })), ...leaving.map((tick) => ({ tick, gone: true }))];
   const clip = useId().replaceAll(":", "");
+  // How the lines first appear is settled when the chart does, so a later change of the prop never restarts the animation.
+  const [entrance] = useState(() => (reveal ? "" : " is-faded-in"));
+  useEffect(() => { onDrawn?.(); }, [onDrawn]);
   // Lines that share a path stack by who held the greater total most recently.
   // Painting runs bottom lane first so the line that was ahead most recently is on top.
   const stacked = useMemo(() => snapshotStackOrder(valueWeeks, players, baseline), [valueWeeks, players, baseline]);
@@ -167,9 +178,99 @@ export function SnapshotChart({
     return snapshotRibbons(valueWeeks, stacked, baseline, xAt, yAt, 3, firstWeek)
       .sort((a, b) => (rank.get(b.playerId) ?? 0) - (rank.get(a.playerId) ?? 0));
   }, [valueWeeks, stacked, baseline, weekCount, plotWidth, right, plotHeight, target.low, target.ceiling, firstWeek]);
+  // When a switch changes the chart (All or 6 Wk, Start at 0, who is drawn), the lines glide from where they were to their new places,
+  // and the week lines with them, instead of being drawn again (owner, 2026-12-13). Lines that join fade in where they belong; lines that
+  // leave fade out as they go. Scrolling the 6 Wk view is not a switch: the lines stay put on the track as they always have.
+  const glideKey = `${scrolls}|${fromZero}|${players.map((player) => player.id).join(",")}|${weekCount}`;
+  const ribbonGroups = useRef(new Map<string, SVGGElement>());
+  const weekGroups = useRef(new Map<string, SVGGElement>());
+  const [ghosts, setGhosts] = useState<Array<Ribbon & { to: Ribbon["points"] }>>([]);
+  const lastDrawn = useRef<{ key: string; ribbons: Ribbon[]; scroll: number; low: number; ceiling: number; plotHeight: number; xAt: (weekIndex: number) => number } | null>(null);
+  // What is on screen now, in the terms the chart was last drawn in (each line, and each line on its way out), while a glide runs.
+  const shown = useRef(new Map<string, { points: Ribbon["points"]; ribbon: Ribbon; leaving: boolean }>());
+  const glide = useRef<{ frame: number; running: boolean; weekShift: Map<string, number> }>({ frame: 0, running: false, weekShift: new Map() });
+  const drawRibbon = useStableCallback((group: SVGGElement | undefined, points: Ribbon["points"]) => {
+    if (!group) return;
+    const [fill, top, under] = group.children;
+    fill?.setAttribute("d", snapshotRibbonPath(points, 0, 1, chalk));
+    top?.setAttribute("d", snapshotRibbonPath(points, 0, 0.22, chalk));
+    under?.setAttribute("d", snapshotRibbonPath(points, 0.78, 1, chalk));
+  });
+  // Stopping leaves every line exactly as the chart now draws it.
+  const settle = useStableCallback(() => {
+    cancelAnimationFrame(glide.current.frame);
+    glide.current.running = false;
+    glide.current.weekShift = new Map();
+    shown.current.clear();
+    for (const ribbon of lastDrawn.current?.ribbons ?? []) drawRibbon(ribbonGroups.current.get(`${ribbon.weekIndex}:${ribbon.playerId}`), ribbon.points);
+    for (const group of weekGroups.current.values()) group.setAttribute("transform", "");
+    setGhosts([]);
+  });
+  useLayoutEffect(() => {
+    const scroll = scrollRef.current?.scrollLeft ?? 0;
+    const xAt = (weekIndex: number) => snapshotX(weekIndex, weekCount, plotWidth, PLOT_LEFT, right);
+    const before = lastDrawn.current;
+    lastDrawn.current = { key: glideKey, ribbons, scroll, low: target.low, ceiling: target.ceiling, plotHeight, xAt };
+    const running = glide.current.running;
+    cancelAnimationFrame(glide.current.frame);
+    // A switch starts a glide; while one runs, each further step the chart takes on its way (the axis, the totals settling) re-aims it
+    // from wherever the lines are at that moment. Anything else (scrolling the 6 Wk view) draws the lines where they belong at once.
+    if (!before || (before.key === glideKey && !running) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { settle(); return; }
+    const shift = scroll - before.scroll;
+    const wins = (y: number) => before.low + (1 - (y - PLOT_TOP) / before.plotHeight) * (before.ceiling - before.low);
+    const toY = (value: number) => PLOT_TOP + plotHeight * (1 - (value - target.low) / (target.ceiling - target.low));
+    const yScale = (plotHeight / (target.ceiling - target.low)) / (before.plotHeight / (before.ceiling - before.low));
+    // A shape on screen, put in the new chart's terms: the same place on screen (the 6 Wk track may have scrolled), its heights read as wins and
+    // put on the axis the lines are now drawn for (the axis's own glide then carries both together).
+    const was = (points: Ribbon["points"]) => points.map((point) => ({ x: point.x + shift, top: toY(wins(point.top)), bottom: toY(wins(point.bottom)), slopeTop: point.slopeTop === undefined ? undefined : point.slopeTop * yScale, slopeBottom: point.slopeBottom === undefined ? undefined : point.slopeBottom * yScale }));
+    const keyOf = (ribbon: Ribbon) => `${ribbon.weekIndex}:${ribbon.playerId}`;
+    const onScreen = new Map(running ? shown.current : before.ribbons.map((ribbon) => [keyOf(ribbon), { points: ribbon.points, ribbon, leaving: false }]));
+    const now = new Set(ribbons.map(keyOf));
+    // A line new to the chart starts where its week was (sliding in with the rest) at its own height, and fades in.
+    const moves = ribbons.map((ribbon) => {
+      const old = onScreen.get(keyOf(ribbon));
+      return { key: keyOf(ribbon), ribbon, from: old ? was(old.points) : ribbon.points.map((point, end) => ({ ...point, x: before.xAt(ribbon.weekIndex + end) + shift })), to: ribbon.points, joins: !old || old.leaving };
+    });
+    const leaving = [...onScreen.entries()].filter(([key]) => !now.has(key)).map(([, { points, ribbon }]) => {
+      const from = was(points);
+      return { ...ribbon, points: from, to: from.map((point, end) => ({ ...point, x: xAt(ribbon.weekIndex + end) })) };
+    });
+    // The week lines and names slide with the lines.
+    const weekShift = new Map(weeks.map((week, index) => [week.id, (glide.current.weekShift.get(week.id) ?? 0) * (running ? 1 : 0) + before.xAt(index + 1) + shift - xAt(index + 1)]));
+    const paint = (t: number) => {
+      const eased = 1 - (1 - t) ** 3;
+      shown.current = new Map();
+      for (const move of moves) {
+        const points = snapshotMixPoints(move.from, move.to, eased);
+        drawRibbon(ribbonGroups.current.get(move.key), points);
+        shown.current.set(move.key, { points, ribbon: move.ribbon, leaving: false });
+      }
+      for (const ghost of leaving) {
+        const points = snapshotMixPoints(ghost.points, ghost.to, eased);
+        drawRibbon(ribbonGroups.current.get(`ghost:${ghost.weekIndex}:${ghost.playerId}`), points);
+        shown.current.set(keyOf(ghost), { points, ribbon: ghost, leaving: true });
+      }
+      glide.current.weekShift = new Map([...weekShift].map(([id, dx]) => [id, dx * (1 - eased)]));
+      for (const [id, dx] of glide.current.weekShift) weekGroups.current.get(id)?.setAttribute("transform", Math.abs(dx) < 0.01 ? "" : `translate(${dx} 0)`);
+    };
+    setGhosts(leaving);
+    for (const move of moves) if (move.joins) ribbonGroups.current.get(move.key)?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: GLIDE_MS, easing: "ease-out" });
+    paint(0);
+    glide.current.running = true;
+    const start = performance.now();
+    const step = (time: number) => {
+      const t = Math.min(1, (time - start) / GLIDE_MS);
+      if (t >= 1) { settle(); return; }
+      paint(t);
+      glide.current.frame = requestAnimationFrame(step);
+    };
+    glide.current.frame = requestAnimationFrame(step);
+  }, [glideKey, ribbons, weekCount, plotWidth, right, plotHeight, target.low, target.ceiling, weeks, settle, drawRibbon]);
+  useEffect(() => () => cancelAnimationFrame(glide.current.frame), []);
+
   const lines = useMemo(() => {
     return ribbons
-      .map((ribbon) => <g className={`season-snapshot-ribbon ${hoverId && hoverId !== ribbon.playerId ? "is-dim" : ""}`} key={`${ribbon.weekIndex}:${ribbon.playerId}`} onPointerEnter={(event) => { if (event.pointerType === "mouse") onHover(ribbon.playerId); }} onPointerLeave={(event) => { if (event.pointerType === "mouse") onHover(null); }}>
+      .map((ribbon) => <g className={`season-snapshot-ribbon ${hoverId && hoverId !== ribbon.playerId ? "is-dim" : ""}`} key={`${ribbon.weekIndex}:${ribbon.playerId}`} ref={(group) => { const key = `${ribbon.weekIndex}:${ribbon.playerId}`; if (group) ribbonGroups.current.set(key, group); else ribbonGroups.current.delete(key); }} onPointerEnter={(event) => { if (event.pointerType === "mouse") onHover(ribbon.playerId); }} onPointerLeave={(event) => { if (event.pointerType === "mouse") onHover(null); }}>
         <path d={snapshotRibbonPath(ribbon.points, 0, 1, chalk)} fill={colors.get(ribbon.playerId)} />
         <path d={snapshotRibbonPath(ribbon.points, 0, 0.22, chalk)} fill="white" fillOpacity="0.32" />
         <path d={snapshotRibbonPath(ribbon.points, 0.78, 1, chalk)} fill="#102030" fillOpacity="0.3" />
@@ -225,7 +326,7 @@ export function SnapshotChart({
             <g clipPath={`url(#${clip}-${scrolls ? "grid" : "plot"})`}>
               {drawnTicks.map(({ tick, gone }) => <line className={`season-snapshot-tick${gone ? " is-leaving" : ""}`} key={tick} stroke="#d9d2c3" x1={0} x2={plotWidth - right} y1={y(tick)} y2={y(tick)} />)}
             </g>
-            {weeks.map((week, index) => <g key={week.id}>
+            {weeks.map((week, index) => <g key={week.id} ref={(group) => { if (group) weekGroups.current.set(week.id, group); else weekGroups.current.delete(week.id); }}>
               <line stroke="#e8e0d1" strokeDasharray="2 4" x1={x(index + 1)} x2={x(index + 1)} y1={PLOT_TOP} y2={height - bottom} />
               {byDay
                 ? (week.roundDays ?? 2) > 1 ? <text fill="#536077" fontFamily="Arial, sans-serif" fontSize="10" fontWeight="700" textAnchor="middle" x={x(index + 1)} y={height - 5 - nameLines * LABEL_LINE}>{week.day}</text> : null
@@ -235,8 +336,15 @@ export function SnapshotChart({
               {round.lines.map((line, lineIndex) => <text fill="#39465b" fontFamily="Arial, sans-serif" fontSize="10" fontWeight="700" key={lineIndex} textAnchor="middle" x={(x(round.first + 1) + x(round.last + 1)) / 2} y={height - 5 - ((nameLines - 1) * LABEL_LINE) / 2 + (lineIndex - (round.lines.length - 1) / 2) * LABEL_LINE}>{line}</text>)}
             </g>)}
             {/* The window clip sits on a wrapper: the reveal animation's own clip-path replaces one on the lines' group. */}
-            <g clipPath={scrolls ? `url(#${clip}-window)` : undefined}><g className="season-snapshot-lines" clipPath={`url(#${clip}-plot)`}>
-              <g transform={lineTransform}>{lines}</g>
+            <g clipPath={scrolls ? `url(#${clip}-window)` : undefined}><g className={`season-snapshot-lines${entrance}`} clipPath={`url(#${clip}-plot)`}>
+              <g transform={lineTransform}>{lines}{ghosts.map((ghost) => {
+                const key = `ghost:${ghost.weekIndex}:${ghost.playerId}`;
+                return <g aria-hidden="true" className="season-snapshot-ribbon is-leaving" key={key} ref={(group) => { if (group) { ribbonGroups.current.set(key, group); if (!group.getAnimations().length) group.animate([{ opacity: 1 }, { opacity: 0 }], { duration: GLIDE_MS, easing: "ease-in", fill: "forwards" }); } else ribbonGroups.current.delete(key); }}>
+                  <path d={snapshotRibbonPath(ghost.points, 0, 1, chalk)} fill={colors.get(ghost.playerId)} />
+                  <path d={snapshotRibbonPath(ghost.points, 0, 0.22, chalk)} fill="white" fillOpacity="0.32" />
+                  <path d={snapshotRibbonPath(ghost.points, 0.78, 1, chalk)} fill="#102030" fillOpacity="0.3" />
+                </g>;
+              })}</g>
             </g></g>
             {startDots.map(({ player, cx, cy }) => <g className={`season-snapshot-ribbon season-snapshot-start ${hoverId && hoverId !== player.id ? "is-dim" : ""}`} key={player.id} onPointerEnter={(event) => { if (event.pointerType === "mouse") onHover(player.id); }} onPointerLeave={(event) => { if (event.pointerType === "mouse") onHover(null); }}>
               <circle cx={cx} cy={cy} fill={colors.get(player.id)} r={START_DOT} stroke="#fffdf7" strokeWidth="1.5" />
