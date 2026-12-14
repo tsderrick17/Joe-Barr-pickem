@@ -50,23 +50,6 @@ export function launchSpring(fallback: Spring): Spring {
 }
 
 /**
- * The Commissioner's switch for the bounce past rest (the name menu's "Pop-up bounce"; owner, 2026-12-12: "toggle it off so I can see it
- * again without it"). Off, a throw settles with the plain launch spring and a pop-up opens on it too. Kept on this device; on by default.
- */
-export const BOUNCE_KEY = "pickem-bounce";
-export function bounceOn(): boolean {
-  try { return window.localStorage.getItem(BOUNCE_KEY) !== "off"; } catch { return true; }
-}
-/** Marks the page so the pop-up's opening (CSS) follows the switch: html[data-bounce="off"]. */
-export function showBounce(on = bounceOn()) {
-  document.documentElement.dataset.bounce = on ? "on" : "off";
-}
-export function setBounce(on: boolean) {
-  try { window.localStorage.setItem(BOUNCE_KEY, on ? "on" : "off"); } catch { /* kept for this visit only */ }
-  showBounce(on);
-}
-
-/**
  * Momentum (owner, 2026-12-12): a pop-up let go mid-pull goes back to rest from `distance` px away, starting at the finger's speed
  * (`velocity`, px/ms, toward rest positive). Let go gently, it settles on the launch spring. Thrown back up, it keeps going past where
  * it rests, further the harder the throw, and springs back down to finish (owner, 2026-12-12: a throw slammed to a dead stop at the top):
@@ -75,7 +58,7 @@ export function setBounce(on: boolean) {
  */
 export function springFrom(distance: number, velocity: number, fallback: Spring): Spring {
   if (!supported() || !(distance > 0.5)) return fallback;
-  if (!(velocity > 0.4) || !bounceOn()) return drawSpring({ ...LAUNCH, launch: Math.max(LAUNCH.launch, (velocity * 1000) / distance) }, { within: 0.5 / distance, cap: 1.02 });
+  if (!(velocity > 0.4)) return drawSpring({ ...LAUNCH, launch: Math.max(LAUNCH.launch, (velocity * 1000) / distance) }, { within: 0.5 / distance, cap: 1.02 });
   const past = 36 * Math.tanh(velocity / 2.2);   // px past rest: grows with the throw, eases off toward 36
   const up = Math.min(260, Math.max(110, (2 * (distance + past)) / velocity));   // ms to the peak: starting at the finger's speed, slowing evenly
   return drawBounce(past / distance, up, 0.4 / distance);

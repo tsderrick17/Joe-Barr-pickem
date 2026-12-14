@@ -31,15 +31,3 @@ test("a pop-up thrown back up keeps going past where it rests, further the harde
   assert.ok(curve.duration <= 600, `${curve.duration}ms`);
   assert.ok(curve.easing.endsWith(", 1)"), "it ends at rest");
 });
-
-test("the Commissioner's Pop-up bounce switch, off, lets a hard throw settle with no carry past rest", () => {
-  globalThis.CSS ??= { supports: () => true };
-  const stored = new Map([["pickem-bounce", "off"]]);
-  globalThis.window = { localStorage: { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) } };
-  try {
-    const curve = springFrom(120, 3, { duration: 200, easing: "ease-out" });
-    assert.ok(Math.max(...curve.easing.slice(7, -1).split(", ").map(Number)) <= 1.02, "only a hair past, as before the bounce");
-  } finally {
-    delete globalThis.window;
-  }
-});

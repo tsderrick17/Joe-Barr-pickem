@@ -43,6 +43,9 @@ Owner: held part-way between two stops, the 6 Wk view with Start at 0 said 12 wi
 ## 2026-12-13 - Commissioner and Treasurer drop down from the top of the clubhouse
 
 Owner: the Commissioner and Treasurer selections should appear in the clubhouse by coming down from the top, not on a separate tab. Asked, the owner first chose only the wheel, then (same day) every spoke's page too: a spoke opens its page in the same drop-down, with "‹ Wheel" to go back (the Workshop's Lab still opens on its own); the Treasurer stays the sample try-out, for the Commissioner only, until it goes live for Steve. The Sheet gained `fromTop`: the mirror image of the bottom sheet (pinned to the top edge, handle at the bottom, pushed up and away, gives downward). In the clubhouse /admin opens the wheel as the commissioner pane (#commissioner); the pages go through a CommissionerInPlace context (useCommissionerGo) instead of the router and the name menu's new Treasurer item opens #treasurer; the classic pages still go to /admin.
+## 2026-12-13 - The pop-up bounce stays, its switch goes
+
+Owner: "The bounce is good, let's remove that option again too." The Commissioner's Pop-up bounce switch in the name menu (added 2026-12-12 to compare) is removed with its saved setting; pop-ups always open and settle with the bounce.
 
 ## 2026-12-13 - The Constitution is the Rulebook; contents in two columns
 
