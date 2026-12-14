@@ -52,7 +52,7 @@
 .slip-pick b { font-weight: 800; letter-spacing: .02em; }
 .slip-pick.is-label { font-weight: 700; }
 .slip-place.is-off .slip-pick, .slip-place.is-missed .slip-pick { color: var(--slip-soft); }
-.slip-place small { color: var(--slip-soft); font-size: .75rem; font-weight: 700; letter-spacing: .04em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.slip-place small { color: var(--slip-soft); font-size: .75rem; font-weight: 700; letter-spacing: .04em; line-height: 1.15; max-width: 100%; text-transform: uppercase; }   /* a note too long for its place (LOST 17–24 at 12px) takes two lines, never cut short */
 .slip-place.is-won small { color: var(--slip-won); }
 .slip-place.is-lost small { color: var(--slip-lost); }
 /* The stub: dark card across a perforation, the one thing to press. A small brass word over the verb says how things stand. */
