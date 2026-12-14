@@ -424,11 +424,13 @@ test("Big Board: a W or L tag in each finished pick's corner, clear of its words
     });
     const pick = root.querySelector("td.lab-tote-pick")!.getBoundingClientRect().width, name = root.querySelector(".club-tote-name")!.getBoundingClientRect().width;
     const names = [...root.querySelectorAll(".club-tote-name")].map((cell) => ink(cell).width <= cell.getBoundingClientRect().width);
-    return { tags, pick, name, namesWhole: names.every(Boolean), oldMarks: root.querySelectorAll(".club-tote-mark").length };
+    const sizes = new Set([...root.querySelectorAll(".club-tote-tag")].map((tag) => { const box = tag.getBoundingClientRect(); return `${box.width}x${box.height}`; }));
+    return { tags, pick, name, namesWhole: names.every(Boolean), oldMarks: root.querySelectorAll(".club-tote-mark").length, sizes: [...sizes] };
   });
   expect(report.tags.length).toBeGreaterThan(0);
   expect(report.tags.every((tag) => tag === "ok"), report.tags.join(" | ")).toBe(true);
   expect(report.oldMarks).toBe(0);
+  expect(report.sizes, "every W and L tag the exact same size (owner, 2026-12-14)").toHaveLength(1);
   expect(report.pick, "each pick is wider than the name column").toBeGreaterThan(report.name);
   expect(report.namesWhole).toBe(true);
   // The tag stays clear of the words in the tight boxes too: with a Survivor column, and with Larger Text (320 wide, the line under the team).
