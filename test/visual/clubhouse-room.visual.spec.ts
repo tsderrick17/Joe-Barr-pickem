@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { imagesLoaded } from "./images-loaded";
 
 import { SIZES, type BoardRead, openClubhouse } from "./clubhouse-helpers";
+import { seasonSnapshotResponse } from "./standings-fixtures.mjs";
 import { drawBounce, drawSpring, LAUNCH, OPEN_BOUNCE, SNAP } from "../../src/lib/springs";
 
 
@@ -832,3 +833,17 @@ test("pushing up on a long list that has more below scrolls the list: the pop-up
   expect(moved).toBe(0);
 });
 
+
+test("the whole season on a phone numbers every other week, back from the latest, so no two week numbers touch (owner, 2026-12-13)", async ({ page }) => {
+  await page.setViewportSize(SIZES["phone-390"]);
+  await openClubhouse(page, { homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
+  await page.route("**/api/season-snapshot**", (route) => route.fulfill({ json: seasonSnapshotResponse("", 14) }));
+  await page.reload();
+  await page.getByRole("button", { name: "Season Snapshot", exact: true }).click({ timeout: 30_000 });
+  const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
+  await sheet.getByRole("button", { name: "All", exact: true }).click({ timeout: 30_000 });
+  const numbers = sheet.locator(".season-snapshot-chart svg[role='img'] text").filter({ hasText: /^\d+$/ });
+  await expect(numbers).toHaveText(["2", "4", "6", "8", "10", "12", "14"]);
+  const boxes = await numbers.evaluateAll((nodes) => nodes.map((node) => { const box = node.getBoundingClientRect(); return [box.left, box.right]; }));
+  for (let index = 1; index < boxes.length; index++) expect(boxes[index][0] - boxes[index - 1][1], `room between ${index * 2} and ${index * 2 + 2}`).toBeGreaterThan(6);
+});
