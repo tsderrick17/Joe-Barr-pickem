@@ -510,13 +510,16 @@ export const LEGEND_CORNERS = /** @type {const} */ (["top-left", "top-right", "b
  * Each shape in turn (one column, then two): the first corner of the plot no line runs through, else the open spot with the most room
  * around it (the nearest a corner when several have the same). With no open room for any shape, the last shape (two columns) wherever it
  * covers the least line.
+ * Given where it is now (`held`), it stays put, in the same shape, while that spot is still clear; failing that it tries its own shape
+ * first. So sliding the 6 Wk view week to week does not flip it between one column and two (owner, 2026-12-13: "strange behavior").
  * @param {{ left: number, top: number, right: number, bottom: number }} plot  the plot's area, in the same pixels as the points
  * @param {Array<{ width: number, height: number }>} shapes  the legend's size in each shape, the preferred first
  * @param {Array<[number, number]>} points  points along the lines on screen
  * @param {number} [gap]  room kept around the box: a line that close counts as covered
+ * @param {{ shape: number, left: number, top: number } | null} [held]  where the legend is now, and in which shape
  * @returns {{ shape: number, corner: typeof LEGEND_CORNERS[number] | null, left: number, top: number, clear: boolean }}
  */
-export function snapshotLegendSpot(plot, shapes, points, gap = 4) {
+export function snapshotLegendSpot(plot, shapes, points, gap = 4, held = null) {
   // The points binned into a grid of small cells, summed so any box's count is four lookups.
   const cell = 2, columns = Math.max(1, Math.ceil((plot.right - plot.left) / cell) + 1), rows = Math.max(1, Math.ceil((plot.bottom - plot.top) / cell) + 1);
   const sums = new Float64Array((columns + 1) * (rows + 1));
@@ -539,7 +542,17 @@ export function snapshotLegendSpot(plot, shapes, points, gap = 4) {
     corner, left: corner.endsWith("left") ? plot.left : Math.max(plot.left, plot.right - size.width), top: corner.startsWith("top") ? plot.top : Math.max(plot.top, plot.bottom - size.height),
   }));
   const step = 6;
-  for (let shape = 0; shape < shapes.length; shape += 1) {
+  const keeps = held && held.shape >= 0 && held.shape < shapes.length ? held : null;
+  if (keeps) {
+    const size = shapes[keeps.shape];
+    const inside = keeps.left >= plot.left - 0.5 && keeps.top >= plot.top - 0.5 && keeps.left + size.width <= plot.right + 0.5 && keeps.top + size.height <= plot.bottom + 0.5;
+    if (inside && count(keeps.left, keeps.top, size, gap) === 0) {
+      const corner = corners(size).find((spot) => Math.abs(spot.left - keeps.left) < 0.5 && Math.abs(spot.top - keeps.top) < 0.5)?.corner ?? null;
+      return { shape: keeps.shape, corner, left: keeps.left, top: keeps.top, clear: true };
+    }
+  }
+  const order = keeps ? [keeps.shape, ...shapes.map((_, index) => index).filter((index) => index !== keeps.shape)] : shapes.map((_, index) => index);
+  for (const shape of order) {
     const size = shapes[shape];
     const clear = corners(size).find((spot) => count(spot.left, spot.top, size, gap) === 0);
     if (clear) return { shape, ...clear, clear: true };

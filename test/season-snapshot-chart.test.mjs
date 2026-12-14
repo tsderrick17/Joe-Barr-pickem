@@ -124,6 +124,18 @@ test("the chalkboard's legend takes the first clear corner, else the roomiest op
   assert.equal(crowded.clear, false);
 });
 
+test("the legend stays where it is, in its shape, while that spot is clear: sliding week to week does not flip it", async () => {
+  const { snapshotLegendSpot } = await import("../src/lib/season-snapshot-chart.js");
+  const plot = { left: 0, top: 0, right: 300, bottom: 400 };
+  const shapes = [{ width: 100, height: 200 }, { width: 180, height: 100 }];
+  // In two columns at the top left: with nothing in the way it stays so, though one column would now fit there too.
+  assert.deepEqual(snapshotLegendSpot(plot, shapes, [], 4, { shape: 1, left: 0, top: 0 }), { shape: 1, corner: "top-left", left: 0, top: 0, clear: true });
+  // Its spot covered: it tries its own shape first, at the first clear corner.
+  assert.deepEqual(snapshotLegendSpot(plot, shapes, [[50, 50]], 4, { shape: 1, left: 0, top: 0 }), { shape: 1, corner: "top-right", left: 120, top: 0, clear: true });
+  // Held somewhere off the plot (the chart grew smaller): found afresh.
+  assert.equal(snapshotLegendSpot(plot, shapes, [], 4, { shape: 0, left: 250, top: 0 }).left, 0);
+});
+
 test("the legend's points follow each line as it is drawn, both edges, only within the window", async () => {
   const { snapshotRibbonSamples, snapshotRibbonPath } = await import("../src/lib/season-snapshot-chart.js");
   const ribbon = { points: [{ x: 0, top: 100, bottom: 104, slopeTop: 0, slopeBottom: 0 }, { x: 60, top: 40, bottom: 44, slopeTop: 0, slopeBottom: 0 }] };

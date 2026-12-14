@@ -49,6 +49,9 @@ Owner: "The bounce is good, let's remove that option again too." The Commissione
 ## 2026-12-13 - The Bowl Sheet glides onto a bowl
 
 Owner (screen recording): the Bowl Sheet's settle onto a whole bowl "should show the movement back to the ending spot, not just instantly pop there". The settle was a fixed 200 ms ease-out cubic, which covers most of the way in its first few frames. It is now an ease-out quad lasting 280 ms plus 2.2 ms per pixel to go, at most 460 ms: it still starts at once (no air before it, 2026-12-06) and is seen travelling.
+## 2026-12-13 - The chalkboard legend stays put
+
+Owner (recording): "strange behavior from the legend". Sliding the 6 Wk view a week back and forth flipped the legend between one column and two (and the axis with it), because each week's lines got a fresh answer and one column came first. The legend now stays where it is, in its shape, while that spot is clear of the lines; when it is not, its own shape is tried first. snapshotLegendSpot takes the held spot.
 
 ## 2026-12-13 - The Constitution is the Rulebook; contents in two columns
 
