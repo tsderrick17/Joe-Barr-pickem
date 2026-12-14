@@ -445,8 +445,11 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
     await expect(wall.getByRole("region", { name: "Plaques" })).toBeVisible({ timeout: 30_000 });
     await expect(wall.getByRole("heading", { name: "Plaques" })).toHaveCount(0);
     await expect(page.getByText("one for every season")).toHaveCount(0);
-    await wall.scrollIntoViewIfNeeded();
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
+    await wall.scrollIntoViewIfNeeded();
+    // The pop-up has settled: the shelf's place reads the same twice running (a part-way place gave a picture a pixel taller or shorter).
+    let last = "";
+    await expect.poll(async () => { const box = JSON.stringify(await wall.boundingBox()); const still = box === last; last = box; return still; }, { intervals: [150] }).toBe(true);
     await expect(wall).toHaveScreenshot(`clubhouse-plaques-${label}.png`, { maxDiffPixels: 40 });
   });
 }

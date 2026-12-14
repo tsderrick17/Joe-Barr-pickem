@@ -50,7 +50,8 @@ const frontOf = (angle: number) => Math.round(wrap(angle) / REST) % TROPHIES.len
 const nearestRest = (angle: number) => Math.round(angle / REST) * REST;
 const phoneSized = () => typeof window !== "undefined" && window.matchMedia("(max-width: 820px), (pointer: coarse)").matches;
 
-export default function TrophyTurntable({ seasons }: { seasons: Season[] | null }) {
+/** `banners`: the champions' cloth banners under the table (the clubhouse has none: owner, 2026-12-13, its plaques name the champions). */
+export default function TrophyTurntable({ seasons, banners = true }: { seasons: Season[] | null; banners?: boolean }) {
   const moveCanvas = useRef<HTMLCanvasElement>(null);
   const restCanvas = useRef<HTMLCanvasElement>(null);
   const [chosen, setChosen] = useState<Profile | null>(null);   // which picture set, decided once on the device (nothing is fetched before)
@@ -236,7 +237,7 @@ export default function TrophyTurntable({ seasons }: { seasons: Season[] | null 
         <button aria-label="Bring the next trophy forward" className="trophy-turn-arrow" data-side="right" onClick={() => { haptic("tick"); turnBy(1); }} type="button">›<HapticTap /></button>
         <p aria-live="polite" className="sr-only" role="status">{moving ? "Turning" : `${TROPHIES[front].label} is at the front`}</p>
       </div>
-      <section aria-label={`${TROPHIES[shown].label} champions`} className="trophy-rafters" data-moving={lifting ? "true" : "false"} data-pool={TROPHIES[shown].pool} key={shown} ref={rafters}>
+      {banners ? <section aria-label={`${TROPHIES[shown].label} champions`} className="trophy-rafters" data-moving={lifting ? "true" : "false"} data-pool={TROPHIES[shown].pool} key={shown} ref={rafters}>
         <div aria-hidden="true" className="trophy-beam" />
         {roll === null ? null : roll.length ? (
           <ul className="trophy-banners" style={fitted}>
@@ -251,7 +252,7 @@ export default function TrophyTurntable({ seasons }: { seasons: Season[] | null 
             ))}
           </ul>
         ) : <p className="trophy-banners-empty">No {TROPHIES[shown].label} champion yet.</p>}
-      </section>
+      </section> : null}
     </div>
   );
 }

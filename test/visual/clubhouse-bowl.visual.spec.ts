@@ -425,7 +425,8 @@ test("every pop-up scrolls only its data, under a heading that stands still, on 
     await expect.poll(async () => {
       await page.clock.runFor(250);
       const scrolling = await page.evaluate(() => [...document.querySelectorAll(".cw-sheet[open] *")].filter((node) => /(auto|scroll)/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 2).map((node) => node.className.toString()));
-      return scrolling.length === 1 && scrolling[0].includes(scroller) ? "data only" : JSON.stringify(scrolling);
+      // A pop-up whose whole content fits scrolls nothing at all (the clubhouse Trophy Room on a phone, since its banners went, 2026-12-13).
+      return (scrolling.length === 1 && scrolling[0].includes(scroller)) || (scrolling.length === 0 && at === "trophies") ? "data only" : JSON.stringify(scrolling);
     }, { message: `${at} at ${size.width}px`, timeout: 20_000 }).toBe("data only");
   }
 });
