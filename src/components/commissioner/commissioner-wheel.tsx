@@ -8,6 +8,7 @@ import { haptic } from "@/lib/haptics-client";
 import { HapticTap } from "@/components/haptic-tap";
 import { useCommissionerStatus } from "@/components/commissioner/commissioner-status";
 import { Medallion, Sheet, STATE_WORDS, type SpokeState } from "@/components/commissioner/wheel-parts";
+import { useCommissionerGo, useCommissionerInPlace } from "@/components/commissioner/commissioner-nav";
 
 const STEP = 360 / SPOKE_COUNT;
 const SPOKE_RADIUS = 136;
@@ -64,18 +65,20 @@ function WheelFace() {
  */
 export default function CommissionerWheel() {
   const router = useRouter();
+  const go = useCommissionerGo();
+  const inPlace = useCommissionerInPlace();
   const { map, failed, spokes, needs } = useCommissionerStatus();
   const [chosen, setChosen] = useState<string | null>(null);
   const [needsOpen, setNeedsOpen] = useState(false);
 
-  useEffect(() => { SPOKES.forEach((spoke) => router.prefetch(spoke.href)); }, [router]);
+  useEffect(() => { if (!inPlace) SPOKES.forEach((spoke) => router.prefetch(spoke.href)); }, [router, inPlace]);
 
   function choose(key: string, href: string) {
     if (chosen) return;
     haptic("tick");
     setChosen(key);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => router.push(href), reduced ? 0 : 340);
+    window.setTimeout(() => go(href), reduced ? 0 : 340);
   }
 
   const hubCount = needs.length;

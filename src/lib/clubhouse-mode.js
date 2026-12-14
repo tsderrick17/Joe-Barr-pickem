@@ -9,11 +9,13 @@ export const MODE_KEY = "pickem-clubhouse-mode";
 
 /** The real page each pane shows, by its path. */
 /** @type {Record<string, string>} */
-const PANE_PATHS = { "/": "standings", "/board": "slate", "/trophy-room": "trophies", "/bowl-pool": "bowl", "/profile": "notifications" };
-const PANES = ["standings", "slate", "survivor", "trophies", "bowl", "rules", "notifications", "snapshot", "app"];
+// The Commissioner's wheel (/admin) drops down from the top of the room (owner, 2026-12-13); its pages (/admin/health...) still open on their own.
+const PANE_PATHS = { "/": "standings", "/board": "slate", "/trophy-room": "trophies", "/bowl-pool": "bowl", "/profile": "notifications", "/admin": "commissioner" };
+const PANES = ["standings", "slate", "survivor", "trophies", "bowl", "rules", "notifications", "snapshot", "app", "commissioner", "treasurer"];
 
 /**
- * The pane a link opens in place (Notifications is the cloud's pop-up), or null when it is a link out of the clubhouse (the Commissioner's pages).
+ * The pane a link opens in place (Notifications is the cloud's pop-up; /clubhouse#treasurer the pane its #hash names), or null when it is a
+ * link out of the clubhouse (the Commissioner's own pages).
  * @param {string} href @param {string} origin
  */
 export function paneForHref(href, origin) {
@@ -22,6 +24,7 @@ export function paneForHref(href, origin) {
   try { url = new URL(href, origin); } catch { return null; }
   if (url.origin !== origin) return null;
   if (url.pathname === "/clubhouse/rules") return "rules";
+  if (url.pathname === "/clubhouse") return paneFromHash(url.hash);
   return PANE_PATHS[url.pathname] ?? null;
 }
 

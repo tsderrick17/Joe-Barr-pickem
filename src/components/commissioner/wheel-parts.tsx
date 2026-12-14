@@ -35,8 +35,10 @@ const SLIDE_MS = 240;
  * handle at its top or the empty space above it, or with Escape, and every one of those slides it closed rather than blinking it out.
  * An untitled sheet keeps its title for screen readers only (the page inside it carries its own heading).
  * `guard` may hold a sheet open (it answers false: the page asks first, say about picks not sent); `closeSignal` going up slides it away.
+ * `fromTop` drops it down from the top instead (owner, 2026-12-13: the Commissioner's and the Treasurer's pop-ups come down from the top),
+ * the mirror image: its handle at the bottom, and it goes away upward. Inside, "down" and "up" below mean away from and back past its rest.
  */
-export function Sheet({ open, onClose, title, children, bare = false, untitled = false, guard, closeSignal = 0 }: { open: boolean; onClose: () => void; title: string; children: ReactNode; bare?: boolean; untitled?: boolean; guard?: () => boolean; closeSignal?: number }) {
+export function Sheet({ open, onClose, title, children, bare = false, untitled = false, guard, closeSignal = 0, fromTop = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; bare?: boolean; untitled?: boolean; guard?: () => boolean; closeSignal?: number; fromTop?: boolean }) {
   const ref = useRef<HTMLDialogElement | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
   // A finger on the sheet: where it started (y already allowing for where the sheet was), how far it has gone (dy, 1:1 with the finger),
@@ -46,6 +48,7 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
   const leaving = useRef<number | null>(null);
   const leavingForced = useRef(false);
 
+  const away = fromTop ? -1 : 1;   // which way on screen is "away": down for a sheet from the bottom, up for one from the top
   const stillPlease = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Follows the finger (animate false), or springs the sheet back to where it rests from `from` px down, carrying the finger's speed
   // (px/ms, downward positive) into the spring (owner, 2026-12-12: momentum), so a flick back up carries on instead of starting over.
@@ -55,10 +58,10 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
     // From below its rest it springs up (and on past it, by how hard it was thrown); from above (stretched up) it settles back down.
     const spring = from < 0 ? springUp(-from, velocity, { duration: 260, easing: "ease-out" }) : springFrom(from, -velocity, { duration: 200, easing: "ease-out" });
     node.style.transition = animate && !stillPlease() ? `transform ${spring.duration}ms ${spring.easing}` : "none";
-    node.style.transform = dy !== 0 ? `translateY(${dy}px)` : "";
+    node.style.transform = dy !== 0 ? `translateY(${away * dy}px)` : "";
   };
   // Where the sheet is right now, mid-move included: a finger can catch it springing back or sliding away and carry on from there.
-  const whereNow = () => { const node = body.current; return node ? new DOMMatrixReadOnly(getComputedStyle(node).transform).m42 : 0; };
+  const whereNow = () => { const node = body.current; return node ? away * new DOMMatrixReadOnly(getComputedStyle(node).transform).m42 : 0; };
   // Slides the sheet down off the screen from wherever it is, then closes the dialog (whose close event tells the page).
   const slideAway = (forced = false, from = 0, velocity = 0) => {
     const dialog = ref.current;
@@ -72,7 +75,7 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
     // A flick hands its speed on: the slide starts as fast as the finger was going (a tap or a slow pull gets the usual quick slide).
     const slide = slideFrom(window.innerHeight - from, velocity, { duration: SLIDE_MS, easing: "ease-in" });
     node.style.transition = `transform ${slide.duration}ms ${slide.easing}`;
-    node.style.transform = `translateY(${window.innerHeight}px)`;
+    node.style.transform = `translateY(${away * window.innerHeight}px)`;
     leavingForced.current = forced;
     leaving.current = window.setTimeout(finish, slide.duration);
   };
@@ -107,13 +110,13 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
     const hold = (event: TouchEvent) => {
       const pull = drag.current;
       if (!pull || !event.cancelable || pull.way === "none") return;
-      const dx = event.touches[0].clientX - pull.x, dy = event.touches[0].clientY - pull.y;
+      const dx = event.touches[0].clientX - pull.x, dy = away * (event.touches[0].clientY - pull.y);   // "away" positive, as the pull counts it
       const pulling = pull.way !== null || (Math.abs(dy) > Math.abs(dx) && (dy > 0 ? pull.mayDown : pull.mayUp));
       if (pulling) event.preventDefault();
     };
     node.addEventListener("touchmove", hold, { passive: false });
     return () => node.removeEventListener("touchmove", hold);
-  }, [open]);
+  }, [open, away]);
 
   // Whether the finger is on content scrolled to its top: the sheet itself, and every list inside it that scrolls on its own (a pop-up
   // scrolls only its data, under a heading that stands still).
@@ -132,7 +135,7 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
   // let go; that only from content with nothing more to scroll to, so a long list still scrolls.
   return <dialog
     aria-label={title}
-    className={`cw-sheet${bare ? " is-bare" : ""}${untitled ? " is-untitled" : ""}`}
+    className={`cw-sheet${bare ? " is-bare" : ""}${untitled ? " is-untitled" : ""}${fromTop ? " is-top" : ""}`}
     tabIndex={-1}
     onCancel={(event) => { event.preventDefault(); slideAway(); }}
     onClick={(event) => { if (event.target === event.currentTarget) slideAway(); }}
@@ -149,7 +152,7 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
         const now = performance.now();
         const recent = pull.trail.filter((mark) => now - mark.t <= 50);
         const first = recent[0], last = recent[recent.length - 1];
-        const velocity = first && last && last.t - first.t > 8 ? (last.at - first.at) / (last.t - first.t) : 0;
+        const velocity = first && last && last.t - first.t > 8 ? (last.at - first.at) / (last.t - first.t) : 0;   // already "away" positive
         const from = pull.at;
         if (pull.way === "none" || (pull.way === null && from === 0)) return;
         // Put away when pulled far enough and not thrown back up, or when flicked down hard even a short way.
@@ -160,7 +163,7 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
         const pull = drag.current;
         if (!pull) return;
         const dx = event.touches[0].clientX - pull.x;
-        pull.dy = event.touches[0].clientY - pull.y;
+        pull.dy = away * (event.touches[0].clientY - pull.y);
         if (pull.way === null && Math.hypot(dx, pull.dy) > 6) pull.way = Math.abs(pull.dy) <= Math.abs(dx) ? "none" : pull.dy > 0 ? (pull.mayDown ? "down" : "none") : pull.mayUp ? "up" : "none";
         if (pull.way === null || pull.way === "none") return;
         // Down it follows the finger; up past its rest it gives, less and less (the further it goes, the harder it gets).
@@ -183,13 +186,16 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
         // Caught above its rest, the finger takes it from as far up as that stretch would have needed.
         const dy = at >= 0 ? at : -unstretch(-at);
         const target = event.target as Element;
-        drag.current = { x: touch.clientX, y: touch.clientY - dy, dy, at, way: at > 0 ? "down" : at < 0 ? "up" : null, mayDown: at !== 0 || atTop(target), mayUp: at !== 0 || atEnd(target), trail: [{ t: performance.now(), at }] };
+        // From the top it goes away upward, so it may only do that from content at its end, and give (downward) from content at its top.
+        const [mayAway, mayGive] = fromTop ? [atEnd(target), atTop(target)] : [atTop(target), atEnd(target)];
+        drag.current = { x: touch.clientX, y: touch.clientY - away * dy, dy, at, way: at > 0 ? "down" : at < 0 ? "up" : null, mayDown: at !== 0 || mayAway, mayUp: at !== 0 || mayGive, trail: [{ t: performance.now(), at }] };
       }}
       ref={body}
     >
-      <button aria-label="Close" className="cw-handle" onClick={() => slideAway()} type="button" />
+      {fromTop ? null : <button aria-label="Close" className="cw-handle" onClick={() => slideAway()} type="button" />}
       <h2>{title}</h2>
       {open ? children : null}
+      {fromTop ? <button aria-label="Close" className="cw-handle" onClick={() => slideAway()} type="button" /> : null}
     </div>
   </dialog>;
 }

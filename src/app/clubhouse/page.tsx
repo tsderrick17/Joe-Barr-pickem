@@ -38,11 +38,14 @@ import { useClubhouseAccess } from "@/lib/use-commissioner-access";
  * It can never show more than the classic pages do, and a pick sent here is the very same pick (the same POST the Slate makes).
  */
 
-type Pane = "standings" | "slate" | "survivor" | "trophies" | "bowl" | "rules" | "notifications" | "snapshot" | "app";
+type Pane = "standings" | "slate" | "survivor" | "trophies" | "bowl" | "rules" | "notifications" | "snapshot" | "app" | "commissioner" | "treasurer";
 const SPOT_PANE: Record<string, Pane> = { board: "standings", survivor: "survivor", sportsbook: "slate", picks: "slate", trophies: "trophies", bowl: "bowl", constitution: "rules", notify: "notifications", chalkboard: "snapshot", chalkface: "snapshot" };
-const TITLE: Record<Pane, string> = { standings: "The Big Board", slate: "Your ticket", survivor: "Survivor", trophies: "Trophy Room", bowl: "Bowl Pool", rules: "Rulebook", notifications: "Notifications", snapshot: "Season Snapshot", app: "Get the app" };
+const TITLE: Record<Pane, string> = { standings: "The Big Board", slate: "Your ticket", survivor: "Survivor", trophies: "Trophy Room", bowl: "Bowl Pool", rules: "Rulebook", notifications: "Notifications", snapshot: "Season Snapshot", app: "Get the app", commissioner: "Commissioner", treasurer: "Treasurer" };
 // Notifications (the app, phone notifications, the email plan) is kept out of the room's first load and read ahead once the room is up.
 const ClubNotifications = dynamic(() => import("@/components/clubhouse/notifications").then((module) => module.ClubNotifications));
+// The Commissioner's wheel and the Treasurer (from the name menu; they drop down from the top) are loaded only when opened.
+const ClubCommissioner = dynamic(() => import("@/components/clubhouse/commissioner-drop").then((module) => module.ClubCommissioner));
+const ClubTreasurer = dynamic(() => import("@/components/clubhouse/commissioner-drop").then((module) => module.ClubTreasurer));
 // Get the app (from the name menu: picture steps for this phone) likewise.
 const ClubGetTheApp = dynamic(() => import("@/components/clubhouse/get-the-app").then((module) => module.ClubGetTheApp));
 // The board's panes: one sheet with a switch on top (Big Board, your Ticket, then Survivor or the Bowl Pool by the time of year).
@@ -257,6 +260,8 @@ export default function ClubhousePage() {
             {popup("rules") ? <Sheet bare onClose={() => leave("rules")} open title="Rulebook"><Constitution /></Sheet> : null}
       {popup("notifications") ? <Sheet bare onClose={() => leave("notifications")} open title="Notifications"><ClubNotifications /></Sheet> : null}
       {popup("app") ? <Sheet bare onClose={() => leave("app")} open title="Get the app"><ClubGetTheApp /></Sheet> : null}
+      {popup("commissioner") && room.home.isCommissioner ? <Sheet bare fromTop onClose={() => leave("commissioner")} open title="Commissioner"><ClubCommissioner /></Sheet> : null}
+      {popup("treasurer") && room.home.isCommissioner ? <Sheet bare fromTop onClose={() => leave("treasurer")} open title="Treasurer"><ClubTreasurer /></Sheet> : null}
       {classic ? <section aria-label="Standings" className="clubhouse-pane" style={{ top: frame.top, ["--site-nav-height" as string]: `${frame.bar}px` }}>
         <header className="club-room-bar" ref={bar}>
           <button className="club-room-back" onClick={close} type="button"><span aria-hidden="true">‹</span> Back to Clubhouse</button>

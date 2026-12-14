@@ -279,7 +279,7 @@ export default function SiteNav() {
           </button>
           {viewSwitch("is-large")}
 
-          {playerName ? <div className="border-l border-zinc-500 pl-3 sm:pl-4"><AccountMenu getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /></div> : null}
+          {playerName ? <div className="border-l border-zinc-500 pl-3 sm:pl-4"><AccountMenu getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showTreasurer={pathname === "/clubhouse"} showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /></div> : null}
         </div>
       </div>
     </nav>
@@ -304,7 +304,7 @@ export default function SiteNav() {
             <HapticTap />
           </button>
           {viewSwitch("is-small")}
-          {playerName ? <AccountMenu compact getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /> : null}
+          {playerName ? <AccountMenu compact getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showTreasurer={pathname === "/clubhouse"} showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /> : null}
           </div>
         </div>
       </div>

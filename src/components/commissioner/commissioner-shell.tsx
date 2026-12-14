@@ -6,18 +6,20 @@ import { SPOKES, spokeIndexForPath } from "@/lib/commissioner-wheel.js";
 import { CommissionerStatusProvider, useCommissionerStatus } from "@/components/commissioner/commissioner-status";
 import { Medallion, type SpokeState } from "@/components/commissioner/wheel-parts";
 import CommissionerDial from "@/components/commissioner/commissioner-dial";
+import { useCommissionerInPlace } from "@/components/commissioner/commissioner-nav";
 
 
 /** The page's title: its medallion, its name with the felt underline, and one line on what it holds. Focus lands here on arrival. */
-function PageHead({ index }: { index: number }) {
+export function PageHead({ index }: { index: number }) {
   const spoke = SPOKES[index];
   const { spokes } = useCommissionerStatus();
   const status = spokes[spoke.key] as { state: SpokeState; count: number; line?: string };
   const heading = useRef<HTMLHeadingElement | null>(null);
+  const inPlace = useCommissionerInPlace();   // in the clubhouse's drop-down the tab keeps the clubhouse's title
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-    document.title = `${spoke.name} · Commissioner`;
-  }, [spoke.name]);
+    if (!inPlace) document.title = `${spoke.name} · Commissioner`;
+  }, [spoke.name, inPlace]);
   return <div className="cw-page-head">
     <span className="cw-badge"><Medallion icon={spoke.icon} state={status.state} /></span>
     <div>

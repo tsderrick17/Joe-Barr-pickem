@@ -12,7 +12,10 @@ test("a link to a real page opens that page in place; any other link leaves the 
   assert.equal(paneForHref("/bowl-pool", origin), "bowl");
   assert.equal(paneForHref("/clubhouse/rules", origin), "rules");
   assert.equal(paneForHref("/profile", origin), "notifications");   // Notifications opens as the cloud's pop-up
-  assert.equal(paneForHref("/admin/stats", origin), null);
+  assert.equal(paneForHref("/admin", origin), "commissioner");   // the wheel drops down from the top of the room
+  assert.equal(paneForHref("/admin/stats", origin), null);   // a Commissioner page still opens on its own
+  assert.equal(paneForHref("/clubhouse#treasurer", origin), "treasurer");
+  assert.equal(paneForHref("/clubhouse", origin), null);
   assert.equal(paneForHref("https://example.com/board", origin), null);
   assert.equal(paneForHref("http://[bad", origin), null);
 });
