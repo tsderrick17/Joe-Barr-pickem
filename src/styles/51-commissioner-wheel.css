@@ -119,6 +119,13 @@
 .cw-sheet.is-bare .cw-handle { background: rgba(255, 255, 255, .75); margin: 8px auto 10px; }
 @media (min-width: 700px) { .cw-sheet { margin: auto; max-width: 640px; } .cw-sheet-body { border-radius: 16px; } }
 .cw-sheet h2 { font-family: var(--font-serif); font-size: 21px; font-weight: 600; margin: 0 0 12px; }
+/* A sheet from the top (the Commissioner's wheel, the Treasurer): pinned to the top edge, rounded below, its handle at the bottom. */
+.cw-sheet.is-top { margin: 0 auto auto; }
+.cw-sheet.is-top[open] { animation-name: cw-down; }
+@keyframes cw-down { from { opacity: 0; transform: translateY(-40px); } }
+.cw-sheet.is-top .cw-sheet-body { border-radius: 0 0 18px 18px; border-top: 0; padding: calc(12px + env(safe-area-inset-top)) 16px 10px; }
+.cw-sheet.is-top .cw-handle { margin: 12px auto 0; }
+@media (min-width: 700px) { .cw-sheet.is-top { margin: 72px auto auto; } .cw-sheet.is-top .cw-sheet-body { border-radius: 16px; padding-top: 12px; } }
 .cw-needs { list-style: none; margin: 0; padding: 0; }
 .cw-needs li { align-items: center; background: var(--club-page); border: 1px solid var(--club-line); border-radius: 12px; display: flex; gap: 12px; margin-bottom: 8px; padding: 12px; }
 .cw-dot { background: var(--cw-c); border-radius: 50%; box-shadow: 0 0 8px var(--cw-c); flex: none; height: 12px; width: 12px; }

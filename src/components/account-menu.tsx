@@ -9,7 +9,7 @@ import { bounceOn, setBounce, showBounce } from "@/lib/springs";
  * Sign out asks once before it happens, so a stray tap never logs anyone out. In the clubhouse Notifications is the cloud in the room,
  * so the menu leaves it out there. Also in the clubhouse, a device without the app gets "Get the app" (with a gold dot before the name).
  */
-export default function AccountMenu({ playerName, isCommissioner, showCommissionerLink, showTrophyRoom = false, showNotifications = true, getTheApp = false, isSigningOut, onSignOut, compact = false }: {
+export default function AccountMenu({ playerName, isCommissioner, showCommissionerLink, showTrophyRoom = false, showNotifications = true, getTheApp = false, showTreasurer = false, isSigningOut, onSignOut, compact = false }: {
   playerName: string;
   isCommissioner: boolean;
   showCommissionerLink: boolean;
@@ -17,6 +17,8 @@ export default function AccountMenu({ playerName, isCommissioner, showCommission
   showNotifications?: boolean;
   /** The clubhouse on a device without the app: a gold dot before the name, and "Get the app" first in the menu (opens its pop-up). */
   getTheApp?: boolean;
+  /** The Treasurer's page, in the clubhouse (it drops down from the top there). */
+  showTreasurer?: boolean;
   isSigningOut: boolean;
   onSignOut: () => void;
   compact?: boolean;
@@ -62,6 +64,7 @@ export default function AccountMenu({ playerName, isCommissioner, showCommission
               {showNotifications ? <Link className={item} href="/profile" onClick={() => setOpen(false)} role="menuitem">Notifications</Link> : null}
               {isCommissioner ? <button aria-checked={bounce} className={item} onClick={() => { setBounce(!bounce); setBounceShown(!bounce); }} role="menuitemcheckbox" type="button">Pop-up bounce: {bounce ? "On" : "Off"}</button> : null}
               {isCommissioner && showCommissionerLink ? <Link className={item} href="/admin" onClick={() => setOpen(false)} role="menuitem">Commissioner</Link> : null}
+              {isCommissioner && showTreasurer ? <a className={item} href="/clubhouse#treasurer" onClick={() => setOpen(false)} role="menuitem">Treasurer</a> : null}
               <button className={item} onClick={() => setConfirming(true)} role="menuitem" type="button">Sign out</button>
             </>
           )}

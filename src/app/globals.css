@@ -41,6 +41,7 @@
 @import "../styles/84-clubhouse-larger-text.css";
 @import "../styles/85-clubhouse-between-seasons.css";
 @import "../styles/86-clubhouse-tap-areas.css";
+@import "../styles/87-clubhouse-commissioner-drop.css";
 
 @theme inline {
   --color-background: var(--background);
