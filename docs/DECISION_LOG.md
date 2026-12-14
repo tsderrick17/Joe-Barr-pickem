@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-14 - Automatic chat notes light the envelope for everyone
+
+Owner: "I don't remember seeing the new message red notification pop up in the chat for the bowl season stuff." The Bowl Pool's automatic chat notes are posted under the Commissioner's name, and the envelope never counted a player's own messages, so the Commissioner never saw it for them (every other player did). Now a message counts as new when someone else wrote it or it is an automatic note (announcement_key set).
+
 ## 2026-12-13 - A cancelled pull springs the pop-up back
 
 Owner: "It's almost as though all of these windows have a little wiggle room. The exact spot where they settle changes slightly sometimes." Measured every pop-up on a phone: letting go, tapping, catching it mid-spring and pushing up all return it to the exact pixel. A touch the phone cancels part-way (touchcancel: a banner, a system swipe) was not handled, so the sheet stayed where the finger left it. Sheet now springs back on touchcancel and is never put away by one.

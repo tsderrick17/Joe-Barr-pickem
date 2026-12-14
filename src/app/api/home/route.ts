@@ -1,4 +1,5 @@
 import { seasonSnapshotReleased, snapshotReleaseWeek } from "@/lib/season-snapshot.js";
+import { envelopeFilter } from "@/lib/chat-envelope.js";
 import { padSkinForWeek } from "@/lib/pad-skin.js";
 import { activeWeekState } from "@/lib/season-snapshot-freshness.js";
 import { NextRequest, NextResponse } from "next/server";
@@ -150,9 +151,10 @@ export async function GET(request: NextRequest) {
     players = everyone.filter((player) => played.has(player.id));
   }
 
-  // The clubhouse's new-message envelope: a chat message from someone else since this player last had the chat open (this season only).
+  // The clubhouse's new-message envelope: a chat message from someone else, or an automatic pool note, since this player last had the chat
+  // open (this season only).
   const newChatRead = pastSeason ? Promise.resolve(false) : Promise.resolve(supabaseAdmin.from("pool_chat_messages").select("id")
-    .eq("season_id", season.id).is("deleted_at", null).neq("player_id", viewer.id).gt("created_at", viewer.chat_seen_at)
+    .eq("season_id", season.id).is("deleted_at", null).or(envelopeFilter(viewer.id)).gt("created_at", viewer.chat_seen_at)
     .limit(1).maybeSingle()).then(({ data, error }) => !error && Boolean(data), () => false);
 
   const playoffWeek = currentWeek.period_type === "playoff";
