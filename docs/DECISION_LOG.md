@@ -31,6 +31,9 @@ Owner: "I don't remember seeing the new message red notification pop up in the c
 ## 2026-12-14 - The last week number is centred on its line
 
 Owner: "14 isn't centered on the line it's labeling." The last week's name was always end-aligned to keep it inside the chart. Now it is centred like the rest whenever half of it fits in the 14 px right margin (any week number); a longer playoff name still ends at the edge.
+## 2026-12-14 - Lamp-lit boards: a softer glow that reaches lower
+
+Owner: "The lamp lit effect on the tables looks good. However it's a bit too bright and concentrated. It should bleed lower on the views, not just be pointed at the top part. It should still feel as though it's lit from above." The night glow on the Big Board and Survivor table is now dimmer at its brightest (.34 to .2) and spread wider and further down (ellipse 62% x 34% to 95% x 80%), still centred just above the top edge.
 
 ## 2026-12-13 - A cancelled pull springs the pop-up back
 

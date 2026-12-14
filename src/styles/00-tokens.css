@@ -465,7 +465,8 @@ html[data-theme="night"] {
      shadow and a warm glow from above; on the sheet a warm pool of light on its top, its top edge catching the light, a deeper shadow under it */
   --lamp-room: radial-gradient(ellipse 38% 70% at 50% -12%, rgba(255, 206, 140, .26), rgba(255, 186, 110, .09) 50%, transparent 80%), radial-gradient(ellipse 120% 95% at 50% 25%, transparent 35%, rgba(0, 0, 0, .85) 100%), rgba(2, 4, 3, .82);
   --lamp-sheet-drop: 0 -1px 0 rgba(255, 220, 160, .5), 0 1px 1px rgba(0, 0, 0, .6), 0 12px 22px -6px rgba(0, 0, 0, .75), 0 34px 70px -20px rgba(0, 0, 0, .95);
-  --lamp-light: radial-gradient(ellipse 62% 34% at 50% 0%, rgba(255, 214, 150, .34), rgba(255, 196, 128, .16) 38%, rgba(255, 184, 112, .05) 68%, transparent 100%);
+  /* owner, 2026-12-14: "a bit too bright and concentrated... it should bleed lower": a dimmer, wider pool from a lamp just above the top */
+  --lamp-light: radial-gradient(ellipse 95% 80% at 50% -6%, rgba(255, 214, 150, .2), rgba(255, 196, 128, .11) 40%, rgba(255, 184, 112, .045) 72%, transparent 100%);
   --lamp-rim: inset 0 1px 0 rgba(255, 228, 175, .6);
   --club-paper-2: #182a25;
   --club-line: #2c453d;
