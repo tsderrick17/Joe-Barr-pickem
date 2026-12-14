@@ -39,3 +39,19 @@ test("pulling a long pop-up down from its top moves the sheet only; scrolling it
   expect(scroll.held.some(Boolean)).toBe(false);
   expect(Math.abs(scroll.moved)).toBeLessThan(2);
 });
+
+test("a pull the phone cancels part-way (a banner, a system swipe) springs the pop-up back to exactly where it rests", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#standings" });
+  const body = page.locator("dialog[open] > .cw-sheet-body");
+  await expect(body).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(1500);
+  const rest = await body.evaluate((node) => node.getBoundingClientRect().top);
+  const cdp = await page.context().newCDPSession(page);
+  const y = rest + 30;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 195, y }] });
+  for (let step = 1; step <= 5; step++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 195, y: y + step * 8 }] });
+  expect(await body.evaluate((node) => node.getBoundingClientRect().top)).toBeGreaterThan(rest + 30);   // it followed the finger
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  await expect.poll(() => body.evaluate((node) => node.getBoundingClientRect().top)).toBe(rest);
+  await expect(page.locator("dialog[open]")).toHaveCount(1);   // still open
+});

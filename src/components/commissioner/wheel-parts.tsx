@@ -159,6 +159,13 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
         if (from > 0 && pull.mayDown && ((from > 90 && velocity > -0.15) || (from > 20 && velocity > 0.6))) slideAway(false, from, velocity);
         else if (leaving.current === null) lift(0, true, from, velocity);
       }}
+      // The phone took the touch away mid-pull (a banner, a system swipe): the sheet springs back to its rest instead of staying where the
+      // finger left it (owner, 2026-12-13: "the exact spot where they settle changes slightly sometimes"). Never put away by a lost touch.
+      onTouchCancel={() => {
+        const pull = drag.current;
+        drag.current = null;
+        if (pull && leaving.current === null && whereNow() !== 0) lift(0, true, whereNow());
+      }}
       onTouchMove={(event) => {
         const pull = drag.current;
         if (!pull) return;
