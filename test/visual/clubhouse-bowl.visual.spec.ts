@@ -312,13 +312,22 @@ test("the Bowl sheet glides as far as a flick takes it, then rests with a game c
   };
   // Let go a little way into the second bowl and it eases back onto the first one's left edge, just past the held columns, and promptly
   // (owner, 2026-12-06: "too much air" before it settled): there within half a second of the scroll ending.
-  const settled = await scroller.evaluate((node) => new Promise<number>((resolve) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });   // the glide is motion: with reduced motion asked for it goes straight there
+  // It glides there, seen on the way (owner, 2026-12-13: it "just instantly pops there"): several frames between where it stopped and the bowl.
+  const { settled, between } = await scroller.evaluate((node) => new Promise<{ settled: number; between: number }>((resolve) => {
     const began = performance.now();
+    let between = 0;
     node.scrollTo({ left: 20, behavior: "instant" });
-    const look = () => (node.scrollLeft < 1 ? resolve(performance.now() - began) : performance.now() - began > 2000 ? resolve(Infinity) : requestAnimationFrame(look));
+    const look = () => {
+      if (node.scrollLeft > 1 && node.scrollLeft < 19) between += 1;
+      if (node.scrollLeft < 1) resolve({ settled: performance.now() - began, between });
+      else if (performance.now() - began > 2000) resolve({ settled: Infinity, between });
+      else requestAnimationFrame(look);
+    };
     requestAnimationFrame(look);
   }));
   expect(settled, "settled within half a second").toBeLessThan(500);
+  expect(between, "frames seen on the way").toBeGreaterThanOrEqual(8);
   expect(Math.abs(await resting() - await column(0))).toBeLessThan(2);
   // A flick past more than one bowl rests on the bowl it reached (the third), not the next one along.
   await scroller.evaluate((node) => {
