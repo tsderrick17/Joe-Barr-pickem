@@ -38,6 +38,9 @@ Owner: "14 isn't centered on the line it's labeling." The last week's name was a
 ## 2026-12-14 - Lamp-lit boards: a softer glow that reaches lower
 
 Owner: "The lamp lit effect on the tables looks good. However it's a bit too bright and concentrated. It should bleed lower on the views, not just be pointed at the top part. It should still feel as though it's lit from above." The night glow on the Big Board and Survivor table is now dimmer at its brightest (.34 to .2) and spread wider and further down (ellipse 62% x 34% to 95% x 80%), still centred just above the top edge.
+## 2026-12-14 - Big Board: W / L tags, wider picks, centred pills
+
+Owner picked option C of four mocks: a finished pick shows a small W or L tag in the top right corner of its box instead of a check or cross beside the team (colour stays). The Survivor logo badge is a W tag to match. With no Survivor column the two picks take its room (31%, 30% with Larger Text); with Larger Text the picks widen to 23% so the tag clears the team. The year and week pills drop the letter spacing after the down arrow and take back its blank edge, so the words sit in the middle.
 
 ## 2026-12-13 - A cancelled pull springs the pop-up back
 
