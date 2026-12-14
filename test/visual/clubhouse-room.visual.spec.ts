@@ -579,6 +579,21 @@ test("the chalkboard's 6 Wk view offers Start at 0, which starts every line at z
   await expect.poll(async () => (await legend()).map(Number).some((wins, index) => wins < season[index])).toBe(true);
   const stretch = (await legend()).map(Number);
   expect(stretch.every((wins) => wins >= 0 && wins <= 6 * 2), "at most two wins a week over six weeks").toBe(true);
+  // Held half-way to the next six weeks, the names still count the six weeks the lines start from, never seven (owner, 2026-12-13:
+  // "12 wins over 6 weeks. That never happened").
+  const named = () => sheet.locator(".season-snapshot-legend li").evaluateAll((rows) => rows.map((row) => (row.textContent ?? "").replace(/\s+/g, " ").trim()).sort());
+  const plot = sheet.locator(".season-snapshot-plot-scroll").first();
+  const wasLeft = await plot.evaluate((node) => node.scrollLeft);
+  await plot.evaluate((node) => { node.scrollLeft = 0; });
+  await expect.poll(async () => plot.evaluate((node) => node.scrollLeft)).toBe(0);
+  await page.waitForTimeout(200);
+  const firstSix = await named();
+  const weekWidth = await plot.evaluate((node) => (node.scrollWidth - node.clientWidth) / 3);   // nine weeks: three stops past the first six
+  await plot.evaluate((node, left) => { node.scrollLeft = left; }, weekWidth / 2);
+  await page.waitForTimeout(250);
+  expect(await named(), "half-way: still the first six weeks").toEqual(firstSix);
+  await plot.evaluate((node, left) => { node.scrollLeft = left; }, wasLeft);   // back where it was for the picture
+  await expect.poll(async () => (await legend()).map(Number)).toEqual(stretch);
   await page.waitForTimeout(700);   // the axis settles
   await expect(sheet.locator(".season-snapshot")).toHaveScreenshot("clubhouse-snapshot-six-from-zero-phone-390.png", { maxDiffPixels: 60 });
   await zero.click();

@@ -37,6 +37,9 @@ Owner: the Commissioner's split-flap numbers "look terrible with the split"; mak
 ## 2026-12-13 - A pulled pop-up moves as one piece
 
 Owner: "The grab bar moves with the big board but not the trophies. Let's make sure we stay consistent with this." On an iPhone a pop-up whose list is long enough to scroll (the Trophy Room) also stretched that list past its top while the sheet came down, so the content slid further than the grab bar; a Big Board that fits did not. The Sheet now holds back the content's own scroll for any touch move that pulls the sheet (decided from the first move, the only one a browser lets be held), so every pop-up moves with its grab bar. Scrolling a long list is untouched.
+## 2026-12-13 - Start at 0 counts exactly six weeks
+
+Owner: held part-way between two stops, the 6 Wk view with Start at 0 said 12 wins over 6 weeks, "That never happened". The lines start at the earlier whole week (floor) but the names counted to the rounded far edge: seven weeks mid-way. The names now count the six weeks from where the lines start.
 
 ## 2026-12-13 - The Constitution is the Rulebook; contents in two columns
 
