@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-14 - Automatic chat notes light the envelope for everyone
 
 Owner: "I don't remember seeing the new message red notification pop up in the chat for the bowl season stuff." The Bowl Pool's automatic chat notes are posted under the Commissioner's name, and the envelope never counted a player's own messages, so the Commissioner never saw it for them (every other player did). Now a message counts as new when someone else wrote it or it is an automatic note (announcement_key set).
+## 2026-12-14 - The last week number is centred on its line
+
+Owner: "14 isn't centered on the line it's labeling." The last week's name was always end-aligned to keep it inside the chart. Now it is centred like the rest whenever half of it fits in the 14 px right margin (any week number); a longer playoff name still ends at the edge.
 
 ## 2026-12-13 - A cancelled pull springs the pop-up back
 

@@ -19,6 +19,9 @@ const PLOT_TOP = 10;
 const PLOT_BOTTOM = 18;
 /** A playoff round's name may take two lines under its week line; each line past the first needs this much more room. */
 const LABEL_LINE = 13;   // the axis words are 12 px (the playoffs' day and round names 11: seven game days must fit side by side on a phone)
+// About how wide one character of a week's name is (12 px bold): the last week's number stays centred under its line when half of it fits in
+// the margin on the right (owner, 2026-12-14: "14 isn't centered on the line it's labeling"); a longer name ends at the edge instead.
+const LABEL_CHAR = 7;
 const LABEL_ROOM = 26;   // px a week needs for its number to stand clear of the next one ("13 14" ran together on a phone)
 /** The chalkboard legend's size in one column and in two, and where it goes over the chart (in the chart's scroll box's pixels). */
 export type LegendShape = { width: number; height: number };
@@ -391,7 +394,7 @@ export function SnapshotChart({
               <line stroke="#e8e0d1" strokeDasharray="2 4" x1={x(index + 1)} x2={x(index + 1)} y1={PLOT_TOP} y2={height - bottom} />
               {byDay
                 ? (week.roundDays ?? 2) > 1 ? <text fill="#536077" fontFamily="Arial, sans-serif" fontSize="11" fontWeight="700" textAnchor="middle" x={x(index + 1)} y={height - 5 - nameLines * LABEL_LINE}>{week.day}</text> : null
-                : (weeks.length - 1 - index) % labelEvery ? null : labels[index].map((line, lineIndex) => <text fill="#39465b" fontFamily="Arial, sans-serif" fontSize="12" fontWeight="700" key={lineIndex} textAnchor={index === weeks.length - 1 ? "end" : "middle"} x={x(index + 1)} y={height - 5 - (bottom - PLOT_BOTTOM) / 2 + (lineIndex - (labels[index].length - 1) / 2) * LABEL_LINE}>{line}</text>)}
+                : (weeks.length - 1 - index) % labelEvery ? null : labels[index].map((line, lineIndex) => <text fill="#39465b" fontFamily="Arial, sans-serif" fontSize="12" fontWeight="700" key={lineIndex} textAnchor={index === weeks.length - 1 && (line.length * LABEL_CHAR) / 2 > right ? "end" : "middle"} x={x(index + 1)} y={height - 5 - (bottom - PLOT_BOTTOM) / 2 + (lineIndex - (labels[index].length - 1) / 2) * LABEL_LINE}>{line}</text>)}
             </g>)}
             {rounds.map((round) => <g key={`${round.label}:${round.first}`}>
               {round.lines.map((line, lineIndex) => <text fill="#39465b" fontFamily="Arial, sans-serif" fontSize="11" fontWeight="700" key={lineIndex} textAnchor="middle" x={(x(round.first + 1) + x(round.last + 1)) / 2} y={height - 5 - ((nameLines - 1) * LABEL_LINE) / 2 + (lineIndex - (round.lines.length - 1) / 2) * LABEL_LINE}>{line}</text>)}
