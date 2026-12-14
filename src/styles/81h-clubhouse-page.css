@@ -1,7 +1,7 @@
 /* Desktop: the wide picture of the room, as wide as the page allows; the labels grow a little with it. */
 .club-room.is-wide { max-width: 68rem; }
 .club-room.is-wide .club-room-tag { font-size: .85rem; padding: 7px 12px; }
-.club-room.is-wide .club-room-tag small { font-size: .74rem; }
+.club-room.is-wide .club-room-tag small { font-size: .75rem; }
 /* On a desktop the lobby has room for the ticket under the picture, so it never sits on the room itself. */
 .lab-clubhouse:has(.club-room.is-wide) .club-room-ticket { margin-top: 14px; position: relative; }
 .club-room.is-wide .club-room-spot.is-survivor .club-room-tag { bottom: 70%; left: 50%; top: auto; transform: translateX(-50%); }

@@ -40,6 +40,7 @@
 @import "../styles/83-clubhouse-depth.css";
 @import "../styles/84-clubhouse-larger-text.css";
 @import "../styles/85-clubhouse-between-seasons.css";
+@import "../styles/86-clubhouse-tap-areas.css";
 
 @theme inline {
   --color-background: var(--background);

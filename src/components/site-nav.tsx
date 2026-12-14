@@ -239,7 +239,7 @@ export default function SiteNav() {
           href={home}
           title="Home"
         >
-          <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#e4ded2] md:text-xs">
+          <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#e4ded2] md:text-xs">
             Joe Barr Memorial
           </span>
           <span className="mt-1 block text-lg font-bold md:text-xl">
@@ -287,7 +287,7 @@ export default function SiteNav() {
       <div className="mx-auto max-w-6xl px-3 py-2">
         <div className="mobile-account-bar flex items-center justify-between gap-3">
           <Link className="min-w-0 font-serif leading-none text-[#f5f0e6]" href={home} title="Home">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-[#e4ded2]">Joe Barr Memorial</span>
+            <span className="block text-xs font-bold uppercase tracking-[0.14em] text-[#e4ded2]">Joe Barr Memorial</span>
             <span className="mt-1 block text-base font-bold">Lead Pipe Locks</span>
           </Link>
           <div className="flex shrink-0 items-center gap-2">

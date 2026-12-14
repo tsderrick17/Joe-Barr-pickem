@@ -10,7 +10,7 @@
 .club-bigboard { background: rgb(14 14 12); border: 4px solid rgb(52 50 46); border-radius: 4px; box-shadow: 0 8px 18px rgba(0, 0, 0, .35); color: var(--cw-warn); display: grid; font-family: "Courier New", monospace; gap: 10px; margin: 0 auto; max-width: 640px; padding: 12px; width: 100%; }
 .club-bigboard header { border-bottom: 1px dashed rgba(240, 180, 41, .4); display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; padding-bottom: 6px; }
 .club-bigboard h3 { font-size: 1.2rem; letter-spacing: .2em; margin: 0; text-shadow: 0 0 6px rgba(240, 180, 41, .3); }
-.club-bigboard header span { color: var(--cw-gold-lt); font-size: .7rem; font-weight: 700; }
+.club-bigboard header span { color: var(--cw-gold-lt); font-size: .75rem; font-weight: 700; }
 .club-bigboard .club-chips { justify-content: center; }
 .club-bigboard .club-chips button { background: transparent; border-color: rgba(240, 180, 41, .45); color: var(--cw-gold-lt); font-family: "Courier New", monospace; min-height: 40px; }
 .club-bigboard .club-chips button[aria-pressed="true"] { background: var(--cw-gold); border-color: var(--cw-gold); color: rgb(14 14 12); }
@@ -26,10 +26,10 @@
 :is(.clubhouse-page, .lab-practice) .club-window-part li:not(.club-bowl-game) > .club-board-at { align-self: stretch; color: rgba(240, 180, 41, .75); display: grid; font-size: 1.05rem; font-weight: 700; place-items: center; }
 .clubhouse-page .club-window-part li > .club-board-time { grid-column: 1 / -1; }
 /* After kickoff the time line says how the game stands: a red LIVE badge while it is played (as on the Slate), FINAL once decided. */
-.club-board-status { border-radius: 3px; display: inline-block; font-size: .7rem; font-weight: 900; letter-spacing: .12em; line-height: 1; margin-left: 10px; padding: 3px 6px; text-transform: uppercase; vertical-align: 1px; }
+.club-board-status { border-radius: 3px; display: inline-block; font-size: .75rem; font-weight: 900; letter-spacing: .12em; line-height: 1; margin-left: 10px; padding: 3px 6px; text-transform: uppercase; vertical-align: 1px; }
 .club-board-status.is-live { background: rgb(190 40 34); color: rgb(255 246 240); }
 .club-board-status.is-postponed { background: rgb(240 180 41); color: rgb(20 14 0); }   /* a postponed game: its picks are open again (owner, 2026-11-29) */
-.club-bowl-ticket small .club-board-status { font-size: .6875rem; margin-left: 0; padding: 2px 5px; }
+.club-bowl-ticket small .club-board-status { font-size: .75rem; margin-left: 0; padding: 2px 5px; }
 .club-board-status.is-final { border: 1px solid rgba(236, 230, 214, .45); color: rgb(236 230 214); }
 .club-board-cell { align-content: start; align-items: center; align-self: stretch; background: rgb(22 22 19); border: 1px solid rgba(255, 255, 255, .06); border-radius: 2px; color: inherit; cursor: pointer; display: grid; font: inherit; gap: 2px 6px; grid-template-columns: 1fr auto; grid-template-rows: minmax(calc(3.1rem - 14px), auto); min-height: 3.1rem; padding: 6px 9px; position: relative; text-align: left; }
 .club-board-cell:disabled { cursor: default; }
@@ -41,7 +41,7 @@
 .club-board-line.is-final { color: rgb(240 180 41); text-shadow: 0 0 3px rgba(240, 180, 41, .22); }
 .club-board-final { align-items: baseline; border-top: 1px dashed rgba(255, 255, 255, .16); color: rgb(236 230 214); display: flex; gap: 8px; grid-column: 1 / -1; justify-content: space-between; margin-top: 2px; padding-top: 3px; }
 .club-board-final b { font-size: 1.1rem; letter-spacing: .06em; text-decoration: underline 2px rgb(217 88 74); text-underline-offset: 4px; }   /* red under a side that did not cover, green under one that did */
-.club-board-final em { font-size: .72rem; font-style: normal; font-weight: 700; letter-spacing: .08em; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; text-align: right; }.club-board-final.is-live { justify-content: flex-end; }   /* while the game is played: just who took the side */
+.club-board-final em { font-size: .75rem; font-style: normal; font-weight: 700; letter-spacing: .08em; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; text-align: right; }.club-board-final.is-live { justify-content: flex-end; }   /* while the game is played: just who took the side */
 /* The players who took the team, each name underlined. */
 .club-board-final em i { font-style: normal; }
 .club-board-final em.is-stacked { display: flex; flex-wrap: wrap; gap: 3px 10px; justify-content: flex-end; }   /* three or more names: side by side, as many to a line as fit (owner, 2026-11-28: not one per line) */
