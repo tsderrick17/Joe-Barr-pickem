@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-14 - W and L tags one size
 
 Owner: "The W/L little boxes should be the exact same size." The tag is now a fixed 13 x 12 px box with its letter centred (it was sized by its letter, so W was wider than L).
+## 2026-12-14 - Bowl games: the same room either side
+
+Owner: "just a bit of room to use to the left of the first team... more of a sense of symmetry." Each Bowl game had 8 px of padding and a 3 px bar slot on its left and none on its right (22 px vs 11 px to the day card). Now 6 px each side, and an owed game's gold bar is an inset shadow that takes no room: 17 px either side.
 
 ## 2026-12-14 - One word for sending picks: Save
 
