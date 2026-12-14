@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-13 - No champion banners in the clubhouse Trophy Room
+
+Owner: "Let's remove the player flags in the trophy room in the clubhouse." The clubhouse's Trophy Room shows the turntable without the cloth banners under it (TrophyTurntable banners={false}); the plaques below still name each season's champions. The classic /trophy-room page keeps its banners.
+
 ## 2026-12-13 - The trophy table clicks into place
 
 Owner: the new spin is really smooth except the end, which looked horrible and choppy. The spring swung about 5 degrees past and crept back, so the last pictures (3 degrees apart) stepped one by one. The table now slows evenly and stops on the trophy while still moving at 120 degrees a second, like a detent clicking in: no swing past, no creep. One trophy takes about 0.6 s; quick taps still carry on in one run.

@@ -42,7 +42,7 @@ export function RealTrophyRoom({ trophies, players }: { trophies: RealSeason[]; 
   const seasons = [...trophies].sort((a, b) => b.seasonYear - a.seasonYear).map((year) => ({ season: String(year.seasonYear), pickem: names(year.pickem), survivor: names(year.survivor), bowl: names(year.bowl) }));
   return (
     <div className="club-room-stack club-wall-table">
-      <TrophyTurntable seasons={trophies} />
+      <TrophyTurntable banners={false} seasons={trophies} />
       <PlaquesShelf seasons={seasons} />
       <AllTimeTable heading="Records" players={players} />
     </div>
