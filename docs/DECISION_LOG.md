@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-14 - Bowl sheet holds still while the mouse is down
 
 Owner: on a computer, dragging the Bowl sheet's scroll bar, the columns tried to set on a column while still dragging, showing the games twice. Only a finger counted as holding the sheet, so a pause mid-drag set off the ease onto a bowl, which then fought the drag. A mouse press on the sheet (its scroll bar included) now holds it too; it eases onto the nearest bowl once the mouse is let go.
+## 2026-12-14 - Survivor keeps its green check
+
+Owner: "I'm also fine keeping the check marks for wins on survivor." The Survivor logos' win badge goes back to the round green check; the W/L tags stay on the Big Board's picks.
 
 ## 2026-12-14 - W and L tags one size
 
