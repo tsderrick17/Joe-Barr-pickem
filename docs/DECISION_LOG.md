@@ -34,6 +34,9 @@ Owner approved the UX audit's readability pass (findings 1-3). On a phone every 
 ## 2026-12-13 - Commissioner figures on a digital display; Treasurer pools on one line
 
 Owner: the Commissioner's split-flap numbers "look terrible with the split"; make them digital clock numbers, the Treasurer page too, and put the Treasurer's three pools on one line. Every Readout is now a fourteen-segment amber display behind dark glass (fourteen so words like READY and ON TIME can be spelled, not just digits), the unlit segments faintly there. The Treasurer try-out's three pool gauges sit side by side at every width.
+## 2026-12-13 - A pulled pop-up moves as one piece
+
+Owner: "The grab bar moves with the big board but not the trophies. Let's make sure we stay consistent with this." On an iPhone a pop-up whose list is long enough to scroll (the Trophy Room) also stretched that list past its top while the sheet came down, so the content slid further than the grab bar; a Big Board that fits did not. The Sheet now holds back the content's own scroll for any touch move that pulls the sheet (decided from the first move, the only one a browser lets be held), so every pop-up moves with its grab bar. Scrolling a long list is untouched.
 
 ## 2026-12-13 - The Constitution is the Rulebook; contents in two columns
 

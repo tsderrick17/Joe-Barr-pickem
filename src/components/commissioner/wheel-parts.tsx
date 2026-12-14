@@ -97,6 +97,24 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new signal slides it away
   useEffect(() => { if (closeSignal > 0) slideAway(true); }, [closeSignal]);
 
+  // While the finger moves the sheet, the content under it does not scroll as well (owner, 2026-12-13: on an iPhone a long list, the Trophy
+  // Room, stretched past its top inside the sheet as the sheet came down, so the trophies slid further than the grab bar). The browser only
+  // lets the first move of a touch be held back, so a move that will become a pull is held from the start: mostly up or down, the way the
+  // sheet may go from there.
+  useEffect(() => {
+    const node = body.current;
+    if (!open || !node) return;
+    const hold = (event: TouchEvent) => {
+      const pull = drag.current;
+      if (!pull || !event.cancelable || pull.way === "none") return;
+      const dx = event.touches[0].clientX - pull.x, dy = event.touches[0].clientY - pull.y;
+      const pulling = pull.way !== null || (Math.abs(dy) > Math.abs(dx) && (dy > 0 ? pull.mayDown : pull.mayUp));
+      if (pulling) event.preventDefault();
+    };
+    node.addEventListener("touchmove", hold, { passive: false });
+    return () => node.removeEventListener("touchmove", hold);
+  }, [open]);
+
   // Whether the finger is on content scrolled to its top: the sheet itself, and every list inside it that scrolls on its own (a pop-up
   // scrolls only its data, under a heading that stands still).
   const atTop = (target: Element | null) => {
