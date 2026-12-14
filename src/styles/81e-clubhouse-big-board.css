@@ -15,7 +15,9 @@
 /* The week is a button: the phone's own week list is a select laid, unseen, over the words. */
 .club-tote-week { align-items: center; border: 1px solid rgba(201, 164, 95, .55); border-radius: 999px; cursor: pointer; display: inline-flex; min-height: 32px; padding: 0 11px; position: relative; }
 .club-tote header .club-tote-week span { color: rgb(240 236 226); }
-.club-tote-week i { color: var(--cw-gold-lt); font-style: normal; }
+/* The ▾ drawn as a small triangle rather than a font's character, whose blank edges differ from one phone to the next: the words and the
+   arrow sit in the exact middle of the pill on every device (owner, 2026-12-14). */
+.club-tote-week i { border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--cw-gold-lt); display: inline-block; height: 0; margin-left: .5em; vertical-align: middle; width: 0; }
 /* the pill is short to save room; the menu under it reaches past it, so the finger target is still 44px tall */
 .club-tote-week select { appearance: none; background: transparent; border: 0; color: transparent; cursor: pointer; font-size: 16px; inset: -6px 0; opacity: 0; position: absolute; }
 /* The Window's week: arrows either side flip a week at a time; the week itself opens the list. */
@@ -45,6 +47,8 @@
 /* A week with an extra pick (a third Pick column): the picks narrow and each sets its line under the team, so the names keep their room. */
 .club-tote table.has-extra .club-tote-col-pick { width: 17.5%; }
 .club-tote table.has-extra .club-tote-slip { align-items: flex-start; flex-direction: column; gap: 0; line-height: 1.05; }
+/* No Survivor column (out of Survivor, or Survivor over): the two picks take its room, the names keep what they need (owner, 2026-12-14). */
+@media (min-width: 341px) { .club-tote table:not(.has-extra, .is-playoff):not(:has(.club-tote-col-surv)) .club-tote-col-pick { width: 31%; } }
 @media (max-width: 380px) { .club-tote-col-pick { width: 24%; } .club-tote-name { font-size: .9em; letter-spacing: .02em; } .club-tote-slip { font-size: .96rem; padding-left: 4px; } }
 /* While a sheet is open the room's name plates step back, so none peeks out behind the board's tabs. */
 .clubhouse-page:has(.cw-sheet[open]) .club-room-tag { visibility: hidden; }
@@ -55,7 +59,11 @@
 .club-tote-slip { align-items: baseline; color: rgb(238 194 104); display: flex; font-family: "Courier New", monospace; font-size: 1.06rem; gap: 3px; padding-left: 6px; white-space: nowrap; }
 .club-tote-slip.is-w { color: rgb(95 211 154); text-shadow: 0 0 3px rgba(128, 200, 152, .15); }
 .club-tote-slip.is-l { color: rgb(217 88 74); }
-.club-tote-mark { font-family: system-ui, sans-serif; font-size: .8em; font-style: normal; font-weight: 900; margin-right: -1px; }
+/* A finished pick's W or L, a small tag in the top right corner of its box (owner, 2026-12-14). */
+.club-tote td.lab-tote-pick { position: relative; }
+.club-tote-tag { border-radius: 3px; font: normal 800 9px/1 Arial, Helvetica, sans-serif; letter-spacing: 0; padding: 1px 3px; position: absolute; right: 2px; text-shadow: none; top: 2px; }
+.club-tote-slip.is-w .club-tote-tag { background: rgb(95 211 154); color: rgb(11 26 18); }
+.club-tote-slip.is-l .club-tote-tag { background: rgb(217 88 74); color: rgb(26 11 11); }
 .club-tote-slip small { font-size: .82rem; font-weight: 700; opacity: .78; }   /* the line in the pick's own colour, a touch softer */
 /* A pick made but not shown yet, three ways (no padlock). Lamps dark: the panel's lamps are off and one green IN lamp is lit. */
 .club-tote-cover { align-items: center; display: flex; gap: 4px; justify-content: flex-start; padding-left: 6px; }

@@ -404,3 +404,61 @@ test("in an ordinary week the Big Board keeps its two Pick columns", async ({ pa
   await expect(sheet.getByRole("columnheader", { name: "PICK 3" })).toHaveCount(0);
   await expect(sheet.locator(".club-tote-ticket")).not.toContainText("EXTRA");
 });
+
+// Owner, 2026-12-14: a finished pick says W or L in a small tag in its box's corner (not a ✓ / ✗ beside the team); with no Survivor column the
+// picks take its room; the season and week words sit in the middle of their pills.
+test("Big Board: a W or L tag in each finished pick's corner, clear of its words; wider picks with no Survivor column; centred pills", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#standings", homeExtra: { survivorAvailable: false } });
+  const board = page.getByRole("dialog", { name: "The Big Board" });
+  await expect(board.locator(".club-tote-name").first()).toBeVisible({ timeout: 30_000 });
+  await expect(board.locator(".club-tote-col-surv")).toHaveCount(0);
+  const report = await board.evaluate((root) => {
+    const ink = (node: Node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
+    const tags = [...root.querySelectorAll(".club-tote-slip:is(.is-w, .is-l)")].map((slip) => {
+      const tag = slip.querySelector(".club-tote-tag"), words = [...slip.querySelectorAll("b, small")].map((node) => ink(node));
+      if (!tag) return "missing";
+      const box = tag.getBoundingClientRect();
+      const want = slip.classList.contains("is-w") ? "W" : "L";
+      const clear = words.every((word) => word.right <= box.left || word.top >= box.bottom);
+      return tag.textContent === want && clear ? "ok" : `${tag.textContent} for ${want}${clear ? "" : ", over the words"}`;
+    });
+    const pick = root.querySelector("td.lab-tote-pick")!.getBoundingClientRect().width, name = root.querySelector(".club-tote-name")!.getBoundingClientRect().width;
+    const names = [...root.querySelectorAll(".club-tote-name")].map((cell) => ink(cell).width <= cell.getBoundingClientRect().width);
+    return { tags, pick, name, namesWhole: names.every(Boolean), oldMarks: root.querySelectorAll(".club-tote-mark").length };
+  });
+  expect(report.tags.length).toBeGreaterThan(0);
+  expect(report.tags.every((tag) => tag === "ok"), report.tags.join(" | ")).toBe(true);
+  expect(report.oldMarks).toBe(0);
+  expect(report.pick, "each pick is wider than the name column").toBeGreaterThan(report.name);
+  expect(report.namesWhole).toBe(true);
+  // The tag stays clear of the words in the tight boxes too: with a Survivor column, and with Larger Text (320 wide, the line under the team).
+  for (const [size, homeExtra] of [[{ width: 390, height: 844 }, {}], [{ width: 360, height: 780 }, {}], [{ width: 320, height: 700 }, { survivorAvailable: false }], [{ width: 320, height: 700 }, {}]] as const) {
+    const other = await page.context().newPage();
+    await openClubhouse(other, { at: "/clubhouse#standings", size, homeExtra });
+    const tight = other.getByRole("dialog", { name: "The Big Board" });
+    await expect(tight.locator(".club-tote-tag").first()).toBeVisible({ timeout: 30_000 });
+    const clashes = await tight.evaluate((root) => [...root.querySelectorAll(".club-tote-slip:is(.is-w, .is-l)")].flatMap((slip) => {
+      const tag = slip.querySelector(".club-tote-tag")!.getBoundingClientRect();
+      return [...slip.querySelectorAll("b, small")].filter((node) => { const range = document.createRange(); range.selectNodeContents(node); const box = range.getBoundingClientRect();
+        // The letters' ink, not the line box: a font's box runs well above its capitals and below its baseline.
+        const word = { left: box.left, right: box.right, top: box.top + box.height * 0.25, bottom: box.bottom - box.height * 0.2 };
+        return word.right > tag.left + 0.5 && word.left < tag.right && word.bottom > tag.top + 0.5 && word.top < tag.bottom - 0.5; }).map((node) => node.textContent);
+    }));
+    expect(clashes, `at ${size.width} wide${"survivorAvailable" in homeExtra ? " without Survivor" : ""}`).toEqual([]);
+    await other.close();
+  }
+  // The pills: the words and ▾ (their ink, read off the screen) sit with even room either side.
+  for (const pill of await board.locator("header .club-tote-week").all()) {
+    const shot = await pill.screenshot();
+    const sides = await page.evaluate(async (data) => {
+      const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode();
+      const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
+      const context = canvas.getContext("2d")!; context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, image.width, image.height).data, row = Math.floor(image.height / 2) - 6;
+      let left = image.width, right = 0;
+      for (let y = row; y < row + 12; y++) for (let x = 6; x < image.width - 6; x++) { const at = (y * image.width + x) * 4; if (pixels[at] + pixels[at + 1] + pixels[at + 2] > 420) { left = Math.min(left, x); right = Math.max(right, x); } }
+      return { left, right: image.width - 1 - right };
+    }, shot.toString("base64"));
+    expect(Math.abs(sides.left - sides.right), `${await pill.textContent()}: ${JSON.stringify(sides)}`).toBeLessThanOrEqual(2);
+  }
+});
