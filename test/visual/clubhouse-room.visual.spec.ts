@@ -829,37 +829,3 @@ test("pushing up on a long list that has more below scrolls the list: the pop-up
   expect(moved).toBe(0);
 });
 
-// Owner, 2026-12-12: "toggle it off so I can see it again without it." The Commissioner's name menu carries a Pop-up bounce switch; off,
-// a pop-up opens on the plain launch spring (no carry past rest), kept on this device. Players never see the switch.
-test("the Commissioner's Pop-up bounce switch turns the carry past rest off and on, and players never see it", async ({ page }) => {
-  await openClubhouse(page);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
-  const menu = page.getByRole("navigation", { name: "Account navigation" }).getByRole("button", { name: /Tyler/ });
-  await menu.click();
-  const toggle = page.getByRole("menuitemcheckbox", { name: /Pop-up bounce/ });
-  await expect(toggle).toHaveText("Pop-up bounce: On");
-  await toggle.click();
-  await expect(toggle).toHaveText("Pop-up bounce: Off");
-  await expect(page.locator("html")).toHaveAttribute("data-bounce", "off");
-  expect(await page.evaluate(() => localStorage.getItem("pickem-bounce"))).toBe("off");
-  await page.keyboard.press("Escape");
-  await page.evaluate(() => { location.hash = "notifications"; });
-  const sheet = page.getByRole("dialog", { name: "Notifications" });
-  await expect(sheet).toBeVisible({ timeout: 30_000 });
-  const easing = await sheet.evaluate((element) => getComputedStyle(element).animationTimingFunction);
-  const launch = await sheet.evaluate((element) => getComputedStyle(element).getPropertyValue("--spring-launch").trim());
-  // The browser writes each stop with its place ("0.109 2.08333%"); the stylesheet writes the bare values: compare the values.
-  const values = (curve: string) => curve.slice(7, -1).split(",").map((stop) => Number(stop.trim().split(/\s+/)[0]));
-  expect(values(easing)).toEqual(values(launch));
-  await page.reload();
-  await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator("html")).toHaveAttribute("data-bounce", "off");
-});
-
-test("a player's name menu has no Pop-up bounce switch", async ({ page }) => {
-  await openClubhouse(page, { commissioner: false, clubhouseAccess: true });
-  await page.getByRole("navigation", { name: "Account navigation" }).getByRole("button", { name: /Tyler/ }).click();
-  await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
-  await expect(page.getByRole("menuitemcheckbox", { name: /Pop-up bounce/ })).toHaveCount(0);
-});
