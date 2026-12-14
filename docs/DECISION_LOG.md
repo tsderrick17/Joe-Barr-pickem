@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-13 - A cancelled pull springs the pop-up back
 
 Owner: "It's almost as though all of these windows have a little wiggle room. The exact spot where they settle changes slightly sometimes." Measured every pop-up on a phone: letting go, tapping, catching it mid-spring and pushing up all return it to the exact pixel. A touch the phone cancels part-way (touchcancel: a banner, a system swipe) was not handled, so the sheet stayed where the finger left it. Sheet now springs back on touchcancel and is never put away by one.
+## 2026-12-13 - Season Snapshot: every other week number when crowded; slightly thicker lines
+
+Owner: "The bottom axis is getting a little crowded. Also is there any way to make the lines ever so slightly thicker? They seem to get thinner on this scaled down view." When a week has less than 26 px (the whole season on a phone), the chart numbers every other week, counted back from the latest so the latest always shows. Lines go from 3 to 4 px when the weeks are squeezed (whole pixels: 3.5 drew 3 or 4 pixels thick depending on where a line fell, so it was dropped): a ribbon's thickness is measured up and down, so the steep climbs of a squeezed season looked thinner.
 
 ## 2026-12-13 - No champion banners in the clubhouse Trophy Room
 

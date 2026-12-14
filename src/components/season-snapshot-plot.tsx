@@ -19,6 +19,7 @@ const PLOT_TOP = 10;
 const PLOT_BOTTOM = 18;
 /** A playoff round's name may take two lines under its week line; each line past the first needs this much more room. */
 const LABEL_LINE = 13;   // the axis words are 12 px (the playoffs' day and round names 11: seven game days must fit side by side on a phone)
+const LABEL_ROOM = 26;   // px a week needs for its number to stand clear of the next one ("13 14" ran together on a phone)
 /** The chalkboard legend's size in one column and in two, and where it goes over the chart (in the chart's scroll box's pixels). */
 export type LegendShape = { width: number; height: number };
 export type LegendPlace = { left: number; top: number; two: boolean };
@@ -91,6 +92,13 @@ export function SnapshotChart({
   // Room under the plot for the names: one line, or two when a name takes two (a one-line name sits centered between them). Regular weeks
   // and playoff rounds without days name each week under its own line; game days put the weekday on the first line and the round's name below.
   const labels = weeks.map((week) => snapshotWeekLines(week.label));
+  // Weeks too close for their numbers side by side (the whole season on a phone) are numbered every other week, counted back from
+  // the latest so it always has its number (owner, 2026-12-13: "the bottom axis is getting a little crowded").
+  const labelEvery = step < LABEL_ROOM ? 2 : 1;
+  // A ribbon is as thick as this up and down, so a steep line looks thinner than a flat one: when the season is squeezed into a
+  // phone, its climbs are steep, and the lines are drawn a pixel thicker to make up for it (owner, 2026-12-13). Whole pixels only: at
+  // 3.5 a line drew 3 or 4 pixels thick depending on where it fell.
+  const thickness = step < LABEL_ROOM * 1.6 ? 4 : 3;
   const rounds = byDay ? snapshotRoundGroups(weeks).map((group, index, all) => ({
     ...group,
     lines: snapshotRoundLines(group.label, (group.last - group.first + 1) * step, index === all.length - 1 ? right : undefined),
@@ -187,14 +195,14 @@ export function SnapshotChart({
     const xAt = (weekIndex: number) => snapshotX(weekIndex, weekCount, plotWidth, PLOT_LEFT, right);
     const spotFor = (axis: { low: number; ceiling: number }) => {
       const yAt = (wins: number) => PLOT_TOP + plotHeightAhead * (1 - (wins - axis.low) / (axis.ceiling - axis.low));
-      const lines = snapshotRibbons(valueWeeks, stacked, baseline, xAt, yAt, 3, firstWeek);
+      const lines = snapshotRibbons(valueWeeks, stacked, baseline, xAt, yAt, thickness, firstWeek);
       const points = snapshotRibbonSamples(lines, restLeft + area.left, restLeft + area.right, chalk).map(([px, py]) => [px - restLeft, py] as [number, number]);
       return snapshotLegendSpot(area, legendShapes, points, 4, heldPlace);
     };
     const axis = snapshotAxisWithRoom(range.min, range.max, startsAtZero, (candidate) => spotFor(candidate).clear);
     const spot = spotFor(axis);
     return { target: axis, legendPlace: { left: spot.left, top: spot.top, two: spot.shape === 1 } };
-  }, [legendShapes, range.min, range.max, scrolls, isPlayoff, viewport, height, weekCount, plotWidth, right, plotHeightAhead, valueWeeks, stacked, baseline, firstWeek, restLeft, chalk, heldPlace]);
+  }, [legendShapes, range.min, range.max, scrolls, isPlayoff, viewport, height, weekCount, plotWidth, right, plotHeightAhead, valueWeeks, stacked, baseline, firstWeek, restLeft, chalk, heldPlace, thickness]);
   const placeKey = legendPlace ? `${Math.round(legendPlace.left)}:${Math.round(legendPlace.top)}:${legendPlace.two}` : "";
   if (placeKey !== heldKey) setHeldKey(placeKey);   // remembered for the next answer (it comes back the same while that spot stays clear)
   useLayoutEffect(() => {
@@ -218,9 +226,9 @@ export function SnapshotChart({
     const xAt = (weekIndex: number) => snapshotX(weekIndex, weekCount, plotWidth, PLOT_LEFT, right);
     const yAt = (wins: number) => PLOT_TOP + plotHeight * (1 - (wins - target.low) / (target.ceiling - target.low));
     const rank = new Map(stacked.map((player, index) => [player.id, index]));
-    return snapshotRibbons(valueWeeks, stacked, baseline, xAt, yAt, 3, firstWeek)
+    return snapshotRibbons(valueWeeks, stacked, baseline, xAt, yAt, thickness, firstWeek)
       .sort((a, b) => (rank.get(b.playerId) ?? 0) - (rank.get(a.playerId) ?? 0));
-  }, [valueWeeks, stacked, baseline, weekCount, plotWidth, right, plotHeight, target.low, target.ceiling, firstWeek]);
+  }, [valueWeeks, stacked, baseline, weekCount, plotWidth, right, plotHeight, target.low, target.ceiling, firstWeek, thickness]);
   // When a switch changes the chart (All or 6 Wk, Start at 0, who is drawn), the lines glide from where they were to their new places,
   // and the week lines with them, instead of being drawn again (owner, 2026-12-13). Lines that join fade in where they belong; lines that
   // leave fade out as they go. Scrolling the 6 Wk view is not a switch: the lines stay put on the track as they always have.
@@ -383,7 +391,7 @@ export function SnapshotChart({
               <line stroke="#e8e0d1" strokeDasharray="2 4" x1={x(index + 1)} x2={x(index + 1)} y1={PLOT_TOP} y2={height - bottom} />
               {byDay
                 ? (week.roundDays ?? 2) > 1 ? <text fill="#536077" fontFamily="Arial, sans-serif" fontSize="11" fontWeight="700" textAnchor="middle" x={x(index + 1)} y={height - 5 - nameLines * LABEL_LINE}>{week.day}</text> : null
-                : labels[index].map((line, lineIndex) => <text fill="#39465b" fontFamily="Arial, sans-serif" fontSize="12" fontWeight="700" key={lineIndex} textAnchor={index === weeks.length - 1 ? "end" : "middle"} x={x(index + 1)} y={height - 5 - (bottom - PLOT_BOTTOM) / 2 + (lineIndex - (labels[index].length - 1) / 2) * LABEL_LINE}>{line}</text>)}
+                : (weeks.length - 1 - index) % labelEvery ? null : labels[index].map((line, lineIndex) => <text fill="#39465b" fontFamily="Arial, sans-serif" fontSize="12" fontWeight="700" key={lineIndex} textAnchor={index === weeks.length - 1 ? "end" : "middle"} x={x(index + 1)} y={height - 5 - (bottom - PLOT_BOTTOM) / 2 + (lineIndex - (labels[index].length - 1) / 2) * LABEL_LINE}>{line}</text>)}
             </g>)}
             {rounds.map((round) => <g key={`${round.label}:${round.first}`}>
               {round.lines.map((line, lineIndex) => <text fill="#39465b" fontFamily="Arial, sans-serif" fontSize="11" fontWeight="700" key={lineIndex} textAnchor="middle" x={(x(round.first + 1) + x(round.last + 1)) / 2} y={height - 5 - ((nameLines - 1) * LABEL_LINE) / 2 + (lineIndex - (round.lines.length - 1) / 2) * LABEL_LINE}>{line}</text>)}
