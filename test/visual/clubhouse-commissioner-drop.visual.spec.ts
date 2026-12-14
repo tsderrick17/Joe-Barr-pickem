@@ -24,6 +24,22 @@ test("Commissioner and Treasurer in the name menu drop down from the top of the 
   }
 });
 
+// Owner, 2026-12-13: the Commissioner's pages come down in the clubhouse too, never a page of their own.
+test("a spoke on the dropped-down wheel opens its page in the same drop-down, and Wheel goes back", async ({ page }) => {
+  await openClubhouse(page, { homeExtra: { isCommissioner: true } });
+  const api = commissionerApi("healthy") as Record<string, unknown>;
+  await page.route("**/api/admin/**", (route) => { const path = new URL(route.request().url()).pathname.replace(/^\/api\//, ""); return path in api ? route.fulfill({ json: api[path] }) : route.fulfill({ status: 204, body: "" }); });
+  await page.getByRole("button", { name: "Tyler", exact: true }).first().click({ timeout: 30_000 });
+  await page.getByRole("menuitem", { name: "Commissioner" }).click();
+  const sheet = page.getByRole("dialog", { name: "Commissioner" });
+  await expect(sheet).toContainText("running smoothly", { timeout: 30_000 });
+  await sheet.getByRole("link", { name: /^Health/ }).or(sheet.getByRole("button", { name: /^Health/ })).first().click();
+  await expect(sheet.getByRole("heading", { name: "Health", level: 1 })).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/clubhouse#commissioner$/);   // never left the clubhouse
+  await sheet.getByRole("button", { name: /Wheel/ }).click();
+  await expect(sheet).toContainText("running smoothly");
+});
+
 test("a player who is not the Commissioner gets no Treasurer in the menu and nothing at #treasurer", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#treasurer", commissioner: false });
   await page.getByRole("button", { name: "Tyler", exact: true }).first().click({ timeout: 30_000 });

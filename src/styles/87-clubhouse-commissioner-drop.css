@@ -8,3 +8,8 @@
 @media (min-width: 700px) { .club-drop { border-radius: 16px; } }
 /* A bare sheet keeps its own title for screen readers only; the headings of the pages inside these two still show. */
 .cw-sheet.is-bare .club-drop h2 { clip: auto; height: auto; overflow: visible; position: static; width: auto; }
+/* A spoke's page opens in the same drop-down: "‹ Wheel" at the right of the name goes back to the wheel. */
+.club-drop-head { align-items: center; display: flex; gap: 12px; justify-content: space-between; }
+.club-drop-back { background: transparent; border: 1px solid color-mix(in srgb, var(--cw-gold) 60%, transparent); border-radius: 999px; color: var(--cw-cream); cursor: pointer; font: inherit; font-size: .875rem; min-height: 44px; padding: 0 16px; }
+.club-drop-back span { color: var(--cw-gold); margin-right: 2px; }
+.club-drop .club-drop-page { max-width: none; padding: 0 0 8px; }

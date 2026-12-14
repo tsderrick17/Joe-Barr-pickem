@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import { useCommissionerGo } from "@/components/commissioner/commissioner-nav";
 import CommissionerOperationsMap from "@/components/commissioner-operations-map";
 import GradingDashboard from "@/components/grading-dashboard";
 import { Plate } from "@/components/commissioner/desk-kit";
@@ -19,9 +19,9 @@ const ScoreSyncChecker = dynamic(() => import("@/components/score-sync-checker")
  * the checks and manual runs. Every read and every switch is the one the page had before.
  */
 export default function GameDayPage() {
-  const router = useRouter();
+  const go = useCommissionerGo();
   return <div className="cd-page">
-    <CommissionerOperationsMap onOpenWorkspace={() => router.push("/admin/season")} />
+    <CommissionerOperationsMap onOpenWorkspace={() => go("/admin/season")} />
     <GradingDashboard view="today" />
     <ScoreCorrections />
     <ScheduleReviews />
