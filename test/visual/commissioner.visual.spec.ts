@@ -945,3 +945,18 @@ test("Commissioner pages show no Standings, Slate or Bowls tabs; the masthead go
   await expect(page.getByRole("link", { name: "The Slate" })).toBeHidden();
   await expect(page.locator(".site-nav").getByRole("link", { name: /Lead Pipe Locks/ })).toBeVisible();
 });
+
+test("the Commissioner's figures are a digital display, not split-flap cards, and read aloud as the whole value", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await signIn(page, "day");
+  await serve(page, "healthy");
+  await settle(page, ".cw-page-head", "/admin/health");
+  const figure = page.locator(".cd-readout").first();
+  await expect(figure).toBeVisible();
+  await expect(figure.locator(".bowl-flap")).toHaveCount(0);
+  // every character a cell of fourteen segments with some of them lit (the rest stay faintly there, as on a real display)
+  const cells = await figure.locator(".cd-seg:not(.is-narrow)").evaluateAll((all) => all.map((cell) => [cell.querySelectorAll("polygon").length, cell.querySelectorAll(".is-on").length]));
+  expect(cells.length).toBeGreaterThan(0);
+  for (const [segments, lit] of cells) { expect(segments).toBe(14); expect(lit).toBeGreaterThan(0); }
+  expect(await figure.getAttribute("aria-label")).toMatch(/^Lines: /);
+});

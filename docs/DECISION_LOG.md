@@ -31,6 +31,9 @@ Owner: the new spin is really smooth except the end, which looked horrible and c
 ## 2026-12-13 - Clubhouse readability pass
 
 Owner approved the UX audit's readability pass (findings 1-3). On a phone every word in the clubhouse is at least 12 px (sizes only, same fonts; the Bowl counters were 8 px), every control reaches 44 x 44 px to the finger through an invisible layer (nothing looks bigger; the Pick'em/Survivor switch no longer clips its halves so their layers are not clipped), and the Big Board marks each graded pick with a check or a cross beside its colour, with a check badge on winning logos. Held by test/visual/clubhouse-readability.visual.spec.ts (fails on the old code). Wording changes wait for the owner's OK on each word.
+## 2026-12-13 - Commissioner figures on a digital display; Treasurer pools on one line
+
+Owner: the Commissioner's split-flap numbers "look terrible with the split"; make them digital clock numbers, the Treasurer page too, and put the Treasurer's three pools on one line. Every Readout is now a fourteen-segment amber display behind dark glass (fourteen so words like READY and ON TIME can be spelled, not just digits), the unlit segments faintly there. The Treasurer try-out's three pool gauges sit side by side at every width.
 
 ## 2026-12-13 - The Constitution is the Rulebook; contents in two columns
 
