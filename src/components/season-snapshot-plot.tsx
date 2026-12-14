@@ -96,8 +96,9 @@ export function SnapshotChart({
   // the latest so it always has its number (owner, 2026-12-13: "the bottom axis is getting a little crowded").
   const labelEvery = step < LABEL_ROOM ? 2 : 1;
   // A ribbon is as thick as this up and down, so a steep line looks thinner than a flat one: when the season is squeezed into a
-  // phone, its climbs are steep, and the lines are drawn a little thicker to make up for it (owner, 2026-12-13).
-  const thickness = step < LABEL_ROOM * 1.6 ? 4 : 3.5;
+  // phone, its climbs are steep, and the lines are drawn a pixel thicker to make up for it (owner, 2026-12-13). Whole pixels only: at
+  // 3.5 a line drew 3 or 4 pixels thick depending on where it fell.
+  const thickness = step < LABEL_ROOM * 1.6 ? 4 : 3;
   const rounds = byDay ? snapshotRoundGroups(weeks).map((group, index, all) => ({
     ...group,
     lines: snapshotRoundLines(group.label, (group.last - group.first + 1) * step, index === all.length - 1 ? right : undefined),
