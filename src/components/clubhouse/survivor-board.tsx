@@ -55,11 +55,11 @@ export default function SurvivorToteBoard({ home, onBoard, onPick, year }: { hom
       <header>
         <h3>SURVIVOR</h3>
         {/* The table is the whole season, so it names the season, not a week (owner, 2026-11-29), in the same place as the Big Board's year:
-            the place where the Big Board has its week holds Make pick, or stays empty. */}
+            the place where the Big Board has its week holds Pick, or stays empty. */}
         <span className={year ? "club-tote-when" : "club-survivor-when"}>
           {year ? <YearChoice pick={year} /> : <span>{String(home.week ?? "").toUpperCase()}</span>}
           {/* Your Survivor pick is made on your ticket: this opens it on Survivor. */}
-          {(() => { const pick = onPick ? <button className="club-survivor-pick" onClick={() => { haptic("tick"); onPick(); }} type="button">Make pick <span aria-hidden="true">›</span></button> : null; return year ? <span className="club-tote-slot">{pick}</span> : pick; })()}
+          {(() => { const pick = onPick ? <button className="club-survivor-pick" onClick={() => { haptic("tick"); onPick(); }} type="button">Pick <span aria-hidden="true">›</span></button> : null; return year ? <span className="club-tote-slot">{pick}</span> : pick; })()}
         </span>
       </header>
       {onBoard ? (

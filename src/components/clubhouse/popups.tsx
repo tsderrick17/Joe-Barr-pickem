@@ -46,11 +46,11 @@ export function UnsentPicks({ bowl, busy, onSend, onStay, onDrop }: { bowl: bool
   useEffect(() => { const dialog = ref.current; if (dialog && !dialog.open) dialog.showModal(); }, []);
   return (
     <dialog aria-labelledby="unsent-title" className={`club-unsent${bowl ? " is-bowl" : ""}`} onCancel={(event) => { event.preventDefault(); onStay(); }} onClick={(event) => { if (event.target === event.currentTarget) onStay(); }} ref={ref}>
-      <h2 id="unsent-title">{bowl ? "Your bowl picks aren’t saved yet" : "Your picks aren’t sent yet"}</h2>
-      <p>{bowl ? "You made changes but didn’t press Save. Save them now?" : "You picked teams but didn’t press Submit. Send them now?"}</p>
-      <button className="is-send" disabled={busy} onClick={onSend} type="button">{busy ? (bowl ? "Saving…" : "Sending…") : bowl ? "Save my picks" : "Send my picks"}</button>
+      <h2 id="unsent-title">{bowl ? "Your bowl picks aren’t saved yet" : "Your picks aren’t saved yet"}</h2>
+      <p>{bowl ? "You made changes but didn’t press Save. Save them now?" : "You picked teams but didn’t press Save. Save them now?"}</p>
+      <button className="is-send" disabled={busy} onClick={onSend} type="button">{busy ? "Saving…" : "Save my picks"}</button>
       <button disabled={busy} onClick={onStay} type="button">Go back to my ticket</button>
-      <button className="is-drop" disabled={busy} onClick={onDrop} type="button">Leave without {bowl ? "saving" : "sending"}</button>
+      <button className="is-drop" disabled={busy} onClick={onDrop} type="button">Leave without saving</button>
     </dialog>
   );
 }

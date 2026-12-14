@@ -215,8 +215,8 @@ export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, y
         </div>
       ) : null}>
         <button className="club-window-submit" disabled={!changed || sending} onClick={() => void send()} type="button">
-          {/* Sent but not all in (owner, 2026-12-03): the button counts what is still owed rather than saying "Submitted ✓". */}
-          {sending ? "Sending…" : changed ? (hasSent ? "Submit changes" : "Submit picks") : hasSent ? (owed > 0 ? `${sentCount} of ${sentCount + owed} in · ${owed} to pick` : "Submitted ✓") : "Submit picks"}
+          {/* Sent but not all in (owner, 2026-12-03): the button counts what is still owed rather than saying "Saved ✓". "Save" everywhere picks are sent (owner, 2026-12-14). */}
+          {sending ? "Saving…" : changed ? (hasSent ? "Save changes" : "Save picks") : hasSent ? (owed > 0 ? `${sentCount} of ${sentCount + owed} in · ${owed} to pick` : "Saved ✓") : "Save picks"}
         </button>
       </SaveBar>
       {/* Below the games and the send button, inside the ticket: Forfeit in the playoffs. */}
