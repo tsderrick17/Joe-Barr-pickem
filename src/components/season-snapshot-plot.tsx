@@ -155,7 +155,9 @@ export function SnapshotChart({
   const { weeks: valueWeeks, baseline } = useMemo(() => (fromZero && scrolls ? snapshotFromZero(allWeeks, startBaseline, zeroAt) : { weeks: allWeeks, baseline: startBaseline }), [fromZero, scrolls, allWeeks, startBaseline, zeroAt]);
   const range = snapshotWindowRange(valueWeeks, players, baseline, edges.from, edges.to);
   // The names list follows the lines (owner, 2026-12-11): with "Start at 0" each name shows the wins in the stretch on screen.
-  const stretchWeek = fromZero && scrolls ? valueWeeks[Math.max(0, Math.min(valueWeeks.length, Math.round(edges.to)) - 1)] : undefined;
+  // Exactly the stretch's weeks, counted from where the lines start (owner, 2026-12-13: held part-way between two stops it counted seven
+  // weeks, "12 wins over 6 weeks. That never happened").
+  const stretchWeek = fromZero && scrolls ? valueWeeks[Math.max(0, Math.min(valueWeeks.length, zeroAt + WINDOW_WEEKS) - 1)] : undefined;
   const stretchKey = stretchWeek ? stretchWeek.scores.map((score) => `${score.playerId}:${score.wins}`).join(",") : "";
   useEffect(() => {
     if (!onStretch) return;
