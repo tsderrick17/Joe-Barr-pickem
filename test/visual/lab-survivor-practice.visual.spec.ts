@@ -64,7 +64,7 @@ test("the practice ticket is Survivor alone: used teams are marked by week, a pi
   await expect(season.getByRole("img", { name: "Week 3, PIT: lost" })).toBeVisible();
   // Pick a free team and send: one save to the practice route with that team, and nothing posted anywhere else.
   await page.getByRole("region", { name: "Survivor", exact: true }).getByRole("button", { name: "Cleveland Browns" }).click();
-  await page.getByRole("button", { name: "Submit picks" }).click();
+  await page.getByRole("button", { name: "Save picks" }).click();
   await expect.poll(() => saved).toEqual([{ weekId: expect.any(String), gameId: "g0", teamId: "cle" }]);
   expect(posted.filter((path) => path !== "/api/admin/survivor-practice")).toEqual([]);
 });

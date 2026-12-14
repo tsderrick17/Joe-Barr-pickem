@@ -1,4 +1,4 @@
-// Your ticket: picking, sending, the line key, Survivor chips, forfeits and the pinned Submit.
+// Your ticket: picking, sending, the line key, Survivor chips, forfeits and the pinned Save.
 import { expect, test } from "@playwright/test";
 import { imagesLoaded } from "./images-loaded";
 import { homeResponse } from "./standings-fixtures.mjs";
@@ -12,12 +12,12 @@ test("a pick sent from the ticket is the real pick: the same POST the Slate make
   await ticket.click();
   const form = page.getByRole("dialog", { name: "Your ticket" });
   await expect(form).toBeVisible();
-  await expect(form.getByRole("button", { name: /Submit picks/ })).toBeDisabled();   // nothing picked yet
+  await expect(form.getByRole("button", { name: /Save picks/ })).toBeDisabled();   // nothing picked yet
   const cells = form.locator(".club-window-part .club-board-cell:not([disabled])");
   // The two picks the next read has (LAR and TEN), so the ticket shows them as sent.
   await cells.filter({ has: page.locator(".club-board-team", { hasText: /^LAR$/ }) }).click();
   await cells.filter({ has: page.locator(".club-board-team", { hasText: /^TEN$/ }) }).click();
-  await form.getByRole("button", { name: /Submit picks/ }).click();
+  await form.getByRole("button", { name: /Save picks/ }).click();
   // The ticket stays open (owner, 2026-11-27): the two picks fill with gold where they are.
   await form.getByRole("group", { name: "What to pick" }).getByRole("button", { name: /Pick’em/ }).click();   // the second pick moved the ticket on to Survivor
   await expect(form.locator(".club-board-cell.is-sent")).toHaveCount(2);
@@ -43,7 +43,7 @@ test("a pick the server refuses says so on the ticket and stays open", async ({ 
   await page.getByRole("button", { name: /YOUR TICKET/ }).click();
   const form = page.getByRole("dialog", { name: "Your ticket" });
   await form.locator(".club-window-part .club-board-cell:not([disabled])").nth(0).click();
-  await form.getByRole("button", { name: /Submit picks/ }).click();
+  await form.getByRole("button", { name: /Save picks/ }).click();
   await expect(form.getByRole("alert")).toContainText("already kicked off");
   await expect(form).toBeVisible();
 });
@@ -53,20 +53,20 @@ test("putting the ticket away with picks not sent asks first: go back keeps them
   await page.getByRole("button", { name: /YOUR TICKET/ }).click({ timeout: 30_000 });
   const form = page.getByRole("dialog", { name: "Your ticket" });
   await form.locator(".club-window-part .club-board-cell:not([disabled])").nth(0).click();
-  const ask = page.getByRole("dialog", { name: "Your picks aren’t sent yet" });
+  const ask = page.getByRole("dialog", { name: "Your picks aren’t saved yet" });
   // Closing asks, and going back leaves the ticket as it was, the pick still on it.
   await page.keyboard.press("Escape");
   await expect(ask).toBeVisible();
   await ask.getByRole("button", { name: "Go back to my ticket" }).click();
   await expect(ask).toHaveCount(0);
   await expect(form).toBeVisible();
-  await expect(form.getByRole("button", { name: /Submit picks/ })).toBeEnabled();
+  await expect(form.getByRole("button", { name: /Save picks/ })).toBeEnabled();
   // Another tab asks too; leaving without sending sends nothing.
   await page.getByRole("navigation", { name: "Board" }).getByRole("button", { name: "Big Board" }).click();
-  await ask.getByRole("button", { name: "Leave without sending" }).click();
+  await ask.getByRole("button", { name: "Leave without saving" }).click();
   await expect(page.getByRole("dialog", { name: "The Big Board" })).toBeVisible();
   expect(sent).toHaveLength(0);
-  // The phone's back gesture asks too; Send my picks sends them and carries on, and the Big Board says when they were saved.
+  // The phone's back gesture asks too; Save my picks saves them and carries on, and the Big Board says when they were saved.
   await page.getByRole("navigation", { name: "Board" }).getByRole("button", { name: "Ticket" }).click();
   const again = page.getByRole("dialog", { name: "Your ticket" });
   const cells = again.locator(".club-window-part .club-board-cell:not([disabled])");
@@ -74,7 +74,7 @@ test("putting the ticket away with picks not sent asks first: go back keeps them
   await cells.nth(2).click();
   await page.goBack();
   await expect(ask).toBeVisible();
-  await ask.getByRole("button", { name: "Send my picks" }).click();
+  await ask.getByRole("button", { name: "Save my picks" }).click();
   await expect.poll(() => sent.length).toBe(1);
   await expect(ask).toHaveCount(0);
 });
@@ -87,7 +87,7 @@ test("a ticket sent says so on the Big Board's bar, with the time it was saved",
   // The two picks the next read has (LAR and TEN), so the ticket shows them as sent.
   await cells.filter({ has: page.locator(".club-board-team", { hasText: /^LAR$/ }) }).click();
   await cells.filter({ has: page.locator(".club-board-team", { hasText: /^TEN$/ }) }).click();
-  await form.getByRole("button", { name: /Submit picks/ }).click();
+  await form.getByRole("button", { name: /Save picks/ }).click();
   await form.getByRole("group", { name: "What to pick" }).getByRole("button", { name: /Pick’em/ }).click();   // the second pick moved the ticket on to Survivor
   await expect(form.locator(".club-board-cell.is-sent")).toHaveCount(2);
   await page.getByRole("navigation", { name: "Board" }).getByRole("button", { name: "Big Board" }).click();
@@ -249,10 +249,10 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
   });
 }
 
-test("the Survivor table's Make pick opens your ticket on Survivor", async ({ page }) => {
+test("the Survivor table's Pick button opens your ticket on Survivor", async ({ page }) => {
   await openClubhouse(page, { at: "/clubhouse#survivor" });
   const sheet = page.getByRole("dialog", { name: "Survivor" });
-  await sheet.getByRole("button", { name: /Make pick/ }).click({ timeout: 30_000 });
+  await sheet.getByRole("button", { name: /^Pick/ }).click({ timeout: 30_000 });
   await expect(page).toHaveURL(/\/clubhouse#slate$/);
   await expect(page.getByRole("dialog", { name: "Your ticket" }).getByRole("group", { name: "What to pick" }).getByRole("button", { name: /^Survivor/ })).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
 });
@@ -304,8 +304,8 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
     expect(await spot("Your ticket")).toEqual(onBoard);
     await deck.getByRole("button", { name: "Survivor" }).click();
     expect(await spot("Survivor")).toEqual(onBoard);
-    // Make pick takes the week's place beside the year, as wide as it.
-    const pick = (await page.getByRole("dialog", { name: "Survivor" }).getByRole("button", { name: /Make pick/ }).boundingBox())!;
+    // Pick takes the week's place beside the year, as wide as it.
+    const pick = (await page.getByRole("dialog", { name: "Survivor" }).getByRole("button", { name: /^Pick/ }).boundingBox())!;
     const slot = (await page.getByRole("dialog", { name: "Survivor" }).locator(".club-tote-slot").boundingBox())!;
     expect(Math.round(pick.x)).toBe(Math.round(slot.x));
     expect(Math.round(pick.width)).toBe(Math.round(slot.width));
@@ -429,7 +429,7 @@ test("a playoff round opens on the Big Board: a column a game, the race in a lin
   // Pick the four open games and send the whole round at once.
   const rows = ticket.locator(".club-window-part ol > li");
   for (const index of [1, 2, 4, 5]) await rows.nth(index).locator("button").first().click();
-  await ticket.getByRole("button", { name: /Submit/ }).click();
+  await ticket.getByRole("button", { name: /Save/ }).click();
   await expect.poll(() => sent.length).toBe(1);
   expect((sent[0] as { selections: unknown[] }).selections).toHaveLength(6);
 });
@@ -615,13 +615,13 @@ test("the clubhouse ticket gives the Slate's feels on an Android phone: a pick t
   await expect(form.locator(".club-ticket-swap")).toBeVisible();
 });
 
-test("Pick'em's ticket pins Submit the same way once a pick is made", async ({ page }) => {
+test("Pick'em's ticket pins Save the same way once a pick is made", async ({ page }) => {
   await openClubhouse(page, { scenarios: ["upcoming-unpicked"], at: "/clubhouse#slate" });
   const form = page.getByRole("dialog", { name: "Your ticket" });
   await expect(form).toBeVisible({ timeout: 30_000 });
   await form.locator(".club-window-part .club-board-cell:not([disabled])").first().click();
   await expect(form.locator(".club-savebar.is-pinned")).toContainText("1 change");
-  await expect(form.getByRole("button", { name: /Submit/ })).toBeInViewport();
+  await expect(form.getByRole("button", { name: /Save/ })).toBeInViewport();
 });
 
 test("on a full ticket, tapping another team asks which pick it replaces, as the Slate does", async ({ page }) => {
@@ -699,7 +699,7 @@ test("an extra pick gives the ticket a third place: it is never owed, three pick
   await team(3).click();
   await expect(form.locator(".club-ticket-swap")).toContainText("Replace which one");   // full at three
   await form.locator(".club-ticket-swap-choices button").first().click();
-  await form.getByRole("button", { name: /Submit picks/ }).click();
+  await form.getByRole("button", { name: /Save picks/ }).click();
   await expect.poll(() => sent.length).toBe(1);
   const body = sent[0] as { selections: Array<{ gameId: string; teamId: string }> };
   expect(body.selections).toHaveLength(3);
@@ -713,11 +713,11 @@ test("without an extra pick the ticket stops at two", async ({ page }) => {
   await expect(form.getByRole("button", { name: /Pick’em: pick 2 vs. the spread/ })).toBeVisible();
 });
 
-// Sent but not all in (owner, 2026-12-03): the send button counts what is still owed instead of saying "Submitted ✓".
+// Sent but not all in (owner, 2026-12-03): the send button counts what is still owed instead of saying "Saved ✓".
 for (const [scenario, says] of [
   ["upcoming-no-survivor", "1 of 2 in · 1 to pick"],
   ["playoff-divisional-upcoming", "2 of 4 in · 2 to pick"],
-  ["upcoming-picked", "Submitted ✓"],
+  ["upcoming-picked", "Saved ✓"],
 ] as const) {
   test(`the ticket's send button says "${says}" (${scenario})`, async ({ page }) => {
     await openClubhouse(page, { scenarios: [scenario], at: "/clubhouse#slate", homeExtra: scenario.startsWith("playoff") ? homeResponse("playoff-divisional") : {} });

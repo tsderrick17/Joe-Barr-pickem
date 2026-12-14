@@ -14,7 +14,7 @@ import PlayerTrophyName from "@/components/player-trophy-name";
  *  - The board is where you pick. Tap the ticket bar under it (or your own row, marked by a warm tint with a gold edge) and the
  *    ticket opens over the board: this week's games as plain rows, pick two against the
  *    spread, then (while you are still in Survivor) the same games again as plain rows to pick one team straight up, the teams you
- *    have used marked with their week. One Submit sends all of it, and your row on the board shows it. There is no separate screen
+ *    have used marked with their week. One Save sends all of it, and your row on the board shows it. There is no separate screen
  *    for picking. Survivor stays on the ticket for as long as the Survivor pool is going, read only for a player who is out.
  * A pick that is made but not shown yet is dark lamps and a green IN; another player's pick stays covered until its game kicks off.
  */

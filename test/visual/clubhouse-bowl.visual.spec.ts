@@ -75,7 +75,7 @@ test("the year list turns the whole sheet to an earlier season: its Big Board we
   await deck.getByRole("button", { name: "Survivor" }).click();
   const survivor = page.getByRole("dialog", { name: "Survivor" });
   await expect(survivor.getByLabel("Change season")).toHaveValue("2025");
-  await expect(survivor.getByRole("button", { name: /Make pick/ })).toHaveCount(0);
+  await expect(survivor.getByRole("button", { name: /^Pick/ })).toHaveCount(0);
   // The Bowl Pool: that season's, opened on its Sheet, the year centred over Wins and Player.
   await deck.getByRole("button", { name: "Bowl Pool" }).click();
   const sheet = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-sheet");
