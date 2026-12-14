@@ -110,13 +110,13 @@ export function Sheet({ open, onClose, title, children, bare = false, untitled =
     const hold = (event: TouchEvent) => {
       const pull = drag.current;
       if (!pull || !event.cancelable || pull.way === "none") return;
-      const dx = event.touches[0].clientX - pull.x, dy = event.touches[0].clientY - pull.y;
+      const dx = event.touches[0].clientX - pull.x, dy = away * (event.touches[0].clientY - pull.y);   // "away" positive, as the pull counts it
       const pulling = pull.way !== null || (Math.abs(dy) > Math.abs(dx) && (dy > 0 ? pull.mayDown : pull.mayUp));
       if (pulling) event.preventDefault();
     };
     node.addEventListener("touchmove", hold, { passive: false });
     return () => node.removeEventListener("touchmove", hold);
-  }, [open]);
+  }, [open, away]);
 
   // Whether the finger is on content scrolled to its top: the sheet itself, and every list inside it that scrolls on its own (a pop-up
   // scrolls only its data, under a heading that stands still).
