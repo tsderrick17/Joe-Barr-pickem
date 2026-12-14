@@ -107,17 +107,19 @@ async function prepareFixture(): Promise<Fixture> {
   // remains a true browser login without making the PIN the Auth password.
   if (!serviceRoleKey) throw new Error("The isolated service-role key is required.");
   // A PIN no player in the isolated project already has (a random one could land on a seeded or leftover
-  // player's and break the unique PIN rule): drawn from the free ones, and drawn again if its Auth login
-  // happens to exist already.
-  const { data: taken, error: takenError } = await admin.from("players").select("login_pin");
-  if (takenError) throw new Error(takenError.message);
-  const used = new Set((taken ?? []).map((row) => String(row.login_pin)));
-  const free = Array.from({ length: 9000 }, (_, k) => String(1000 + k)).filter((candidate) => !used.has(candidate));
+  // player's and break the unique PIN rule): each candidate is looked up on its own (every run leaves a retired
+  // player holding its PIN, and a read of the whole table stops at the API's first 1000 rows, so it missed some),
+  // and drawn again if its Auth login happens to exist already.
+  const tried = new Set<string>();
   let pin = "";
   let authUserId = "";
-  for (let attempt = 0; attempt < 10 && !authUserId; attempt++) {
-    pin = free.splice(Math.floor(Math.random() * free.length), 1)[0];
-    if (!pin) break;
+  for (let attempt = 0; attempt < 40 && !authUserId; attempt++) {
+    pin = String(1000 + Math.floor(Math.random() * 9000));
+    if (tried.has(pin)) continue;
+    tried.add(pin);
+    const { count, error: takenError } = await admin.from("players").select("id", { count: "exact", head: true }).eq("login_pin", pin);
+    if (takenError) throw new Error(takenError.message);
+    if (count) continue;
     const { data: authData, error: authError } = await admin.auth.admin.createUser({
       email: playerAuthEmail(pin),
       password: derivePlayerAuthPassword(pin, serviceRoleKey),
