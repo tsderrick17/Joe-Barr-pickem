@@ -847,3 +847,23 @@ test("the whole season on a phone numbers every other week, back from the latest
   const boxes = await numbers.evaluateAll((nodes) => nodes.map((node) => { const box = node.getBoundingClientRect(); return [box.left, box.right]; }));
   for (let index = 1; index < boxes.length; index++) expect(boxes[index][0] - boxes[index - 1][1], `room between ${index * 2} and ${index * 2 + 2}`).toBeGreaterThan(6);
 });
+
+test("the last week's number sits centred under its line, like every other week's (owner, 2026-12-14)", async ({ page }) => {
+  await page.setViewportSize(SIZES["phone-390"]);
+  await openClubhouse(page, { homeExtra: { serverTime: "2026-12-10T18:00:00Z" } });
+  await page.route("**/api/season-snapshot**", (route) => route.fulfill({ json: seasonSnapshotResponse("", 14) }));
+  await page.reload();
+  await page.getByRole("button", { name: "Season Snapshot", exact: true }).click({ timeout: 30_000 });
+  const sheet = page.getByRole("dialog", { name: "Season Snapshot" });
+  await sheet.getByRole("button", { name: "All", exact: true }).click({ timeout: 30_000 });
+  const plot = sheet.locator(".season-snapshot-chart svg[role='img']");
+  await expect(plot.locator("text").filter({ hasText: /^14$/ })).toHaveCount(1);
+  const offsets = await plot.evaluate((svg) => {
+    const lines = [...svg.querySelectorAll("line[stroke-dasharray]")].map((line) => line.getBoundingClientRect().left);
+    return [...svg.querySelectorAll("text")].filter((text) => /^\d+$/.test(text.textContent ?? "")).map((text) => {
+      const box = text.getBoundingClientRect(), middle = box.left + box.width / 2;
+      return Math.min(...lines.map((left) => Math.abs(left - middle)));
+    });
+  });
+  expect(Math.max(...offsets), JSON.stringify(offsets)).toBeLessThan(1.5);
+});
