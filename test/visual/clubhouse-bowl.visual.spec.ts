@@ -741,3 +741,15 @@ test("a player not in the Bowl Pool sees no bowls on the ticker", async ({ page 
   await expect(page.locator(".club-room-tag.is-bowl-pool small")).toHaveText("Claim your seat", { timeout: 30_000 });
   await expect(page.locator(".club-room-screen.is-spreads p.is-bowl")).toHaveCount(0);
 });
+
+test("each Bowl game has the same room either side of its teams, an owed game's gold bar included (owner, 2026-12-14)", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead() });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-ticket");
+  await expect(ticket.locator(".club-bowl-game").first()).toBeVisible({ timeout: 30_000 });
+  const sides = await ticket.evaluate((root) => [...root.querySelectorAll(".club-bowl-game")].map((game) => {
+    const day = game.closest(".club-bowl-day")!.getBoundingClientRect(), cells = [...game.querySelectorAll("button")].map((cell) => cell.getBoundingClientRect());
+    return { left: Math.round(cells[0].left - day.left), right: Math.round(day.right - cells[cells.length - 1].right), owed: game.classList.contains("is-owed") };
+  }));
+  expect(sides.some((side) => side.owed)).toBe(true);
+  for (const side of sides) expect(Math.abs(side.left - side.right), JSON.stringify(side)).toBeLessThanOrEqual(1);
+});
