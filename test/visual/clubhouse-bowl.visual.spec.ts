@@ -753,3 +753,23 @@ test("each Bowl game has the same room either side of its teams, an owed game's 
   expect(sides.some((side) => side.owed)).toBe(true);
   for (const side of sides) expect(Math.abs(side.left - side.right), JSON.stringify(side)).toBeLessThanOrEqual(1);
 });
+
+test("on a computer the Bowl sheet holds still while the mouse is down on it (dragging its scroll bar), and settles on a bowl once let go", async ({ page }) => {
+  // A window narrow enough for this test season's few bowls to scroll sideways (the real season's forty-odd do on any computer).
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: bowlRead(), size: { width: 700, height: 800 } });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-ticket");
+  await ticket.getByRole("button", { name: "Sheet", exact: true }).click({ timeout: 30_000 });
+  const scroller = ticket.locator(".club-bowl-sheet-scroll");
+  await expect(scroller).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(await scroller.evaluate((node) => node.scrollWidth - node.clientWidth), "the sheet scrolls sideways").toBeGreaterThan(30);
+  // Pressed and dragged part way into a bowl, then held there: it stays exactly where the mouse put it (owner, 2026-12-14: it set itself on a
+  // column mid-drag and the games showed twice).
+  await scroller.dispatchEvent("pointerdown", { pointerType: "mouse", bubbles: true });
+  await scroller.evaluate((node) => node.scrollTo({ left: 20, behavior: "instant" }));
+  await page.waitForTimeout(700);
+  expect(await scroller.evaluate((node) => node.scrollLeft)).toBe(20);
+  // Let go: it eases onto the nearest bowl.
+  await page.evaluate(() => window.dispatchEvent(new PointerEvent("pointerup", { pointerType: "mouse" })));
+  await expect.poll(() => scroller.evaluate((node) => node.scrollLeft), { timeout: 2_000 }).toBe(0);
+});

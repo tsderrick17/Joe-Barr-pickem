@@ -67,7 +67,7 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
   useLayoutEffect(() => {
     const node = scroller.current;
     if (!node) return;
-    let touching = false, timer = 0, frame = 0, easing = false;
+    let touching = false, pressing = false, timer = 0, frame = 0, easing = false;
     const stop = () => { window.cancelAnimationFrame(frame); easing = false; };
     const ease = (left: number, top: number) => {
       const from = { left: node.scrollLeft, top: node.scrollTop }, began = performance.now();
@@ -84,7 +84,7 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
     };
     const settle = () => {
       window.clearTimeout(timer);
-      if (touching || easing) return;
+      if (touching || pressing || easing) return;
       const heads = [...node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-game"), ...node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-tb")];   // the bowls, then the tiebreaker (whose heading comes first in the page, on the day row)
       const head = node.querySelector("thead"), rows = [...node.querySelectorAll<HTMLElement>("tbody tr")];
       if (!heads.length || !head) return;
@@ -98,8 +98,16 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
     const later = () => { if (easing) return; window.clearTimeout(timer); timer = window.setTimeout(settle, PAUSE_MS); };
     const down = () => { touching = true; stop(); window.clearTimeout(timer); };
     const up = () => { touching = false; later(); };
+    // A mouse held on the sheet (dragging its scroll bar on a computer) holds it too: it eases onto a bowl only once let go (owner, 2026-12-14:
+    // it settled on a column mid-drag and the games showed twice).
+    const press = (event: PointerEvent) => { if (event.pointerType !== "touch") { pressing = true; stop(); window.clearTimeout(timer); } };
+    const release = () => { if (!pressing) return; pressing = false; later(); };
+    const ended = () => { if (!pressing) settle(); };
     node.addEventListener("scroll", later, { passive: true });
-    node.addEventListener("scrollend", settle);
+    node.addEventListener("scrollend", ended);
+    node.addEventListener("pointerdown", press);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
     node.addEventListener("touchstart", down, { passive: true });
     node.addEventListener("touchend", up, { passive: true });
     node.addEventListener("touchcancel", up, { passive: true });
@@ -108,7 +116,10 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
       stop();
       window.clearTimeout(timer);
       node.removeEventListener("scroll", later);
-      node.removeEventListener("scrollend", settle);
+      node.removeEventListener("scrollend", ended);
+      node.removeEventListener("pointerdown", press);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
       node.removeEventListener("touchstart", down);
       node.removeEventListener("touchend", up);
       node.removeEventListener("touchcancel", up);
