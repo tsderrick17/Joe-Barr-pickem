@@ -46,6 +46,9 @@ Owner: the Commissioner and Treasurer selections should appear in the clubhouse 
 ## 2026-12-13 - The pop-up bounce stays, its switch goes
 
 Owner: "The bounce is good, let's remove that option again too." The Commissioner's Pop-up bounce switch in the name menu (added 2026-12-12 to compare) is removed with its saved setting; pop-ups always open and settle with the bounce.
+## 2026-12-13 - The Bowl Sheet glides onto a bowl
+
+Owner (screen recording): the Bowl Sheet's settle onto a whole bowl "should show the movement back to the ending spot, not just instantly pop there". The settle was a fixed 200 ms ease-out cubic, which covers most of the way in its first few frames. It is now an ease-out quad lasting 280 ms plus 2.2 ms per pixel to go, at most 460 ms: it still starts at once (no air before it, 2026-12-06) and is seen travelling.
 
 ## 2026-12-13 - The Constitution is the Rulebook; contents in two columns
 

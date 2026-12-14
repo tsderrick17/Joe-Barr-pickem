@@ -15,8 +15,12 @@ export type BowlSheetData = {
   todayIndex: number;
   rows: Array<{ id: string; name: string; trophies?: string[]; holdsTrophy?: boolean; wins: number; losses: number; place: number; tied: boolean; tiebreaker?: number | null; you: boolean; cells: BowlSheetCell[] }>;
 };
-/** How long the sheet takes to ease onto a whole bowl and row, and how long a pause in the scrolling counts as its end where the browser does not say. */
-const SETTLE_MS = 200;
+/**
+ * How long the sheet takes to glide onto a whole bowl and row: longer the further it has to go, so the move is always seen (owner,
+ * 2026-12-13: at a fixed fifth of a second it "just instantly pops there"). It starts moving at once, so there is no air before it.
+ */
+const SETTLE_MS = { least: 280, most: 460, perPx: 2.2 };
+/** How long a pause in the scrolling counts as its end, where the browser does not say. */
 const PAUSE_MS = 70;
 
 /**
@@ -67,9 +71,10 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
     const stop = () => { window.cancelAnimationFrame(frame); easing = false; };
     const ease = (left: number, top: number) => {
       const from = { left: node.scrollLeft, top: node.scrollTop }, began = performance.now();
+      const span = Math.min(SETTLE_MS.most, SETTLE_MS.least + SETTLE_MS.perPx * Math.hypot(left - from.left, top - from.top));
       easing = true;
       const step = (now: number) => {
-        const t = Math.min(1, (now - began) / SETTLE_MS), k = 1 - (1 - t) ** 3;   // ease out: quick at first, gentle at the end
+        const t = Math.min(1, (now - began) / span), k = 1 - (1 - t) ** 2;   // ease out: moving at once, gentle at the end
         node.scrollLeft = from.left + (left - from.left) * k;
         node.scrollTop = from.top + (top - from.top) * k;
         if (t < 1) frame = window.requestAnimationFrame(step);
