@@ -186,7 +186,7 @@
    artwork), with no ring round it: a win wears a small green tick at its corner, a loss is greyed with a red cross over it. */
 .club-tote table.is-playoff .club-tote-logo .club-room-logo { height: 100%; object-fit: contain; width: 100%; }
 .club-tote table.is-playoff .club-tote-logo:is(.is-w, .is-l) { box-shadow: none; }
-.club-tote .club-tote-logo.is-w::after { background: rgb(95 211 154); border-radius: 3px; color: rgb(11 26 18); content: "W"; font-family: Arial, Helvetica, sans-serif; font-size: 10px; font-weight: 900; height: 15px; line-height: 15px; position: absolute; right: -4px; text-align: center; top: -4px; width: 15px; z-index: 1; }   /* a W tag, like the picks' (owner, 2026-12-14) */
+.club-tote .club-tote-logo.is-w::after { background: rgb(46 160 98); border-radius: 50%; color: rgb(255 255 255); content: "\2713"; font-size: 11px; font-weight: 900; height: 15px; line-height: 15px; position: absolute; right: -4px; text-align: center; top: -4px; width: 15px; z-index: 1; }   /* Survivor keeps its green check (owner, 2026-12-14) */
 .club-tote table.is-playoff .club-tote-logo.is-l .club-room-logo { filter: grayscale(1); opacity: .55; }
 .club-tote table.is-playoff .club-tote-logo.is-l::after { background: none; color: rgb(226 92 76); content: "\00d7"; display: grid; font-size: 2rem; font-weight: 600; height: auto; inset: 0; line-height: 1; place-items: center; text-shadow: 0 0 2px rgb(0 0 0); top: 0; transform: none; }
 /* Owner, 2026-12-06: a hidden or empty pick sits in the middle of its game's column, like the logos (the Pick columns' left start is for
