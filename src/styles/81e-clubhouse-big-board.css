@@ -61,7 +61,7 @@
 .club-tote-slip.is-l { color: rgb(217 88 74); }
 /* A finished pick's W or L, a small tag in the top right corner of its box (owner, 2026-12-14). */
 .club-tote td.lab-tote-pick { position: relative; }
-.club-tote-tag { border-radius: 3px; font: normal 800 9px/1 Arial, Helvetica, sans-serif; letter-spacing: 0; padding: 1px 3px; position: absolute; right: 2px; text-shadow: none; top: 2px; }
+.club-tote-tag { border-radius: 3px; display: grid; font: normal 800 9px/1 Arial, Helvetica, sans-serif; height: 12px; letter-spacing: 0; place-items: center; position: absolute; right: 2px; text-shadow: none; top: 2px; width: 13px; }   /* one fixed size, W and L alike (owner, 2026-12-14) */
 .club-tote-slip.is-w .club-tote-tag { background: rgb(95 211 154); color: rgb(11 26 18); }
 .club-tote-slip.is-l .club-tote-tag { background: rgb(217 88 74); color: rgb(26 11 11); }
 .club-tote-slip small { font-size: .82rem; font-weight: 700; opacity: .78; }   /* the line in the pick's own colour, a touch softer */

@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-14 - W and L tags one size
+
+Owner: "The W/L little boxes should be the exact same size." The tag is now a fixed 13 x 12 px box with its letter centred (it was sized by its letter, so W was wider than L).
+
 ## 2026-12-14 - One word for sending picks: Save
 
 Owner: "the only names that should change are for consistency in pick making" and "Yes go ahead with the save language." The clubhouse ticket button says Save picks / Save changes / Saving… / Saved ✓ (was Submit picks / Submit changes / Sending… / Submitted ✓), matching the Bowl ticket and the classic Slate. The unsaved-picks question says Your picks aren’t saved yet / didn’t press Save / Save my picks / Leave without saving. The Survivor table's Make pick button is now Pick. Nothing else renamed.
