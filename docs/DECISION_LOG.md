@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-13 - A cancelled pull springs the pop-up back
+
+Owner: "It's almost as though all of these windows have a little wiggle room. The exact spot where they settle changes slightly sometimes." Measured every pop-up on a phone: letting go, tapping, catching it mid-spring and pushing up all return it to the exact pixel. A touch the phone cancels part-way (touchcancel: a banner, a system swipe) was not handled, so the sheet stayed where the finger left it. Sheet now springs back on touchcancel and is never put away by one.
+
 ## 2026-12-13 - No champion banners in the clubhouse Trophy Room
 
 Owner: "Let's remove the player flags in the trophy room in the clubhouse." The clubhouse's Trophy Room shows the turntable without the cloth banners under it (TrophyTurntable banners={false}); the plaques below still name each season's champions. The classic /trophy-room page keeps its banners.
