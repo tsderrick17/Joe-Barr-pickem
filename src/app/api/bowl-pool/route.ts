@@ -4,7 +4,7 @@ import { authenticateActivePlayer } from "@/lib/authenticate-active-player";
 import { playerAccessErrorMessage } from "@/lib/player-access-result";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { currentSeasonYear } from "@/lib/season";
-import { bowlPoolLaunchAt, compareBowlPoolStandings, livePreviewSelections } from "@/lib/bowl-pool.js";
+import { bowlPoolLaunchAt, compareBowlPoolStandings, livePreviewSelections, shownTiebreaker } from "@/lib/bowl-pool.js";
 import { activeBowlStandingsEntries } from "@/lib/bowl-pool-standings-entries.js";
 import { retrySafeRead } from "@/lib/retry-safe-read";
 import { parseBowlSubmission } from "@/lib/selection-submission";
@@ -96,6 +96,7 @@ export async function GET(request: NextRequest) {
     titles.push(championshipTitle(championship.season_year, "Bowl Pool", (championshipCounts.get(championship.season_year) ?? 0) > 1));
     trophiesByPlayerId.set(championship.player_id, titles);
   }
+  const titleGame = context.games.find((game) => game.id === context.season?.championship_game_id);
   const finalGame = context.games.find((game) => game.id === context.season?.championship_game_id && game.status === "final");
   const finalCombinedPoints = finalGame && Number.isInteger(finalGame.away_score) && Number.isInteger(finalGame.home_score) ? finalGame.away_score! + finalGame.home_score! : null;
   // A game can be listed before its teams are known, so a team id may be null.
@@ -110,7 +111,9 @@ export async function GET(request: NextRequest) {
     holdsTrophy: bowlTrophyHolderIds.has(entry.player_id),
   })).concat(commissionerPreview
     ? (players ?? []).filter((candidate) => !(allEntries ?? []).some((entry) => entry.player_id === candidate.id)).map((candidate) => ({ playerId: candidate.id, playerName: candidate.first_name, wins: 0, losses: 0, tiebreakerTotal: null as number | null, trophies: trophiesByPlayerId.get(candidate.id) ?? [], holdsTrophy: bowlTrophyHolderIds.has(candidate.id) }))
-    : []).sort((a, b) => compareBowlPoolStandings(a, b, finalCombinedPoints));
+    : []).sort((a, b) => compareBowlPoolStandings(a, b, finalCombinedPoints))
+    // Others' tiebreaker guesses stay hidden until the title game kicks off (ranked by them only once it is final, so nothing shows early).
+    .map((row) => ({ ...row, tiebreakerTotal: shownTiebreaker(row.tiebreakerTotal, { own: row.playerId === player.id, titleKickoff: titleGame?.kickoff_at ?? null, now }) }));
   return NextResponse.json({
     season: { ...context.season, launchAt: bowlPoolLaunchAt(context.season.season_year) },
     isCommissioner: Boolean(player.is_commissioner),

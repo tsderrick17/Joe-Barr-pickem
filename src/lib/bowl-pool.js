@@ -90,6 +90,19 @@ export function compareBowlPoolStandings(first, second, finalCombinedPoints = nu
 }
 
 /**
+ * A player's tiebreaker guess as another player may see it: hidden from everyone else (the Commissioner too) until the title game kicks
+ * off, like a pick (owner, 2026-12-14: "Tiebreakers need to be hidden on bowl pool!"). A player always sees their own.
+ * @param {number | null | undefined} guess
+ * @param {{ own: boolean, titleKickoff?: string | null, now?: Date }} when
+ * @returns {number | null}
+ */
+export function shownTiebreaker(guess, { own, titleKickoff = null, now = new Date() }) {
+  if (guess === null || guess === undefined) return null;
+  if (own) return guess;
+  return titleKickoff && new Date(titleKickoff) <= now ? guess : null;
+}
+
+/**
  * The school's name as a player knows it ("Ohio State", "Georgia Southern"):
  * the saved short name, then the full name. Abbreviations are only a last
  * resort, because many schools share look-alike abbreviations.

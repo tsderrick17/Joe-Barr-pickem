@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-14 - Bowl tiebreakers hidden until the title game kicks off
+
+Owner: "Tiebreakers need to be hidden on bowl pool!" The Bowl Pool read sent every player's National Championship total guess, and the Bowl sheet and classic Bowl Card showed them. The server now sends another player's guess only once the title game has kicked off (like a pick); each player still sees their own. Nobody else's, the Commissioner's view included. Standings rank by guesses only once the title game is final, so the order gives nothing away earlier.
+
 ## 2026-12-14 - Bowl sheet holds still while the mouse is down
 
 Owner: on a computer, dragging the Bowl sheet's scroll bar, the columns tried to set on a column while still dragging, showing the games twice. Only a finger counted as holding the sheet, so a pause mid-drag set off the ease onto a bowl, which then fought the drag. A mouse press on the sheet (its scroll bar included) now holds it too; it eases onto the nearest bowl once the mouse is let go.
