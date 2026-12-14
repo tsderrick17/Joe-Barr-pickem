@@ -172,6 +172,13 @@ export function SnapshotChart({
   // The axis, with room for the chalkboard's legend when it finds no clear spot (owner, 2026-12-13), and the legend's spot: both worked
   // out from where the lines are heading, for the window where the 6 Wk view comes to rest.
   const plotHeightAhead = height - PLOT_TOP - bottom;
+  // Where the legend is now: it stays there, in its shape, while that stays clear (src/lib/season-snapshot-chart.js snapshotLegendSpot).
+  const [heldKey, setHeldKey] = useState("");
+  const heldPlace = useMemo(() => {
+    if (!heldKey) return null;
+    const [left, top, two] = heldKey.split(":");
+    return { shape: two === "true" ? 1 : 0, left: Number(left), top: Number(top) };
+  }, [heldKey]);
   const restLeft = scrolls ? Math.round(edges.from) * step : 0;
   const { target, legendPlace } = useMemo(() => {
     const startsAtZero = !scrolls && !isPlayoff;
@@ -182,13 +189,14 @@ export function SnapshotChart({
       const yAt = (wins: number) => PLOT_TOP + plotHeightAhead * (1 - (wins - axis.low) / (axis.ceiling - axis.low));
       const lines = snapshotRibbons(valueWeeks, stacked, baseline, xAt, yAt, 3, firstWeek);
       const points = snapshotRibbonSamples(lines, restLeft + area.left, restLeft + area.right, chalk).map(([px, py]) => [px - restLeft, py] as [number, number]);
-      return snapshotLegendSpot(area, legendShapes, points);
+      return snapshotLegendSpot(area, legendShapes, points, 4, heldPlace);
     };
     const axis = snapshotAxisWithRoom(range.min, range.max, startsAtZero, (candidate) => spotFor(candidate).clear);
     const spot = spotFor(axis);
     return { target: axis, legendPlace: { left: spot.left, top: spot.top, two: spot.shape === 1 } };
-  }, [legendShapes, range.min, range.max, scrolls, isPlayoff, viewport, height, weekCount, plotWidth, right, plotHeightAhead, valueWeeks, stacked, baseline, firstWeek, restLeft, chalk]);
+  }, [legendShapes, range.min, range.max, scrolls, isPlayoff, viewport, height, weekCount, plotWidth, right, plotHeightAhead, valueWeeks, stacked, baseline, firstWeek, restLeft, chalk, heldPlace]);
   const placeKey = legendPlace ? `${Math.round(legendPlace.left)}:${Math.round(legendPlace.top)}:${legendPlace.two}` : "";
+  if (placeKey !== heldKey) setHeldKey(placeKey);   // remembered for the next answer (it comes back the same while that spot stays clear)
   useLayoutEffect(() => {
     if (!onLegendPlace) return;
     const [left, top, two] = placeKey.split(":");
