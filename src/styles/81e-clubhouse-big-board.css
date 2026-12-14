@@ -15,7 +15,9 @@
 /* The week is a button: the phone's own week list is a select laid, unseen, over the words. */
 .club-tote-week { align-items: center; border: 1px solid rgba(201, 164, 95, .55); border-radius: 999px; cursor: pointer; display: inline-flex; min-height: 32px; padding: 0 11px; position: relative; }
 .club-tote header .club-tote-week span { color: rgb(240 236 226); }
-.club-tote-week i { color: var(--cw-gold-lt); font-style: normal; letter-spacing: 0; margin-right: -.25em; }   /* no spacing after the ▾, and its blank right edge taken back, so the words sit in the middle of the pill */
+/* The ▾ drawn as a small triangle rather than a font's character, whose blank edges differ from one phone to the next: the words and the
+   arrow sit in the exact middle of the pill on every device (owner, 2026-12-14). */
+.club-tote-week i { border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--cw-gold-lt); display: inline-block; height: 0; margin-left: .5em; vertical-align: middle; width: 0; }
 /* the pill is short to save room; the menu under it reaches past it, so the finger target is still 44px tall */
 .club-tote-week select { appearance: none; background: transparent; border: 0; color: transparent; cursor: pointer; font-size: 16px; inset: -6px 0; opacity: 0; position: absolute; }
 /* The Window's week: arrows either side flip a week at a time; the week itself opens the list. */

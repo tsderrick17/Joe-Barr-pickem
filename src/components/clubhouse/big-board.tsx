@@ -161,7 +161,7 @@ export function owedCount(view: BoardView) {
 export function WeekChoice({ view, onWeek, text }: { view: BoardView; onWeek: (weekId: string) => void; text: ReactNode }) {
   return (
     <label className="club-tote-week">
-      <span>{text} <i aria-hidden="true">▾</i></span>
+      <span>{text}<i aria-hidden="true" /></span>
       <select aria-label="Change week" onChange={(event) => { haptic("tick"); onWeek(event.target.value); }} value={view.weekId ?? ""}>
         {view.weeks.map((week) => <option key={week.id} value={week.id}>{week.name}{week.status === "complete" ? " — Final" : ""}</option>)}
       </select>
@@ -190,7 +190,7 @@ export type YearPick = { year: number; years: number[]; onYear: (year: number) =
 export function YearChoice({ pick, className = "" }: { pick: YearPick; className?: string }) {
   return (
     <label className={`club-tote-week lab-tote-year${className ? ` ${className}` : ""}`}>
-      <span>{pick.year} <i aria-hidden="true">▾</i></span>
+      <span>{pick.year}<i aria-hidden="true" /></span>
       <select aria-label="Change season" onChange={(event) => { haptic("tick"); pick.onYear(Number(event.target.value)); }} value={pick.year}>
         {pick.years.map((year) => <option key={year} value={year}>{year}</option>)}
       </select>
