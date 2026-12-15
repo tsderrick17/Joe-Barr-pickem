@@ -1,6 +1,6 @@
 // The clubhouse room: the picture, its boards, lights, chalkboard, Notifications, and who is let in.
 import { expect, test } from "@playwright/test";
-import { imagesLoaded } from "./images-loaded";
+import { holdStill, imagesLoaded } from "./images-loaded";
 
 import { SIZES, type BoardRead, openClubhouse } from "./clubhouse-helpers";
 import { seasonSnapshotResponse } from "./standings-fixtures.mjs";
@@ -25,7 +25,7 @@ for (const [label, size] of Object.entries(SIZES)) {
       // Every name plate is on screen.
       const plates = await room.locator(".club-room-tag").evaluateAll((tags) => tags.map((tag) => ({ box: tag.getBoundingClientRect(), text: tag.textContent })).map(({ box, text }) => ({ text, left: box.left, right: box.right })));
       for (const plate of plates) { expect(plate.left).toBeGreaterThanOrEqual(0); expect(plate.right).toBeLessThanOrEqual(size.width); }
-      await page.waitForTimeout(300);
+      await holdStill(page);
       await expect(page).toHaveScreenshot(`clubhouse-room-${theme}-${label}.png`, { maxDiffPixels: 40 });
     });
   }
@@ -150,7 +150,7 @@ test("Notifications reads like a phone's settings: a switch for pool emails, the
   await expect(plans.getByRole("button", { name: "Regular" })).toHaveAttribute("aria-pressed", "false");
   await expect(sheet.getByText("Your own mix")).toBeVisible();
   await sheet.getByRole("group", { name: "Email plan" }).scrollIntoViewIfNeeded();
-  await page.waitForTimeout(400);
+  await holdStill(page);
   await expect(page).toHaveScreenshot("clubhouse-notifications-plans-phone-390.png", { maxDiffPixels: 40 });
   await sheet.getByRole("button", { name: "Save" }).click();
   await expect(sheet.getByRole("status")).toHaveText(/saved/i);
@@ -598,7 +598,7 @@ test("the chalkboard's 6 Wk view offers Start at 0, which starts every line at z
   expect(await named(), "half-way: still the first six weeks").toEqual(firstSix);
   await plot.evaluate((node, left) => { node.scrollLeft = left; }, wasLeft);   // back where it was for the picture
   await expect.poll(async () => (await legend()).map(Number)).toEqual(stretch);
-  await page.waitForTimeout(700);   // the axis settles
+  await holdStill(page, sheet.locator(".season-snapshot"));
   await expect(sheet.locator(".season-snapshot")).toHaveScreenshot("clubhouse-snapshot-six-from-zero-phone-390.png", { maxDiffPixels: 60 });
   await zero.click();
   await expect.poll(async () => (await legend()).map(Number).sort((x, y) => y - x)).toEqual([...season].sort((x, y) => y - x));
@@ -778,7 +778,7 @@ for (const [name, scenario] of [["regular", "upcoming-unpicked"], ["playoff", "p
     await expect(dock).toHaveScreenshot(`clubhouse-ticket-${name}-tablet-820.png`, { maxDiffPixels: 30 });
     await page.locator(".club-ticket-tab").click();
     await expect(dock).toHaveClass(/is-tucked/);
-    await page.waitForTimeout(300);
+    await holdStill(page, dock);
     await expect(dock).toHaveScreenshot(`clubhouse-ticket-${name}-tucked-tablet-820.png`, { maxDiffPixels: 30 });
   });
 }

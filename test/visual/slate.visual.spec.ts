@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { imagesLoaded, scrollThrough } from "./images-loaded";
+import { holdStill, imagesLoaded, scrollThrough } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
 import { boardResponse, SCENARIOS } from "./slate-fixtures.mjs";
@@ -103,7 +103,7 @@ for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as con
     });
     expect(heights.gap).toBeLessThanOrEqual(2);
     expect(heights.strip).toBeLessThan(140);
-    await page.waitForTimeout(600);
+    await holdStill(page);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     const box = (await page.locator(".slate-receipt-strip").boundingBox())!;
     await expect(page).toHaveScreenshot(`receipt-warning-${label}.png`, { clip: { x: Math.max(0, box.x - 8), y: box.y - 8, width: Math.min(width, box.width + 16), height: box.height + 140 } });
@@ -244,7 +244,7 @@ for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as con
     await page.locator(".slate-game-row button.slate-team-side:not([disabled])").filter({ hasText: /mia$/ }).first().click();
     await expect(receipt.locator(".slate-receipt-pickem > em")).toHaveText("2/2 · CHANGED");
     await page.mouse.move(0, 0);
-    await page.waitForTimeout(600);
+    await holdStill(page, receipt);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await expect(receipt).toHaveScreenshot(`receipt-changed-beside-sealed-${label}.png`);
   });

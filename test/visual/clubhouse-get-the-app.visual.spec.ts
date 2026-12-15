@@ -1,6 +1,7 @@
 // The clubhouse's Get the app (owner, 2026-12-05, option C1): on a phone without the app, a gold dot before the name and "Get the app" first in
 // the name menu, opening picture steps for that phone. No navy "Add to your Home Screen" bar in the clubhouse (the classic pages keep it).
 import { expect, test, type Page } from "@playwright/test";
+import { holdStill } from "./images-loaded";
 import { SIZES, openClubhouse } from "./clubhouse-helpers";
 
 const IPHONE_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
@@ -29,7 +30,7 @@ test.describe("on an iPhone in Safari", () => {
     const item = page.getByRole("menuitem", { name: "Get the app" });
     await expect(item).toBeVisible();
     await page.addStyleTag({ content: still });
-    await page.waitForTimeout(300);
+    await holdStill(page);
     await expect(page).toHaveScreenshot("clubhouse-get-the-app-menu-phone-390.png", { clip: { x: 0, y: 0, width: 390, height: 300 }, maxDiffPixels: 20 });
     await item.click();
     await expect(page).toHaveURL(/\/clubhouse#app$/);
@@ -43,7 +44,7 @@ test.describe("on an iPhone in Safari", () => {
       await expect(sheet.getByText("Scroll down, tap Add to Home Screen")).toBeVisible();
       await expect(page).toHaveScreenshot(`clubhouse-get-the-app-iphone-${theme}-phone-390.png`, { maxDiffPixels: 40 });
       await sheet.locator(".club-app-step").last().scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
+      await holdStill(page);
       await expect(page).toHaveScreenshot(`clubhouse-get-the-app-iphone-end-${theme}-phone-390.png`, { maxDiffPixels: 40 });
     });
   }

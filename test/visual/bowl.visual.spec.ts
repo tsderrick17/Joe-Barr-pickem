@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { imagesLoaded } from "./images-loaded";
+import { holdStill, imagesLoaded } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
 import { bowlResponse } from "./standings-fixtures.mjs";
@@ -55,7 +55,7 @@ for (const [scenario, { build, now, click }] of Object.entries(SCENARIOS)) {
       if (click) {
         // Choose the first game's favorite, then let the megaphone finish its swing.
         await page.locator("#bowl-selections button[aria-label^='Select favorite team']").first().click();
-        await page.waitForTimeout(900);
+        await holdStill(page);
       }
       await expect(page).toHaveScreenshot(`bowl-${scenario}-${theme}-${label}.png`, { fullPage: true });
     });
@@ -99,7 +99,7 @@ test("Bowl Pool loading screen at phone-390", async ({ page }) => {
   await page.goto("/bowl-pool");
   await expect(page.locator(".football-loader").first()).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(600);
+  await holdStill(page);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await expect(page).toHaveScreenshot("bowl-loading-phone-390.png");
 });

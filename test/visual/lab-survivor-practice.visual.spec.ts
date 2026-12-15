@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { imagesLoaded } from "./images-loaded";
+import { holdStill, imagesLoaded } from "./images-loaded";
 import { signIn } from "./session";
 import { homeResponse } from "./standings-fixtures.mjs";
 import { boardResponse } from "./slate-fixtures.mjs";
@@ -40,7 +40,7 @@ for (const [label, width, height] of [["phone-390", 390, 844], ["desktop-1280", 
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } .mobile-primary-nav { visibility: hidden !important; } .cw-dial { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
     await imagesLoaded(page);
-    await page.waitForTimeout(300);
+    await holdStill(page, page.getByRole("region", { name: "Survivor practice" }));
     await expect(page.getByRole("region", { name: "Survivor practice" })).toHaveScreenshot(`lab-survivor-practice-day-${label}.png`, { maxDiffPixels: 60 });
   });
 }
@@ -92,7 +92,7 @@ for (const [state, scenario, picks, cell] of BOARD_STATES) {
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } .mobile-primary-nav { visibility: hidden !important; } .cw-dial { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
     await imagesLoaded(page);
-    await page.waitForTimeout(300);
+    await holdStill(page, board);
     await expect(board).toHaveScreenshot(`lab-survivor-practice-board-${state}-day-phone-390.png`, { maxDiffPixels: 60 });
   });
 }

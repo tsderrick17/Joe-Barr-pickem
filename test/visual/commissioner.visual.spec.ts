@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { imagesLoaded } from "./images-loaded";
+import { holdStill, imagesLoaded } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
 import { BOWL_OPENING_PREVIEW, commissionerApi, NOW, PLAYERS, REMINDERS, TROPHY_ROOM } from "./commissioner-fixtures.mjs";
@@ -66,7 +66,7 @@ for (const view of PAGES) {
         await signIn(page, theme);
         await serve(page, state);
         await settle(page, view.ready, view.path);
-        await page.waitForTimeout(600);
+        await holdStill(page);
         await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
         await imagesLoaded(page);
         await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))));
@@ -91,7 +91,7 @@ for (const [name, path, ready] of [["players", "/admin/players", "h1, h2"], ["re
       await expect(page.locator(ready).first()).toBeVisible({ timeout: 30_000 });
       await page.evaluate(() => document.fonts.ready);
       if (path.startsWith("/admin")) await expect(page.locator(".cw-shell[data-status=ready]")).toBeAttached({ timeout: 30_000 });
-      await page.waitForTimeout(1600);   // the dial settles
+      await holdStill(page);   // the dial settles
       await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
       await imagesLoaded(page);
       await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))));
@@ -122,7 +122,7 @@ for (const { theme, label, width } of shots()) {
     await expect(page.getByText("Phone notification")).toBeVisible({ timeout: 30_000 });
     await expect(page.frameLocator("iframe").getByRole("heading", { name: "The Bowl Pool is open" })).toBeVisible({ timeout: 30_000 });
     await expect(page.locator(".cw-shell[data-status=ready]")).toBeAttached({ timeout: 30_000 });
-    await page.waitForTimeout(1600);   // the dial settles (a 1.4 s swing)
+    await holdStill(page);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await expect(page).toHaveScreenshot(`commissioner-reminders-bowl-message-${theme}-${label}.png`, { fullPage: true });
   });
@@ -159,7 +159,7 @@ for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as con
     await settle(page, ".cw-page-head", "/admin/odds");
     const section = page.locator("section[aria-label='Fresh finals picked up by polling ladder']");
     await expect(section.locator("svg")).toBeVisible({ timeout: 30_000 });
-    await page.waitForTimeout(600);
+    await holdStill(page, section);
     await expect(section).toHaveScreenshot(`commissioner-polling-chart-day-${label}.png`);
   });
 }
@@ -196,7 +196,7 @@ for (const tier of ["normal", "lean", "minimal", "paused"] as const) {
       const section = page.locator("section[aria-label='Monthly provider credit usage']");
       await expect(section.locator("svg").first()).toBeVisible({ timeout: 30_000 });
       await page.addStyleTag({ content: ".mobile-primary-nav { visibility: hidden !important; }" });
-      await page.waitForTimeout(600);
+      await holdStill(page, section);
       await expect(section).toHaveScreenshot(`commissioner-score-checking-${tier}-day-${label}.png`);
     });
   }
@@ -212,7 +212,7 @@ for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as con
     const section = page.locator("section[aria-label^='Provider cost']");
     await expect(section.locator("svg")).toBeVisible({ timeout: 30_000 });
     await page.addStyleTag({ content: ".mobile-primary-nav { visibility: hidden !important; }" });
-    await page.waitForTimeout(600);
+    await holdStill(page, section);
     await expect(section).toHaveScreenshot(`commissioner-provider-cost-day-${label}.png`);
   });
 }
@@ -244,7 +244,7 @@ for (const [state, theme] of [["quiet", "day"], ["attention", "day"], ["attentio
       await settle(page, ".cw-page-head", "/admin/health");
       const section = page.locator("section.cd-plate").filter({ has: page.getByRole("heading", { name: /warnings this week/i }) });
       await expect(section.getByRole("heading", { name: state === "quiet" ? "No warnings this week" : /^Warnings this week/ })).toBeVisible({ timeout: 30_000 });
-      await page.waitForTimeout(600);
+      await holdStill(page, section);
       await expect(section).toHaveScreenshot(`commissioner-watchdog-warnings-${state}-${theme}-${label}.png`);
     });
   }
@@ -274,7 +274,7 @@ for (const { theme, label, width } of shots()) {
     await serve(page, "healthy");
     const block = await openLastResortFinal(page);
     await expect(block.getByRole("button", { name: "Save verified final" })).toBeEnabled();
-    await page.waitForTimeout(600);
+    await holdStill(page, block);
     await expect(block).toHaveScreenshot(`commissioner-last-resort-final-${theme}-${label}.png`);
   });
 }
@@ -346,7 +346,7 @@ for (const { theme, label, width } of shots()) {
     await signIn(page, theme);
     await serve(page, "healthy");
     const block = await openDisruptions(page);
-    await page.waitForTimeout(600);
+    await holdStill(page, block);
     await expect(block).toHaveScreenshot(`commissioner-disruption-by-week-${theme}-${label}.png`);
   });
 }
@@ -403,7 +403,7 @@ test("Commissioner wheel: Needs you lists what needs attention, with a way there
   const sheet = page.getByRole("dialog", { name: "Needs you" });
   await expect(sheet).toBeVisible();
   await expect(sheet.locator(".cw-needs li")).toHaveCount(2);
-  await page.waitForTimeout(400);
+  await holdStill(page);
   await expect(page).toHaveScreenshot("commissioner-wheel-needs-you-day-phone-390.png");
   await sheet.getByRole("link", { name: "Go" }).last().click();
   await expect(page).toHaveURL(/\/admin\/health$/);
@@ -427,7 +427,7 @@ test("Commissioner dial: drag to open, slide up to cancel, keys, Wheel and Back"
   await settle(page, ".cw-page-head", "/admin/health");
   const dial = page.locator(".cw-dial");
   await expect(dial.locator(".cw-dk[aria-current=page]")).toHaveAttribute("aria-label", /^Health/);
-  await page.waitForTimeout(1600);
+  await holdStill(page);
   const box = (await dial.boundingBox())!;
   const middle = { x: box.x + box.width / 2, y: box.y + 36 };
   const drag = async (dx: number, dy = 0) => {
@@ -480,7 +480,7 @@ for (const width of [360, 390]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     await page.goto("/admin/gameday");
     await expect(page.locator(".cw-dial")).toBeVisible({ timeout: 30_000 });
-    await page.waitForTimeout(1600);
+    await holdStill(page);
     const label = (await page.locator(".cw-dial-label").boundingBox())!;
     expect(label.x).toBeGreaterThanOrEqual(0);
     expect(label.x + label.width).toBeLessThanOrEqual(width);
@@ -497,7 +497,7 @@ test("no Commissioner page is wider than a 390 phone", async ({ page }) => {
   for (const path of ["/admin", "/admin/gameday", "/admin/health", "/admin/reminders", "/admin/players", "/admin/bowl-pool", "/admin/season", "/admin/stats", "/admin/odds", "/admin/limits", "/admin/workshop", "/admin/workshop/lab"]) {
     await page.goto(path);
     await expect(page.locator(".cw-shell[data-status=ready]")).toBeAttached({ timeout: 30_000 });
-    await page.waitForTimeout(1500);
+    await holdStill(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
   }
 });

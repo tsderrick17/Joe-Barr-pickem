@@ -1,7 +1,7 @@
 // Larger text (audit A1, 2026-12-11). An iPhone set to Larger Text lays the clubhouse out 320 wide; Safari's text zoom of 150% lays it out
 // about 260 wide. At both, every word on the Big Board, the ticket, Survivor, the Bowl Pool and the Trophy Room is whole: nothing is cut off.
 import { expect, test, type Page } from "@playwright/test";
-import { imagesLoaded } from "./images-loaded";
+import { holdStill, imagesLoaded } from "./images-loaded";
 import { homeResponse } from "./standings-fixtures.mjs";
 import { bowlRead, openClubhouse } from "./clubhouse-helpers";
 
@@ -81,7 +81,7 @@ for (const [size, viewport] of Object.entries(LARGER)) {
     await expect(page).toHaveScreenshot(`clubhouse-larger-text-big-board-${size}.png`, { maxDiffPixels: 40 });
     await page.getByRole("dialog", { name: "The Big Board" }).getByRole("button", { name: "Ticket", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Your ticket" })).toBeVisible();
-    await page.waitForTimeout(400);
+    await holdStill(page);
     await expect(page).toHaveScreenshot(`clubhouse-larger-text-ticket-${size}.png`, { maxDiffPixels: 40 });
   });
 }
