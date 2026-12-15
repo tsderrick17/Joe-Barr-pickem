@@ -37,7 +37,7 @@ Cream "card" layouts were tried for the Commissioner pages and rejected; keep th
 ## Day and night
 
 `html[data-theme="night"]` switches the theme. Night is done with tokens, not rules: a token's day value is in the first block of
-`00-tokens.css` and its night value in the night block further down. The stylesheet budget (`test/stylesheet-budget.json`,
+`00-tokens.css` and its night value in the night block further down. The stylesheet budget (`test/stylesheet-budget.json`, checked in `test/house-rules.test.mjs`,
 measured by `scripts/css-report.mjs`) allows only 6 night-only rules, and every number in it may only go down.
 
 ## Class names
