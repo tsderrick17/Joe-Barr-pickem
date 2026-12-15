@@ -5,11 +5,12 @@ import test from "node:test";
 
 // The browser session helper, run for real against a fake Supabase client and a fake fetch.
 let session = null;
+let sessionError = null;
 let refreshResult = { data: { session: null }, error: null };
 let getSessionCalls = 0;
 let refreshCalls = 0;
 globalThis.sessionFixtureAuth = {
-  async getSession() { getSessionCalls += 1; return { data: { session } }; },
+  async getSession() { getSessionCalls += 1; return { data: { session }, error: session ? null : sessionError }; },
   async refreshSession() { refreshCalls += 1; return refreshResult; },
   onAuthStateChange(callback) { globalThis.sessionFixtureAuthChanged = callback; },
 };
@@ -30,12 +31,16 @@ globalThis.fetch = async (input, init) => {
   return new Response(JSON.stringify({ ok: serverStatus === 200 }), { status: serverStatus });
 };
 
-const { getFreshSession, fetchWithSession, SessionUnavailableError, signInRefusal, clearSignInRefusal } = await import("../src/lib/auth-session.ts");
+const { getFreshSession, fetchWithSession, SessionUnavailableError, SignInServiceUnreachableError, signInRefusal, signInRefusalReport, clearSignInRefusal } = await import("../src/lib/auth-session.ts");
 
 const inSeconds = (seconds) => Math.floor(Date.now() / 1000) + seconds;
 const sessionFor = (name, expiresInSeconds = 3600) => ({ access_token: `token-${name}`, expires_at: inSeconds(expiresInSeconds), user: { id: name } });
+// What the sign-in service answers when it cannot be reached (auth-js's own error, by name and status), and when it turns a renewal down.
+const unreachable = { name: "AuthRetryableFetchError", status: 503, message: "upstream unavailable" };
+const turnedDown = { name: "AuthApiError", status: 400, code: "refresh_token_already_used", message: "Invalid Refresh Token: Already Used" };
 function reset() {
   session = null;
+  sessionError = null;
   refreshResult = { data: { session: null }, error: null };
   getSessionCalls = 0;
   refreshCalls = 0;
@@ -51,14 +56,38 @@ test("a session with plenty of life is used as it is, with no refresh", async ()
   assert.equal(refreshCalls, 0);
 });
 
-test("a session about to expire is refreshed first, and a failed refresh means signed out", async () => {
+test("a session about to expire is renewed first; a renewal turned down still uses the token while it has life, then means signed out", async () => {
   reset();
   session = sessionFor("a", 20);
   refreshResult = { data: { session: sessionFor("a-renewed") }, error: null };
   assert.equal((await getFreshSession()).access_token, "token-a-renewed");
   assert.equal(refreshCalls, 1);
-  refreshResult = { data: { session: null }, error: { message: "refresh token revoked" } };
-  assert.equal(await getFreshSession(), null);
+  refreshResult = { data: { session: null }, error: turnedDown };
+  assert.equal((await getFreshSession()).access_token, "token-a", "20 seconds left: the server has the last word on it");
+  session = sessionFor("a", 3);
+  assert.equal(await getFreshSession(), null, "all but run out and the renewal turned down: signed out");
+});
+
+test("a sign-in service that cannot answer is an outage, never a sign-out: no PIN screen, no note, the saved sign-in kept", async () => {
+  reset();
+  stored.clear();
+  // A token all but run out whose renewal cannot reach the service.
+  session = sessionFor("a", 3);
+  refreshResult = { data: { session: null }, error: unreachable };
+  await assert.rejects(() => getFreshSession(), (error) => error instanceof SignInServiceUnreachableError);
+  await assert.rejects(() => fetchWithSession("/api/home"), (error) => error instanceof SignInServiceUnreachableError && !(error instanceof SessionUnavailableError));
+  // A token already run out (the phone was put away for an hour) whose renewal inside getSession cannot reach the service: no 2-second wait either.
+  session = null;
+  sessionError = unreachable;
+  getSessionCalls = 0;
+  await assert.rejects(() => getFreshSession(), (error) => error instanceof SignInServiceUnreachableError);
+  assert.equal(getSessionCalls, 1);
+  // The server turns the token down and the renewal cannot reach the service.
+  session = sessionFor("a");
+  sessionError = null;
+  globalThis.fetch = async () => new Response("{}", { status: 401 });
+  await assert.rejects(() => fetchWithSession("/api/survivor"), (error) => error instanceof SignInServiceUnreachableError);
+  assert.equal(signInRefusal(), null, "nothing tells the PIN page to forget the saved sign-in");
 });
 
 test("an empty local session is re-read through the hydration window before it counts as signed out", async () => {
@@ -151,13 +180,37 @@ test("a refused sign-in is noted for the PIN page until a PIN signs in, and only
   stored.clear();
   assert.equal(signInRefusal(), null);
   session = sessionFor("a");
-  refreshResult = { data: { session: null }, error: { message: "refresh token revoked" } };
+  refreshResult = { data: { session: null }, error: turnedDown };
   globalThis.fetch = async () => new Response("{}", { status: 401 });
   await assert.rejects(() => fetchWithSession("/api/survivor"), (error) => error instanceof SessionUnavailableError);
   assert.equal(signInRefusal(), "Your sign-in expired. Please enter your PIN again.");
   assert.equal(signInRefusal(), "Your sign-in expired. Please enter your PIN again.", "read twice (React runs a page's first look twice in development), still there");
+  // What the next PIN sign-in reports: why and when, never any part of a token.
+  const report = signInRefusalReport();
+  assert.equal(report.why, "renewal-refused:refresh_token_already_used");
+  assert.ok(Math.abs(Date.parse(report.at) - Date.now()) < 5_000);
+  assert.ok(!JSON.stringify(report).includes("token-a"));
   clearSignInRefusal();
   assert.equal(signInRefusal(), null);
-  stored.set("pickem-sign-in-refused", JSON.stringify({ at: Date.now() - 3 * 60_000, message: "old" }));
+  assert.equal(signInRefusalReport(), null);
+  stored.set("pickem-sign-in-refused", JSON.stringify({ at: Date.now() - 3 * 60_000, message: "old", why: "lost" }));
+  assert.equal(signInRefusal(), null);
+  assert.equal(signInRefusalReport().why, "lost", "too old to stop the PIN page, still reported with the next sign-in");
+  stored.set("pickem-sign-in-refused", JSON.stringify({ at: Date.now() - 25 * 60 * 60_000, message: "old", why: "lost" }));
+  assert.equal(signInRefusalReport(), null, "a day old: not reported");
+});
+
+test("a saved sign-in that vanished is a refusal; a phone that never had one is simply asked for the PIN, with nothing noted", async () => {
+  reset();
+  stored.clear();
+  session = sessionFor("a");
+  await getFreshSession();
+  session = null;
+  await assert.rejects(() => fetchWithSession("/api/home"), (error) => error instanceof SessionUnavailableError);
+  assert.equal(signInRefusalReport().why, "lost");
+  // A fresh copy of the module is a page on a phone that has never signed in.
+  stored.clear();
+  const { fetchWithSession: freshFetch, SessionUnavailableError: FreshError } = await import(`../src/lib/auth-session.ts?never-signed-in`);
+  await assert.rejects(() => freshFetch("/api/home"), (error) => error instanceof FreshError);
   assert.equal(signInRefusal(), null);
 });

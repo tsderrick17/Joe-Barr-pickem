@@ -1,10 +1,12 @@
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin, supabaseServerKey } from "@/lib/supabase-admin";
 import { activityDetails, recordPlayerActivity } from "@/lib/player-activity";
 import { authenticatePlayerPin } from "@/lib/player-pin-authentication";
 import { playerAuthPepper } from "@/lib/player-auth-config";
+import { noteOperationalWarning } from "@/lib/operational-warnings";
+import { refusalReport } from "@/lib/sign-in-refusal-report.js";
 
 export const runtime = "nodejs";
 
@@ -48,9 +50,11 @@ function cooldownResponse(retryAfter: number) {
 
 export async function POST(request: NextRequest) {
   let pin = "";
+  let refusal: ReturnType<typeof refusalReport> = null;
   try {
     const body = await request.json();
     pin = typeof body?.pin === "string" ? body.pin : "";
+    refusal = refusalReport(body?.refusal, Date.now());
   } catch {
     return response({ error: "Enter a four-digit PIN." }, 400);
   }
@@ -112,10 +116,17 @@ export async function POST(request: NextRequest) {
   if (clearError) console.error("Prior failed PIN attempts could not be cleared after a successful sign-in.");
   const { data: player } = await supabaseAdmin
     .from("players")
-    .select("id")
+    .select("id, first_name")
     .eq("auth_user_id", data.user.id)
     .maybeSingle();
   if (player) await recordPlayerActivity(player.id, activityDetails(request));
+  // The app had asked this phone for the PIN again (its sign-in was turned down): the Commissioner sees who, why and where on the Health
+  // page, so a lock-out is never invisible again (owner, 2026-12-15).
+  if (player && refusal) {
+    const note = () => noteOperationalWarning("sign_in", "The app asked a player for their PIN again.", { player: player.first_name, why: refusal.why, page: refusal.page, at: refusal.at, app: activityDetails(request).viaApp });
+    // After the answer is sent, so the sign-in never waits on the bookkeeping.
+    try { after(note); } catch { void note(); }
+  }
 
   return response({
     session: {
