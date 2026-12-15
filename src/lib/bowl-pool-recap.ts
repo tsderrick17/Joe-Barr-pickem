@@ -1,11 +1,12 @@
 import { bowlRecapCopy } from "@/lib/bowl-recap-copy.js";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dateFormat } from "./date-format.js";
+import { easternTime } from "@/lib/email-time-labels";
 
 export type BowlDailyRecapSnapshot = {
   kind: "bowl_daily_recap";
   day: string;
-  games: Array<{ name: string; favorite: string; underdog: string; line: string; favoriteScore: number | null; underdogScore: number | null; status: string }>;
+  games: Array<{ name: string; time?: string; favorite: string; underdog: string; line: string; favoriteScore: number | null; underdogScore: number | null; status: string }>;
   rows: Array<{ name: string; wins: number; results: string[] }>;
   eliminatedToday: string[];
   remaining: number;
@@ -16,7 +17,8 @@ export type BowlDailyRecapSnapshot = {
 export type BowlLineLockSnapshot = {
   kind: "bowl_line_lock";
   day: string;
-  games: Array<{ name: string; favorite: string; underdog: string; line: string }>;
+  /** Kickoff time (Eastern) of each game, in kickoff order; older saved snapshots have no time. */
+  games: Array<{ name: string; time?: string; favorite: string; underdog: string; line: string }>;
 };
 
 type BowlGame = { id: string; season_id: string; bowl_name: string; kickoff_at: string; status: string; away_score: number | null; home_score: number | null; away_team_id: string | null; home_team_id: string | null; away: { short_name: string | null } | null; home: { short_name: string | null } | null; bowl_pool_game_lines: { favorite_team_id: string | null; locked_spread: number | null }[] | null };
@@ -31,7 +33,8 @@ export async function ensureBowlLineLockSnapshot(reminderId: string, current: un
     .select("id, bowl_name, kickoff_at, status, away_team_id, home_team_id, away:bowl_pool_teams!bowl_pool_games_away_team_id_fkey(short_name), home:bowl_pool_teams!bowl_pool_games_home_team_id_fkey(short_name), bowl_pool_game_lines(favorite_team_id, locked_spread, locked_at)")
     .in("id", reminder.source_game_ids);
   if (gameError || !(games ?? []).length) throw new Error("Bowl official lines could not be prepared.");
-  const playable = games.filter((game) => !["postponed", "cancelled", "no_contest"].includes(game.status));
+  // In kickoff order with each game's time, like the NFL Slate email (owner, 2026-12-15).
+  const playable = games.filter((game) => !["postponed", "cancelled", "no_contest"].includes(game.status)).sort((a, b) => Date.parse(a.kickoff_at) - Date.parse(b.kickoff_at));
   const snapshot: BowlLineLockSnapshot = {
     kind: "bowl_line_lock",
     day: dateFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/New_York" }).format(new Date(games[0].kickoff_at)),
@@ -41,7 +44,7 @@ export async function ensureBowlLineLockSnapshot(reminderId: string, current: un
       const away = Array.isArray(game.away) ? game.away[0] : game.away;
       const home = Array.isArray(game.home) ? game.home[0] : game.home;
       const favoriteAway = line?.favorite_team_id === game.away_team_id;
-      return { name: game.bowl_name, favorite: favoriteAway ? away?.short_name ?? "Away" : home?.short_name ?? "Home", underdog: favoriteAway ? home?.short_name ?? "Home" : away?.short_name ?? "Away", line: lineText(line?.locked_spread ?? null) };
+      return { name: game.bowl_name, time: easternTime(game.kickoff_at), favorite: favoriteAway ? away?.short_name ?? "Away" : home?.short_name ?? "Home", underdog: favoriteAway ? home?.short_name ?? "Home" : away?.short_name ?? "Away", line: lineText(line?.locked_spread ?? null) };
     }),
   };
   if (!persist) return snapshot;
@@ -79,12 +82,12 @@ export async function ensureBowlDailyRecapSnapshot(reminderId: string, current: 
     const all = [...entryResults.values()];
     return { name: (entry.players?.first_name ?? "") || "Player", wins: all.filter((result) => result === "win").length, results: gameIds.map((id) => entryResults.get(id) === "win" ? "W" : entryResults.get(id) === "loss" ? "L" : "—") };
   }).sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name));
-  const gamesView = games!.map((game) => {
+  const gamesView = [...games!].sort((a, b) => Date.parse(a.kickoff_at) - Date.parse(b.kickoff_at)).map((game) => {
     const line = Array.isArray(game.bowl_pool_game_lines) ? game.bowl_pool_game_lines[0] : game.bowl_pool_game_lines;
     const favoriteAway = line?.favorite_team_id && line.favorite_team_id === game.away_team_id;
     const favorite = favoriteAway ? game.away?.short_name : game.home?.short_name;
     const underdog = favoriteAway ? game.home?.short_name : game.away?.short_name;
-    return { name: game.bowl_name, favorite: favorite ?? "TBD", underdog: underdog ?? "TBD", line: lineText(line?.locked_spread ?? null), favoriteScore: favoriteAway ? game.away_score : game.home_score, underdogScore: favoriteAway ? game.home_score : game.away_score, status: game.status };
+    return { name: game.bowl_name, time: easternTime(game.kickoff_at), favorite: favorite ?? "TBD", underdog: underdog ?? "TBD", line: lineText(line?.locked_spread ?? null), favoriteScore: favoriteAway ? game.away_score : game.home_score, underdogScore: favoriteAway ? game.home_score : game.away_score, status: game.status };
   });
   const championsCrowned = (champions ?? []).map((champion) => (champion.players?.first_name ?? "")).filter(Boolean);
   const leaderWins = rows[0]?.wins ?? 0;

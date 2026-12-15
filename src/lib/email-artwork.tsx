@@ -162,8 +162,23 @@ function artworkTree(snapshot: EmailArtworkSnapshot, kind: string, options: Emai
     </Card>;
   }
   if ((kind === "bowl" && snapshot.kind === "bowl_daily_recap") || (kind === "bowl-lines" && snapshot.kind === "bowl_line_lock")) {
-    return <Card title="NCAA Bowl Pool" subtitle={`${snapshot.day} · ${snapshot.kind === "bowl_daily_recap" ? "Final results" : "Official lines"}`}>
-      {snapshot.games.map((game, index) => <div key={index} style={{ ...column, padding: "12px 0", borderBottom: `1px solid ${RULE}` }}><span style={{ fontSize: 18, color: MUTED }}>{game.name}</span><div style={{ ...row, marginTop: 6 }}><span style={{ flex: 1 }}>{game.favorite}{"favoriteScore" in game ? ` ${game.favoriteScore ?? "—"}` : ""}</span><span style={{ width: 95, textAlign: "center", color: TEAL }}>{game.line}</span><span style={{ flex: 1 }}>{game.underdog}{"underdogScore" in game ? ` ${game.underdogScore ?? "—"}` : ""}</span></div></div>)}
+    return <Card title="NCAA Bowl Pool" subtitle={`${snapshot.day} · ${snapshot.kind === "bowl_daily_recap" ? "Final results" : "Official lines"}`} note={snapshot.kind === "bowl_line_lock" ? "Teal lines are locked. Favorites left. Picks close at kickoff." : undefined}>
+      {/* Laid out like the NFL Slate (owner, 2026-12-15): kickoff time on the left, the bowl's name over bold teams, the line between them, shaded rows. */}
+      {snapshot.games.map((game, index) => {
+        const recap = "favoriteScore" in game;
+        const final = recap && game.status === "final";
+        return <div key={index} style={{ ...row, minHeight: Math.max(minHeight, 72), padding: "10px 0", borderBottom: `1px solid ${BOWL_RULE}`, background: index % 2 ? BOWL_ALT : BOWL_PAPER }}>
+          <div style={{ ...column, width: 110, fontSize: 17, color: MUTED, paddingRight: 12 }}>{final ? <span>Final</span> : game.time ? <span>{game.time}</span> : null}</div>
+          <div style={{ ...column, flex: 1 }}>
+            <span style={{ fontSize: 16, color: MUTED, marginBottom: 4 }}>{game.name}</span>
+            <div style={row}>
+              <span style={{ display: "flex", flex: 1, fontWeight: 700 }}>{game.favorite}{recap ? ` ${game.favoriteScore ?? "—"}` : ""}</span>
+              <span style={{ display: "flex", width: 110, justifyContent: "center", fontSize: 26, color: TEAL, fontWeight: 700 }}>{game.line}</span>
+              <span style={{ display: "flex", flex: 1, fontWeight: 700 }}>{game.underdog}{recap ? ` ${game.underdogScore ?? "—"}` : ""}</span>
+            </div>
+          </div>
+        </div>;
+      })}
       {snapshot.kind === "bowl_daily_recap" ? <PickemTable standings={snapshot.rows.map((item) => ({ ...item, picks: item.results }))} selections={snapshot.rows.map((item) => ({ ...item, picks: item.results }))} recap={false} minHeight={minHeight} /> : null}
     </Card>;
   }
