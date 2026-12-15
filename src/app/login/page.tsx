@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { clearSignInRefusal, getFreshSession, signInRefusal } from "@/lib/auth-session";
+import { clearSignInRefusal, fetchWithSession, getFreshSession, SessionUnavailableError, signInRefusal, signInRefusalReport } from "@/lib/auth-session";
 import { supabaseAuth } from "@/lib/supabase-auth";
 import { haptic } from "@/lib/haptics-client";
 
@@ -29,30 +29,20 @@ export default function LoginPage() {
         return;
       }
 
-      // A saved sign-in that cannot be read in time just leaves the PIN pad up.
+      // Nothing saved on this phone (or it cannot be read in time): the PIN pad stays up.
       const session = await getFreshSession().catch(() => null);
       if (!active || !session) return;
 
-      // A locally persisted Supabase session is not enough to prove that the
-      // application still accepts the session. Verify it against the server
-      // before redirecting, otherwise an expired/revoked token can bounce
-      // forever between the app and this page.
+      // A saved sign-in goes straight in only when it passes the very check every page makes (the same request, renewed the same way when
+      // the server turns the token down), so this page and the pages can never disagree and pass the player back and forth (owner, 2026-12-15).
       try {
-        const response = await fetch("/api/profile", {
-          headers: { Authorization: `Bearer ${session.access_token}` },
-          cache: "no-store",
-        });
-
-        if (response.ok) {
-          if (active) router.replace("/");
-          return;
-        }
-
-        if (response.status === 401) {
-          await supabaseAuth.signOut({ scope: "local" });
-        }
-      } catch {
-        // Keep the login form available during a temporary profile outage.
+        const response = await fetchWithSession("/api/profile", { cache: "no-store" });
+        if (response.ok && active) router.replace("/");
+      } catch (reason) {
+        // Turned down: forget it on this phone and ask for the PIN. Could not check (offline, an outage): keep it, the PIN pad is up.
+        if (!(reason instanceof SessionUnavailableError)) return;
+        await supabaseAuth.signOut({ scope: "local" }).catch(() => undefined);
+        if (active) setRefusal(reason.message.includes("PIN") ? reason.message : "Your sign-in needs your PIN again.");
       }
     }
 
@@ -76,7 +66,8 @@ export default function LoginPage() {
       const response = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin }),
+        // The last time the app asked this phone for the PIN again, and why: reported to the Commissioner's Health page with the sign-in.
+        body: JSON.stringify({ pin, refusal: signInRefusalReport() }),
       });
       const result = await response.json() as { error?: string; session?: { access_token: string; refresh_token: string } };
       if (!response.ok || !result.session) {

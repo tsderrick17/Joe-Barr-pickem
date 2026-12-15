@@ -8,7 +8,7 @@ import { recordingDatabase } from "./helpers/recording-database.mjs";
 // too often is cooled down before any PIN is tried, a correct PIN clears the source's failures, and the password sent to Auth is the hardened one, never the PIN.
 let cooldown = 0, signInResult, recordError = null, clearError = null;
 let database, attempts;
-const makeDatabase = () => recordingDatabase(() => ({ data: { id: "player-1" }, error: null }), {
+const makeDatabase = () => recordingDatabase(() => ({ data: { id: "player-1", first_name: "Tyler" }, error: null }), {
   rpc: (name) => {
     if (name === "pin_login_cooldown_seconds") return { data: cooldown, error: null };
     if (name === "record_failed_pin_login") return { data: null, error: recordError };
@@ -32,10 +32,10 @@ const { NextRequest } = await import("next/server.js");
 const { POST } = await import("../src/app/api/login/route.ts");
 const fail = { data: { session: null, user: null }, error: { message: "Invalid login credentials" } };
 const pass = { data: { session: { access_token: "access", refresh_token: "refresh" }, user: { id: "auth-1" } }, error: null };
-const login = async (pin, { result = fail, cool = 0, record = null, clear = null } = {}) => {
+const login = async (pin, { result = fail, cool = 0, record = null, clear = null, refusal = undefined } = {}) => {
   database = makeDatabase(); globalThis.loginFixture.database = database; attempts = [];
   signInResult = result; cooldown = cool; recordError = record; clearError = clear;
-  const response = await POST(new NextRequest("http://localhost/api/login", { method: "POST", headers: { "x-forwarded-for": "203.0.113.9" }, body: JSON.stringify({ pin }) }));
+  const response = await POST(new NextRequest("http://localhost/api/login", { method: "POST", headers: { "x-forwarded-for": "203.0.113.9" }, body: JSON.stringify({ pin, refusal }) }));
   return { status: response.status, body: await response.json(), headers: response.headers };
 };
 const rpc = (name) => database.rpcCalls.filter((call) => call.name === name);
@@ -95,4 +95,20 @@ test("the failure that crosses the limit is answered with the cooldown at once",
   const response = await POST(new NextRequest("http://localhost/api/login", { method: "POST", body: JSON.stringify({ pin: "0000" }) }));
   assert.equal(response.status, 429);
   assert.equal(response.headers.get("retry-after"), "300");
+});
+
+test("a phone the app had asked for its PIN again reports why with the next correct PIN, for the Commissioner's Health page", async () => {
+  const at = new Date(Date.now() - 5 * 60_000).toISOString();
+  const refusal = { why: "renewal-refused:refresh_token_already_used", page: "/clubhouse", at };
+  assert.equal((await login("4821", { refusal })).status, 401);
+  assert.equal(rpc("record_operational_warning").length, 0, "a wrong PIN reports nothing");
+  assert.equal((await login("4821", { result: pass, refusal })).status, 200);
+  await new Promise((resolve) => setTimeout(resolve, 20));   // written after the answer is sent
+  const [noted] = rpc("record_operational_warning");
+  assert.equal(noted.args.target_job, "sign_in");
+  assert.equal(noted.args.target_message, "The app asked a player for their PIN again.");
+  assert.deepEqual({ ...noted.args.target_details, app: undefined }, { player: "Tyler", why: refusal.why, page: "/clubhouse", at, app: undefined });
+  assert.equal((await login("4821", { result: pass, refusal: { why: "<script>", at } })).status, 200);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(rpc("record_operational_warning").length, 0, "anything but a short code is ignored");
 });

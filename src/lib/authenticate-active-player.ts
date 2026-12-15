@@ -5,6 +5,7 @@ import { resolvePlayerAccess } from "@/lib/player-access-result";
 import { retrySafeRead } from "@/lib/retry-safe-read";
 import { countsAsActivity } from "@/lib/activity-rule.js";
 import { activityDetails, recordPlayerActivity } from "@/lib/player-activity";
+import { tokenWasRefused } from "@/lib/sign-in-verdict.js";
 
 type PlayerRow = Database["public"]["Tables"]["players"]["Row"];
 type BasicPlayer = Pick<PlayerRow, "id" | "active" | "is_commissioner">;
@@ -55,7 +56,9 @@ export async function authenticateActivePlayer(
     requireCommissioner: options.requireCommissioner,
     verifyToken: async (token) => {
       const verified = await retrySafeRead(() => sessionVerifier(url!, publishableKey!).auth.getClaims(token));
-      if (verified.error) return { error: verified.error };
+      // Only a token the check turned down is "sign in again" (401). A check that could not be made (the signing keys could not be fetched, a
+      // gateway error) is an outage (503): the player is told to try again in a minute, never sent to the PIN screen (owner, 2026-12-15).
+      if (verified.error) return { error: { status: tokenWasRefused(verified.error) ? 401 : 503 } };
       return { data: { user: verified.data?.claims.sub ? { id: verified.data.claims.sub } : null } };
     },
     loadPlayer: async (userId) => {

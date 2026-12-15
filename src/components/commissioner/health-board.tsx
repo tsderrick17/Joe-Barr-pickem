@@ -36,6 +36,7 @@ type Health = {
 const JOB_NAMES: Record<string, string> = {
   line_locks: "Line locking", scores: "Score sync", bowl_scores: "Bowl Pool sync", reminders: "Reminders", reminder_schedule: "Reminder schedule",
   season_bootstrap: "Season setup", watchdog: "Watchdog", schedule_refresh: "Schedule refresh", pool_integrity: "Health checks",
+  sign_in: "Sign-ins",
 };
 const detailText = (details: Record<string, unknown>) => Object.entries(details).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(", ") : String(value)}`).join(" · ");
 const eastern = (value: string | null | undefined, parts: Intl.DateTimeFormatOptions) => (value ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", ...parts }) : null);
