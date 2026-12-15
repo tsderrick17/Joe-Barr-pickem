@@ -13,7 +13,7 @@ const enabled = process.env.PICKEM_WEEKLY_REHEARSAL === "true"
 const HOUR = 60 * 60 * 1000;
 const at = (offsetMs) => new Date(Date.now() + offsetMs).toISOString();
 
-test("the Bowl worker: every five minutes while a bowl is on or waiting for its final, fifteen before kickoff, hourly the month before, daily otherwise", {
+test("the Bowl worker: every five minutes while a bowl is on, waiting for its final or due a line lock, fifteen before kickoff, hourly the month before, daily otherwise", {
   skip: !enabled && "Set PICKEM_WEEKLY_REHEARSAL=true with the confirmed isolated database to run the Bowl worker's cadence.",
 }, async () => {
   const client = new pg.Client({ connectionString: process.env.PICKEM_TEST_DATABASE_URL });
@@ -38,6 +38,19 @@ test("the Bowl worker: every five minutes while a bowl is on or waiting for its 
     assert.equal(await gap(), 24 * 3600, "the first bowl over a month away: once a day");
     await setSeason(at(10 * 24 * HOUR));
     assert.equal(await gap(), 55 * 60, "the month before the first bowl: about hourly");
+    // Game day before the first bowl (owner, 2026-12-15: the "lines are set" email sat stuck): its line-lock time has come and the line is not
+    // locked, so every five minutes until it is; once locked, back to about hourly.
+    await setSeason(at(9 * HOUR));
+    await client.query("set local session_replication_role = replica");   // as below: moved by hand, without the line-freeze triggers
+    await client.query("update public.bowl_pool_games set line_lock_at = $2 where id = $1", [game, at(-10 * 60 * 1000)]);
+    assert.equal(await gap(), 4 * 60 + 30, "a line due to lock and not locked: every five minutes");
+    await client.query("insert into public.bowl_pool_game_lines (game_id, favorite_team_id, source_spread, locked_spread, source, source_captured_at, locked_at) values ($1, $2, 3, 3.5, 'ESPN', clock_timestamp(), null)", [game, home]);
+    assert.equal(await gap(), 4 * 60 + 30, "a preliminary line not yet locked: still every five minutes");
+    await client.query("update public.bowl_pool_game_lines set locked_at = clock_timestamp() where game_id = $1", [game]);
+    assert.equal(await gap(), 55 * 60, "the line locked: about hourly again");
+    await client.query("update public.bowl_pool_games set line_lock_at = kickoff_at where id = $1", [game]);
+    await client.query("delete from public.bowl_pool_game_lines where game_id = $1", [game]);
+    await client.query("set local session_replication_role = origin");
     await setSeason(at(-24 * HOUR));
     assert.equal(await gap(), 14 * 60 + 30, "a bowl still to kick off: about every fifteen minutes");
 

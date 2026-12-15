@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-15 - Bowl worker runs every five minutes while a line is due to lock
+
+Owner sent the Health page on the first Bowl game day: "A scheduled pool message is stuck" (Bowl Pool lines are set) and "1 reminder has been waiting more than 30 minutes". The email waits for the day's lines to be locked, and the Bowl worker that locks them ran only every 55 minutes before the first kickoff, so the 8 AM lock (and the email) could wait up to an hour. bowl_sync_interval now returns five minutes whenever a bowl still to kick off is past its line-lock time without a locked line.
+
 ## 2026-12-14 - Bowl tiebreakers hidden until the title game kicks off
 
 Owner: "Tiebreakers need to be hidden on bowl pool!" The Bowl Pool read sent every player's National Championship total guess, and the Bowl sheet and classic Bowl Card showed them. The server now sends another player's guess only once the title game has kicked off (like a pick); each player still sees their own. Nobody else's, the Commissioner's view included. Standings rank by guesses only once the title game is final, so the order gives nothing away earlier.
