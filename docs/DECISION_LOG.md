@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-15 - One sweep for hidden picks across every page
+
+Owner asked for a unified secret-picks pass after the Bowl tiebreaker leak (#1120) was spotted by eye. test/secret-picks-sweep.test.mjs runs every page a phone reads (home, Big Board, totals, Survivor, Season Snapshot, Trophy Room, chat, profile, badge, Bowl Pool) and the Commissioner pages that read picks (pool stats, integrity rehearsal, grading dashboard, operations map, game exceptions, extra picks, Bowl readiness) against a full fictional pool, as a player and as the Commissioner, in the regular season, late season and playoffs and during the bowls. Each page is read twice, the second time with one player's hidden choice changed (Pick'em pick, Survivor pick, Bowl pick, tiebreaker, unsaved Bowl choices); any difference fails and names the field. A check proves it can see picks: changing a pick on a game under way must change the Big Board / Bowl Pool / Survivor. Against the Bowl route before #1120 it fails with standings.tiebreakerTotal. Today nothing leaks. The fake database learned lte, gte and JSON-path reads.
+
 ## 2026-12-15 - Email pictures: space held, file host primed
 
 Owner: the email pictures seem slow to load. They are already drawn once before sending and stored as small files (6 to 25 KB) with a one-year cache, so their size is not the cause. Two changes: each stored picture's name now carries its size and the email gives the picture its height, so the mail app holds its space and nothing jumps while it loads; and right after a picture is stored the sender fetches it once, so the file host has it ready before the first reader opens the email instead of fetching it from storage on that first open.
