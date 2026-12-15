@@ -20,6 +20,9 @@ Every category × image kind × density from `emailArtworkSample` (weekly and
 playoff recaps, Sunday early/late reveals with Survivor, featured and playoff
 reveals, Slate, final lines, early lock, Bowl results and lines) is compared
 pixel for pixel with `test/email-artwork-baselines/<platform>/`.
+The same file holds every other check on the email images (content-fitted with a small bottom margin, 760 wide, palette PNGs
+under 30 KB, recap and Survivor heights, a 40-player recap drawn whole, and the Pool Action row filter), so each sample
+picture is drawn once.
 
 ## Behaviour checks with no pictures
 
