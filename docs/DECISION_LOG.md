@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-15 - Email pictures: space held, file host primed
+
+Owner: the email pictures seem slow to load. They are already drawn once before sending and stored as small files (6 to 25 KB) with a one-year cache, so their size is not the cause. Two changes: each stored picture's name now carries its size and the email gives the picture its height, so the mail app holds its space and nothing jumps while it loads; and right after a picture is stored the sender fetches it once, so the file host has it ready before the first reader opens the email instead of fetching it from storage on that first open.
+
 ## 2026-12-15 - Bowl worker runs every five minutes while a line is due to lock
 
 Owner sent the Health page on the first Bowl game day: "A scheduled pool message is stuck" (Bowl Pool lines are set) and "1 reminder has been waiting more than 30 minutes". The email waits for the day's lines to be locked, and the Bowl worker that locks them ran only every 55 minutes before the first kickoff, so the 8 AM lock (and the email) could wait up to an hour. bowl_sync_interval now returns five minutes whenever a bowl still to kick off is past its line-lock time without a locked line.

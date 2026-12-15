@@ -3,6 +3,8 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { renderEmailArtwork, type EmailArtworkSnapshot } from "@/lib/email-artwork";
 import { emailArtworkKinds } from "@/lib/email-artwork-options";
 import type { Reminder } from "./email-reminder-message";
+import sharp from "sharp";
+import { artworkFileName } from "./email-artwork-size.js";
 
 // The pictures in a reminder email, rendered before it is sent and stored where the email can point at them. Sending is src/lib/email-reminders.ts.
 
@@ -35,6 +37,7 @@ export async function prepareEmailArtworkUrls(reminder: Reminder): Promise<Recor
   const paths: Record<string, string> = { ...savedPaths };
   const imageUrls: Record<string, string> = {};
   let uploadedAny = false;
+  const warming: Promise<unknown>[] = [];
 
   for (const kind of kinds) {
     if (typeof paths[kind] === "string") {
@@ -45,7 +48,8 @@ export async function prepareEmailArtworkUrls(reminder: Reminder): Promise<Recor
     try {
       const rendered = await renderEmailArtwork(snapshot, kind, { density });
       const image = Buffer.from(await rendered.arrayBuffer());
-      const objectPath = `v${EMAIL_ARTWORK_RENDER_VERSION}/${fingerprint}/${kind}.png`;
+      const { width, height } = await sharp(image).metadata();
+      const objectPath = `v${EMAIL_ARTWORK_RENDER_VERSION}/${fingerprint}/${width && height ? artworkFileName(kind, width, height) : `${kind}.png`}`;
       const { error } = await supabaseAdmin.storage.from(EMAIL_ARTWORK_BUCKET).upload(objectPath, image, {
         cacheControl: "31536000",
         contentType: "image/png",
@@ -58,11 +62,15 @@ export async function prepareEmailArtworkUrls(reminder: Reminder): Promise<Recor
       paths[kind] = objectPath;
       uploadedAny = true;
       imageUrls[kind] = supabaseAdmin.storage.from(EMAIL_ARTWORK_BUCKET).getPublicUrl(objectPath).data.publicUrl;
+      // Ask for the new picture once, so the file host has it ready to hand out before the first reader opens the email (a brand-new file is
+      // otherwise fetched from storage on that first open). A miss here changes nothing.
+      warming.push(fetch(imageUrls[kind], { cache: "no-store", signal: AbortSignal.timeout(4_000) }).then((response) => response.arrayBuffer()).catch(() => null));
     } catch (error) {
       console.warn("Static email artwork rendering failed; using the image route for this image.", { kind, message: error instanceof Error ? error.message : "render-error" });
     }
   }
 
+  await Promise.allSettled(warming);
   if (uploadedAny) {
     const { error } = await supabaseAdmin.from("push_reminders").update({ artwork_assets: { [fingerprint]: paths } }).eq("id", reminder.id);
     if (error) console.warn("Static email artwork was uploaded but its retry manifest could not be saved.", { code: error.code ?? "database-error" });
