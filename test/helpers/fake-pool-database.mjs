@@ -1,12 +1,19 @@
 // A small in-memory stand-in for the PostgREST client, enough to run the real route handlers against fictional
 // tables and count what they cost: how many requests, how many rows come back, and how many bytes. It supports
-// the builder methods the player routes use (select with a plain column list, eq, neq, lt, gt, in, is, not, order, range,
+// the builder methods the player routes use (select with a plain column list, eq, neq, lt, gt, lte, gte, in, is, not, order, range,
 // limit, maybeSingle, single, and writes that only count) and fails loudly on anything else, so a route that
 // starts using something new cannot slip past the measurement unnoticed. One embedded select is understood: an inner
 // join to the table a row points at (`scoring_periods!inner(season_id)` on a row with `scoring_period_id`), filtered
 // through dotted columns (`scoring_periods.season_id`).
 
 const EMBED = /^(\w+)!inner\(([^()]*)\)$/;
+// A value inside a JSON column, read under a new name (`rungs:details->finalGameRungs`) or filtered on (`details->>ladderVersion`).
+const JSON_PATH = /^(?:(\w+):)?(\w+)((?:->>?\w+)+)$/;
+const jsonValue = (row, column) => {
+  const path = JSON_PATH.exec(column);
+  if (!path) return undefined;
+  return path[3].split(/->>?/).filter(Boolean).reduce((value, key) => (value && typeof value === "object" ? value[key] : undefined), row[path[2]]);
+};
 function parseColumns(text) {
   const columns = [];
   let depth = 0;
@@ -18,7 +25,7 @@ function parseColumns(text) {
   }
   columns.push(current.trim());
   const kept = columns.filter(Boolean);
-  if (kept.some((column) => /[()!:]/.test(column) && !EMBED.test(column))) throw new Error(`The fake database does not support this embedded select: ${text}`);
+  if (kept.some((column) => /[()!:>]/.test(column) && !EMBED.test(column) && !JSON_PATH.test(column))) throw new Error(`The fake database does not support this embedded select: ${text}`);
   return kept;
 }
 
@@ -51,11 +58,13 @@ export function createFakeDatabase(tables, { rpc = {} } = {}) {
       neq(column, value) { state.filters.push((row) => read(row, column) !== value); return builder; },
       lt(column, value) { state.filters.push((row) => read(row, column) < value); return builder; },
       gt(column, value) { state.filters.push((row) => read(row, column) > value); return builder; },
+      lte(column, value) { state.filters.push((row) => read(row, column) <= value); return builder; },
+      gte(column, value) { state.filters.push((row) => read(row, column) >= value); return builder; },
       in(column, values) { const set = new Set(values); state.filters.push((row) => set.has(row[column])); return builder; },
-      is(column, value) { state.filters.push((row) => (value === null ? row[column] == null : row[column] === value)); return builder; },
+      is(column, value) { state.filters.push((row) => (value === null ? read(row, column) == null : read(row, column) === value)); return builder; },
       not(column, operator, value) {
         if (operator !== "is") throw new Error(`The fake database does not support not(${operator}).`);
-        state.filters.push((row) => (value === null ? row[column] != null : row[column] !== value));
+        state.filters.push((row) => (value === null ? read(row, column) != null : read(row, column) !== value));
         return builder;
       },
       or() { return builder; },
@@ -77,6 +86,7 @@ export function createFakeDatabase(tables, { rpc = {} } = {}) {
       return tables[embedded].find((other) => other.id === row[`${embedded.replace(/s$/, "")}_id`]) ?? null;
     };
     const read = (row, column) => {
+      if (column.includes("->")) return jsonValue(row, column);
       if (!column.includes(".")) return row[column];
       const [embedded, field] = column.split(".");
       return joined(row, embedded)?.[field];
@@ -98,6 +108,8 @@ export function createFakeDatabase(tables, { rpc = {} } = {}) {
       for (const [, embedded] of embeds) rows = rows.filter((row) => joined(row, embedded));
       const project = (row) => (state.columns[0] === "*" ? row : Object.fromEntries(state.columns.map((column) => {
         const embed = EMBED.exec(column);
+        const path = JSON_PATH.exec(column);
+        if (path) return [path[1] ?? path[3].split(/->>?/).at(-1), jsonValue(row, column)];
         if (!embed) return [column, row[column]];
         const other = joined(row, embed[1]);
         return [embed[1], Object.fromEntries(embed[2].split(",").map((field) => field.trim()).map((field) => [field, other[field]]))];
