@@ -1,3 +1,4 @@
+import { artworkShownHeight } from "./email-artwork-size.js";
 import type { ReminderAudience, ReminderCategory } from "@/lib/reminder-audience";
 import { BOWL_LAST_CALL_EMAIL_SUBJECT, BOWL_OPENING_EMAIL_SUBJECT } from "@/lib/bowl-opening-announcement.js";
 import { reminderDestinationPath } from "@/lib/reminder-push.js";
@@ -60,7 +61,9 @@ function recapImage({ alt, href, kind, reminderId, style, width = 560, density =
   // Version the artwork URL so a transient 404/timeout cached by an email
   // provider cannot poison every later open of the same message.
   const source = artworkUrls?.[kind] ?? `${siteUrl}/api/recap-image?reminder=${encodeURIComponent(reminderId)}&kind=${kind}&v=5&density=${density}`;
-  return `<a href="${href}" style="display:block;color:#007e72;text-decoration:none"><img alt="${escapeHtml(alt)}" src="${source}" width="${width}" style="${style}"></a>`;
+  // Its height too when known, so the mail app holds the space while it loads (owner, 2026-12-15).
+  const height = artworkShownHeight(source, width);
+  return `<a href="${href}" style="display:block;color:#007e72;text-decoration:none"><img alt="${escapeHtml(alt)}" src="${source}" width="${width}"${height ? ` height="${height}"` : ""} style="${style}"></a>`;
 }
 
 /** The invitation messages' saved words (the opening announcement and the last call): the introduction and the steps under "How it works". Anything else is not one. */
