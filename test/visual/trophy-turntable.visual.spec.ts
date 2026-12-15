@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { holdStill } from "./images-loaded";
 import { TROPHY_ROOM } from "./commissioner-fixtures.mjs";
 
 // The Trophy Room's turntable: three trophies on a mahogany table that turns only by its arrows, and the banners of the trophy at the front.
@@ -124,7 +125,7 @@ test("the table and banners at rest with the Bowl Pool at the front", async ({ p
   await page.getByRole("button", { name: "Bring the next trophy forward" }).click();
   await expect(front(page)).toHaveText("Bowl Pool is at the front");
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-  await page.waitForTimeout(1600);
+  await holdStill(page, page.locator(".trophy-display"));
   await expect(page.locator(".trophy-display")).toHaveScreenshot("trophy-turntable-bowl-front.png");
 });
 
@@ -150,7 +151,7 @@ for (const [label, width, count, rows] of [["desktop-1280", 1280, 8, [8]], ["pho
     await expect.poll(() => bannerRows(page)).toEqual([...rows]);
     if (rows.length === 1) expect((await page.locator(".trophy-rafters").boundingBox())!.height).toBeLessThanOrEqual(fullHeight + 1);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
-    await page.waitForTimeout(3600);   // the banners have finished dropping in
+    await holdStill(page, page.locator(".trophy-rafters"));
     await expect(page.locator(".trophy-rafters")).toHaveScreenshot(`trophy-banners-${count}-${label}.png`);
   });
 }

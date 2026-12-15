@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { imagesLoaded } from "./images-loaded";
+import { holdStill, imagesLoaded } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
 
@@ -45,7 +45,7 @@ for (const { name, path, ready, auth, profile, after } of CASES) {
       await page.reload();
       await expect(page.locator(ready).first()).toBeVisible({ timeout: 30_000 });
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(600);
+      await holdStill(page);
       await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((image) => { (image as HTMLImageElement).loading = "eager"; }));
       await imagesLoaded(page);
       await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))));
@@ -108,7 +108,7 @@ for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as con
     await page.goto("/");
     await expect(page.locator(".football-loader").first()).toBeVisible({ timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(600);
+    await holdStill(page);
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
     await expect(page).toHaveScreenshot(`account-loading-before-sign-in-${label}.png`);
   });

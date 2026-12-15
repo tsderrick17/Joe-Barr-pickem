@@ -1,18 +1,11 @@
 import { chromium, expect, test, type Page } from "@playwright/test";
-import { imagesLoaded, scrollThrough } from "./images-loaded";
+import { holdStill, imagesLoaded, scrollThrough } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
 import { BOWL_BY_SCENARIO, bowlResponse, homeResponse, SCENARIOS, seasonSnapshotResponse, withElevenPlayers } from "./standings-fixtures.mjs";
 
-// The Season Snapshot chart draws and re-measures after a toggle. Wait for every running animation and two
-// painted frames so a recorded baseline and a later check agree about the settled chart.
-async function settled(page: Page) {
-  await page.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => undefined)));   // an endless one (the neon OPEN sign's stutter) never finishes
-    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-  });
-}
-
+// The Season Snapshot chart draws and re-measures after a toggle: holdStill (images-loaded.ts) waits for its animations and for two
+// matching screenshots, so a recorded baseline and a later check agree about the settled chart.
 const WIDTHS = { "phone-360": 360, "phone-390": 390, "tablet-700": 700, "desktop-1280": 1280 } as const;
 // Night mode is checked on the states that exercise the most styles (see coverage.ts); the narrow phone and tablet on the most crowded.
 const CROWDED = new Set(["regular-in", "playoff-wildcard", "bowl-results", "commissioner-playoff"]);
@@ -49,9 +42,9 @@ async function settle(page: Page) {
   // for the tiles to land, then return to the top for the capture.
   if (await page.locator(".bowl-standings-scroll").count()) {
     await page.locator(".bowl-standings-scroll").first().scrollIntoViewIfNeeded();
-    // Long enough for the card to finish settling: a baseline recorded with -u takes the first frame it sees, and
-    // the card was still changing on Linux at 200 ms, so recording and checking disagreed about its final look.
-    await page.waitForTimeout(1500);
+    // Until the card holds still: a baseline recorded with -u takes the first frame it sees, and the card was still changing on Linux
+    // at 200 ms, so recording and checking disagreed about its final look (a fixed 1.5 s pause did this before; most of it was waiting).
+    await holdStill(page, page.locator(".bowl-standings-scroll").first());
   }
   await page.waitForFunction(() => [...document.querySelectorAll(".bowl-score-tile")].every((tile) => tile.getAttribute("data-settled") === "true"), undefined, { timeout: 10_000 });
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -73,14 +66,12 @@ for (const scenario of Object.keys(SCENARIOS)) {
       if (scenario === "commissioner" || scenario === "commissioner-playoff") {
         // The back of the pad: the Season Snapshot.
         await page.getByRole("button", { name: "Show the Season Snapshot" }).click();
-        await page.waitForTimeout(1200);
-        await settled(page);
+        await holdStill(page);
         await expect(page).toHaveScreenshot(`standings-${scenario}-${theme}-flipped-${label}.png`, { fullPage: true, mask: [page.locator(".survivor-standings-scroll img")] });
         if (scenario === "commissioner-playoff") {
           // The other half: the regular season, with its 6 Wk / All range.
           await page.getByRole("button", { name: "Season", exact: true }).click();
-          await page.waitForTimeout(1500);
-          await settled(page);
+          await holdStill(page);
           await expect(page).toHaveScreenshot(`standings-${scenario}-${theme}-flipped-regular-${label}.png`, { fullPage: true, mask: [page.locator(".survivor-standings-scroll img")] });
         }
       }
@@ -105,8 +96,7 @@ for (const { theme, label, width } of shots({ night: true })) {
       await page.getByRole("button", { name: "Show the Season Snapshot" }).click();
       await page.getByRole("button", { name: "Season", exact: true }).click();
       await page.getByRole("group", { name: "Weeks shown" }).getByRole("button", { name: "6 Wk" }).click();
-      await page.waitForTimeout(1500);
-      await settled(page);
+      await holdStill(page);
       // Nothing of the plot sits beneath a scroll bar: the browser's own is hidden and the page's rail takes its place.
       const plot = page.locator(".season-snapshot-plot-scroll");
       expect(await plot.evaluate((element) => (element as HTMLElement).offsetHeight - element.clientHeight), "no scroll bar eats into the plot").toBe(0);
@@ -131,8 +121,7 @@ for (const label of ["phone-390", "desktop-1280"] as const) {
     await settle(page);
     await page.getByRole("button", { name: "Show the Season Snapshot" }).click();
     await page.getByRole("button", { name: "Season", exact: true }).click();
-    await page.waitForTimeout(1500);
-    await settled(page);
+    await holdStill(page);
     await expect(page.locator(".season-snapshot-key-row")).toHaveCount(11);
     await expect(page.locator(".season-snapshot-layout")).toHaveScreenshot(`standings-commissioner-playoff-day-flipped-eleven-players-${label}.png`);
   });
@@ -156,8 +145,7 @@ for (const label of ["phone-390", "desktop-1280"] as const) {
     await expect(page.locator(".season-snapshot-ribbon:not(.season-snapshot-start)"), "no lines yet").toHaveCount(0);
     await expect(page.getByText(/fills in/i)).toHaveCount(0);
     expect(await page.locator(".season-snapshot-plot-track svg text").allTextContents(), "the first game day waits on the axis under its round").toEqual(["SAT", "WILD", "CARD"]);
-    await page.waitForTimeout(1200);
-    await settled(page);
+    await holdStill(page);
     await expect(page.locator(".season-snapshot-layout")).toHaveScreenshot(`standings-commissioner-playoff-day-flipped-wild-card-weekend-${label}.png`);
     // Season is still one press away, and has its lines but no starting dots.
     await half.getByRole("button", { name: "Season", exact: true }).click();
@@ -180,8 +168,7 @@ for (const label of ["phone-360", "phone-390", "desktop-1280"] as const) {
     const words = page.locator(".season-snapshot-plot-track svg text");
     await expect(page.locator(".season-snapshot-ribbon").first()).toBeAttached();
     await expect(page.locator(".season-snapshot-start"), "once a day is final the starting dots are gone and the lines start from their points").toHaveCount(0);
-    await page.waitForTimeout(1200);
-    await settled(page);
+    await holdStill(page);
     const texts = await words.allTextContents();
     expect(texts.slice(0, 5), "a weekday under each game day's line, but none for a round that is only one day").toEqual(["SAT", "SUN", "MON", "SAT", "SUN"]);
     expect(texts.slice(5).join(" "), "each round named once, in full").toBe("WILD CARD DIVISIONAL CONF CHAMP SUPER BOWL");
@@ -250,7 +237,7 @@ for (const scenario of ["commissioner", "commissioner-playoff"]) {
       });
       const front = await spots();
       await page.getByRole("button", { name: "Show the Season Snapshot" }).click();
-      await page.waitForTimeout(1500);
+      await holdStill(page);
       const back = await spots();
       expect(Math.abs(back.x - front.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(back.y - front.y)).toBeLessThanOrEqual(1);

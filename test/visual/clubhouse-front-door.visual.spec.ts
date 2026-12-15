@@ -1,7 +1,7 @@
 // The clubhouse's front door (owner, 2026-12-05, option A): on a device whose clubhouse switch is up, the sign-in page is a card of the
 // ticket's paper over the blurred room, the PIN in four big boxes and a walnut Come in. The classic sign-in is pictured in account.visual.spec.ts.
 import { expect, test, type Page } from "@playwright/test";
-import { imagesLoaded } from "./images-loaded";
+import { holdStill, imagesLoaded } from "./images-loaded";
 import { settleNetwork } from "./session";
 
 async function openDoor(page: Page, theme: string, width: number) {
@@ -22,7 +22,7 @@ for (const [theme, label, width] of [["day", "phone-390", 390], ["night", "phone
     await openDoor(page, theme, width);
     await page.locator("#pin").fill("12");
     await page.locator("#pin").focus();
-    await page.waitForTimeout(200);
+    await holdStill(page);
     await expect(page).toHaveScreenshot(`clubhouse-front-door-${theme}-${label}.png`, { maxDiffPixels: 40 });
   });
 }

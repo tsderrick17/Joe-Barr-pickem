@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { boardResponse } from "./slate-fixtures.mjs";
 import { SIZES, sent, openClubhouse, openPastSeason, heldColumnsFlush, bowlRead, bowlReadPlayed } from "./clubhouse-helpers";
-import { imagesLoaded } from "./images-loaded";
+import { holdStill, imagesLoaded } from "./images-loaded";
 
 
 for (const [phase, homeExtra, table] of [
@@ -438,7 +438,7 @@ for (const [label, size] of [["phone-390", SIZES["phone-390"]], ["desktop-1280",
     const ticket = sheet.locator(".club-bowl-ticket");
     await expect(ticket.locator(".club-bowl-game").first()).toBeVisible({ timeout: 30_000 });
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
-    await page.waitForTimeout(500);
+    await holdStill(page);
     await expect(page).toHaveScreenshot(`clubhouse-bowl-top-${label}.png`, { maxDiffPixels: 60 });
     // Where the first game starts, measured from the top of the ticket: the heading, counts, dial and switch above it.
     const above = await ticket.evaluate((node) => Math.round(node.querySelector(".club-bowl-day")!.getBoundingClientRect().top - node.getBoundingClientRect().top));
@@ -506,7 +506,7 @@ test("the Bowl sheet's win counts are readable: cream figures on navy flaps, nev
   });
   expect(contrast).toBeGreaterThan(7);
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
-  await page.waitForTimeout(1200);
+  await holdStill(page, ticket.locator(".club-bowl-sheet"));
   await expect(ticket.locator(".club-bowl-sheet")).toHaveScreenshot("clubhouse-bowl-sheet-phone-390.png", { maxDiffPixels: 60 });
 });
 
@@ -569,11 +569,11 @@ test("the Bowl sheet's heading row (bowls, schools and spreads) stays in sight w
   await expect(scroller.locator("thead th.club-bowl-sheet-tb")).toHaveText("Tiebreaker");
   await expect(scroller.locator("tbody td.club-bowl-sheet-tb")).toHaveText(["—", "39", "40", "41", "—", "43", "44", "45", "—", "47", "48", "49", "—", "51"]);
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
-  await page.waitForTimeout(1200);
+  await holdStill(page);
   await expect(page).toHaveScreenshot("clubhouse-bowl-sheet-scrolled-phone-390.png", { maxDiffPixels: 60 });
   // Slid to the end: the tiebreaker column, last.
   await scroller.evaluate((node) => node.scrollTo({ left: node.scrollWidth, behavior: "instant" }));
-  await page.waitForTimeout(500);
+  await holdStill(page);
   await expect(page).toHaveScreenshot("clubhouse-bowl-sheet-tiebreaker-phone-390.png", { maxDiffPixels: 60 });
 });
 
@@ -614,7 +614,7 @@ test.describe("on a touch phone", () => {
     });
     expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(3);
     await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
-    await page.waitForTimeout(800);
+    await holdStill(page);
     await expect(page).toHaveScreenshot("clubhouse-bigboard-touch-phone-390.png", { maxDiffPixels: 60 });
   });
 

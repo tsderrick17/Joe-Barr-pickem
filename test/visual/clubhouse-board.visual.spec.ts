@@ -1,5 +1,6 @@
 // The board's sheet: the Big Board, Survivor, the year and week lists, playoffs, chat and how every pop-up behaves.
 import { expect, test } from "@playwright/test";
+import { holdStill } from "./images-loaded";
 import { homeResponse } from "./standings-fixtures.mjs";
 import { SIZES, openClubhouse, openPastSeason } from "./clubhouse-helpers";
 
@@ -83,7 +84,7 @@ for (const [label, size, theme] of [["phone-390", SIZES["phone-390"], "day"], ["
     const sheet = page.getByRole("dialog", { name: "Notifications" });
     await expect(sheet.getByText("Send me pool emails")).toBeVisible({ timeout: 30_000 });
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
-    await page.waitForTimeout(600);
+    await holdStill(page);
     await expect(page).toHaveScreenshot(`clubhouse-notifications-${theme}-${label}.png`, { maxDiffPixels: 40 });
   });
 }

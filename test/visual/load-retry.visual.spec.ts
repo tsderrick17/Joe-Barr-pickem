@@ -45,10 +45,11 @@ test("a first load that hangs until it times out is tried again by itself, and t
 test("when the first load and its retry both fail, the error and Try again show, and the page then waits for the player", async ({ page }) => {
   await signIn(page);
   const calls = await serveHome(page, 100);
+  await page.clock.install();
   await page.goto("/");
   await expect(tooLong(page)).toBeVisible({ timeout: 30_000 });
   const settled = calls.home;
-  await page.waitForTimeout(3_000);
+  await page.clock.runFor(3_000);   // the page's timers, at once
   expect(calls.home, "nothing more is sent until the player acts").toBe(settled);
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
 });
@@ -73,6 +74,8 @@ test("a Slate load that hangs is dropped after fifteen seconds and tried again b
     return calls.board === 1 ? undefined : route.fulfill({ json: boardResponse("upcoming-unpicked") });   // the first request never answers
   });
   await page.goto("/board");
+  // Real time, not the page's clock: jumping the clock past the fifteen seconds leaves the Slate showing its games and "taking too long" at
+  // once (seen 2026-12-15; looked at on its own).
   await expect(page.locator("[aria-label='Your weekly receipt']")).toBeVisible({ timeout: 40_000 });   // the real fifteen-second wait, then the retry
   await expect(page.getByText("The Slate is taking too long to load")).toHaveCount(0);
 });
