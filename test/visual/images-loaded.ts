@@ -23,6 +23,24 @@ export async function imagesLoaded(page: Page) {
     const pending = await page.evaluate(() => [...document.images].filter((image) => !image.complete).map((image) => image.currentSrc || image.src));
     throw new Error(`These images never finished loading: ${pending.join(", ")}`);
   }
+  await backgroundsLoaded(page);
+}
+
+/**
+ * Pictures drawn by the stylesheet (the clubhouse room behind a sheet is a CSS background) are not in document.images, so a capture could
+ * catch the room before it was drawn: a recording on 2026-12-15 re-recorded a playoff ticket with grey where the room should be. Each
+ * background picture in use is fetched (from the cache the page uses) and decoded before the screenshot.
+ */
+async function backgroundsLoaded(page: Page) {
+  await page.evaluate(async () => {
+    const urls = new Set<string>();
+    for (const element of document.querySelectorAll("*")) {
+      for (const pseudo of [null, "::before", "::after"]) {
+        for (const match of getComputedStyle(element, pseudo).backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)) if (!match[1].startsWith("data:")) urls.add(match[1]);
+      }
+    }
+    await Promise.all([...urls].map((url) => { const image = new Image(); image.src = url; return image.decode().catch(() => undefined); }));
+  });
 }
 
 /**
