@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { checksVerdict } from "../scripts/logo-refresh-merge.mjs";
+import { checksVerdict, VISUAL_SHARDS } from "../scripts/logo-refresh-merge.mjs";
 
 const workflow = readFileSync(new URL("../.github/workflows/logo-refresh.yml", import.meta.url), "utf8");
 
@@ -31,15 +31,20 @@ test("new logos arrive as a pull request ready for Merge: baselines recorded on 
 test("new logos merge themselves once every check has passed (owner, 2026-12-05), and wait for the Commissioner when one fails", () => {
   assert.match(workflow, /node scripts\/logo-refresh-merge\.mjs "\$\{\{ needs\.open-pr\.outputs\.url \}\}"/);
   const run = (name, conclusion = "SUCCESS", status = "COMPLETED") => ({ name, status, conclusion });
-  const visual = [1, 2, 3, 4].map((shard) => run(`visual (${shard}/4)`));
+  // The merge waits for exactly as many screenshot shards as the check runs.
+  const quality = readFileSync(new URL("../.github/workflows/quality.yml", import.meta.url), "utf8");
+  const shards = quality.match(/^ {8}shard: \[([\d, ]+)\]/m)[1].split(",").length;
+  assert.equal(VISUAL_SHARDS, shards);
+  assert.match(quality, new RegExp(`--shard=\\$\\{\\{ matrix\\.shard \\}\\}/${shards}`));
+  const visual = Array.from({ length: shards }, (_, i) => run(`visual (${i + 1}/${shards})`));
   const all = [run("verify"), run("database-lifecycle"), run("changes"), run("verify-production", "SKIPPED"), ...visual, { context: "Vercel", state: "SUCCESS" }];
   assert.equal(checksVerdict(all).verdict, "ready");
   assert.equal(checksVerdict([]).verdict, "wait", "no checks yet: they were only just started");
   assert.equal(checksVerdict(all.filter((check) => check.name !== "database-lifecycle")).verdict, "wait", "a required check not reported yet");
-  assert.equal(checksVerdict([...all.slice(0, 4), ...visual.slice(0, 3)]).verdict, "wait", "a visual shard not reported yet");
-  assert.equal(checksVerdict([...all, run("visual (2/4)", null, "IN_PROGRESS")]).verdict, "wait");
+  assert.equal(checksVerdict([...all.slice(0, 4), ...visual.slice(1)]).verdict, "wait", "a visual shard not reported yet");
+  assert.equal(checksVerdict([...all, run(`visual (2/${shards})`, null, "IN_PROGRESS")]).verdict, "wait");
   assert.equal(checksVerdict([...all, { context: "Vercel", state: "PENDING" }]).verdict, "wait");
-  assert.deepEqual(checksVerdict([...all, run("visual (3/4)", "FAILURE")]), { verdict: "failed", why: "visual (3/4): failure" });
+  assert.deepEqual(checksVerdict([...all, run(`visual (3/${shards})`, "FAILURE")]), { verdict: "failed", why: `visual (3/${shards}): failure` });
   assert.equal(checksVerdict([...all, run("verify", "CANCELLED")]).verdict, "failed");
   assert.equal(checksVerdict([...all, { context: "Vercel", state: "ERROR" }]).verdict, "failed");
 });
