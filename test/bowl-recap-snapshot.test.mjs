@@ -40,16 +40,16 @@ test("the official-lines email shows only locked lines, and leaves out a game ca
   scripted({
     push_reminders: { source_game_ids: ["g1", "g2", "g3"] },
     bowl_pool_games: [
-      { id: "g1", bowl_name: "Rose Bowl", kickoff_at: "2027-01-01T22:00:00Z", status: "scheduled", away_team_id: "a1", home_team_id: "h1", away: team("Ohio St"), home: team("Oregon"), bowl_pool_game_lines: [{ favorite_team_id: "a1", locked_spread: 3.5, locked_at: "2027-01-01T12:00:00Z" }] },
       { id: "g2", bowl_name: "Sugar Bowl", kickoff_at: "2027-01-02T01:45:00Z", status: "scheduled", away_team_id: "a2", home_team_id: "h2", away: team("Georgia"), home: team("Texas"), bowl_pool_game_lines: [{ favorite_team_id: "a2", locked_spread: 7, locked_at: null }] },
+      { id: "g1", bowl_name: "Rose Bowl", kickoff_at: "2027-01-01T22:00:00Z", status: "scheduled", away_team_id: "a1", home_team_id: "h1", away: team("Ohio St"), home: team("Oregon"), bowl_pool_game_lines: [{ favorite_team_id: "a1", locked_spread: 3.5, locked_at: "2027-01-01T12:00:00Z" }] },
       { id: "g3", bowl_name: "Called Off Bowl", kickoff_at: "2027-01-01T18:00:00Z", status: "cancelled", away_team_id: "a3", home_team_id: "h3", away: team("X"), home: team("Y"), bowl_pool_game_lines: [] },
     ],
   });
   const snapshot = await ensureBowlLineLockSnapshot("r-lines", null, { persist: false });
   assert.equal(snapshot.day, "Friday, January 1");
   assert.deepEqual(snapshot.games, [
-    { name: "Rose Bowl", favorite: "Ohio St", underdog: "Oregon", line: "-3.5" },
-    { name: "Sugar Bowl", favorite: "Texas", underdog: "Georgia", line: "—" },
+    { name: "Rose Bowl", time: "5:00 PM ET", favorite: "Ohio St", underdog: "Oregon", line: "-3.5" },   // in kickoff order, with its time (owner, 2026-12-15)
+    { name: "Sugar Bowl", time: "8:45 PM ET", favorite: "Texas", underdog: "Georgia", line: "—" },
   ], "a preliminary line is not official: no number, and no favourite taken from it");
 });
 
@@ -78,7 +78,7 @@ test("the daily recap reads players by columns that exist, and builds the standi
   });
   const snapshot = await ensureBowlDailyRecapSnapshot("r-recap", null, { persist: false });
   assert.equal(snapshot.day, "December 31");
-  assert.deepEqual(snapshot.games, [{ name: "Rose Bowl", favorite: "Ohio St", underdog: "Oregon", line: "-3.5", favoriteScore: 31, underdogScore: 17, status: "final" }]);
+  assert.deepEqual(snapshot.games, [{ name: "Rose Bowl", time: "5:00 PM ET", favorite: "Ohio St", underdog: "Oregon", line: "-3.5", favoriteScore: 31, underdogScore: 17, status: "final" }]);
   assert.deepEqual(snapshot.rows.map((row) => `${row.name} ${row.wins} ${row.results.join("")}`), ["Ann 2 W", "Bo 1 L", "Cy 0 L", "Di 0 L"], "most wins first, then by name");
   assert.deepEqual(snapshot.eliminatedToday, ["Di"], "Cy went out in an earlier recap; Di (0 wins, 1 game left since the cancelled one never counts, leader on 2) goes out today");
   assert.equal(snapshot.remaining, 3);
