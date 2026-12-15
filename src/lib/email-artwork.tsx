@@ -20,6 +20,8 @@ const BOWL_ALT = "#eaf6ef";
 const BOWL_TEAL = "#0f766e";
 const BOWL_RULE = "#c7ddd4";
 const WIDTH = 760;
+const FIRST_CANVAS_HEIGHT = 1200;
+const MAX_CANVAS_HEIGHT = 32_000;
 // Flat colors and text compress to a 256-color palette with no visible change,
 // about two thirds smaller, so email images load faster on a phone connection.
 const ARTWORK_PNG_OPTIONS = { palette: true, quality: 90, effort: 7, compressionLevel: 9 } as const;
@@ -186,13 +188,21 @@ function artworkTree(snapshot: EmailArtworkSnapshot, kind: string, options: Emai
 }
 
 /** Preview and delivery both call this renderer. The card has intrinsic height;
- * the transparent working canvas is removed, rather than guessing the final height. */
+ * the transparent working canvas is removed, rather than guessing the final height.
+ *
+ * Drawing costs grow with the canvas, not the card (a 4,000-pixel canvas took 3 seconds for an 800-pixel recap; 1,200 pixels, 0.4).
+ * So the first canvas is one nearly every email fits. A card that reaches the canvas's bottom edge may have been cut off there, so it
+ * is drawn again on a taller one. No row count caps the height. */
 export async function renderEmailArtwork(snapshot: EmailArtworkSnapshot, kind: string, value?: unknown) {
   const tree = artworkTree(snapshot, kind, emailArtworkOptions(value));
-  // Bound from the entire snapshot, including wrapped names/picks and long
-  // playoff cards. No row-count height cap may silently truncate players.
-  const canvasHeight = Math.max(1200, 600 + JSON.stringify(snapshot).length * 2);
-  const response = new ImageResponse(<div style={{ display: "flex", alignItems: "flex-start", width: WIDTH, height: "100%" }}>{tree}</div>, { width: WIDTH, height: canvasHeight });
-  const png = await sharp(Buffer.from(await response.arrayBuffer())).trim({ background: "#00000000", threshold: 0 }).png(ARTWORK_PNG_OPTIONS).toBuffer();
-  return new Response(new Uint8Array(png), { headers: { "Content-Type": "image/png" } });
+  // The second canvas is the generous bound from the whole snapshot (wrapped names and picks, long playoff cards); then it doubles.
+  const roomy = 600 + JSON.stringify(snapshot).length * 2;
+  let canvasHeight = FIRST_CANVAS_HEIGHT;
+  for (;;) {
+    const response = new ImageResponse(<div style={{ display: "flex", alignItems: "flex-start", width: WIDTH, height: "100%" }}>{tree}</div>, { width: WIDTH, height: canvasHeight });
+    const { data: png, info } = await sharp(Buffer.from(await response.arrayBuffer())).trim({ background: "#00000000", threshold: 0 }).png(ARTWORK_PNG_OPTIONS).toBuffer({ resolveWithObject: true });
+    const bottom = -(info.trimOffsetTop ?? 0) + info.height;
+    if (bottom < canvasHeight || canvasHeight >= MAX_CANVAS_HEIGHT) return new Response(new Uint8Array(png), { headers: { "Content-Type": "image/png" } });
+    canvasHeight = Math.min(MAX_CANVAS_HEIGHT, Math.max(canvasHeight * 2, roomy));
+  }
 }
