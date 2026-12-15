@@ -21,8 +21,8 @@ export function emailArtworkSample(category: string, pickemOnly = false): EmailA
   if (category === "weekly") return { kind: "fresh_slate", week: "Sample week", generatedAt: weekly.generatedAt, games: games.map((game) => ({ ...game, day: "Sunday" })) };
   if (category === "early_lock") return { kind: "early_lock", day: "Sample Sunday", generatedAt: weekly.generatedAt, games: games.slice(0, 1) };
   if (category === "final_lines" || category === "sunday_final_lines") return { kind: "game_day", day: "Sample Sunday", generatedAt: weekly.generatedAt, games };
-  const bowls = [{ name: "Sample Bowl", favorite: "Oregon", underdog: "Michigan", line: "-3.5" }];
+  const bowls = [{ name: "Salute to Veterans Bowl", time: "5:30 PM ET", favorite: "Oregon", underdog: "Michigan", line: "-3.5" }, { name: "Frisco Football Classic", time: "9:00 PM ET", favorite: "North Texas", underdog: "Buffalo", line: "-12.5" }];
   if (category === "bowl_line_lock") return { kind: "bowl_line_lock", day: "Sample gameday", games: bowls };
-  if (category === "bowl_daily_recap") return { kind: "bowl_daily_recap", day: "Sample gameday", games: bowls.map((game) => ({ ...game, favoriteScore: 31, underdogScore: 24, status: "final" })), rows: weekly.standings.map((item) => ({ ...item, results: ["W"] })), eliminatedToday: [], remaining: 11, championsCrowned: [], copy: "" };
+  if (category === "bowl_daily_recap") return { kind: "bowl_daily_recap", day: "Sample gameday", games: bowls.map((game) => ({ ...game, favoriteScore: 31, underdogScore: 24, status: "final" })), rows: weekly.standings.map((item, index) => ({ ...item, results: index % 2 ? ["W", "L"] : ["L", "W"] })), eliminatedToday: [], remaining: 11, championsCrowned: [], copy: "" };
   return null;
 }

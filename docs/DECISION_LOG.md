@@ -28,6 +28,9 @@ at the start of every change, so short is cheaper.)
 ## 2026-12-15 - Email pictures: space held, file host primed
 
 Owner: the email pictures seem slow to load. They are already drawn once before sending and stored as small files (6 to 25 KB) with a one-year cache, so their size is not the cause. Two changes: each stored picture's name now carries its size and the email gives the picture its height, so the mail app holds its space and nothing jumps while it loads; and right after a picture is stored the sender fetches it once, so the file host has it ready before the first reader opens the email instead of fetching it from storage on that first open.
+## 2026-12-15 - Bowl emails laid out like the NFL Slate
+
+Owner, on the first "Bowl Pool lines are set" email: "Why are these different from nfl? NFL has game times and is formatted better." The Bowl lines picture and the nightly Bowl recap now use the Slate's rows: kickoff time (Eastern) on the left ("Final" on the recap), the bowl's name over bold teams, a large teal line, shaded rows, games in kickoff order (they had come out in database order: the 9 PM game above the 5:30 PM one), and the Slate's note under the lines.
 
 ## 2026-12-15 - Bowl worker runs every five minutes while a line is due to lock
 
