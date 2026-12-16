@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-15 — Test database: retire the players earlier runs left active
+
+The database check kept failing now and then with "canceling statement due to statement timeout" (on #1131 and #1134 today, in ensure_survivor_entries and the August 1 rollover). Cause: the integration and browser tests add players and never retire them, about 40,000 by now, and every test season hands each active player a Survivor entry, as the rollover carries each one over. Players cannot be deleted (their audit rows are append-only), so a step before the tests makes players older than two hours inactive. Runs on the shared database take turns and make their own players, so none of a run's own players is touched. The report step now also prints the active count.
+
 ## 2026-12-15 — Classic Bowl Card shows picks from kickoff
 
 The owner saw the classic Standings Bowl Card show a dot for every other player on the Salute to Veterans Bowl after it kicked off, while the clubhouse sheet showed everyone's team. The server already sends every pick from kickoff; the card only ever drew W or L for other players, so a pick stayed a dot until its game was graded. Other players' cells now show the team from kickoff and W or L once graded (the clubhouse rule). The test data only revealed picks for graded games, which is why no screenshot caught it: `bowl-final-pending` now carries pending picks on its live game, and a behaviour test checks the teams show.
