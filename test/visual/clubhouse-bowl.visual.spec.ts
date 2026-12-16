@@ -159,6 +159,8 @@ test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the s
   await expect(ticket.getByRole("button", { name: "Standings", exact: true })).toHaveCount(0);
   await ticket.getByRole("button", { name: "Sheet", exact: true }).click();
   await expect(ticket.locator(".club-bowl-sheet tbody tr.is-you")).toContainText("Tyler");
+  // The Sheet opens with the last bowl that has ended as its first column (owner, 2026-12-16): the Rose Bowl, the only final, so at its left edge.
+  await expect.poll(() => ticket.locator(".club-bowl-sheet-scroll").evaluate((node) => Math.round(node.scrollLeft))).toBe(0);
   // Back on the Picks, they open at the next bowl to kick off again.
   await ticket.getByRole("button", { name: "Picks", exact: true }).click();
   await expect.poll(nextDayOffset).toBeLessThanOrEqual(1);
@@ -193,6 +195,8 @@ test("a player who sat the Bowl Pool out sees the Sheet alone once the first bow
   await expect(ticket.getByRole("group", { name: "Bowl Pool view" })).toHaveCount(0);
   await expect(ticket.locator(".club-bowl-counts")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Claim your seat/ })).toHaveCount(0);
+  // Opened straight on the Sheet, it starts at the last bowl that has ended too (the first here, so its left edge).
+  await expect.poll(() => ticket.locator(".club-bowl-sheet-scroll").evaluate((node) => Math.round(node.scrollLeft))).toBe(0);
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; } *, *::before, *::after { animation: none !important; transition: none !important; }" });
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot("clubhouse-bowl-outsider-phone-390.png", { maxDiffPixels: 60 });
