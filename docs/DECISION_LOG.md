@@ -58,6 +58,11 @@ The owner saw the classic Standings Bowl Card show a dot for every other player 
 - Decision: removed the pictures that were identical to the pixel to another one and add nothing: the Commissioner desk's night pictures (watchdog warnings at both sizes, the feel test, the Treasurer; the desk is the same by day and by night by design) and the Slate's "How it works" opened and new-player pictures at both sizes and in the playoffs (the Slate starts open, so they were `upcoming-unpicked` and `playoff-upcoming` again; the behaviour test still taps it open and shut).
 - Why (owner's second efficiency pass): a pixel comparison of all 529 baselines found 12 groups of copies. Six other copies stay: they are different states that rightly look alike (forfeited and eliminated in the playoffs, a Bowl card folded away on a desktop).
 - Do not: add a night picture of a Commissioner desk page; it cannot differ from the day one.
+## 2026-12-15 - Pictures compared on Linux only; a local run checks everything else
+
+- Decision: `playwright.visual.config.ts` sets `ignoreSnapshots: !process.env.CI`, and the email picture comparison in `test/email-artwork-baseline.test.mjs` runs on Linux only (or when recording). The committed Windows email pictures (`test/email-artwork-baselines/win32/`) are removed.
+- Why (owner's second efficiency pass): the baselines that count are the Linux ones, recorded and compared on CI. Windows pictures were last recorded in October, so on this PC `npm test` always failed one test and every local screenshot run failed its pixel checks, which hid real failures among known ones. A local run now passes or fails on behaviour alone, and CI judges the pixels. Docker (the other way to compare Linux pictures locally) is not installed here.
+- Do not: commit Windows pictures, or read a local screenshot run as a pixel check.
 
 ## 2026-12-15 - Screenshots on six machines; pictures recorded on six; the email pictures checked once
 

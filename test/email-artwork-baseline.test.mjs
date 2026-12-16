@@ -13,9 +13,12 @@ const { emailArtworkKinds } = await import("../src/lib/email-artwork-options.ts"
 // The baseline: every outgoing email image, rendered from the fictional sample data and compared pixel for pixel with a committed
 // picture. After an intended change:
 //   EMAIL_BASELINE_UPDATE=1 node --test test/email-artwork-baseline.test.mjs
-// Pictures are per platform, since fonts rasterize differently; the Linux set is recorded by the "Record Linux visual baselines" workflow.
+// The pictures are Linux ones (fonts rasterize differently per platform), recorded by the "Record Linux visual baselines" workflow and compared
+// on Linux only: CI's unit tests run there. Elsewhere the comparison is skipped; every other check below still draws and inspects each picture.
+// (A Windows set was kept until 2026-12-15; nothing re-recorded it after October, so on Windows it only ever failed.)
 const CATEGORIES = ["weekly_recap", "playoff_day_recap", "sunday_early_reveal", "sunday_late_reveal", "featured_window_reveal", "playoff_public_reveal", "weekly", "final_lines", "early_lock", "bowl_daily_recap", "bowl_line_lock"];
-const folder = new URL(`./email-artwork-baselines/${process.platform === "win32" ? "win32" : "linux"}/`, import.meta.url);
+const folder = new URL("./email-artwork-baselines/linux/", import.meta.url);
+const comparedHere = process.platform === "linux" || process.env.EMAIL_BASELINE_UPDATE === "1";
 
 async function draw(snapshot, kind, density = "compact") {
   const response = await renderEmailArtwork(snapshot, kind, { density });
@@ -33,7 +36,7 @@ function sample(category, kind, density = "compact") {
 }
 const everySample = CATEGORIES.flatMap((category) => emailArtworkKinds(category, emailArtworkSample(category)).map((kind) => [category, kind]));
 
-test("email artwork baseline: every email image matches its committed picture", async () => {
+test("email artwork baseline: every email image matches its committed picture", { skip: !comparedHere && "compared on Linux only (CI)" }, async () => {
   const update = process.env.EMAIL_BASELINE_UPDATE === "1";
   if (update) await mkdir(folder, { recursive: true });
   let checked = 0;

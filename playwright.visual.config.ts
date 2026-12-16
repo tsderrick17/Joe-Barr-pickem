@@ -24,6 +24,9 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [["list"]],
   expect: { toHaveScreenshot: { maxDiffPixels: 0, animations: "disabled", caret: "hide" } },
+  // Pictures are compared on Linux only: the committed baselines are Linux ones, recorded and checked on CI. A local run (Windows) checks
+  // everything else and skips the pixel comparisons, instead of failing on, or writing, pictures from another platform.
+  ignoreSnapshots: !process.env.CI,
   use: { baseURL: "http://127.0.0.1:3130" },
   webServer: {
     command: process.env.CI
