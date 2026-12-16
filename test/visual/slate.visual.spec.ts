@@ -360,30 +360,17 @@ for (const scenario of ["upcoming-picked", "live-survivor"]) {
   });
 }
 
-// "How it works": a familiar player sees the short rules with the notes folded, a new one sees everything open, and a
-// tap opens the fold. The early-game note always stays in view. Each tap waits out the fold's motion before the screenshot.
-const openHowItWorks = async (page: Page) => {
-  await page.getByRole("button", { name: "How it works" }).click();
-  await expect(page.getByRole("button", { name: "How it works" })).toHaveAttribute("aria-expanded", "true");
-  await page.waitForTimeout(500);
-};
+// "How it works": a familiar player sees the short rules with the notes folded. Open (a new player, or after a tap) is the Slate's ordinary
+// picture: `upcoming-unpicked` and `playoff-upcoming` start open, and the opened and new-player pictures were those to the pixel (removed
+// 2026-12-15). The behaviour test below taps it open and shut and keeps the early-game note in view.
 for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as const) {
   test(`Slate how it works folded at ${label}`, async ({ page }) => {
     await captureSlate(page, "upcoming-unpicked", width, "day", `how-folded-${label}.png`, { howItWorks: "folded" });
-  });
-  test(`Slate how it works opened at ${label}`, async ({ page }) => {
-    await captureSlate(page, "upcoming-unpicked", width, "day", `how-opened-${label}.png`, { howItWorks: "folded" }, openHowItWorks);
-  });
-  test(`Slate how it works for a new player at ${label}`, async ({ page }) => {
-    await captureSlate(page, "upcoming-unpicked", width, "day", `how-new-player-${label}.png`, { howItWorks: "open" });
   });
   test(`Slate how it works folded at night, ${label}`, async ({ page }) => {
     await captureSlate(page, "upcoming-unpicked", width, "night", `night-how-folded-${label}.png`, { howItWorks: "folded" });
   });
 }
-test("Slate how it works opened in the playoffs", async ({ page }) => {
-  await captureSlate(page, "playoff-upcoming", 390, "day", "how-opened-playoff-phone-390.png", { howItWorks: "folded" }, openHowItWorks);
-});
 
 test("Slate how it works folds and opens, and keeps the early-game note in view", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });

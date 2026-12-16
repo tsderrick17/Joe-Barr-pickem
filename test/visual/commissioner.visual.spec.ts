@@ -234,8 +234,9 @@ test("Health's controls are short names, each explanation behind an i that opens
   await expect(plate.getByText("Skips the automatic score schedule. Costs 2 odds credits.")).toHaveCount(0);
 });
 
-// The watchdog panel on the Health page: the warnings the automation worked around, or the plain "No warnings this week".
-for (const [state, theme] of [["quiet", "day"], ["attention", "day"], ["attention", "night"]] as const) {
+// The watchdog panel on the Health page: the warnings the automation worked around, or the plain "No warnings this week". By day only: the
+// Commissioner's desk is the same by night (a night picture was the day one to the pixel; removed 2026-12-15).
+for (const [state, theme] of [["quiet", "day"], ["attention", "day"]] as const) {
   for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as const) {
     test(`Commissioner watchdog warnings ${state} ${theme} at ${label}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

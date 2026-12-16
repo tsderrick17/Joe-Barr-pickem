@@ -50,12 +50,7 @@ for (const [kind, label] of [["android", "Android phone"], ["iphone", "iPhone"]]
   });
 }
 
-test("Feel test at night", async ({ page }) => {
-  const { section } = await open(page, "android", { theme: "night" });
-  await page.evaluate(() => document.fonts.ready);
-  await page.addStyleTag({ content: "nextjs-portal { display: none !important; } nav { position: static !important; } .cw-dial { display: none !important; }" });
-  await expect(section).toHaveScreenshot("feel-test-android-night-phone-390.png");
-});
+// No night picture: the feel test sits on the Commissioner's desk, which is the same by night (it was the day picture to the pixel).
 
 test("on Android every button vibrates its own pattern and says what it sent", async ({ page }) => {
   const { section } = await open(page, "android");
