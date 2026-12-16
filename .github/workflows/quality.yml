@@ -51,7 +51,10 @@ jobs:
             echo "No file that can change what a player sees: the screenshot suite is skipped."
           fi
 
-  verify:
+  # The checks every pull request must pass, as three jobs side by side instead of one after another (about a minute and a half instead of
+  # three): rules, lint and types; the unit tests; the production build. `verify` waits for all three and passes only if every one passed. It
+  # is the check branch protection requires by name, so the name stays.
+  static-checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -70,13 +73,71 @@ jobs:
       - run: npm run test:migrations
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
       # Production dependencies block at high severity. The full tree blocks
       # critical advisories; reviewed dev-only exceptions live in the security
       # policy and remain visible through Dependabot.
       - run: node scripts/audit-gate.mjs --omit=dev --level=high
       - run: npm audit --audit-level=critical
+
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co"
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "build-only-publishable-key"
+      SUPABASE_SECRET_KEY: "build-only-secret-key"
+      PLAYER_AUTH_PEPPER: "build-only-player-auth-pepper-value"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co"
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "build-only-publishable-key"
+      SUPABASE_SECRET_KEY: "build-only-secret-key"
+      PLAYER_AUTH_PEPPER: "build-only-player-auth-pepper-value"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Next keeps a build cache. A pull request starts from main's last one, so only what changed is rebuilt; main saves a fresh one.
+      - uses: actions/cache/restore@v6
+        with:
+          path: .next/cache
+          key: next-build-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: next-build-${{ hashFiles('package-lock.json') }}-
       - run: npm run build
+      - if: github.event_name == 'push'
+        uses: actions/cache/save@v6
+        with:
+          path: .next/cache
+          key: next-build-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+
+  verify:
+    needs: [static-checks, unit-tests, build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every check passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "static checks, unit tests, build: $RESULTS"
+          for result in $RESULTS; do [ "$result" = success ] || exit 1; done
 
   # Exact-match screenshots of every view, state, width and theme, in the same
   # pinned browser image the Linux baselines were recorded in.
@@ -86,7 +147,7 @@ jobs:
   # the others. The repository is public, so the extra runners cost nothing. Nothing requires this check by name; the job names are "visual (1/6)" to
   # "visual (6/6)". scripts/logo-refresh-merge.mjs waits for all six (a test keeps the two counts equal).
   #
-  # The email artwork baselines are not compared here: `npm test` in `verify` already runs that file, and the pictures are the same on both machines.
+  # The email artwork baselines are not compared here: `npm test` in `unit-tests` already runs that file, and the pictures are the same on both machines.
   visual:
     needs: changes
     if: needs.changes.outputs.ui == 'true'
@@ -107,7 +168,19 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Each shard builds the site before its tests. Next keeps a build cache: restoring main's last one makes that build about 13 seconds
+      # instead of 40 (measured 2026-12-15). Building once for all six would be slower: the shards would wait for that build to finish.
+      - uses: actions/cache/restore@v6
+        with:
+          path: .next-visual/cache
+          key: next-visual-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: next-visual-${{ hashFiles('package-lock.json') }}-
       - run: npm run test:visual -- --shard=${{ matrix.shard }}/6
+      - if: ${{ !cancelled() && github.event_name == 'push' && matrix.shard == 1 }}
+        uses: actions/cache/save@v6
+        with:
+          path: .next-visual/cache
+          key: next-visual-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
