@@ -5,6 +5,7 @@ import { fetchWithSession } from "@/lib/auth-session";
 import Link from "next/link";
 import { formatAdminNumber } from "@/lib/format-admin-number.js";
 import { Gauge, Gauges, Line, Plate, Switch, type Tone } from "@/components/commissioner/desk-kit";
+import { dateFormat } from "@/lib/date-format";
 
 type AccountCapacity = {
   id: string;
@@ -144,7 +145,7 @@ export default function AccountCapacityPanel() {
     ...tables.slice(0, 5).map((table) => ({ name: table.relation_name, bytes: table.total_bytes, rows: table.estimated_rows as number | null })),
     ...(rest ? [{ name: "Everything else", bytes: rest, rows: null }] : []),
   ];
-  const checked = checkedAt ? ` Checked ${new Date(checkedAt).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} ET.` : "";
+  const checked = checkedAt ? ` Checked ${dateFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(checkedAt))} ET.` : "";
 
   return <div className="cd-page">
     {error ? <p className="cd-error" role="alert">{error}</p> : null}

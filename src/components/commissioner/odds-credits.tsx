@@ -11,6 +11,7 @@ import type { CreditUsage, EfficiencyPoint, EfficiencySummary } from "@/componen
 import { DashChart } from "@/components/commissioner/dash-chart";
 import { ChoiceChips } from "@/components/commissioner/choice-chips";
 import { Gauge, Gauges, Plate, type Tone } from "@/components/commissioner/desk-kit";
+import { dateFormat } from "@/lib/date-format";
 
 type Ladder = Array<{ rung: number; windowMinutes: number; newFinals: number; pickedUp: number; percentage: number; newFinalsPercentage: number }>;
 type Dashboard = {
@@ -24,8 +25,8 @@ type Dashboard = {
 const TIER_NAMES = { normal: "Normal", lean: "Lean", minimal: "Minimal", paused: "Paused" } as const;
 const one = (value: number | null | undefined) => formatAdminNumber(value, { maximumFractionDigits: 1 });
 const whole = (value: number) => formatAdminNumber(value, { maximumFractionDigits: 0 });
-const day = (value: string, timeZone = "UTC") => new Date(value).toLocaleString("en-US", { timeZone, month: "short", day: "numeric" });
-const slateTime = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const day = (value: string, timeZone = "UTC") => dateFormat("en-US", { timeZone, month: "short", day: "numeric" }).format(new Date(value));
+const slateTime = (value: string) => dateFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 /** An axis top a little above the highest value, in steps of 100. */
 const roundTop = (value: number) => Math.max(100, Math.ceil((value * 1.04) / 100) * 100);
 

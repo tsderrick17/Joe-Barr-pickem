@@ -5,6 +5,7 @@ import { supabaseAuth } from "@/lib/supabase-auth";
 import { fetchWithSession } from "@/lib/auth-session";
 import { ChoiceChips, Stepper } from "@/components/commissioner/choice-chips";
 import { Line, Plate, State, Switch, Titled } from "@/components/commissioner/desk-kit";
+import { dateFormat } from "@/lib/date-format";
 
 type GameException = {
   id: string;
@@ -209,7 +210,7 @@ export default function GameExceptions() {
         {exceptions?.map((game) => <Line
           key={game.id}
           right={<><State tone={game.status === "pending_grade" ? "bad" : "warn"}>{statusWord(game)}</State>{game.status === "pending_grade" ? null : <Switch busy={undoing === game.id} disabled={undoing !== null} onClick={() => void undo(game)}>{undoing === game.id ? "Undoing…" : game.status === "moved" ? "Undo move" : "Undo"}</Switch>}</>}
-          sub={`${game.week} · ${new Date(game.kickoffAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`}
+          sub={`${game.week} · ${dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(game.kickoffAt))}`}
           title={`${game.awayTeam} at ${game.homeTeam}`}
           tone={game.status === "pending_grade" ? "bad" : "warn"}
         />)}
@@ -219,7 +220,7 @@ export default function GameExceptions() {
         <div className="cd-sub-titled"><Titled info="Postponed opens every pick on the game again (players keep theirs unless they change it); if it is not played this week, its picks are void at the handoff. Cancelled and no contest void the pending picks at once." title="Record a disruption" /></div>
         {/* One week at a time (owner, 2026-12-03: the whole rest of the season in one list was too much), the nearest week first. */}
         {weeks.length > 1 ? <Stepper items={weeks.map((week) => ({ value: week, label: week }))} label="Week" onChange={(week) => { setDisruptionWeek(week); setSelectedGameId(""); }} value={shownWeek} /> : null}
-        <ChoiceChips label="Game" onChange={setSelectedGameId} options={recordableGames.filter((game) => game.week === shownWeek).map((game) => ({ value: game.id, label: `${game.awayTeam} at ${game.homeTeam}`, note: new Date(game.kickoffAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }) }))} value={selectedGameId} />
+        <ChoiceChips label="Game" onChange={setSelectedGameId} options={recordableGames.filter((game) => game.week === shownWeek).map((game) => ({ value: game.id, label: `${game.awayTeam} at ${game.homeTeam}`, note: dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }).format(new Date(game.kickoffAt)) }))} value={selectedGameId} />
         <div className="cd-actions cd-row-actions">
           <Switch disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("postponed")}>Postponed</Switch>
           <Switch disabled={!selectedGameId || isRecording} onClick={() => void recordDisruption("cancelled")}>Cancelled</Switch>
@@ -229,7 +230,7 @@ export default function GameExceptions() {
 
       {manualFinalGames.length ? <div className="cd-block" id="verified-final">
         <div className="cd-sub-titled"><Titled info="The score provider can no longer supply these games (more than three days old). Enter a final only after checking it yourself on NFL.com or ESPN. Every pick on the game is graded right away." title="Verified final · last resort" /></div>
-        <ChoiceChips label="Which game" onChange={setFinalGameId} options={manualFinalGames.map((game) => ({ value: game.id, label: `${game.awayTeam} at ${game.homeTeam}`, note: `${game.week} · ${new Date(game.kickoffAt).toLocaleDateString("en-US", { timeZone: "America/New_York" })}` }))} value={finalGameId} />
+        <ChoiceChips label="Which game" onChange={setFinalGameId} options={manualFinalGames.map((game) => ({ value: game.id, label: `${game.awayTeam} at ${game.homeTeam}`, note: `${game.week} · ${dateFormat("en-US", { timeZone: "America/New_York" }).format(new Date(game.kickoffAt))}` }))} value={finalGameId} />
         {finalGame ? <div className="cd-form">
           <label><span>{finalGame.awayTeam}</span><input className="cd-input is-score" inputMode="numeric" max={150} min={0} onChange={(event) => setFinalAway(event.target.value)} type="number" value={finalAway} /></label>
           <label><span>{finalGame.homeTeam}</span><input className="cd-input is-score" inputMode="numeric" max={150} min={0} onChange={(event) => setFinalHome(event.target.value)} type="number" value={finalHome} /></label>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Gauge, Gauges, Line, Plate, State, Switch, Tape, Tool, Verdict } from "@/components/commissioner/desk-kit";
 import { fetchWithSession } from "@/lib/auth-session";
 import { formatAdminNumber } from "@/lib/format-admin-number.js";
+import { dateFormat } from "@/lib/date-format";
 
 /**
  * Health on the control desk (owner, 2026-11-29): one verdict that joins the quiet watchdog and the automation's own check (all quiet, or what
@@ -39,7 +40,7 @@ const JOB_NAMES: Record<string, string> = {
   sign_in: "Sign-ins",
 };
 const detailText = (details: Record<string, unknown>) => Object.entries(details).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(", ") : String(value)}`).join(" · ");
-const eastern = (value: string | null | undefined, parts: Intl.DateTimeFormatOptions) => (value ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", ...parts }) : null);
+const eastern = (value: string | null | undefined, parts: Intl.DateTimeFormatOptions) => (value ? dateFormat("en-US", { timeZone: "America/New_York", ...parts }).format(new Date(value)) : null);
 const when = (value: string | null | undefined) => eastern(value, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) ?? "not recorded";
 const clock = (value: string | null | undefined) => eastern(value, { hour: "numeric", minute: "2-digit" })?.replace(" ", "") ?? "—";
 const day = (value: string | null | undefined) => eastern(value, { weekday: "short", month: "short", day: "numeric" }) ?? "not recorded";

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { currentSeasonYear } from "@/lib/season";
 import { Line, Plate, Switch, Tool } from "@/components/commissioner/desk-kit";
+import { dateFormat } from "@/lib/date-format";
 
 const SeasonBootstrapStatus = dynamic(() => import("@/components/season-bootstrap-status"));
 const SeasonReadiness = dynamic(() => import("@/components/season-readiness"));
@@ -216,7 +217,7 @@ export default function SeasonTools() {
   // The Season on the control desk (owner, 2026-12-02): the schedule, the readiness checks, the odds feed check and the game imports, each a
   // plate of switches; what each does is behind its "i", and every write keeps its full confirmation.
   const spreadWords = (outcomes: Array<{ team: string; value: number | null }>) => outcomes.map((outcome) => `${outcome.team} ${outcome.value !== null && outcome.value > 0 ? "+" : ""}${outcome.value}`).join(" / ");
-  const kickoff = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const kickoff = (value: string) => dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
   return <div className="cd-page">
     <SeasonBootstrapStatus />
 

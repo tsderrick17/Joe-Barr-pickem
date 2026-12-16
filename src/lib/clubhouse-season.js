@@ -1,4 +1,5 @@
 import { ET } from "./game-lines.js";
+import { dateFormat } from "./date-format.js";
 
 /**
  * The clubhouse between seasons (audit O1, owner-approved mockups 2026-12-12). Two moments the room has to say something of its own:
@@ -18,11 +19,11 @@ import { ET } from "./game-lines.js";
  */
 
 /** The year in Eastern time of an ISO moment. */
-const easternYear = (/** @type {string} */ iso) => Number(new Intl.DateTimeFormat("en-US", { timeZone: ET, year: "numeric" }).format(new Date(iso)));
+const easternYear = (/** @type {string} */ iso) => Number(dateFormat("en-US", { timeZone: ET, year: "numeric" }).format(new Date(iso)));
 
 /** A day as the room prints it: "Thu Sep 9". */
 export function dayLabel(/** @type {string} */ iso) {
-  return new Intl.DateTimeFormat("en-US", { timeZone: ET, weekday: "short", month: "short", day: "numeric" }).format(new Date(iso)).replace(",", "");
+  return dateFormat("en-US", { timeZone: ET, weekday: "short", month: "short", day: "numeric" }).format(new Date(iso)).replace(",", "");
 }
 
 /**

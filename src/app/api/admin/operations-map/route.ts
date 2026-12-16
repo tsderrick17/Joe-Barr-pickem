@@ -7,6 +7,7 @@ import { accessDenied } from "@/lib/access-response";
 import { currentSeasonYear } from "@/lib/season";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { weekRolloverAt } from "@/lib/week-rollover";
+import { dateFormat } from "@/lib/date-format";
 
 type StageState = "complete" | "active" | "waiting" | "attention";
 type GameRow = {
@@ -115,7 +116,7 @@ export async function GET(request: NextRequest) {
     const fullCards = [...pickCounts.values()].filter((count) => count >= (period?.max_picks ?? 1)).length;
     const activePlayerCount = activePlayersResult.count ?? 0;
     const formatEvent = (value: string | null) => value
-      ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" })
+      ? dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(value))
       : null;
 
     const noPeriod = !period;

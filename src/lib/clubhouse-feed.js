@@ -1,5 +1,6 @@
 import { bowlPennant } from "./bowl-logos.js";
 import { bowlOpeningDay } from "./bowl-opening-day.js";
+import { dateFormat } from "./date-format.js";
 /**
  * The real clubhouse's room, fed by the pool's own data: the same two reads the classic pages make (the Standings' /api/home and the
  * Slate's /api/board), shaped into what the room shows by itself. Nothing here can show more than those pages do: the standings are
@@ -49,7 +50,7 @@ export function survivorStillShown(home, now) {
   return Number.isNaN(crowned) || now - crowned < 8 * 86_400_000;
 }
 
-const easternDay = (/** @type {number} */ ms) => new Intl.DateTimeFormat("en-CA", { timeZone: ET, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+const easternDay = (/** @type {number} */ ms) => dateFormat("en-CA", { timeZone: ET, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
 const BOWL_TICKER_DAYS = 3;
 
 /**
@@ -143,7 +144,7 @@ export function mergeTicker(nfl, bowls, now) {
  * @param {string} iso
  */
 export function bowlSeason(iso) {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: ET, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(iso));
+  const parts = dateFormat("en-US", { timeZone: ET, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(iso));
   const year = Number(parts.find((part) => part.type === "year")?.value);
   const month = Number(parts.find((part) => part.type === "month")?.value);
   const day = Number(parts.find((part) => part.type === "day")?.value);

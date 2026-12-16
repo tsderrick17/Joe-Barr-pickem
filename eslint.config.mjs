@@ -19,6 +19,18 @@ const eslintConfig = defineConfig([
     // The trophy-picture renderer is a standalone tool (browser code, its own dependency), not part of the app.
     "tools/**",
   ]),
+  // Dates go through dateFormat() in src/lib/date-format.js, which builds each format once: building an Intl.DateTimeFormat costs about 75 µs and
+  // using one about 2 µs, and toLocaleString with options builds one every call. The pool formats dates in loops (every game, every pick).
+  {
+    files: ["src/**/*.{js,jsx,ts,tsx}"],
+    ignores: ["src/lib/date-format.js"],
+    rules: {
+      "no-restricted-syntax": ["error",
+        { selector: "NewExpression[callee.object.name='Intl'][callee.property.name='DateTimeFormat']", message: "Use dateFormat() from src/lib/date-format.js: it builds each format once." },
+        { selector: "CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/][arguments.length=2][arguments.1.type='ObjectExpression'][arguments.1.properties.0.key.name=/^(timeZone|weekday|year|month|day|hour|minute)$/]", message: "Use dateFormat(locale, options).format(date) from src/lib/date-format.js: toLocaleString with options builds a new formatter every call." },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;

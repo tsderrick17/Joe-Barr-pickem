@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { Gauge, Gauges, Line, State, Switch, Verdict } from "@/components/commissioner/desk-kit";
+import { dateFormat } from "@/lib/date-format";
 
 type Readiness = { championshipMarked?: boolean; scoreBackup?: { state: "off" | "ok" | "rejected" | "unreachable"; finals?: number }; checkedAt: string; seasonYear: number; playerVisibleAt: string; firstKickoffAt: string | null; games: number; missingTeams: number; missingLines: number; nextKickoffAt: string | null; openScheduleChanges: number; cronHealth: string; lockedGames: number; integrity: { healthy: boolean; problems: string[]; warnings?: string[] }; settlement: { healthy: boolean; problems: string[] } };
 
-const eastern = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "not set");
+const eastern = (iso: string | null) => (iso ? dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(iso)) : "not set");
 
 /**
  * Bowl Pool readiness on the control desk (owner, 2026-12-02): one verdict (ready, or what needs you, each its own line), when players can see
@@ -59,7 +60,7 @@ export default function BowlPoolReadiness() {
         <Gauge label="Games" sub={data.missingTeams ? `${data.missingTeams} team slots open` : "Every team in"} tone={data.missingTeams ? "warn" : "ok"} value={String(data.games)} />
         <Gauge label="Lines in" sub={`${data.lockedGames} locked · a line due within a day shows below`} tone={data.missingLines ? "off" : "ok"} value={`${data.games - data.missingLines}/${data.games}`} />
         <Gauge label="Changes" sub="Awaiting review" tone={data.openScheduleChanges ? "warn" : "ok"} value={String(data.openScheduleChanges)} />
-        <Gauge label="Next kickoff" sub={data.nextKickoffAt ? eastern(data.nextKickoffAt) : "None scheduled"} tone="off" value={data.nextKickoffAt ? new Date(data.nextKickoffAt).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).toUpperCase() : "—"} />
+        <Gauge label="Next kickoff" sub={data.nextKickoffAt ? eastern(data.nextKickoffAt) : "None scheduled"} tone="off" value={data.nextKickoffAt ? dateFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).format(new Date(data.nextKickoffAt)).toUpperCase() : "—"} />
       </Gauges>
     </div> : null}
   </>;

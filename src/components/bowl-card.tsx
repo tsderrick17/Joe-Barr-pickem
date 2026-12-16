@@ -96,7 +96,7 @@ export default function BowlCard({ viewerPlayerId, isCommissioner, fallbackRows,
     }
     return bowlTeamDisplayLabel(team);
   };
-  const bowlDateKey = (game: (typeof bowlGames)[number]) => game.kickoff_at ? new Date(game.kickoff_at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }) : "Date TBD";
+  const bowlDateKey = (game: (typeof bowlGames)[number]) => game.kickoff_at ? dateFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(new Date(game.kickoff_at)) : "Date TBD";
   const bowlDateGroups = bowlGames.reduce<Array<{ key: string; count: number }>>((groups, game) => { const key = bowlDateKey(game); const last = groups[groups.length - 1]; if (last?.key === key) last.count += 1; else groups.push({ key, count: 1 }); return groups; }, []);
   // Keep the grid's containing block as wide as its generated tracks. Without
   // this, CSS grid tracks overflow the 80rem shell while row borders stop at

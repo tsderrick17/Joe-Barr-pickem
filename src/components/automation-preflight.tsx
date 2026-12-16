@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { Line, State, Switch, Tool } from "@/components/commissioner/desk-kit";
+import { dateFormat } from "@/lib/date-format";
 
 type Group = "schedules" | "authorization" | "providers" | "alerts";
 type Check = { check_id: string; label: string; passed: boolean; detail: string; group: Group };
@@ -55,7 +56,7 @@ export default function AutomationPreflight() {
 
   const review = result?.checks.filter((check) => !check.passed) ?? [];
   const passed = result?.checks.filter((check) => check.passed) ?? [];
-  const checked = result ? new Date(result.checkedAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "";
+  const checked = result ? dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(result.checkedAt)) : "";
   const shown = showAll ? result?.checks ?? [] : review;
 
   return <>

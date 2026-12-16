@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { Line, State, Switch, Tool, type Tone } from "@/components/commissioner/desk-kit";
+import { dateFormat } from "@/lib/date-format";
 
 type Check = { id: string; label: string; detail: string; state: "ready" | "setup" | "attention" | "manual" };
 type Result = { checkedAt: string; status: "ready" | "setup" | "attention"; checks: Check[] };
@@ -39,7 +40,7 @@ export default function OpeningWeekChecklist() {
     return () => window.clearTimeout(timer);
   }, []);
   const shown = result ? (showAll ? result.checks : result.checks.filter((check) => check.state !== "ready")) : [];
-  const checked = result ? new Date(result.checkedAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "";
+  const checked = result ? dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(result.checkedAt)) : "";
   return <>
     <Tool
       action={<Switch busy={loading} onClick={() => void run()}>{loading ? "Checking…" : "Refresh"}</Switch>}

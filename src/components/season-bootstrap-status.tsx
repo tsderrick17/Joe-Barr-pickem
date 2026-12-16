@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { Gauge, Gauges, Line, Plate, State, Switch } from "@/components/commissioner/desk-kit";
+import { dateFormat } from "@/lib/date-format";
 
 type Status = {
   seasonYear: number; seasonState: string | null; regularPeriods: number;
@@ -17,7 +18,7 @@ type Status = {
 function countValues(counts: Record<string, number>) {
   return Object.values(counts).reduce((sum, count) => sum + (Number(count) || 0), 0);
 }
-const when = (value: string | null) => (value ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "not run yet");
+const when = (value: string | null) => (value ? dateFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value)) : "not run yet");
 
 /**
  * The season's schedule on the control desk (owner, 2026-12-02): three gauges (games pinned, regular weeks, the season's state), the last
