@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-15 — Classic Bowl Card shows picks from kickoff
+
+The owner saw the classic Standings Bowl Card show a dot for every other player on the Salute to Veterans Bowl after it kicked off, while the clubhouse sheet showed everyone's team. The server already sends every pick from kickoff; the card only ever drew W or L for other players, so a pick stayed a dot until its game was graded. Other players' cells now show the team from kickoff and W or L once graded (the clubhouse rule). The test data only revealed picks for graded games, which is why no screenshot caught it: `bowl-final-pending` now carries pending picks on its live game, and a behaviour test checks the teams show.
+
 ## 2026-12-15 - Screenshots on six machines; pictures recorded on six; the email pictures checked once
 
 - Decision: the `visual` check in `quality.yml` runs as six shards (`visual (1/6)` to `visual (6/6)`), not four. `visual-baselines.yml` records on six machines too (`record (1/6)` to `record (6/6)`): each uploads only the pictures it wrote (newer than a marker touched before the run), and a `collect` job joins them into the one `linux-baselines` artifact with `actions/upload-artifact/merge`, which `commit` uses as before. The email artwork baseline is no longer run again in shard 1: `npm test` in `verify` runs the same file on the same pictures. `scripts/logo-refresh-merge.mjs` exports `VISUAL_SHARDS = 6`, and `test/logo-refresh.test.mjs` keeps it equal to the workflow's matrix.

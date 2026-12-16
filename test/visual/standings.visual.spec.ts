@@ -284,6 +284,18 @@ test("a tapped Bowl Card tile does not flip again", async ({ page }) => {
   expect(await tile.evaluate((element) => element.outerHTML)).toBe(before);
 });
 
+// A Bowl pick shows to everyone from its game's kickoff (owner, 2026-12-15): the team while the game is on, W or L once it is graded.
+test("the Bowl Card shows other players' picks once a game kicks off", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await signIn(page, "day");
+  await serve(page, "bowl-final-pending");
+  await settle(page);
+  const row = (name: string) => page.locator(".bowl-standings-player-row").filter({ hasText: name });
+  await expect(row("Gary").locator(".bowl-cell-pick")).toHaveText(["BUFF"]);
+  await expect(row("Connor").locator(".bowl-cell-pick")).toHaveText(["TROY"]);
+  await expect(row("Connor").locator(".bowl-cell-win, .bowl-cell-loss")).toHaveCount(1);
+});
+
 test("with reduced motion a Bowl Card tile stays still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 900 });
