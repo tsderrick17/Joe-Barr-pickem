@@ -61,7 +61,7 @@ export async function scrollThrough(page: Page) {
  * Waits until nothing on the page moves, in place of a fixed pause before a screenshot or a measurement: the browser's own animations
  * and transitions (a click's starts on the next frame, so two frames pass first) run to their end, then two screenshots a moment apart
  * must match, for motion a script draws, which the browser's animation list does not hold. Usually a few hundred milliseconds where the
- * pauses were 0.6 to 3.6 seconds whatever the page did. An endless animation (the neon OPEN sign) is left running; the screenshot
+ * pauses were 0.6 to 3.6 seconds whatever the page did. An endless animation is left running; the screenshot
  * assertions freeze those themselves. Gives up quietly after `timeout`, so the assertion that follows reports what is wrong.
  */
 export async function holdStill(page: Page, target?: Locator, { timeout = 5_000 } = {}) {

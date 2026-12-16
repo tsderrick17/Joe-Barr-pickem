@@ -386,20 +386,20 @@ test("the chalkboard sheet never slides sideways on a phone, in All or 6 Wk (own
   }
 });
 
-test("the way into the clubhouse is a neon OPEN sign: lit in the clubhouse, dark on the classic site", async ({ page }) => {
+test("the way into the clubhouse is a light switch: up and glowing in the clubhouse, down on the classic site", async ({ page }) => {
   await openClubhouse(page);
   const sign = page.locator(".view-switch:visible");
-  await expect(sign).toHaveText("OPEN", { timeout: 30_000 });
+  await expect(sign).toBeVisible({ timeout: 30_000 });
   await expect(sign).toHaveAttribute("data-on", "true");
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
-  await expect(sign).toHaveScreenshot("site-nav-neon-open-lit.png", { maxDiffPixels: 10 });
+  await expect(sign).toHaveScreenshot("site-nav-light-switch-up.png", { maxDiffPixels: 10 });
   await sign.click();
   await page.waitForURL((url) => !url.pathname.startsWith("/clubhouse"), { timeout: 30_000 });
   const dark = page.locator(".view-switch:visible");
   await expect(dark).toHaveAttribute("data-on", "false");
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
   await page.mouse.move(0, 400);
-  await expect(dark).toHaveScreenshot("site-nav-neon-open-dark.png", { maxDiffPixels: 10 });
+  await expect(dark).toHaveScreenshot("site-nav-light-switch-down.png", { maxDiffPixels: 10 });
 });
 
 test("the top bar holds still when day and night flip and when the switch goes between the clubhouse and the classic site", async ({ page }) => {

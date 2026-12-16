@@ -156,9 +156,8 @@ export default function SiteNav() {
     };
   }, [pathname]);
 
-  // The Commissioner and the players let into the clubhouse beta: a little neon OPEN sign beside the day/night button (owner, 2026-11-28;
-  // it was a light switch) swaps between the
-  // site as it is (classic, switch down) and the clubhouse (switch up). It carries no label. Other players never see it. The switch is a mode, remembered on this device: with
+  // A light switch beside the day/night button (owner, 2026-12-16; a neon OPEN sign from 2026-11-28) swaps between the site as it is
+  // (classic, switch down) and the clubhouse (switch up). It carries no label. Every player has it once the clubhouse is open to everyone. The switch is a mode, remembered on this device: with
   // it up, opening the app (the Standings address) lands in the clubhouse, until it is put back down.
   const inClubhouse = pathname.startsWith("/clubhouse");
   // The Commissioner's pages carry no Standings / Slate / Bowls tabs: the masthead is the way back home (owner, 2026-12-13).
@@ -186,7 +185,7 @@ export default function SiteNav() {
       onClick={() => setClubhouseMode(!inClubhouse)}
       title={inClubhouse ? "Classic view" : "Clubhouse view"}
     >
-      <span aria-hidden="true" className="view-switch-neon">OPEN</span>
+      <span aria-hidden="true" className="view-switch-lever" />
     </Link>
   ) : null;
 
