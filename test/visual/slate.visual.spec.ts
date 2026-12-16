@@ -150,15 +150,15 @@ for (const width of [360, 700, 1280]) {   // the narrowest phone, the tablet and
   }
 }
 
-// The classic / clubhouse button is the Commissioner's only: a player never sees it.
-test("a player has no clubhouse button beside the day/night button", async ({ page }) => {
+// Every player has the light switch into the clubhouse beside the day/night button (no beta since 2026-12-16).
+test("a player has the clubhouse light switch beside the day/night button", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await signIn(page, "day", "visual-player");
   await serve(page, "upcoming-picked");
   await page.goto("/board");
   await expect(page.locator(".slate-game-row").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("button", { name: /Use (light|dark) mode/ }).first()).toBeAttached();
-  await expect(page.getByRole("link", { name: /Clubhouse view|Classic view/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Clubhouse view" }).first()).toBeVisible();
 });
 
 // Home teams are capitalised and away teams are not, in every game state: a game that has started or finished keeps its casing.
