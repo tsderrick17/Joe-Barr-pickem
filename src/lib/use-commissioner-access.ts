@@ -27,8 +27,8 @@ export function useCommissionerAccess(): CommissionerAccess {
 }
 
 /**
- * Whether the signed-in account may use the clubhouse: the Commissioner, and the players the Commissioner has let into the clubhouse
- * beta. "allowed" only once the account has answered so.
+ * Whether the signed-in account may use the clubhouse: every active player (owner, 2026-12-16: no beta any more). "allowed" once the
+ * account has answered.
  */
 export function useClubhouseAccess(): { access: ClubhouseAccess; retry: () => void } {
   const [access, setAccess] = useState<ClubhouseAccess>("checking");
@@ -41,9 +41,9 @@ export function useClubhouseAccess(): { access: ClubhouseAccess; retry: () => vo
         .then((response) => {
           // An answer from the server is an answer: a player it does not let in is not let in.
           if (response.status === 401 || response.status === 403) return null;
-          return response.ok ? response.json() as Promise<{ clubhouseAccess?: boolean; isCommissioner?: boolean }> : Promise.reject(new Error("The account could not be read."));
+          return response.ok ? true : Promise.reject(new Error("The account could not be read."));
         })
-        .then((player) => { if (active) setAccess(player && (player.clubhouseAccess ?? player.isCommissioner) ? "allowed" : "denied"); })
+        .then((player) => { if (active) setAccess(player ? "allowed" : "denied"); })
         .catch((reason) => {
           if (!active) return;
           if (reason instanceof SessionUnavailableError) { window.location.replace("/login"); return; }

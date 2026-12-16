@@ -26,6 +26,18 @@ at the start of every change, so short is cheaper.) Past 60 KB
 `test/project-reference-system.test.mjs` fails until it is archived.
 
 
+## 2026-12-16 — The clubhouse is part of the site for every player; its way in is a light switch again
+
+The clubhouse beta is gone (owner: "get rid of the beta mode altogether and just make it part of the site now"). Every signed-in player has
+the header's light switch and `/clubhouse`; the classic pages stay the default. Removed: the per-player Clubhouse On/Off (One player), the
+Clubhouse for everyone launch switch and its Aug 1, 2027 date (`src/lib/clubhouse-opens.js`, `src/lib/pool-settings.ts`), the PATCH on
+`/api/admin/players` and `clubhouseAccess` on `/api/profile`. The columns `players.clubhouse_access` and `pool_settings.clubhouse_open`
+stay in the database unused (no data is deleted). Supersedes the 2026-12-03 Aug 1 opening and the 2026-11-18/28 beta entries.
+
+The neon OPEN sign in the top bar (2026-11-28) is a light switch again (owner): an ivory wall plate with a rocker lever, no label and no
+screws. Down on the classic site; up with a warm glow in the clubhouse. Pictures: `site-nav-light-switch-up.png`,
+`site-nav-light-switch-down.png` (were `site-nav-neon-open-*`).
+
 ## 2026-12-16 — The Commissioner plays on everyone's schedule; NCAA Bowls never goes away; the rule book's own page is gone
 
 Owner: "I can go on the same snapshot schedule as everyone. I don't want to be able to enter bowl after first kickoff ... it shouldn't

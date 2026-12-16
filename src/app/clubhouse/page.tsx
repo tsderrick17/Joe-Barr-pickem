@@ -58,7 +58,7 @@ const PAGES: Record<"standings" | "slate", ReturnType<typeof dynamic>> = {
 
 
 export default function ClubhousePage() {
-  const { access, retry: retryAccess } = useClubhouseAccess();   // the Commissioner and the clubhouse beta's players
+  const { access, retry: retryAccess } = useClubhouseAccess();   // every signed-in player
   const router = useRouter();
   const [chatOpen, setChatOpen] = useState(false);
   const [pane, setPane] = useState<Pane | null>(null);

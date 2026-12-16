@@ -28,7 +28,7 @@ shared colour is a token in `src/styles/00-tokens.css`.
 | Pick'em Pad holiday skins | Halloween, Thanksgiving and Christmas paper and ink | `15-pad-skins.css` | `--skin-*` |
 | NCAA Bowl Pool | navy and gold: navy stubs and headers, gold rules and lettering, cream paper, bowl-logo pennants | `30-bowl-card.css`, `60-bowl-pool.css` | `--bowl-*` |
 | Commissioner pages | the control desk: green felt, brass-bezelled plates, lamps for state, amber flip readouts for figures, ticker tape for warnings, brass switches; the Wheel at `/admin` | `50-` to `53-` | `--desk-*`, `--cw-*`, `--lamp-*`, `--dash-*` |
-| Clubhouse (beta) and Workshop Lab | a physical room, phone first; a shared classic piece shown inside it takes the clubhouse's rounded-corner ticket look | `80-` to `83-` | `--club-*`, `--room-*`, `--depth-*` |
+| Clubhouse and Workshop Lab | a physical room, phone first; a shared classic piece shown inside it takes the clubhouse's rounded-corner ticket look | `80-` to `83-` | `--club-*`, `--room-*`, `--depth-*` |
 | Email artwork | the same pieces, pre-rendered as images | `src/lib/email-artwork.tsx` | (inline) |
 
 The Commissioner desk, the Wheel and the clubhouse's boards look the same by day and by night: their tokens have no night values.

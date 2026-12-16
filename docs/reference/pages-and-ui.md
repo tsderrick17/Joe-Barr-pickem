@@ -143,11 +143,10 @@ Read before changing how a player page looks or moves. Pool rules live in the ot
 
 ## The clubhouse
 
-- The clubhouse (`/clubhouse`): the Commissioner and the players let into the clubhouse beta (`players.clubhouse_access`, set per player
-  from One player on `/admin/players`: pick the name, then Clubhouse On/Off; audited) see the header's light switch and can open it; everyone else is sent to
-  the Standings. The launch switch, Clubhouse for everyone on `/admin/players` (two taps, audited, `pool_settings.clubhouse_open`, off by
-  default), opens it to every player at once; the classic pages stay the default and the light switch is each player's way between them.
-  If the setting cannot be read it reads as closed. It reads and writes only through the classic pages' routes, so it can never show a player more than those pages do.
+- The clubhouse (`/clubhouse`): part of the site for every player (owner, 2026-12-16; the beta, its per-player switch and the launch
+  switch are gone; the unused columns `players.clubhouse_access` and `pool_settings.clubhouse_open` are left in the database). The header's
+  light switch is each player's way between it and the classic pages, which stay the default. An account the server will not let in is sent
+  back to the Standings with the switch put down. It reads and writes only through the classic pages' routes, so it can never show a player more than those pages do.
   Its chalkboard is a still chalk drawing that opens the Season Snapshot (and, once 10 bowls are final, the Bowl Pool's day-by-day chart, `src/lib/chalkboard.js`) and opens the
   full chart; it shows the Season Snapshot only to those the Standings show it to (the Commissioner, everyone once Week 6 settles).
   Its Chat sign wears a red envelope while a chat message from someone else (this season, not deleted) is newer than the player's
