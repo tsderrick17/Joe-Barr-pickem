@@ -710,8 +710,14 @@ test("before the first bowl, the Bowl ticket's header counts down to its kickoff
   await expect(head.getByRole("timer")).toHaveAccessibleName("First kickoff in 2 days 14 hrs 6 min", { timeout: 30_000 });
   await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
   await expect(head).toHaveScreenshot("clubhouse-bowl-countdown-phone-390.png", { maxDiffPixels: 40 });
+  const dial = head.locator(".club-bowl-gauge");
+  const before = { head: (await head.boundingBox())!.height, dial: (await dial.boundingBox())!.width };
+  expect(Math.round(before.dial)).toBe(76);
   await page.clock.fastForward(((2 * 24 + 14) * 60 + 8) * 60_000);
   await expect(head.getByRole("timer")).toHaveCount(0);
+  // With the countdown gone the dial takes the room it leaves (owner, 2026-12-15): down both rows, wider, and the heading no taller.
+  await expect.poll(async () => Math.round((await dial.boundingBox())!.width)).toBeGreaterThan(120);
+  expect((await head.boundingBox())!.height).toBeLessThanOrEqual(before.head);
 });
 
 // Owner, 2026-12-12: on the ticker a bowl's school ran over its line, and the bowl's kickoff wrapped onto a second line. Each bowl card

@@ -38,4 +38,11 @@ a.club-room-back.is-foot { justify-content: center; margin: 18px auto 0; width: 
 .club-bowl-ticket .club-bowl-head > .club-bowl-countdown { grid-area: clock; justify-self: end; }
 /* the dial with no caption, no glow of its own, so the figures and the dial read as one block */
 .club-bowl-gauge.is-bare { align-self: center; background: none; display: block; justify-self: end; margin: 0; padding: 0; width: 76px; }   /* level with the title, its right edge on the countdown's */
+/* Once the first bowl kicks off the countdown is gone (owner, 2026-12-15: the dial should scale up to the space it leaves): the dial runs
+   down the right of both rows, as wide as the figures leave room for, up to about the two rows' height, so the heading never grows.
+   Not with larger text (340 wide and under), where the figures take the full width under the title and the dial stays beside the title. */
+@media (min-width: 341px) {
+  .club-bowl-ticket .club-bowl-head:has(> .club-bowl-counts):not(:has(> .club-bowl-countdown)) { grid-template-areas: "title dial" "counts dial"; grid-template-columns: auto minmax(76px, 1fr); }
+  .club-bowl-ticket .club-bowl-head:has(> .club-bowl-counts):not(:has(> .club-bowl-countdown)) > .club-bowl-gauge.is-bare { max-width: 148px; width: 100%; }
+}
 .club-bowl-head > h3 { color: var(--bowl-ink); font-size: 1rem; letter-spacing: .14em; text-shadow: none; text-transform: uppercase; }
