@@ -136,6 +136,10 @@ test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the s
   await expect(ticket.locator(".club-bowl-game").nth(0).locator(".club-bowl-flag.is-logo image")).toHaveAttribute("href", "/bowl-logos/rose.webp");
   await expect(ticket.locator(".club-bowl-game").nth(2).locator(".club-bowl-flag-name")).toHaveText("SNOOZEVILLE MATTRESS");
   await expect(ticket.getByRole("button", { name: /^Ohio State -3.5, final 27, covered/ })).toBeDisabled();
+  // The side that covered shows a green check beside its score, not a word (owner, 2026-12-15); the side that missed shows nothing there.
+  await expect(ticket.getByRole("button", { name: /^Ohio State -3.5, final 27, covered/ }).locator(".club-bowl-covered")).toBeVisible();
+  await expect(ticket.getByRole("button", { name: /^Indiana \+3.5, final 20/ }).locator(".club-bowl-covered")).toHaveCount(0);
+  await expect(ticket.locator(".club-bowl-game").first()).not.toContainText("COVERED");
   // Pick the open bowl, set the tiebreaker, save: only open bowls are sent, as the classic page sends them.
   await ticket.getByRole("button", { name: "Arizona -2.5" }).click();
   await ticket.getByRole("textbox", { name: /Tiebreaker/ }).fill("47");
