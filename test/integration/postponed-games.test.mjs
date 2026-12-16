@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear, insertTestTeams } from "./test-supabase.mjs";
 
 // Postponed NFL games (owner, 2026-11-29), on the disposable test database only: a postponed game's picks stay pending and open (kept, or
 // swapped off), nobody newly picks it, a reschedule inside its week puts it back, a cancellation voids and undo restores, and a week hands
@@ -17,8 +17,7 @@ async function regularWeek(admin, token, kickoffs) {
   const { data: period, error: periodError } = await admin.from("scoring_periods")
     .insert({ season_id: season.id, display_name: "Week 9", period_type: "regular", max_picks: 2, status: "active", display_order: 9 }).select("id").single();
   assert.equal(periodError, null, periodError?.message);
-  const { data: teams, error: teamsError } = await admin.from("teams")
-    .insert(kickoffs.flatMap((_, index) => [0, 1].map((side) => ({ abbreviation: `P${index}${side}${token.slice(-2)}`.slice(0, 5), city: "Postponed", mascot: `Team ${index}${side}`, full_name: `Postponed ${token} ${index}${side}` })))).select("id");
+  const { data: teams, error: teamsError } = await insertTestTeams(admin, (code) => kickoffs.flatMap((_, index) => [0, 1].map((side) => ({ abbreviation: `P${index}${side}${code}`.slice(0, 5), city: "Postponed", mascot: `Team ${index}${side}`, full_name: `Postponed ${token} ${index}${side}` }))));
   assert.equal(teamsError, null, teamsError?.message);
   const teamIds = teams.map((team) => team.id);
   const games = [];

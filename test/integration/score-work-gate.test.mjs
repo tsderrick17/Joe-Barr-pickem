@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FIRST_SCORE_CHECK_DELAY_MINUTES } from "../../src/lib/score-window.js";
-import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear, insertTestTeams } from "./test-supabase.mjs";
 
 const config = isolatedTestConfig();
 const skip = !config && "Set the isolated PICKEM_TEST_SUPABASE_* variables to run database integration tests.";
@@ -61,10 +61,10 @@ test("the score gate calls a game due exactly when the JavaScript rules say, and
     seasonId = season.id;
     const { data: period, error: periodError } = await admin.from("scoring_periods").insert({ season_id: seasonId, display_name: "Gate week", period_type: "regular", max_picks: 2, status: "active", display_order: 1 }).select("id").single();
     assert.equal(periodError, null, periodError?.message);
-    const { data: teams, error: teamsError } = await admin.from("teams").insert([
-      { abbreviation: `GA${token.slice(-4)}`.slice(0, 4), city: "Gate", mascot: "Away", full_name: `Gate ${token} Away` },
-      { abbreviation: `GH${token.slice(-4)}`.slice(0, 4), city: "Gate", mascot: "Home", full_name: `Gate ${token} Home` },
-    ]).select("id");
+    const { data: teams, error: teamsError } = await insertTestTeams(admin, (code) => [
+      { abbreviation: `GA${code}`.slice(0, 4), city: "Gate", mascot: "Away", full_name: `Gate ${token} Away` },
+      { abbreviation: `GH${code}`.slice(0, 4), city: "Gate", mascot: "Home", full_name: `Gate ${token} Home` },
+    ]);
     assert.equal(teamsError, null, teamsError?.message);
     teamIds = teams.map((team) => team.id);
     const { data: game, error: gameError } = await admin.from("games").insert({ external_game_id: token, scoring_period_id: period.id, away_team_id: teamIds[0], home_team_id: teamIds[1], kickoff_at: iso(kickoff), line_lock_at: iso(kickoff) }).select("id").single();

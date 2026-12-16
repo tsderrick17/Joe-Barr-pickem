@@ -3,13 +3,25 @@ import test from "node:test";
 import "../helpers/typescript-renderer.mjs";
 import { createIsolatedClients, isolatedTestConfig, testToken } from "./test-supabase.mjs";
 
+/** A year in [from, from + span) with no sync run recorded in it (the ladder counts every run in its window). */
+async function freeRunYear(admin, from, span) {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const year = from + Math.floor(Math.random() * span);
+    const { count, error } = await admin.from("sync_runs").select("id", { count: "exact", head: true })
+      .gte("started_at", new Date(Date.UTC(year, 0, 1)).toISOString()).lt("started_at", new Date(Date.UTC(year + 1, 0, 1)).toISOString());
+    if (error) throw new Error(`The used years could not be read: ${error.message}`);
+    if (!count) return year;
+  }
+  throw new Error(`No free year from ${from} to ${from + span - 1}; clear old test runs.`);
+}
+
 const config = isolatedTestConfig();
 const { loadSeasonLadder } = await import("../../src/lib/season-ladder.ts");
 
 test("the grading histogram reads every recorded rung of the current ladder from the database, across pages, ignoring runs without one or from another ladder", { skip: !config && "Set the isolated PICKEM_TEST_SUPABASE_* variables to run database integration tests." }, async () => {
   const { admin } = createIsolatedClients(config);
-  // A window far in the future cannot collide with real or other test rows.
-  const year = 4500 + Math.floor(Math.random() * 450);
+  // A window far in the future that no run of this test has left rows in (a random year alone could land on one a failed run left behind).
+  const year = await freeRunYear(admin, 4500, 450);
   const at = (minute) => new Date(Date.UTC(year, 0, 1, 0, minute)).toISOString();
   const since = new Date(Date.UTC(year, 0, 1)).toISOString();
   const until = new Date(Date.UTC(year + 1, 0, 1)).toISOString();

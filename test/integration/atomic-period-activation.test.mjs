@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear, insertTestTeams } from "./test-supabase.mjs";
 
 const config = isolatedTestConfig();
 
@@ -34,10 +34,10 @@ test("activate_scoring_period_atomically opens only the right period, once", { s
     assert.equal(empty.data[0].activated, false);
     assert.match(empty.data[0].blocked_reason, /imported schedule/);
 
-    const { data: teams, error: teamsError } = await admin.from("teams").insert([
-      { abbreviation: `PA${token.slice(-4)}`.slice(0, 4), city: "Activation", mascot: "Away", full_name: `Activation ${token} Away` },
-      { abbreviation: `PH${token.slice(-4)}`.slice(0, 4), city: "Activation", mascot: "Home", full_name: `Activation ${token} Home` },
-    ]).select("id");
+    const { data: teams, error: teamsError } = await insertTestTeams(admin, (code) => [
+      { abbreviation: `PA${code}`.slice(0, 4), city: "Activation", mascot: "Away", full_name: `Activation ${token} Away` },
+      { abbreviation: `PH${code}`.slice(0, 4), city: "Activation", mascot: "Home", full_name: `Activation ${token} Home` },
+    ]);
     assert.equal(teamsError, null, teamsError?.message);
     teamIds = teams.map((team) => team.id);
     // The gameweek pin requires the game and its period to fall in the same NFL

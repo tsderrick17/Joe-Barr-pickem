@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear, insertTestTeams } from "./test-supabase.mjs";
 import { SCORING_SCENARIOS } from "../helpers/scoring-scenarios.mjs";
 
 const config = isolatedTestConfig();
@@ -33,13 +33,10 @@ test("the database grades every shared scoring scenario exactly as the applicati
     assert.equal(periodError, null, periodError?.message);
     for (const [index, scenario] of SCORING_SCENARIOS.entries()) {
       const label = `${token}${index}`;
-      const { data: teams, error: teamsError } = await admin
-        .from("teams")
-        .insert([
-          { abbreviation: `A${index.toString(36)}${token.slice(-2)}`.slice(0, 4), city: "Scen", mascot: "Away", full_name: `Scen ${label} Away` },
-          { abbreviation: `H${index.toString(36)}${token.slice(-2)}`.slice(0, 4), city: "Scen", mascot: "Home", full_name: `Scen ${label} Home` },
-        ])
-        .select("id");
+      const { data: teams, error: teamsError } = await insertTestTeams(admin, (code) => [
+          { abbreviation: `A${index.toString(36)}${code}`.slice(0, 4), city: "Scen", mascot: "Away", full_name: `Scen ${label} Away` },
+          { abbreviation: `H${index.toString(36)}${code}`.slice(0, 4), city: "Scen", mascot: "Home", full_name: `Scen ${label} Home` },
+        ]);
       assert.equal(teamsError, null, teamsError?.message);
       const [away, home] = teams.map((entry) => entry.id);
       teamIds.push(away, home);

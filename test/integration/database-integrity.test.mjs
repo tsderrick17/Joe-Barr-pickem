@@ -5,6 +5,7 @@ import {
   isolatedTestConfig,
   testToken,
   freshYear,
+  insertTestTeams,
 } from "./test-supabase.mjs";
 
 const config = isolatedTestConfig();
@@ -34,13 +35,10 @@ test("isolated database enforces atomic ATS and Survivor grading", { skip: !conf
       .single();
     assert.equal(periodError, null, periodError?.message);
 
-    const { data: teams, error: teamsError } = await admin
-      .from("teams")
-      .insert([
-        { abbreviation: `IA${token.slice(-4)}`.slice(0, 4), city: "Integration", mascot: "Away", full_name: `${name} Away` },
-        { abbreviation: `IH${token.slice(-4)}`.slice(0, 4), city: "Integration", mascot: "Home", full_name: `${name} Home` },
-      ])
-      .select("id");
+    const { data: teams, error: teamsError } = await insertTestTeams(admin, (code) => [
+        { abbreviation: `IA${code}`.slice(0, 4), city: "Integration", mascot: "Away", full_name: `${name} Away` },
+        { abbreviation: `IH${code}`.slice(0, 4), city: "Integration", mascot: "Home", full_name: `${name} Home` },
+      ]);
     assert.equal(teamsError, null, teamsError?.message);
     teamIds = teams.map((team) => team.id);
 
