@@ -26,6 +26,12 @@ at the start of every change, so short is cheaper.) Past 60 KB
 `test/project-reference-system.test.mjs` fails until it is archived.
 
 
+## 2026-12-16 — The daily backup is tried four times a day (procedures audit)
+
+- Problem (measured Nov 25 - Dec 16): GitHub started the 09:17 UTC backup 10 to 21 hours late, and on Dec 1 and Dec 9 no backup ran at all that calendar day; the longest gap was 32 hours.
+- Decision (owner said yes, 2026-12-16): `database-backup.yml` is scheduled at 09:17, 15:17, 21:17 and 03:17 UTC; a `due` job exports only when the newest backup is 20 hours old or more (read from GitHub's artifact list), so a punctual day still has one backup. A manual run always exports. Every export is the artifact `pickem-production-backup` (one fixed name).
+- /api/health/backup now judges the newest backup file's age, not the latest run's: a try that found a fresh backup does nothing but still succeeds. A failed try is still unhealthy at once; the two-day window is unchanged. Until the first file under the fixed name exists it uses the run's time.
+
 ## 2026-12-16 — Checks audit: screenshots on eight machines; the database check runs only database tests
 
 - Decision: the `visual` check and the picture recording run as eight shards (`visual (1/8)` to `visual (8/8)`), not six. Separately (#1146), the required database check runs only the database and browser tests (`PICKEM_DRILL_DATABASE_ONLY`); the unit tests stay required through `verify`.

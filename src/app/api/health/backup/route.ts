@@ -19,7 +19,9 @@ export async function GET() {
     // backup outage. (Healthy answers are CDN-cached for an hour, so anonymous
     // reads stay far inside GitHub's limit.)
     const runsUrl = "https://api.github.com/repos/tsderrick17/Joe-Barr-pickem/actions/workflows/database-backup.yml/runs?status=completed&per_page=1";
-    const read = (withToken: boolean) => fetch(runsUrl, {
+    // The newest backup file: a run that found a fresh backup does nothing but still succeeds, so its time is not the backup's.
+    const artifactsUrl = "https://api.github.com/repos/tsderrick17/Joe-Barr-pickem/actions/artifacts?name=pickem-production-backup&per_page=1";
+    const read = (url: string, withToken: boolean) => fetch(url, {
       headers: {
         Accept: "application/vnd.github+json",
         ...(withToken && token ? { Authorization: `Bearer ${token}` } : {}),
@@ -28,18 +30,21 @@ export async function GET() {
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });
-    let response = await read(Boolean(token));
-    if (token && (response.status === 401 || response.status === 403)) response = await read(false);
-    if (!response.ok) throw new Error(`GitHub returned ${response.status}.`);
+    const readJson = async (url: string) => {
+      let response = await read(url, Boolean(token));
+      if (token && (response.status === 401 || response.status === 403)) response = await read(url, false);
+      if (!response.ok) throw new Error(`GitHub returned ${response.status}.`);
+      return response.json();
+    };
 
-    const payload = await response.json() as { workflow_runs?: Array<{
+    const [payload, artifacts] = await Promise.all([readJson(runsUrl), readJson(artifactsUrl)]) as [{ workflow_runs?: Array<{
       status?: unknown;
       conclusion?: unknown;
       created_at?: unknown;
       run_started_at?: unknown;
       updated_at?: unknown;
-    }> };
-    const heartbeat = assessBackupWorkflowRun(payload.workflow_runs?.[0], checkedAt);
+    }> }, { artifacts?: Array<{ created_at?: unknown }> }];
+    const heartbeat = assessBackupWorkflowRun(payload.workflow_runs?.[0], checkedAt, undefined, artifacts.artifacts?.[0]);
     if (!heartbeat.healthy) {
       console.error("The encrypted-backup health check is unavailable.", { reason: heartbeat.reason });
     }

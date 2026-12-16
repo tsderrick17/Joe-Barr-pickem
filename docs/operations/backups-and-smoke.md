@@ -22,9 +22,13 @@ not, merge one small commit to `main` to trigger the build.
 ## Backup and retention
 
 The daily GitHub Action **Encrypted database backup** creates an encrypted
-export every morning at 09:17 UTC (5:17 AM Eastern during daylight time, 4:17 AM
+export every morning, aimed at 09:17 UTC (5:17 AM Eastern during daylight time, 4:17 AM
 during standard time), after the night's late games are graded, so a bad day
-loses at most a day of picks. Monday's export is retained for 90 days (GitHub's
+loses at most a day of picks. GitHub starts scheduled runs hours late and sometimes
+skips one, so it is tried four times a day (09:17, 15:17, 21:17, 03:17 UTC); a try
+exports only when the newest backup is 20 hours old or more (2026-12-16). Every
+export is the artifact `pickem-production-backup`; /api/health/backup judges the
+newest one's age (up to two days), and any failed try is unhealthy at once. Monday's export is retained for 90 days (GitHub's
 maximum for a public repository) and the other days' for 30, so the newest month
 is daily and the three months before it weekly (Supabase Free keeps no backups
 of its own). Until 2026-11-04 it ran weekly. One export is a single
@@ -59,8 +63,10 @@ backup unless recovery is genuinely required.
 
 Only for genuine recovery; never restore over production first.
 
-1. Download the newest successful `pickem-production-backup-*` artifact from
-   GitHub Actions → **Encrypted database backup**, and unzip it.
+1. Download the newest `pickem-production-backup` artifact (before 2026-12-16,
+   `pickem-production-backup-<run id>`) from GitHub Actions → **Encrypted database
+   backup**, from the newest run that exported (a try with a fresh backup has no
+   artifact), and unzip it.
 2. Decrypt and unpack (the passphrase is `BACKUP_ENCRYPTION_KEY`, kept outside
    GitHub):
    `openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -in production-backup.tar.enc -pass env:BACKUP_ENCRYPTION_KEY | tar -xf -`

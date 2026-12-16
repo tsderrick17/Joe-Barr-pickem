@@ -21,17 +21,26 @@ const NOW = new Date("2026-09-21T17:00:00Z");
 const FRESH = { workflow_runs: [{ status: "completed", conclusion: "success", updated_at: "2026-09-21T13:30:00Z" }] };
 const answer = (status, body = FRESH) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 
-async function check({ token, replies }) {
+// The route reads two things: the workflow's latest run (`replies`, in order) and the newest backup file (`files`, in order; by default
+// none yet under the fixed name, so the run's time counts). `requests` lists the run reads only, as before.
+async function check({ token, replies, files = [answer(200, { artifacts: [] })] }) {
   fixture.warnings = [];
   const requests = [];
+  const fileRequests = [];
   if (token === undefined) delete process.env.GITHUB_USAGE_TOKEN; else process.env.GITHUB_USAGE_TOKEN = token;
   const queue = [...replies];
-  mock.method(globalThis, "fetch", async (url, init) => { requests.push({ url: String(url), authorization: init.headers.Authorization ?? null }); return queue.shift(); });
+  const fileQueue = [...files];
+  mock.method(globalThis, "fetch", async (url, init) => {
+    const request = { url: String(url), authorization: init.headers.Authorization ?? null };
+    if (request.url.includes("/actions/artifacts")) { fileRequests.push(request); return fileQueue.shift() ?? answer(200, { artifacts: [] }); }
+    requests.push(request);
+    return queue.shift();
+  });
   mock.method(console, "error", () => undefined);
   mock.timers.enable({ apis: ["Date"], now: NOW });
   try {
     const response = await GET();
-    return { status: response.status, body: await response.json(), requests, cache: response.headers.get("cache-control") };
+    return { status: response.status, body: await response.json(), requests, fileRequests, cache: response.headers.get("cache-control") };
   } finally { mock.timers.reset(); mock.restoreAll(); delete process.env.GITHUB_USAGE_TOKEN; }
 }
 
@@ -72,4 +81,18 @@ test("a failed or stale backup, or GitHub down: unavailable with nothing more sa
   const anonymousRefused = await check({ token: undefined, replies: [answer(403, {}), answer(200)] });
   assert.equal(anonymousRefused.status, 503, "with no token there is nothing to fall back from");
   assert.equal(anonymousRefused.requests.length, 1);
+});
+
+// Procedures audit, 2026-12-16: the workflow is tried four times a day and a try with a fresh backup does nothing yet succeeds, so the age
+// that counts is the newest backup file's.
+test("the age is the newest backup file's, not the latest run's", async () => {
+  const skipRunNow = { workflow_runs: [{ status: "completed", conclusion: "success", updated_at: "2026-09-21T16:00:00Z" }] };
+  const file = (createdAt) => answer(200, { artifacts: [{ name: "pickem-production-backup", created_at: createdAt }] });
+  const fresh = await check({ token: "t", replies: [answer(200, skipRunNow)], files: [file("2026-09-21T09:30:00Z")] });
+  assert.equal(fresh.status, 200);
+  assert.ok(fresh.fileRequests[0].url.includes("/actions/artifacts?name=pickem-production-backup"));
+  const old = await check({ token: "t", replies: [answer(200, skipRunNow)], files: [file("2026-09-18T09:30:00Z")] });
+  assert.equal(old.status, 503, "a run that did nothing does not hide a three-day-old backup");
+  const unreadable = await check({ token: undefined, replies: [answer(200, skipRunNow)], files: [answer(500, {})] });
+  assert.equal(unreadable.status, 503, "the file list unreadable: unavailable, never assumed fine");
 });
