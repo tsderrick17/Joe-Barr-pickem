@@ -1,3 +1,4 @@
+import { dateFormat } from "./date-format.js";
 /**
  * The pool runs on NFL (Eastern) time. Every date and clock calculation reads
  * Eastern wall-clock parts through this one module, so week rollover, line
@@ -6,7 +7,7 @@
 export const EASTERN_TIME_ZONE = "America/New_York";
 
 // One formatter, built once. hourCycle "h23" keeps midnight as 0 (never 24).
-const partsFormatter = new Intl.DateTimeFormat("en-US", {
+const partsFormatter = dateFormat("en-US", {
   timeZone: EASTERN_TIME_ZONE,
   year: "numeric",
   month: "2-digit",

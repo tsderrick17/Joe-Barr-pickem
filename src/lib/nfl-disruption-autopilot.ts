@@ -3,6 +3,7 @@ import { decideDisruption, findEspnGame, parseScoreboard, readEspnScoreboard } f
 import { getLineLock } from "@/lib/schedule-time.js";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
 import { notifyCommissioners } from "@/lib/watchdog-notify";
+import { dateFormat } from "./date-format.js";
 
 /**
  * Autopilot 2 (owner, 2026-11-29): reads ESPN's NFL scoreboard for the games around now and, once ESPN has said the same thing twice, records a
@@ -62,14 +63,14 @@ export async function checkNflDisruptions(now = new Date()) {
         const { error: rescheduleError } = await supabaseAdmin.rpc("reschedule_game_atomically", { target_game_id: game.id, revised_kickoff_at: decision.kickoffAt, revised_line_lock_at: lineLockFor(decision.kickoffAt) });
         if (rescheduleError) throw new Error(rescheduleError.message);
         acted.push(`${matchup} rescheduled`);
-        await tell({ key: `autopilot-rescheduled-${game.id}`, title: `${matchup} is rescheduled`, detail: `ESPN has it at ${new Date(decision.kickoffAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} Eastern, in the same pool week. Its picks stand, it can be picked until the new kickoff, and its line locks afresh on the new game day.` });
+        await tell({ key: `autopilot-rescheduled-${game.id}`, title: `${matchup} is rescheduled`, detail: `ESPN has it at ${dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(decision.kickoffAt))} Eastern, in the same pool week. Its picks stand, it can be picked until the new kickoff, and its line locks afresh on the new game day.` });
       } else if (decision.type === "moved") {
         // Rescheduled into a later pool week: the game moves there (owner, 2026-11-29), its old week's picks void, pickable in the new week.
         const { data: moved, error: moveError } = await supabaseAdmin.rpc("move_postponed_game_to_week", { target_game_id: game.id, new_kickoff_at: decision.kickoffAt, new_line_lock_at: lineLockFor(decision.kickoffAt) });
         if (moveError) throw new Error(moveError.message);
         acted.push(`${matchup} moved`);
         const { data: week } = await supabaseAdmin.from("scoring_periods").select("display_name").eq("id", moved?.[0]?.to_period_id ?? "").maybeSingle();
-        await tell({ key: `autopilot-moved-${game.id}`, title: `${matchup} moved to ${week?.display_name ?? "a later week"}`, detail: `ESPN has it at ${new Date(decision.kickoffAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} Eastern. The picks left on it in its old week are void (not losses), and it can be picked in ${week?.display_name ?? "its new week"} under the usual locks. Undo the move on Game day while nobody has picked it there yet.` });
+        await tell({ key: `autopilot-moved-${game.id}`, title: `${matchup} moved to ${week?.display_name ?? "a later week"}`, detail: `ESPN has it at ${dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(decision.kickoffAt))} Eastern. The picks left on it in its old week are void (not losses), and it can be picked in ${week?.display_name ?? "its new week"} under the usual locks. Undo the move on Game day while nobody has picked it there yet.` });
       }
     } catch (reason) {
       await noteOperationalWarning("schedule_refresh", "ESPN's word on a postponed or cancelled game could not be applied.", { game: matchup, reason: reason instanceof Error ? reason.message : String(reason) });

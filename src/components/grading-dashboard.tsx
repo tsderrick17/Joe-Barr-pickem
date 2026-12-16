@@ -6,6 +6,7 @@ import { SCORE_RETRY_MINUTES } from "@/lib/score-retry-ladder.js";
 import { Gauge, Gauges, Line, Plate, State, Switch, Tape, type Tone } from "@/components/commissioner/desk-kit";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { ChoiceChips, Stepper } from "@/components/commissioner/choice-chips";
+import { dateFormat } from "@/lib/date-format";
 
 type Dashboard = {
   checkedAt: string;
@@ -46,8 +47,8 @@ function refreshInterval(data: Dashboard | null) {
   return kickoffIsNear ? FAST_REFRESH_MS : QUIET_REFRESH_MS;
 }
 
-function local(value: string | null) { return value ? new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "-"; }
-function shortTime(value: string) { return new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }); }
+function local(value: string | null) { return value ? dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(value)) : "-"; }
+function shortTime(value: string) { return dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value)); }
 
 /** A game's details, opened under its row: each fact a line, its value at the right. */
 function GameInspector({ game }: { game: Dashboard["games"][number] }) {

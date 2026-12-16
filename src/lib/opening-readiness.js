@@ -1,4 +1,5 @@
 import { easternParts } from "./eastern-time.js";
+import { dateFormat } from "./date-format.js";
 
 /**
  * Autopilot 3 (owner, 2026-12-02, "continue"): the season readiness, opening-week checklist and launch preflight run by themselves the week
@@ -65,7 +66,7 @@ const MARK = { ready: "✓", setup: "?", attention: "!" };
 
 /** The lock time in plain Eastern words. @param {Date} value */
 function when(value) {
-  return value.toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(value);
 }
 
 /**

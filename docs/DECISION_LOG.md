@@ -43,6 +43,11 @@ The owner saw the classic Standings Bowl Card show a dot for every other player 
 - Why (owner's second efficiency pass, measured): `verify` ran lint 23 s, types 18 s, tests 68 s and build 36 s one after another (about 3 minutes). A warm Next build took 13 s against 40 s cold (Next 16.5 keeps the cache by default; CI threw it away). Building once for all six shards was ruled out: the shards would wait for that build. The randomized eligibility certification took 31 s, nearly all in the test's own reference answer building a date formatter on every call; it takes about 3 s now, the same 5,000 cases and checks.
 - Also measured and left alone: running the unit tests in one process instead of one per file gained nothing (26.8 s against 27.0 s on the 163 files that could share one), and skipping screenshots for server-only changes would have skipped none of the last 330 merges.
 - Do not: put the checks back into one job, or name the gate anything but `verify`.
+## 2026-12-15 - Every date formatted through dateFormat(); a lint rule keeps it so
+
+- Decision: the 44 places that built a date formatter on every call (`new Intl.DateTimeFormat(...)`, or `toLocaleString`/`toLocaleDateString`/`toLocaleTimeString` with options) use `dateFormat(locale, options)` from `src/lib/date-format.js`, which builds each format once. `eslint.config.mjs` refuses both forms anywhere in `src/` but that file.
+- Why (owner's second efficiency pass): building a formatter costs about 75 µs, using a built one about 2 µs (measured). The shared helper already existed for this reason, but newer code (the clubhouse feed, the chalkboard, the Slate's kickoff labels, the Bowl Pool page, the Commissioner pages) had gone around it. The CPU saved on Vercel is small (milliseconds a page); it is free and it is the phones' time too.
+- Do not: build an `Intl.DateTimeFormat` or call `toLocale*String` with options in `src/`; call `dateFormat`.
 
 ## 2026-12-15 - Screenshots on six machines; pictures recorded on six; the email pictures checked once
 

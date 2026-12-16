@@ -1,4 +1,5 @@
 import { getWeekStartKey } from "./schedule-time.js";
+import { dateFormat } from "./date-format.js";
 
 /**
  * Autopilot 2 (owner, 2026-11-29): ESPN's own word on an NFL game being postponed, cancelled or moved. The rules are pure, so they are tested
@@ -113,7 +114,7 @@ const sameAsSeen = (seen, observation) => Boolean(seen && seen.status === observ
 export function scoreboardDays(kickoffs) {
   const times = kickoffs.map((value) => Date.parse(value)).filter(Number.isFinite);
   if (!times.length) return [];
-  const eastern = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+  const eastern = dateFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
   const day = (/** @type {number} */ time) => eastern.format(new Date(time)).replaceAll("-", "");
   const last = day(Math.max(...times));
   const days = [];

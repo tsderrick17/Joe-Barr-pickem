@@ -14,6 +14,7 @@ import { HapticTap } from "@/components/haptic-tap";
 import { haptic } from "@/lib/haptics-client";
 import HowItWorksToggle from "@/components/how-it-works-toggle";
 import { howItWorksStart } from "@/lib/how-it-works.js";
+import { dateFormat } from "@/lib/date-format";
 
 type Profile = { isCommissioner?: boolean };
 type BowlGame = {
@@ -36,7 +37,7 @@ type BowlGame = {
 
 /** Kickoff time in Eastern as "7:30P" or "12:00A": A or P instead of AM or PM keeps the narrow date column on one line. */
 function shortKickoffTime(kickoffAt: string) {
-  return new Date(kickoffAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }).replace(/\s?AM$/i, "A").replace(/\s?PM$/i, "P");
+  return dateFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }).format(new Date(kickoffAt)).replace(/\s?AM$/i, "A").replace(/\s?PM$/i, "P");
 }
 
 export default function BowlPoolPage() {
@@ -230,7 +231,7 @@ export default function BowlPoolPage() {
             </div>
             {!optedIn ? <div className="bowl-schedule-note border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-600">Check the box above to view the bowl schedule and participate.</div> : (games.length ? games : [{ id: "frisco-placeholder", bowl_name: "Frisco", kickoff_at: "", venue_city: "Frisco", venue_state: "TX", time_confirmed: true }]).map((game, index) => (
               <div className={`bowl-selection-game-row grid min-h-16 grid-cols-[3.25rem_minmax(5rem,1.45fr)_minmax(3.75rem,1fr)_1.75rem_minmax(3.75rem,1fr)] items-center border-t border-slate-200 px-1 pb-1.5 pt-2 text-slate-600 sm:grid-cols-[minmax(6rem,0.7fr)_minmax(11rem,1.3fr)_minmax(8rem,1fr)_minmax(5rem,0.55fr)_minmax(8rem,1fr)] sm:gap-x-3 sm:px-4 sm:py-0 ${index % 2 ? "bg-(color:--themed-bg-25)" : "bg-(color:--themed-bg-26)"}`} key={game.id}>
-                <span className="text-[11px] leading-4 sm:text-xs sm:leading-5">{game.kickoff_at ? new Date(game.kickoff_at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }) : "Date TBD"}<br />{game.time_confirmed === false ? "Time TBD" : game.kickoff_at ? shortKickoffTime(game.kickoff_at) : ""}</span>
+                <span className="text-[11px] leading-4 sm:text-xs sm:leading-5">{game.kickoff_at ? dateFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(new Date(game.kickoff_at)) : "Date TBD"}<br />{game.time_confirmed === false ? "Time TBD" : game.kickoff_at ? shortKickoffTime(game.kickoff_at) : ""}</span>
                 <span className="min-w-0"><strong className="bowl-game-name flex min-h-8 items-center truncate text-[11px] text-slate-700 sm:text-sm sm:whitespace-normal">{displayBowlName(game)}</strong>{bowlGameNote(game, new Date(nowMs)) ? <small className="bowl-game-status block truncate font-bold">{bowlGameNote(game, new Date(nowMs))}</small> : <small className="block truncate">{game.venue_city && game.venue_state ? `${game.venue_city}, ${game.venue_state}` : "Location TBD"}</small>}</span>
                 <button aria-label={`Select favorite team${teamForSide(game, "favorite")?.full_name ? `: ${teamForSide(game, "favorite")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "favorite"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "favorite" ? "bowl-team-selection" : ""}`} disabled={gameLocked(game)} onClick={() => chooseTeam(game.id, "favorite")} title={teamForSide(game, "favorite")?.full_name ?? "Team TBD"} type="button"><span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "favorite"))}</span><HapticTap /></button>
                 <span className={`bowl-game-line text-center text-xs sm:text-sm ${game.line?.locked_at ? "is-official" : ""}`} aria-label="Spread">{bowlSpreadLabel(game.line?.locked_spread)}</span>

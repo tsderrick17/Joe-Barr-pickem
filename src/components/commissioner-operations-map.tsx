@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Lamp, Switch, Titled, Verdict, type Tone } from "@/components/commissioner/desk-kit";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
+import { dateFormat } from "@/lib/date-format";
 
 type StageState = "complete" | "active" | "waiting" | "attention";
 type Stage = { id: string; label: string; state: StageState; detail: string; next: string };
@@ -81,7 +82,7 @@ export default function CommissionerOperationsMap({ onOpenWorkspace, onStatus }:
     [map, selectedId],
   );
   const workspace = selected ? workspaceForStage[selected.id] : undefined;
-  const checked = map ? new Date(map.checkedAt).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "";
+  const checked = map ? dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(map.checkedAt)) : "";
   const watch = map ? `${map.openIncidentCount ? `${map.openIncidentCount} open watchdog incident${map.openIncidentCount === 1 ? "" : "s"}` : "The watchdog is quiet"}${map.providerAllowance !== null && map.providerAllowance !== undefined ? ` · ${map.providerAllowance} odds credits left` : ""}.` : undefined;
 
   return <>

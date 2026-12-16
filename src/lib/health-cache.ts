@@ -1,3 +1,4 @@
+import { dateFormat } from "./date-format.js";
 /**
  * How long Vercel's CDN may serve a healthy probe answer before running the
  * function again. Each window is well inside the freshness window the probe
@@ -37,7 +38,7 @@ export const OFF_SEASON_CDN_SECONDS = 21600;
 
 /** The off-season can only fall between February and July (Eastern): any other month is in season without asking the database. */
 export function mayBeOffSeason(at: Date) {
-  const month = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "numeric" }).format(at));
+  const month = Number(dateFormat("en-US", { timeZone: "America/New_York", month: "numeric" }).format(at));
   return month >= 2 && month <= 7;
 }
 

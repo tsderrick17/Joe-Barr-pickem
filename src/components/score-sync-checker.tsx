@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { Line, State, Switch, Tape, Tool } from "@/components/commissioner/desk-kit";
+import { dateFormat } from "@/lib/date-format";
 
 type ScoreSyncResult = {
   message: string;
@@ -40,7 +41,7 @@ async function readResponse(response: Response) {
   }
 }
 
-const when = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const when = (value: string) => dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 const counts = (details: ScoreSyncDetails) => `${details.eligibleGames} eligible · ${details.finalScoresImported} final${details.finalScoresImported === 1 ? "" : "s"} saved · ${details.picksGraded} picks graded${details.picksAwaitingLine > 0 ? ` · ${details.picksAwaitingLine} awaiting a line` : ""}`;
 
 /** Final scores, on the desk's checks plate: the switch, the last check as one line (its times behind the "i"), and a run's result under it. */

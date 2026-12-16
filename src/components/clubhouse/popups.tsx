@@ -33,7 +33,7 @@ export function BoardPopup({ view, onOpenTicket, onWeek, year, savedAt = null }:
 }
 
 /** "7:42 PM": when picks were saved, as the ticket and the Big Board say it. */
-export const savedTime = () => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date());
+export const savedTime = () => dateFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date());
 
 export type DeckTab = { pane: string; label: string };
 

@@ -1,5 +1,6 @@
 import type { GameStatus } from "@/lib/db-statuses";
 import { SCORE_POLLING_RETRY_MINUTES } from "@/lib/score-check-backoff";
+import { dateFormat } from "./date-format.js";
 
 // The Grading dashboard's figures worked out from rows already read: each game's state, how long finals took to settle, and which check of the
 // score-polling ladder found them. Nothing here reads the database.
@@ -59,8 +60,8 @@ export function settlementFigures(gameRows: SettledRow[], previousGameRows: Arra
   const previousLatencies = previousGames.filter((game) => game.status === "final" && game.finalized_at).map((game) => normalizedLatency(game, previousGames)).filter((value): value is number => value !== null);
   const previousAverage = previousLatencies.length ? Math.round(previousLatencies.reduce((sum, value) => sum + value, 0) / previousLatencies.length) : null;
   const latencyHistory = gameRows.filter((game) => game.state === "settled" && game.finalizedAt).map((game) => ({
-    label: `${game.away} at ${game.home} · ${new Date(game.kickoffAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`,
-    shortLabel: new Date(game.kickoffAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    label: `${game.away} at ${game.home} · ${dateFormat("en-US", { month: "short", day: "numeric" }).format(new Date(game.kickoffAt))}`,
+    shortLabel: dateFormat("en-US", { month: "short", day: "numeric" }).format(new Date(game.kickoffAt)),
     minutes: normalizedLatency({ id: game.id, kickoff_at: game.kickoffAt, finalized_at: game.finalizedAt }, gameRows.map((item) => ({ id: item.id, kickoff_at: item.kickoffAt }))) ?? 0,
   }));
   const periodLatencyHistory = periods.map((item) => {

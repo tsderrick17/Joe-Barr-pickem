@@ -1,4 +1,5 @@
 import { ET } from "./game-lines.js";
+import { dateFormat } from "./date-format.js";
 
 /**
  * The clubhouse chalkboard's Bowl Pool side: the Season Snapshot's chart, drawn for the Bowl Pool.
@@ -17,9 +18,9 @@ const BOWL_CHART_AFTER = 10;
 export const bowlChartReady = (/** @type {BowlRead} */ payload) => (payload?.games ?? []).filter((game) => game.status === "final").length >= BOWL_CHART_AFTER;
 
 /** "Dec 20" for a kickoff, Eastern. */
-const dayOf = (/** @type {string} */ iso) => new Intl.DateTimeFormat("en-US", { timeZone: ET, month: "short", day: "numeric" }).format(new Date(iso));
+const dayOf = (/** @type {string} */ iso) => dateFormat("en-US", { timeZone: ET, month: "short", day: "numeric" }).format(new Date(iso));
 /** "2026-12-20", Eastern, so days sort in order. */
-const dayKey = (/** @type {string} */ iso) => new Intl.DateTimeFormat("en-CA", { timeZone: ET, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+const dayKey = (/** @type {string} */ iso) => dateFormat("en-CA", { timeZone: ET, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
 
 /**
  * The Bowl Pool as a Season Snapshot: a point for each bowl day once every bowl that day is decided (final, or called off), with every

@@ -5,6 +5,7 @@ import { noteCommissioners, NOTE_FOOTERS } from "@/lib/watchdog-notify";
 import { bowlWindowIsOpen, currentSeasonPhase } from "@/lib/season-phase";
 import { loadAccountCapacity } from "@/lib/account-capacity";
 import { overLimit } from "@/lib/free-limit-warnings.js";
+import { dateFormat } from "./date-format.js";
 
 /**
  * Gathers the week that ended at this Tuesday's slot and sends the Commissioner's note. Every read is on its own: one that fails is said in the
@@ -14,9 +15,9 @@ const DISRUPTED = ["postponed", "cancelled", "no_contest"];
 const DAY = 24 * 60 * 60 * 1000;
 
 /** The week's first kickoff, short ("Thu 8:15 PM"): it is never more than a week away. */
-const kickoffWords = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }).replace(",", "");
+const kickoffWords = (value: string) => dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value)).replace(",", "");
 /** A bowl's day, short: "Sat Dec 13" (the note is read on a phone). */
-const dayWords = (value: string) => new Date(value).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }).replace(",", "");
+const dayWords = (value: string) => dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }).format(new Date(value)).replace(",", "");
 
 async function gatherWeekFacts(now: Date, creditsLeft: number | null): Promise<WeekFacts> {
   const slot = noteSlot(now);

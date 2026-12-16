@@ -1,8 +1,9 @@
+import { dateFormat } from "./date-format.js";
 /**
  * NFL schedule reviews in words (autopilot, owner 2026-12-03): what the schedule provider says changed about a game the importer may not change
  * by itself, as the Commissioner reads it on Game day. Pure, so the words are tested without a database.
  */
-const KICKOFF = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const KICKOFF = dateFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /**
  * A kickoff as Game day shows it: "Sun, Dec 6, 1:00 PM ET"; a missing one reads "no time".
