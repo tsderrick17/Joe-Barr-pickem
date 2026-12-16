@@ -81,3 +81,10 @@ test("durable lifecycle rules remain anchored to executable implementation", asy
   assert.match(reference, /new timestamped migrations/);
   assert.match(migrationPolicy, /every database change gets a timestamped migration/);
 });
+
+// Procedures audit, 2026-12-16: the log's own rule (archive past about 60 KB) had lapsed; it had grown to 113 KB over 12 days, and every
+// change reads it. Past 60 KB this fails with what to do.
+test("the current decision log stays short: past 60 KB its older entries move to docs/decisions", async () => {
+  const { size } = await stat(path.join(repositoryRoot, "docs/DECISION_LOG.md"));
+  assert.ok(size <= 60 * 1024, `docs/DECISION_LOG.md is ${Math.round(size / 1024)} KB: move every entry but the newest day or two into its half-month file under docs/decisions/ and update the table at the top (see the log's "Where older decisions are")`);
+});
