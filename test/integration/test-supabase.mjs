@@ -34,6 +34,21 @@ export function createIsolatedClients(config) {
   };
 }
 
+/**
+ * Insert test teams whose codes end in a random two-character `code` from `build(code)`, drawing it again if a code is taken. A run that
+ * fails before its clean-up leaves its teams behind, and with 1,296 endings a later run met one of them now and then (teams_abbreviation_key,
+ * e.g. "P00po" twice in December 2026). Returns the insert's own `{ data, error }` with the new teams' ids.
+ * @param {import("@supabase/supabase-js").SupabaseClient} admin
+ * @param {(code: string) => Record<string, unknown>[]} build
+ */
+export async function insertTestTeams(admin, build) {
+  for (let attempt = 0; ; attempt += 1) {
+    const code = Math.random().toString(36).slice(2, 4).padEnd(2, "0");
+    const result = await admin.from("teams").insert(build(code)).select("id");
+    if (result.error?.code !== "23505" || !/abbreviation/.test(result.error.message) || attempt >= 9) return result;
+  }
+}
+
 export function testToken() {
   return `integration-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }

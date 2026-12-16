@@ -32,6 +32,11 @@ The database check kept failing now and then with "canceling statement due to st
 ## 2026-12-15 — Classic Bowl Card shows picks from kickoff
 
 The owner saw the classic Standings Bowl Card show a dot for every other player on the Salute to Veterans Bowl after it kicked off, while the clubhouse sheet showed everyone's team. The server already sends every pick from kickoff; the card only ever drew W or L for other players, so a pick stayed a dot until its game was graded. Other players' cells now show the team from kickoff and W or L once graded (the clubhouse rule). The test data only revealed picks for graded games, which is why no screenshot caught it: `bowl-final-pending` now carries pending picks on its live game, and a behaviour test checks the teams show.
+## 2026-12-15 - Database test team codes drawn again on a clash; a set-aside Slate loader says nothing
+
+- Decision: every database test that makes teams goes through `insertTestTeams(admin, build)` in `test/integration/test-supabase.mjs`, which draws the code's random two-character ending again if a code is taken. `season-ladder.test.mjs` picks a year with no sync runs in it instead of any random one. In `src/lib/use-slate-board.ts` a bootstrap load that was set aside (the page left, or React's development mode starting it twice) returns before reporting a failure. The Slate hang test runs on the page's clock and jumps past every wait at the end to prove nothing late turns up as an error.
+- Why (owner's second efficiency pass, from the database check's failures since 2026-12-12): a run that fails before its clean-up leaves its teams behind, and with 1,296 endings later runs met them ("P00po" twice, "P0094"). The Slate showed its games and "taking too long" together once in a local development run with the page's clock; it could not be made to happen again (10 runs with and without the guard), so the cause is not proven; the guard closes the one path found that could do it. The statement timeouts in the database check are not addressed: the shared test database holds about 40,000 leftover test players (audit rows are append-only, so they cannot be deleted), and that it causes the timeouts is not shown.
+- Do not: insert test teams without `insertTestTeams`.
 
 ## 2026-12-15 - Screenshots on six machines; pictures recorded on six; the email pictures checked once
 

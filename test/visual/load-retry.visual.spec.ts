@@ -73,9 +73,11 @@ test("a Slate load that hangs is dropped after fifteen seconds and tried again b
     calls.board += 1;
     return calls.board === 1 ? undefined : route.fulfill({ json: boardResponse("upcoming-unpicked") });   // the first request never answers
   });
+  await page.clock.install();
   await page.goto("/board");
-  // Real time, not the page's clock: jumping the clock past the fifteen seconds leaves the Slate showing its games and "taking too long" at
-  // once (seen 2026-12-15; looked at on its own).
-  await expect(page.locator("[aria-label='Your weekly receipt']")).toBeVisible({ timeout: 40_000 });   // the real fifteen-second wait, then the retry
+  await page.clock.runFor(15_500);   // the fifteen-second wait runs out and the request is dropped
+  await page.clock.runFor(2_000);    // and the page asks again
+  await expect(page.locator("[aria-label='Your weekly receipt']")).toBeVisible({ timeout: 30_000 });
+  await page.clock.runFor(16_000);   // past every wait the page set: nothing late turns up as an error
   await expect(page.getByText("The Slate is taking too long to load")).toHaveCount(0);
 });

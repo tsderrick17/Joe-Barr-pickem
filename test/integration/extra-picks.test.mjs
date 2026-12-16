@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear, insertTestTeams } from "./test-supabase.mjs";
 
 // Extra picks (owner, 2026-11-29), on the disposable test database only: the Commissioner raises one player's limit for one regular-season
 // week by 1 to 3; the player may then pick that many more (and nobody else may), they grade like any pick, and the extras can be taken back
@@ -17,8 +17,7 @@ async function regularWeek(admin, token, games) {
   const { data: period, error: periodError } = await admin.from("scoring_periods")
     .insert({ season_id: season.id, display_name: "Week 9", period_type: "regular", max_picks: 2, status: "active", display_order: 9 }).select("id").single();
   assert.equal(periodError, null, periodError?.message);
-  const { data: teams, error: teamsError } = await admin.from("teams")
-    .insert(Array.from({ length: games * 2 }, (_, index) => ({ abbreviation: `X${index}${token.slice(-2)}`.slice(0, 5), city: "Extra", mascot: `Team ${index}`, full_name: `Extra ${token} ${index}` }))).select("id");
+  const { data: teams, error: teamsError } = await insertTestTeams(admin, (code) => Array.from({ length: games * 2 }, (_, index) => ({ abbreviation: `X${index}${code}`.slice(0, 5), city: "Extra", mascot: `Team ${index}`, full_name: `Extra ${token} ${index}` })));
   assert.equal(teamsError, null, teamsError?.message);
   const teamIds = teams.map((team) => team.id);
   const list = [];

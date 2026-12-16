@@ -5,6 +5,7 @@ import {
   isolatedTestConfig,
   testToken,
   freshYear,
+  insertTestTeams,
 } from "./test-supabase.mjs";
 
 const config = isolatedTestConfig();
@@ -31,13 +32,10 @@ test("lock_official_lines_atomically saves lines, history, and audit together or
       .single();
     assert.equal(periodError, null, periodError?.message);
 
-    const { data: teams, error: teamsError } = await admin
-      .from("teams")
-      .insert([
-        { abbreviation: `LA${token.slice(-4)}`.slice(0, 4), city: "Line", mascot: "Away", full_name: `Line ${token} Away` },
-        { abbreviation: `LH${token.slice(-4)}`.slice(0, 4), city: "Line", mascot: "Home", full_name: `Line ${token} Home` },
-      ])
-      .select("id");
+    const { data: teams, error: teamsError } = await insertTestTeams(admin, (code) => [
+        { abbreviation: `LA${code}`.slice(0, 4), city: "Line", mascot: "Away", full_name: `Line ${token} Away` },
+        { abbreviation: `LH${code}`.slice(0, 4), city: "Line", mascot: "Home", full_name: `Line ${token} Home` },
+      ]);
     assert.equal(teamsError, null, teamsError?.message);
     teamIds = teams.map((team) => team.id);
 

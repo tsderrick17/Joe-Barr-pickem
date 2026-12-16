@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createIsolatedClients, isolatedTestConfig, testToken, freshYear } from "./test-supabase.mjs";
+import { createIsolatedClients, isolatedTestConfig, testToken, freshYear, insertTestTeams } from "./test-supabase.mjs";
 
 const config = isolatedTestConfig();
 const skip = !config && "Set the isolated PICKEM_TEST_SUPABASE_* variables to run database integration tests.";
@@ -23,10 +23,7 @@ async function playoffSeason(admin, token, { roundStatus = "active" } = {}) {
     .select("id")
     .single();
   assert.equal(periodError, null, periodError?.message);
-  const { data: teams, error: teamsError } = await admin
-    .from("teams")
-    .insert([0, 1, 2, 3].map((index) => ({ abbreviation: `F${index}${token.slice(-3)}`.slice(0, 4), city: "Forfeit", mascot: `Team ${index}`, full_name: `Forfeit ${token} ${index}` })))
-    .select("id");
+  const { data: teams, error: teamsError } = await insertTestTeams(admin, (code) => [0, 1, 2, 3].map((index) => ({ abbreviation: `F${index}${code}`.slice(0, 4), city: "Forfeit", mascot: `Team ${index}`, full_name: `Forfeit ${token} ${index}` })));
   assert.equal(teamsError, null, teamsError?.message);
   const teamIds = teams.map((team) => team.id);
   const games = [];

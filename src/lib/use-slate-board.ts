@@ -133,11 +133,14 @@ export function useSlateBoard(
         const loadId = boardRequestId.current;
         startTransition(() => dispatch({ type: "bootstrap-loaded", loadId, weeks: loadedWeeks, nextWeekAvailableAt: manualAccessAt, week: initialWeek, board: data }));
       } catch (error) {
+        // A loader that was set aside (the page left, or React's development mode starting it twice) says nothing: its late failure would
+        // otherwise land on the Slate the newer load already filled, showing the games and "taking too long" together.
+        if (disposed) return;
         if (error instanceof SessionUnavailableError) {
           window.location.replace("/login");
           return;
         }
-        if (attempt < 2 && !disposed) {
+        if (attempt < 2) {
           retrying = true;
           retryTimer = window.setTimeout(() => { retryTimer = null; void loadBoard(attempt + 1); }, 1_500);
           return;
