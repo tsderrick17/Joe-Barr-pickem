@@ -150,7 +150,7 @@ export const BOWL_BY_SCENARIO = {
   "bowl-claim-open": { optedIn: false, entryOpen: true },
   "bowl-closed-not-joined": { optedIn: false, entryOpen: false },
   "bowl-just-joined": { optedIn: true, entryOpen: true, only: [2], fresh: true },
-  "bowl-final-pending": { graded: 1, viewerPicks: { "bowl-0": "h0", "bowl-1": "a1", "bowl-2": "h2" }, gameOverrides: { 1: { status: "live" } } },
+  "bowl-final-pending": { graded: 1, revealed: 2, viewerPicks: { "bowl-0": "h0", "bowl-1": "a1", "bowl-2": "h2" }, gameOverrides: { 1: { status: "live" } } },
   "bowl-disrupted": { graded: 1, viewerPicks: { "bowl-0": "h0", "bowl-1": "a1", "bowl-2": "h2" }, gameOverrides: { 1: { status: "postponed" }, 2: { status: "cancelled" } } },
 };
 
@@ -232,12 +232,15 @@ const BOWL_GAMES = [
 }));
 
 /** A small Bowl Card for the scenarios that open it. */
-export function bowlResponse({ optedIn = true, entryOpen = false, picks = {}, graded = 0, champion = false, viewerPicks = {}, guess = /** @type {number | null} */ (null), only = /** @type {number[] | null} */ (null), fresh = false, gameOverrides = /** @type {Record<number, object>} */ ({}) } = {}) {
+export function bowlResponse({ optedIn = true, entryOpen = false, picks = {}, graded = 0, champion = false, viewerPicks = {}, guess = /** @type {number | null} */ (null), only = /** @type {number[] | null} */ (null), fresh = false, revealed = /** @type {number | null} */ (null), gameOverrides = /** @type {Record<number, object>} */ ({}) } = {}) {
   // `graded` games are final: every player has a deterministic win or loss on each. `only` keeps just those players (by position in NAMES);
+  // `revealed` (at least `graded`) games have kicked off: the server sends every pick from kickoff, still pending until the game is graded.
   // `fresh` starts everyone at 0 and 0 (the pool's first morning); `gameOverrides` changes single games (by position), to show a game with no announced time, a preliminary line, or one called off.
   const games = BOWL_GAMES.map((game, index) => ({ ...game, status: index < graded ? "final" : game.status, ...gameOverrides[index] }));
-  const publicPicks = NAMES.flatMap((_, playerIndex) => games.slice(0, graded).map((game, gameIndex) => ({
-    playerId: `p${playerIndex}`, game_id: game.id, selected_team_id: game.line.favorite_team_id, result: (playerIndex + gameIndex * 2) % 3 === 0 ? "loss" : "win",
+  const publicPicks = NAMES.flatMap((_, playerIndex) => games.slice(0, Math.max(graded, revealed ?? 0)).map((game, gameIndex) => ({
+    playerId: `p${playerIndex}`, game_id: game.id,
+    selected_team_id: gameIndex < graded || playerIndex % 2 === 0 ? game.line.favorite_team_id : game.away_team_id,
+    result: gameIndex >= graded ? "pending" : (playerIndex + gameIndex * 2) % 3 === 0 ? "loss" : "win",
   }))).filter((pick) => pick.playerId !== "p2");
   const own = { ...picks, ...viewerPicks };
   return {
