@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-15 — Classic Bowl Card: a graded pick keeps its team, in green or red
+
+Owner, looking at the Salute to Veterans results on the classic Bowl Card: "Just keep the 3 letter names and turn them green or red". A graded pick now keeps the team it was on (TLSA, KENN) in the card's win green or loss red instead of turning into W or L, and the viewer's own row is coloured the same way (it stayed plain before). A screen reader hears "won" or "lost" after the team. A result with no pick behind it still reads W or L.
+
 ## 2026-12-15 — Bowl sheet glide check measured in time, not frames
 
 The clubhouse Bowl sheet test checks that the sheet glides onto a bowl instead of popping there (owner, 2026-12-13). It counted animation frames part way (8 or more); a busy CI machine drew only 5 frames of the same 324 ms glide where a free one draws about 14, and failed #1130. It now asks for at least 3 frames part way and at least 120 ms part way: a pop is part way for no frames and no time (checked by making the glide instant: the test fails).

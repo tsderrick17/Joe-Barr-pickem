@@ -237,12 +237,13 @@ export function bowlResponse({ optedIn = true, entryOpen = false, picks = {}, gr
   // `revealed` (at least `graded`) games have kicked off: the server sends every pick from kickoff, still pending until the game is graded.
   // `fresh` starts everyone at 0 and 0 (the pool's first morning); `gameOverrides` changes single games (by position), to show a game with no announced time, a preliminary line, or one called off.
   const games = BOWL_GAMES.map((game, index) => ({ ...game, status: index < graded ? "final" : game.status, ...gameOverrides[index] }));
+  const own = /** @type {Record<string, string>} */ ({ ...picks, ...viewerPicks });
+  // The viewer (Tyler, p2) is in it too, as the server sends every entry's picks from kickoff: with the team they picked, where they picked one.
   const publicPicks = NAMES.flatMap((_, playerIndex) => games.slice(0, Math.max(graded, revealed ?? 0)).map((game, gameIndex) => ({
     playerId: `p${playerIndex}`, game_id: game.id,
-    selected_team_id: gameIndex < graded || playerIndex % 2 === 0 ? game.line.favorite_team_id : game.away_team_id,
+    selected_team_id: playerIndex === 2 ? own[game.id] : gameIndex < graded || playerIndex % 2 === 0 ? game.line.favorite_team_id : game.away_team_id,
     result: gameIndex >= graded ? "pending" : (playerIndex + gameIndex * 2) % 3 === 0 ? "loss" : "win",
-  }))).filter((pick) => pick.playerId !== "p2");
-  const own = { ...picks, ...viewerPicks };
+  }))).filter((pick) => pick.selected_team_id);
   return {
     season: { season_year: 2026, championship_game_id: "bowl-3" }, optedIn, entryOpen, entry: optedIn ? { championship_total_guess: guess ?? (graded ? 51 : null) } : null, games,
     standings: NAMES.map((playerName, index) => ({ playerId: `p${index}`, playerName, wins: fresh ? 0 : 4 - (index % 4), losses: fresh ? 0 : index % 3, tiebreakerTotal: graded ? 40 + index : null, trophies: champion && index === 0 ? ["Bowl Pool Champion 2026"] : [], holdsTrophy: champion && index === 0 })).filter((_, index) => !only || only.includes(index)),
