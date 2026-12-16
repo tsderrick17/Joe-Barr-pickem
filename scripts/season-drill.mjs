@@ -13,7 +13,10 @@ function run(script) {
 
 // This is deliberately a read-only orchestration command for production, and
 // a write/cleanup exercise only when all isolated-test credentials are present.
-run("test:all");
+// On a pull request the unit tests already have their own check (quality.yml `unit-tests`), so the database check runs only the tests that
+// need the database (test/integration) instead of the whole suite again: about a minute less on the slowest check, and on the shared test
+// database every pull request waits its turn for (checks audit, 2026-12-16). Run by hand or monthly, the drill still runs everything.
+run(process.env.PICKEM_DRILL_DATABASE_ONLY === "true" ? "test:database" : "test:all");
 
 const isolated = process.env.PICKEM_E2E_ENABLED === "true"
   && process.env.PICKEM_TEST_DATABASE_CONFIRMATION === "isolated"

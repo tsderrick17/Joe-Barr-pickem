@@ -54,7 +54,11 @@ test("scheduled isolated certification includes the live-week database rehearsal
   const packageSource = await readFile(new URL("../package.json", import.meta.url), "utf8");
   const rehearsal = await readFile(new URL("./integration/weekly-live-week-rehearsal.test.mjs", import.meta.url), "utf8");
   assert.match(workflow, /PICKEM_WEEKLY_REHEARSAL:\s*"true"/);
-  assert.match(drill, /run\("test:all"\)/);
+  assert.match(drill, /"test:all"/);
+  // The required database check runs the database tests only; the unit tests have their own check (checks audit, 2026-12-16).
+  assert.match(drill, /PICKEM_DRILL_DATABASE_ONLY === "true" \? "test:database"/);
+  assert.match(workflow, /PICKEM_DRILL_DATABASE_ONLY: "true"\n\s+run: npm run test:season-drill/);
+  assert.match(packageSource, /"test:database": "npm run test:migrations && node --test \\"test\/integration\/\*\*\/\*\.test\.mjs\\""/);
   assert.match(packageSource, /node --test \\"test\/\*\*\/\*\.test\.mjs\\"/);
   assert.match(rehearsal, /PICKEM_WEEKLY_REHEARSAL === "true"/);
   assert.match(rehearsal, /PICKEM_TEST_DATABASE_CONFIRMATION === "isolated"/);

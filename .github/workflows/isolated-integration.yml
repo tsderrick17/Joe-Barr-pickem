@@ -257,6 +257,9 @@ jobs:
           SQL
       - name: Run isolated season certification
         id: certification
+        # Only the database and browser tests: the unit tests are quality.yml's `unit-tests` check (checks audit, 2026-12-16).
+        env:
+          PICKEM_DRILL_DATABASE_ONLY: "true"
         run: npm run test:season-drill
       - name: Preserve browser trace on failure
         if: failure()
