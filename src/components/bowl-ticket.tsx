@@ -107,10 +107,19 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
     const scroller = scrollRef.current;
     const next = tab === "picks" ? scroller?.querySelector<HTMLElement>("[data-next-bowl]") : null;
     if (!scroller || !next) return;
-    // The first bowl of a day brings its day's heading with it; a later one sits a little below the top, the game before it just showing.
-    const day = next.closest<HTMLElement>(".club-bowl-day");
-    const target = day && day.querySelector(".club-bowl-game") === next ? day : next;
-    scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - (target === next ? 12 : 0);
+    const place = () => {
+      if (scroller.clientHeight === 0) return false;
+      // The first bowl of a day brings its day's heading with it; a later one sits a little below the top, the game before it just showing.
+      const day = next.closest<HTMLElement>(".club-bowl-day");
+      const target = day && day.querySelector(".club-bowl-game") === next ? day : next;
+      scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - (target === next ? 12 : 0);
+      return true;
+    };
+    if (place()) return;
+    // Drawn in a pop-up that has not opened yet, the list has no size to scroll in: it is placed the moment it has one, before it shows.
+    const sized = new ResizeObserver(() => { if (place()) sized.disconnect(); });
+    sized.observe(scroller);
+    return () => sized.disconnect();
   }, [tab]);
 
   const caption = (game: BowlTicketGame): ReactNode => {
