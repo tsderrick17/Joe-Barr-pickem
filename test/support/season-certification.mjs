@@ -11,13 +11,17 @@ export function createSeededRandom(seed = 0x4a6f6542) {
   };
 }
 
+// One formatter for every call: building an Intl.DateTimeFormat is far slower than using one, and the randomized certification asks for
+// tens of thousands of days (it took 31 seconds, nearly all of it here).
+const EASTERN_DAY_FORMAT = new Intl.DateTimeFormat("en-US", {
+  timeZone: EASTERN_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 export function easternDay(value) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: EASTERN_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date(value));
+  const parts = EASTERN_DAY_FORMAT.formatToParts(new Date(value));
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
