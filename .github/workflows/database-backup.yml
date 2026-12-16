@@ -2,15 +2,46 @@ name: Encrypted database backup
 
 on:
   schedule:
-    # Every day at 09:17 UTC (4:17 AM Eastern in winter), after the night's late games are graded: a bad day loses at most a day of picks.
-    - cron: "17 9 * * *"
+    # Aimed at 09:17 UTC (4:17 AM Eastern in winter), after the night's late games are graded: a bad day loses at most a day of picks.
+    # GitHub starts scheduled runs late, often by 10 to 21 hours, and sometimes not at all: between Nov 25 and Dec 16 two calendar days had
+    # no backup and the longest gap was 32 hours (procedures audit, 2026-12-16). So it is tried four times a day, and a try exports only when
+    # the newest backup is 20 hours old or more; otherwise that try does nothing. A manual run always exports.
+    - cron: "17 9,15,21,3 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  # Whether this try is due: the newest backup file's age, read from GitHub's artifact list (the file has one fixed name). If the list cannot
+  # be read, it backs up anyway.
+  due:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      backup: ${{ steps.age.outputs.backup }}
+    steps:
+      - id: age
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT" != "schedule" ]; then echo "backup=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if ! newest=$(gh api "repos/$REPO/actions/artifacts?name=pickem-production-backup&per_page=1" --jq '.artifacts[0].created_at // empty'); then
+            echo "The artifact list could not be read: backing up to be safe."; echo "backup=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -n "$newest" ] && [ $(( $(date -u +%s) - $(date -u -d "$newest" +%s) )) -lt $(( 20 * 3600 )) ]; then
+            echo "The newest backup ($newest) is under 20 hours old: nothing to do."; echo "backup=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "The newest backup is ${newest:-missing}: backing up."; echo "backup=true" >> "$GITHUB_OUTPUT"
+          fi
+
   backup:
+    needs: due
+    if: needs.due.outputs.backup == 'true'
     runs-on: ubuntu-24.04
     environment: production
     services:
@@ -92,6 +123,7 @@ jobs:
           fi
           # Count the rows in the backup and in the restored copy: a schema-only or short backup fails here.
           node scripts/backup-verify.mjs restore
+      # One fixed name, so the newest backup is one lookup for the try above and for /api/health/backup (each run keeps its own copy).
       # Monday's export is kept for 90 days (GitHub's maximum for a public repository); the other days' for 30, so the newest month is daily
       # and the three months before it weekly.
       - name: Choose how long to keep this export
@@ -100,6 +132,6 @@ jobs:
       - name: Retain encrypted backup
         uses: actions/upload-artifact@v7
         with:
-          name: pickem-production-backup-${{ github.run_id }}
+          name: pickem-production-backup
           path: production-backup.tar.enc
           retention-days: ${{ steps.keep.outputs.days }}
