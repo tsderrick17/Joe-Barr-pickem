@@ -5,7 +5,7 @@ import { fetchWithSession, SessionUnavailableError } from "@/lib/auth-session";
 import { lastSeenLabel, playerTotals, visitsLabel } from "@/lib/player-presence.js";
 import ExtraPicks from "@/components/commissioner/extra-picks";
 import { ChoiceChips } from "@/components/commissioner/choice-chips";
-import { Gauge, Gauges, Lamp, Plate, Readout, State, Switch, Tape, Titled } from "@/components/commissioner/desk-kit";
+import { Gauge, Gauges, Lamp, Plate, Readout, State, Switch, Tape } from "@/components/commissioner/desk-kit";
 
 function reportNetworkError(error: Error, endpoint: string, method: "GET" | "POST" | "PATCH") {
   void import("@sentry/nextjs").then((Sentry) => {

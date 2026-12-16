@@ -216,7 +216,7 @@ export default function SiteNav() {
     } finally {
       setPlayerName("");
       setIsCommissioner(false);
-      setClubhouseAccess(false);
+      setAccountRead(false);
       forgetTabs();
       setIsSigningOut(false);
       router.replace("/login");
