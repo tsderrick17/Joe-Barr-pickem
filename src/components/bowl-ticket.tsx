@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { SaveBar } from "@/components/clubhouse/save-bar";
 import type { YearPick } from "@/components/clubhouse/big-board";
 import PlayerTrophyName from "@/components/player-trophy-name";
@@ -94,6 +94,33 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
   useEffect(() => { onDirty?.(changed ? saveNow : null); }, [changed, onDirty, saveNow]);
   useEffect(() => () => onDirty?.(null), [onDirty]);
   const titleGame = view.games.find((game) => game.tiebreaker) ?? null;
+  // The Picks open at the next bowl that has not ended (owner, 2026-12-15): the first that is neither final nor called off. The very first
+  // bowl needs no scroll; once every bowl has ended the list stays at its top.
+  const nextId = view.games.find((game) => !game.final && game.state !== "off")?.id ?? null;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // A ticket drawn again after a save (it has a saved time) stays where the player was: the Bowl pop-up puts the scroll back itself.
+  const keepPlace = useRef(savedAt !== "");
+  const showTab = (next: "picks" | "standings" | "sheet") => { keepPlace.current = false; setTab(next); };
+  useLayoutEffect(() => {
+    // Only on opening the Picks (and on coming back to them), never as scores come in, so a player's own scrolling is never undone.
+    if (keepPlace.current) return;
+    const scroller = scrollRef.current;
+    const next = tab === "picks" ? scroller?.querySelector<HTMLElement>("[data-next-bowl]") : null;
+    if (!scroller || !next) return;
+    const place = () => {
+      if (scroller.clientHeight === 0) return false;
+      // The first bowl of a day brings its day's heading with it; a later one sits a little below the top, the game before it just showing.
+      const day = next.closest<HTMLElement>(".club-bowl-day");
+      const target = day && day.querySelector(".club-bowl-game") === next ? day : next;
+      scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - (target === next ? 12 : 0);
+      return true;
+    };
+    if (place()) return;
+    // Drawn in a pop-up that has not opened yet, the list has no size to scroll in: it is placed the moment it has one, before it shows.
+    const sized = new ResizeObserver(() => { if (place()) sized.disconnect(); });
+    sized.observe(scroller);
+    return () => sized.disconnect();
+  }, [tab]);
 
   const caption = (game: BowlTicketGame): ReactNode => {
     if (game.note) return game.note.toUpperCase();
@@ -131,13 +158,13 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
       </header>
 
       {outsider ? null : <div aria-label="Bowl Pool view" className="club-chips club-ticket-switch club-ticket-action" role="group">
-        <button aria-pressed={tab === "picks"} onClick={() => { haptic("tick"); setTab("picks"); }} type="button">Picks</button>
+        <button aria-pressed={tab === "picks"} onClick={() => { haptic("tick"); showTab("picks"); }} type="button">Picks</button>
         {/* With the sheet (the real Bowl Pool) the standings are its first column, so there is no separate Standings tab. */}
-        {view.sheet ? <button aria-pressed={tab === "sheet"} onClick={() => { haptic("tick"); setTab("sheet"); }} type="button">Sheet</button> : <button aria-pressed={tab === "standings"} onClick={() => setTab("standings")} type="button">Standings</button>}
+        {view.sheet ? <button aria-pressed={tab === "sheet"} onClick={() => { haptic("tick"); showTab("sheet"); }} type="button">Sheet</button> : <button aria-pressed={tab === "standings"} onClick={() => showTab("standings")} type="button">Standings</button>}
       </div>}
 
       {/* Everything under the heading scrolls as one, under the heading that stands still. */}
-      <div className="club-window-scroll">
+      <div className="club-window-scroll" ref={scrollRef}>
       {tab === "picks" ? <>
         <section aria-label="Bowl picks" className="club-window-part">
           {view.games.length === 0 ? <p className="club-board-note">The bowl schedule is not set yet.</p> : null}
@@ -166,7 +193,7 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
                     );
                   };
                   return (
-                    <li className={`club-bowl-game is-${game.state}`} key={game.id}>
+                    <li className={`club-bowl-game is-${game.state}`} data-next-bowl={game.id === nextId && game.id !== view.games[0]?.id ? "" : undefined} key={game.id}>
                       <span className="club-bowl-name">
                         {flagStyle === "logo" && (game.logo || game.playoff) ? (game.logo ? <BowlLogoFlag cloth={game.cloth} hoist={game.hoist} logo={game.logo} state={game.state} /> : <BowlLogoFlag cloth="rgb(0 0 0)" hoist="rgb(200 158 62)" logo={CFP_LOGO} state={game.state} />) : <BowlFlag flag={game.flag} state={game.state} />}
                         <span>{game.round === "Quarterfinal" || game.round === "Semifinal" ? <em className="club-bowl-round">CFP {game.round}</em> : null}<b>{game.bowl}</b><small>{withPlace(game)}</small></span>
