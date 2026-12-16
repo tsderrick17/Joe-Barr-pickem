@@ -27,7 +27,7 @@ at the start of every change, so short is cheaper.)
 
 ## 2026-12-16 — Bowl Pool recap email: team chips, covering check, entries-left count later
 
-Owner, looking at the December 15 recap email: the "entries remain" line waits until two thirds of the bowls are done; a green check marks each team that covered; and the picks show as in the NFL recap, the team picked on a chip coloured by its result ("TLSA W" green, "KENN L" red; no pick that counted as a loss is "— L"). The count line is decided when each recap is built (bowls final or called off, against the whole season); recaps already sent keep what they said.
+Owner, looking at the December 15 recap email: the "entries remain" line waits until two thirds of the bowls are done, and then sits under the results picture as a small grey line ("much more subtle"); a green check marks each team that covered; and the picks show as in the NFL recap, the team picked on a chip coloured by its result ("TLSA W" green, "KENN L" red; no pick that counted as a loss is "— L"). The count line is decided when each recap is built (bowls final or called off, against the whole season); recaps already sent keep what they said.
 
 ## 2026-12-15 — Classic Bowl Card: a graded pick keeps its team, in green or red
 

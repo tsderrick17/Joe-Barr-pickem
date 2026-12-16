@@ -8,6 +8,14 @@ export function bowlRemainingShown(done, total) {
   return total > 0 && done * 3 >= total * 2;
 }
 
+/**
+ * The quiet line under the results picture (owner, 2026-12-16: "below the results. And much more subtle").
+ * @param {number} remaining
+ */
+export function bowlRemainingNote(remaining) {
+  return `${remaining} ${remaining === 1 ? "entry remains" : "entries remain"}.`;
+}
+
 /** @param {{ eliminated?: string[]; remaining?: number; champions?: string[] }} summary */
 export function bowlRecapCopy({ eliminated = [], remaining, champions = [] }) {
   const parts = [];

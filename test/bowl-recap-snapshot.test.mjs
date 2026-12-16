@@ -86,5 +86,6 @@ test("the daily recap reads players by columns that exist, and builds the standi
   assert.deepEqual(snapshot.eliminatedToday, ["Di"], "Cy went out in an earlier recap; Di (0 wins, 1 game left since the cancelled one never counts, leader on 2) goes out today");
   assert.equal(snapshot.remaining, 3);
   // Three of the four bowls are done (two final, one called off), past two thirds, so the recap says how many remain.
-  assert.equal(snapshot.copy, "Di was eliminated today. 3 entries remain.");
+  assert.equal(snapshot.copy, "Di was eliminated today.");
+  assert.equal(snapshot.remainingNote, "3 entries remain.", "kept apart, for the quiet line under the results picture");
 });

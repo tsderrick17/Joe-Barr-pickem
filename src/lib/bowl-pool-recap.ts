@@ -1,4 +1,4 @@
-import { bowlRecapCopy, bowlRemainingShown } from "@/lib/bowl-recap-copy.js";
+import { bowlRecapCopy, bowlRemainingNote, bowlRemainingShown } from "@/lib/bowl-recap-copy.js";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dateFormat } from "./date-format.js";
 import { easternTime } from "@/lib/email-time-labels";
@@ -12,6 +12,8 @@ export type BowlDailyRecapSnapshot = {
   remaining: number;
   championsCrowned: string[];
   copy: string;
+  /** "11 entries remain.", set only once two thirds of the bowls are done; the email shows it small, under the results picture. */
+  remainingNote?: string;
 };
 
 export type BowlLineLockSnapshot = {
@@ -115,8 +117,9 @@ export async function ensureBowlDailyRecapSnapshot(reminderId: string, current: 
     return Array.isArray(snapshot?.eliminatedToday) ? snapshot.eliminatedToday.filter((name): name is string => typeof name === "string") : [];
   }));
   const eliminatedToday = rows.filter((row) => row.wins + remainingGames < leaderWins && !previouslyEliminated.has(row.name)).map((row) => row.name);
-  const recapText = bowlRecapCopy({ eliminated: eliminatedToday, remaining: bowlRemainingShown(seasonTotal - remainingGames, seasonTotal) ? rows.length - eliminatedToday.length : undefined, champions: championsCrowned });
-  const snapshot: BowlDailyRecapSnapshot = { kind: "bowl_daily_recap", day: dateFormat("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" }).format(new Date((games![0] as unknown as BowlGame).kickoff_at)), games: gamesView, rows, eliminatedToday, remaining: rows.length - eliminatedToday.length, championsCrowned, copy: recapText };
+  const recapText = bowlRecapCopy({ eliminated: eliminatedToday, champions: championsCrowned });
+  const remainingNote = bowlRemainingShown(seasonTotal - remainingGames, seasonTotal) ? bowlRemainingNote(rows.length - eliminatedToday.length) : undefined;
+  const snapshot: BowlDailyRecapSnapshot = { kind: "bowl_daily_recap", day: dateFormat("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" }).format(new Date((games![0] as unknown as BowlGame).kickoff_at)), games: gamesView, rows, eliminatedToday, remaining: rows.length - eliminatedToday.length, championsCrowned, copy: recapText, ...(remainingNote ? { remainingNote } : {}) };
   if (!persist) return snapshot;
   const { error: updateError } = await supabaseAdmin.from("push_reminders").update({ recap_snapshot: snapshot, recap_snapshot_at: new Date().toISOString() }).eq("id", reminderId);
   if (updateError) throw new Error("The Bowl recap snapshot could not be preserved.");

@@ -8,7 +8,7 @@ import { ensureFeaturedWindowRevealSnapshot, ensurePlayoffPublicRevealSnapshot, 
 import { ensureBowlDailyRecapSnapshot, ensureBowlLineLockSnapshot } from "@/lib/bowl-pool-recap";
 import { emailArtworkOptions, emailArtworkKinds, emailArtworkTemplateId } from "@/lib/email-artwork-options";
 import { noteOperationalWarning } from "@/lib/operational-warnings";
-import { type Reminder, siteUrl, playoffEliminationCopy, playoffChampionCopy, bowlRecapCopy, bowlInvitationSubject, isBowlInvitation, bowlOpeningText, messageHtml } from "./email-reminder-message";
+import { type Reminder, siteUrl, playoffEliminationCopy, playoffChampionCopy, bowlRecapCopy, bowlRemainingLine, bowlInvitationSubject, isBowlInvitation, bowlOpeningText, messageHtml } from "./email-reminder-message";
 import { prepareEmailArtworkUrls } from "./email-artwork-urls";
 import { type EmailRecipient, recipientsForReminder } from "./email-reminder-recipients";
 export { messageHtml } from "./email-reminder-message";
@@ -210,7 +210,7 @@ async function recordAndSend(reminder: Reminder, recipient: EmailRecipient) {
 async function sendPhoneNotifications(reminder: Reminder, playerIds: string[]) {
   if (!playerIds.length) return;
   try {
-    const extraLines = [playoffChampionCopy(reminder.recap_snapshot), playoffEliminationCopy(reminder.recap_snapshot), bowlRecapCopy(reminder.recap_snapshot)].filter(Boolean);
+    const extraLines = [playoffChampionCopy(reminder.recap_snapshot), playoffEliminationCopy(reminder.recap_snapshot), bowlRecapCopy(reminder.recap_snapshot), bowlRemainingLine(reminder.recap_snapshot)].filter(Boolean);
     const message = reminderPushMessage({ id: reminder.id, category: reminder.category, title: reminder.title, body: reminder.body, extraLines });
     // The number on the icon rides along (picks still to make, per player). If it cannot be worked out, the notification still goes without it.
     const badges = await picksStillToMakeFor(playerIds).catch(() => new Map<string, number>());

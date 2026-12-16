@@ -101,6 +101,16 @@ const profile = await import("../src/app/api/profile/route.ts");
     }
   });
 
+  // Owner, 2026-12-16: the entries-left count sits under the results picture, small and grey; eliminations stay above it.
+  test("the Bowl recap's entries-left line is a quiet line under the results picture", () => {
+    const snapshot = { kind: "bowl_daily_recap", copy: "Al was eliminated today.", remainingNote: "11 entries remain." };
+    const html = messageHtml({ id: "r-bowl", category: "bowl_daily_recap", title: "Bowl Pool recap", body: "Body", recap_snapshot: snapshot });
+    const picture = html.indexOf("<img"), note = html.indexOf("11 entries remain.");
+    assert.ok(html.indexOf("Al was eliminated today.") < picture && picture < note, "eliminations above, the count below the picture");
+    assert.match(html.slice(html.lastIndexOf("<p", note), note), /color:#78716c;font:13px/);
+    assert.doesNotMatch(messageHtml({ id: "r-bowl", category: "bowl_daily_recap", title: "T", body: "B", recap_snapshot: { kind: "bowl_daily_recap", copy: "" } }), /entries remain/, "not before two thirds of the bowls are done");
+  });
+
   test("an email with no artwork has no image", () => {
     assert.deepEqual(images(messageHtml({ id: "r-custom", category: "custom", title: "Title", body: "Body", recap_snapshot: null })), []);
   });
