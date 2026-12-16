@@ -50,7 +50,7 @@ export default function SiteNav() {
   const [playerName, setPlayerName] = useState("");
   const [isCommissioner, setIsCommissioner] = useState(false);
   const [trophyRoomOpen, setTrophyRoomOpen] = useState(false);
-  const [clubhouseAccess, setClubhouseAccess] = useState(false);   // the Commissioner, and players let into the clubhouse beta
+  const [accountRead, setAccountRead] = useState(false);   // the light switch shows once the account has answered
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isNightMode, setIsNightMode] = useState(false);
 
@@ -78,13 +78,13 @@ export default function SiteNav() {
         const response = await fetchWithSession("/api/profile");
         if (response.status === 401) throw new SessionUnavailableError();
         if (!response.ok) throw new Error("Account navigation could not be loaded.");
-        const player = await response.json() as { firstName?: string; isCommissioner?: boolean; trophyRoomOpen?: boolean; clubhouseAccess?: boolean };
+        const player = await response.json() as { firstName?: string; isCommissioner?: boolean; trophyRoomOpen?: boolean };
 
         if (active) {
           setPlayerName(player.firstName ?? "");
           setIsCommissioner(player.isCommissioner ?? false);
           setTrophyRoomOpen(player.trophyRoomOpen ?? false);
-          setClubhouseAccess(player.clubhouseAccess ?? player.isCommissioner ?? false);
+          setAccountRead(true);
           rememberTabs(Boolean(player.isCommissioner));
         }
       } catch (error) {
@@ -92,7 +92,7 @@ export default function SiteNav() {
           if (active) {
             setPlayerName("");
             setIsCommissioner(false);
-            setClubhouseAccess(false);
+            setAccountRead(false);
             router.replace("/login");
           }
           return;
@@ -157,7 +157,7 @@ export default function SiteNav() {
   }, [pathname]);
 
   // A light switch beside the day/night button (owner, 2026-12-16; a neon OPEN sign from 2026-11-28) swaps between the site as it is
-  // (classic, switch down) and the clubhouse (switch up). It carries no label. Every player has it once the clubhouse is open to everyone. The switch is a mode, remembered on this device: with
+  // (classic, switch down) and the clubhouse (switch up). It carries no label. Every player has it. The switch is a mode, remembered on this device: with
   // it up, opening the app (the Standings address) lands in the clubhouse, until it is put back down.
   const inClubhouse = pathname.startsWith("/clubhouse");
   // The Commissioner's pages carry no Standings / Slate / Bowls tabs: the masthead is the way back home (owner, 2026-12-13).
@@ -176,7 +176,7 @@ export default function SiteNav() {
   // flash first while the redirect above caught up. Inside the clubhouse they stay "/", the Standings pane the page opens in place.
   const modeOn = useSyncExternalStore(subscribeToStorage, clubhouseModeOn, () => false);
   const home = modeOn && !inClubhouse ? "/clubhouse" : "/";
-  const viewSwitch = (size: string) => clubhouseAccess ? (
+  const viewSwitch = (size: string) => accountRead ? (
     <Link
       aria-label={inClubhouse ? "Classic view" : "Clubhouse view"}
       className={`view-switch ${size}`}

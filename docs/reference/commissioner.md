@@ -13,7 +13,7 @@ grading charts are **Odds credits**, Season Readiness is **Season**, and the Ema
 | Game day | `/admin/gameday` | the operations map (Week handoff / Round handoff / Season finish gates), the week so far (grading dashboard), Checks and manual runs (line-lock check, score check, Launch preflight), Game exceptions, score corrections, final-score reconciliation, schedule reviews |
 | Health | `/admin/health` | What needs you, What runs by itself (workers), Check final scores, Emergency switches, the activity log, the weekly note preview, the Sentry check, sign-in protection |
 | Messages | `/admin/reminders` | messages at a glance, scheduled, delivery problems, not needed, the Email image studio, the selections email, a delivery test |
-| Players | `/admin/players` | every player (emails, the app, notifications, visits), Add a player, Extra picks, Clubhouse for everyone |
+| Players | `/admin/players` | every player (emails, the app, notifications, visits), Add a player, Extra picks |
 | Bowl Pool | `/admin/bowl-pool` | the Bowl schedule, lines and fixes (Reschedule, a missing line) |
 | Season | `/admin/season` | Season readiness checks (with the Opening Week checklist), the odds feed, Import games (full season or a slate) |
 | Pool stats | `/admin/stats` | Pick'em records and splits, every season on record |

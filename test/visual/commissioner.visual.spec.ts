@@ -763,32 +763,6 @@ test("either half of the Record / Other Stats switch flips the All-Time Table", 
   await expect(page.locator(".trophy-table")).toHaveAttribute("data-view", "record");
 });
 
-test("One player: pick a name at the top to turn the clubhouse beta on or off for that player; each card shows it as a light", async ({ page }) => {
-  await signIn(page, "day");
-  await serve(page, "healthy");
-  const sent: unknown[] = [];
-  await page.route("**/api/admin/players", async (route) => {
-    if (route.request().method() === "PATCH") { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { playerId: "p4", clubhouseAccess: true } }); }
-    return route.fallback();
-  });
-  await page.goto("/admin/players");
-  const one = page.getByRole("region", { name: "One player" });
-  const names = one.getByRole("group", { name: "Choose a player" });
-  await expect(names).toBeVisible({ timeout: 30_000 });
-  // Nothing per player on the cards any more: the switch lives here, for the player picked.
-  await expect(page.locator(".player-card").getByRole("button", { name: /^Clubhouse for/ })).toHaveCount(0);
-  await expect(page.locator(".player-card", { hasText: "Connor" }).getByRole("list", { name: /What Connor has turned on/ })).toContainText("Clubhouse");
-  await names.getByRole("button", { name: "Connor" }).click();
-  await expect(one.getByRole("button", { name: "Clubhouse for Connor" })).toHaveAttribute("aria-pressed", "true");
-  // The Commissioner always has the clubhouse, and an inactive player is not on the list.
-  await names.getByRole("button", { name: "Gary" }).click();
-  await expect(one.getByRole("button", { name: /^Clubhouse for/ })).toHaveCount(0);
-  await expect(names.getByRole("button", { name: "Al" })).toHaveCount(0);
-  await names.getByRole("button", { name: "Zac" }).click();
-  await one.getByRole("button", { name: "Clubhouse for Zac" }).click();
-  await expect.poll(() => sent).toEqual([{ playerId: "p4", clubhouseAccess: true }]);
-});
-
 test("One player opens extra picks in place: the week, how many and why; it gives them, shows them, and takes them back", async ({ page }) => {
   await signIn(page, "day");
   await serve(page, "healthy");
@@ -828,26 +802,6 @@ test("One player opens extra picks in place: the week, how many and why; it give
   await expect.poll(() => sent.length).toBe(2);
   expect(sent[1]).toEqual({ method: "DELETE", playerId: "p4", weekId: "w12" });
   await expect(card.getByRole("list", { name: /Extra picks Zac has been given/ })).toHaveCount(0);
-});
-
-test("the clubhouse launch switch starts OFF and takes two taps to open the clubhouse to every player", async ({ page }) => {
-  await signIn(page, "day");
-  await serve(page, "healthy");
-  const sent: unknown[] = [];
-  await page.route("**/api/admin/players", async (route) => {
-    if (route.request().method() === "PATCH") { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { clubhouseOpen: true } }); }
-    return route.fallback();
-  });
-  await page.goto("/admin/players");
-  const launch = page.getByRole("group", { name: "Clubhouse for everyone" });
-  await expect(launch).toContainText("Clubhouse for everyone · Off", { timeout: 30_000 });
-  await launch.getByRole("button", { name: "Open to everyone" }).click();
-  expect(sent).toEqual([]);   // the first tap only asks
-  await launch.getByRole("button", { name: "Cancel" }).click();
-  await launch.getByRole("button", { name: "Open to everyone" }).click();
-  await launch.getByRole("button", { name: "Tap again to open it to everyone" }).click();
-  await expect.poll(() => sent).toEqual([{ clubhouseOpen: true }]);
-  await expect(launch).toContainText("Clubhouse for everyone · On");
 });
 
 // An NFL schedule change the importer may not make by itself, waiting on Game day with Keep as is (autopilot, 2026-12-03).
@@ -905,30 +859,6 @@ test("Players: a player list that cannot be reached says to check the connection
   await page.route("**/api/admin/players", (route) => route.request().method() === "GET" ? route.abort("internetdisconnected") : route.fallback());
   await page.goto("/admin/players");
   await expect(page.getByText("The player list could not be loaded. Check your connection and try again.")).toBeVisible({ timeout: 30_000 });
-});
-
-test("the clubhouse opens itself on Aug 1; a switch set by hand can be handed back to the date", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 900 });
-  await signIn(page, "day");
-  await serve(page, "healthy");
-  const sent: unknown[] = [];
-  await page.route("**/api/admin/players", async (route) => {
-    if (route.request().method() === "PATCH") { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { clubhouseOpen: false, clubhouseAuto: true } }); }
-    return route.fulfill({ json: { ...PLAYERS, clubhouseOpen: true, clubhouseAuto: false } });
-  });
-  await page.goto("/admin/players");
-  const launch = page.getByRole("group", { name: "Clubhouse for everyone" });
-  await expect(launch).toContainText("Clubhouse for everyone · On", { timeout: 30_000 });
-  // On a phone the two buttons drop under the name rather than squeezing it until its words spill over them (owner, 2026-12-13).
-  const name = await launch.locator("h2").boundingBox();
-  const buttons = await launch.locator(".cd-actions").boundingBox();
-  expect(name && buttons && name.y + name.height <= buttons.y + 0.5, "the buttons sit under the name").toBe(true);
-  await page.evaluate(() => document.fonts.ready);
-  await expect(launch).toHaveScreenshot("commissioner-clubhouse-switch-by-hand-phone-390.png");
-  await launch.getByRole("button", { name: "Follow Aug 1" }).click();
-  await expect.poll(() => sent).toEqual([{ clubhouseOpen: null }]);
-  await expect(launch).toContainText("Clubhouse for everyone · Off · opens Aug 1");
-  await expect(launch.getByRole("button", { name: "Follow Aug 1" })).toHaveCount(0);
 });
 
 // The Commissioner's pages carry no Standings / Slate / Bowls tabs; the masthead is the way back home (owner, 2026-12-13).

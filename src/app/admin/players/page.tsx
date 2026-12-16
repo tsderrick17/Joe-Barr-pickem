@@ -27,7 +27,6 @@ type Player = {
   loginPin: string | null;
   active: boolean;
   isCommissioner: boolean;
-  clubhouseAccess?: boolean;
   forfeited?: boolean;
   emailNotificationsEnabled: boolean;
   createdAt?: string;
@@ -52,18 +51,13 @@ export default function PlayerManagementPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [reinstating, setReinstating] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>("name");
-  // One player at a time for the per-player tools (owner, 2026-12-06): pick a name at the top, then the clubhouse beta and extra picks.
+  // One player at a time for the per-player tools (owner, 2026-12-06): pick a name at the top, then their extra picks.
   const [chosenId, setChosenId] = useState("");
   /** When the list was loaded: "2h ago" is counted from here. */
   const [loadedAt, setLoadedAt] = useState(0);
   const totals = useMemo(() => playerTotals(players), [players]);
   const quiet = useMemo(() => players.filter((player) => player.active && player.visitDays === 0), [players]);
   const shown = useMemo(() => sort === "name" ? players : [...players].sort((a, b) => (b.lastActiveAt ? Date.parse(b.lastActiveAt) : -1) - (a.lastActiveAt ? Date.parse(a.lastActiveAt) : -1)), [players, sort]);
-
-  const [clubhouseOpen, setClubhouseOpen] = useState(false);
-  // Whether the date decides (the clubhouse opens itself at clubhouseOpensAt) or the Commissioner has set it.
-  const [clubhouseAuto, setClubhouseAuto] = useState(true);
-  const [launchArmed, setLaunchArmed] = useState(false);
 
   const loadPlayers = useCallback(async () => {
     setErrorMessage("");
@@ -79,8 +73,6 @@ export default function PlayerManagementPage() {
       }
 
       setPlayers(data.players ?? []);
-      setClubhouseOpen(data.clubhouseOpen === true);
-      setClubhouseAuto(data.clubhouseAuto !== false);
       setLoadedAt(Date.now());
     } catch (reason) {
       if (reason instanceof SessionUnavailableError) {
@@ -99,50 +91,6 @@ export default function PlayerManagementPage() {
   useEffect(() => {
     window.queueMicrotask(() => void loadPlayers());
   }, [loadPlayers]);
-
-  /** The launch switch: open the clubhouse to every player, or close it back to the Commissioner and the beta players. Two taps. */
-  async function setClubhouseForAll(open: boolean | null) {
-    setErrorMessage("");
-    setSuccessMessage("");
-    setLaunchArmed(false);
-    try {
-      const response = await fetchWithSession("/api/admin/players", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clubhouseOpen: open }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) { setErrorMessage(data.error ?? "The clubhouse setting could not be saved."); return; }
-      setClubhouseOpen(data.clubhouseOpen === true);
-      setClubhouseAuto(data.clubhouseAuto !== false);
-      setSuccessMessage(open === null ? "The clubhouse follows its date again: it opens itself to every player on Aug 1, 2027 at 3 AM ET." : open ? "The clubhouse is open to every player. Each player finds the light switch in the header." : "The clubhouse is closed again: only you and the players you let in have it.");
-    } catch (reason) {
-      if (reason instanceof SessionUnavailableError) { setErrorMessage("Please sign in before changing the clubhouse setting."); return; }
-      reportNetworkError(reason instanceof Error ? reason : new Error("Clubhouse launch request failed."), "/api/admin/players", "PATCH");
-      setErrorMessage("The clubhouse setting could not be saved. Check your connection and try again.");
-    }
-  }
-
-  /** The clubhouse beta: let a player into the clubhouse (the light switch and /clubhouse) or take them out. */
-  async function setClubhouse(player: Player, on: boolean) {
-    setErrorMessage("");
-    setSuccessMessage("");
-    try {
-      const response = await fetchWithSession("/api/admin/players", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ playerId: player.id, clubhouseAccess: on }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) { setErrorMessage(data.error ?? "The clubhouse setting could not be saved."); return; }
-      setSuccessMessage(on ? `${player.firstName} can open the clubhouse now.` : `${player.firstName} is back to the classic pages only.`);
-      await loadPlayers();
-    } catch (reason) {
-      if (reason instanceof SessionUnavailableError) { setErrorMessage("Please sign in before changing the clubhouse setting."); return; }
-      reportNetworkError(reason instanceof Error ? reason : new Error("Clubhouse setting request failed."), "/api/admin/players", "PATCH");
-      setErrorMessage("The clubhouse setting could not be saved. Check your connection and try again.");
-    }
-  }
 
   /** Reverse a player's Pick'em forfeit. The button asks twice, because the player cannot un-reverse it. */
   async function reinstate(player: Player) {
@@ -215,7 +163,7 @@ export default function PlayerManagementPage() {
     }
   }
 
-  // Players on the control desk (owner, 2026-11-30): the pool's gauges and who has been away, the clubhouse launch switch, every player as a
+  // Players on the control desk (owner, 2026-11-30): the pool's gauges and who has been away, every player as a
   // compact card (PIN on flip cards, lamps for emails, app and notifications, one line of when they were last here, then their switches),
   // and adding a player at the foot. The same reads and switches as before.
   const chooseable = players.filter((player) => player.active);
@@ -236,23 +184,9 @@ export default function PlayerManagementPage() {
     {errorMessage && !isLoading ? <p className="cd-error" role="alert">{errorMessage}{players.length === 0 ? <> <button className="cd-more" onClick={() => void loadPlayers()} type="button">Retry</button></> : null}</p> : null}
     {successMessage ? <p className="cd-note" role="status">{successMessage}</p> : null}
 
-    <div aria-label="Clubhouse for everyone" className="cd-plate" role="group">
-      <div className="cd-plate-head"><div className="cd-plate-title"><Titled as="h2" info={`${clubhouseOpen ? "Every player has the light switch in the header and can use the clubhouse." : "Only you and the players you let in (Clubhouse On on their card) have it."} ${clubhouseAuto ? (clubhouseOpen ? "It opened itself on Aug 1, 2027." : "It opens itself to every player on Aug 1, 2027 at 3 AM ET.") : "You set this by hand, so Aug 1, 2027 no longer changes it; Follow Aug 1 hands it back to the date."}`} title={`Clubhouse for everyone · ${clubhouseOpen ? "On" : "Off"}${clubhouseAuto ? (clubhouseOpen ? " · since Aug 1" : " · opens Aug 1") : ""}`} /></div>
-        <div className="cd-actions">
-          {launchArmed ? <Switch onClick={() => setLaunchArmed(false)}>Cancel</Switch> : null}
-          {!launchArmed && !clubhouseAuto ? <Switch onClick={() => void setClubhouseForAll(null)}>Follow Aug 1</Switch> : null}
-          <Switch lit={launchArmed} onClick={() => { if (launchArmed) void setClubhouseForAll(!clubhouseOpen); else setLaunchArmed(true); }}>{launchArmed ? (clubhouseOpen ? "Tap again to close it to everyone" : "Tap again to open it to everyone") : clubhouseOpen ? "Close to everyone" : "Open to everyone"}</Switch>
-        </div>
-      </div>
-    </div>
-
-    {chooseable.length ? <Plate info="Pick a player to let them into the clubhouse beta or give them extra picks." label="One player" title="One player">
+    {chooseable.length ? <Plate info="Pick a player to give them extra picks." label="One player" title="One player">
       <ChoiceChips even label="Choose a player" onChange={setChosenId} options={chooseable.map((player) => ({ value: player.id, label: player.firstName }))} value={chosen?.id ?? ""} />
       {chosen ? <div className="cd-one-player">
-        {!chosen.isCommissioner ? <div className="cd-player-row">
-          <span>Clubhouse <small>beta</small></span>
-          <Switch label={`Clubhouse for ${chosen.firstName}`} lit={Boolean(chosen.clubhouseAccess)} pressed={Boolean(chosen.clubhouseAccess)} onClick={() => void setClubhouse(chosen, !chosen.clubhouseAccess)}><span aria-hidden="true">{chosen.clubhouseAccess ? "On" : "Off"}</span></Switch>
-        </div> : null}
         <ExtraPicks firstName={chosen.firstName} key={chosen.id} onDone={(message) => { setErrorMessage(message.ok ? "" : message.text); setSuccessMessage(message.ok ? message.text : ""); }} playerId={chosen.id} />
       </div> : null}
     </Plate> : null}
@@ -271,7 +205,6 @@ export default function PlayerManagementPage() {
             {flag(player.emailNotificationsEnabled, "Emails")}
             {flag(player.hasApp, "App")}
             {player.notificationsOn === null ? null : flag(player.notificationsOn, "Notifications")}
-            {player.active && !player.isCommissioner && !clubhouseOpen ? flag(Boolean(player.clubhouseAccess), "Clubhouse") : null}
           </ul>
           <p className="cd-player-seen">{lastSeenLabel(player.lastActiveAt, loadedAt)} · {visitsLabel(player.visitDays) ?? "Unknown"} this week{player.lastSeenOn ? <> · {player.lastSeenOn}</> : null}</p>
           {player.forfeited ? <div className="cd-player-row">

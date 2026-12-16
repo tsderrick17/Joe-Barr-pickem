@@ -12,7 +12,6 @@ registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "@/lib/supabase-admin") return { url: "data:text/javascript,export const supabaseAdmin = new Proxy({}, { get: (_, name) => (...args) => globalThis.emailRulesFixture.database[name](...args) });", shortCircuit: true };
     if (specifier === "@/lib/authenticated-profile-player") return { url: "data:text/javascript,export const profilePlayerAccess = async () => ({ ok: true, player: globalThis.emailRulesFixture.player });", shortCircuit: true };
-    if (specifier === "@/lib/pool-settings") return { url: "data:text/javascript,export const clubhouseOpenToAll = async () => false;", shortCircuit: true };
     return nextResolve(specifier, context);
   },
 });
@@ -139,7 +138,7 @@ const profile = await import("../src/app/api/profile/route.ts");
   });
 
   test("the profile shows the sender address players will actually see, the public one when Brevo gives one", async () => {
-    globalThis.emailRulesFixture.player = { id: "p1", first_name: "Dana", is_commissioner: false, clubhouse_access: false, notification_email: "dana@fixture.invalid" };
+    globalThis.emailRulesFixture.player = { id: "p1", first_name: "Dana", is_commissioner: false, notification_email: "dana@fixture.invalid" };
     const read = async () => (await (await profile.GET(new Request("http://localhost/api/profile", { headers: { authorization: "Bearer fixture" } }))).json()).senderEmail;
     delete process.env.BREVO_PUBLIC_SENDER_EMAIL;
     assert.equal(await read(), "verified@fixture.invalid");

@@ -96,7 +96,9 @@ test("with the switch up, the Standings link on another page goes straight to th
 });
 
 test("a player sent back from the clubhouse has the switch put down, so the Standings do not send them straight back", async ({ page }) => {
-  await openClubhouse(page, { at: "/board", commissioner: false, clubhouseAccess: false });
+  await openClubhouse(page, { at: "/board", commissioner: false });
+  // An account the server no longer lets in (taken off the pool) is the one way to be sent back now that every player has the clubhouse.
+  await page.route("**/api/profile**", (route) => route.fulfill({ status: 403, json: { error: "Not allowed" } }));
   await page.evaluate(() => window.localStorage.setItem("pickem-clubhouse-mode", "on"));
   await page.goto("/");
   // Off to the clubhouse, refused, the switch put down, and back to the Standings to stay.
@@ -107,23 +109,11 @@ test("a player sent back from the clubhouse has the switch put down, so the Stan
   await expect(page).toHaveURL(/\/$/);   // and it stays
 });
 
-test("a player who is not the Commissioner is sent to the Standings and has no switch", async ({ page }) => {
+test("every player, not only the Commissioner, gets the room and the switch (no beta any more, owner 2026-12-16)", async ({ page }) => {
   await openClubhouse(page, { commissioner: false });
-  await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
-  await expect(page.getByRole("link", { name: /Clubhouse view|Classic view/ })).toHaveCount(0);
-});
-
-test("a player the Commissioner has let into the clubhouse beta gets the room and the switch", async ({ page }) => {
-  await openClubhouse(page, { commissioner: false, clubhouseAccess: true });
   await expect(page.getByRole("navigation", { name: "Clubhouse rooms" })).toBeVisible({ timeout: 30_000 });
   await expect(page).toHaveURL(/\/clubhouse$/);
   await expect(page.getByRole("link", { name: "Classic view" }).first()).toBeVisible();
-});
-
-test("a player the Commissioner has not let in is sent to the Standings, whatever the clubhouse beta says of others", async ({ page }) => {
-  await openClubhouse(page, { commissioner: false, clubhouseAccess: false });
-  await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
-  await expect(page.getByRole("link", { name: /Clubhouse view|Classic view/ })).toHaveCount(0);
 });
 
 test("by night the Notifications sheet stays cream, so its green ticks (“You’re using the app”, “Notifications are on”) stay dark green, never mint on cream", async ({ page }) => {
