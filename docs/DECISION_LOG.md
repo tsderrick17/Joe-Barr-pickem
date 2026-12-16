@@ -53,6 +53,11 @@ The owner saw the classic Standings Bowl Card show a dot for every other player 
 - Decision: `scripts/vercel-ignore-build.mjs` also skips a production build when every file changed since the last deployed commit (`VERCEL_GIT_PREVIOUS_SHA`) is under `test/`, `docs/` or `.github/`, or a top-level `.md`. If that commit is missing from Vercel's shallow clone, or git cannot answer, it builds. Tested on real merges: #1128 and #1129 (tests and docs) would have skipped; #1127 (the email renderer) builds.
 - Why (owner's second efficiency pass): 27 of the 331 merges in the month before changed no file of the site. Each still made a deployment (Functions Storage, the Hobby plan's 100 deployments a day) and made every phone with the app open load the page afresh on its next tap.
 - Do not: add a path here that the build reads (scripts, supabase, config files); when unsure, build.
+## 2026-12-15 - Nine screenshot baselines that were copies of others removed
+
+- Decision: removed the pictures that were identical to the pixel to another one and add nothing: the Commissioner desk's night pictures (watchdog warnings at both sizes, the feel test, the Treasurer; the desk is the same by day and by night by design) and the Slate's "How it works" opened and new-player pictures at both sizes and in the playoffs (the Slate starts open, so they were `upcoming-unpicked` and `playoff-upcoming` again; the behaviour test still taps it open and shut).
+- Why (owner's second efficiency pass): a pixel comparison of all 529 baselines found 12 groups of copies. Six other copies stay: they are different states that rightly look alike (forfeited and eliminated in the playoffs, a Bowl card folded away on a desktop).
+- Do not: add a night picture of a Commissioner desk page; it cannot differ from the day one.
 
 ## 2026-12-15 - Screenshots on six machines; pictures recorded on six; the email pictures checked once
 
