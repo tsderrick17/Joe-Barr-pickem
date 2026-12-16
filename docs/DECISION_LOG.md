@@ -48,6 +48,11 @@ The owner saw the classic Standings Bowl Card show a dot for every other player 
 - Decision: the 44 places that built a date formatter on every call (`new Intl.DateTimeFormat(...)`, or `toLocaleString`/`toLocaleDateString`/`toLocaleTimeString` with options) use `dateFormat(locale, options)` from `src/lib/date-format.js`, which builds each format once. `eslint.config.mjs` refuses both forms anywhere in `src/` but that file.
 - Why (owner's second efficiency pass): building a formatter costs about 75 µs, using a built one about 2 µs (measured). The shared helper already existed for this reason, but newer code (the clubhouse feed, the chalkboard, the Slate's kickoff labels, the Bowl Pool page, the Commissioner pages) had gone around it. The CPU saved on Vercel is small (milliseconds a page); it is free and it is the phones' time too.
 - Do not: build an `Intl.DateTimeFormat` or call `toLocale*String` with options in `src/`; call `dateFormat`.
+## 2026-12-15 - A merge that touches nothing the site is built from is not deployed
+
+- Decision: `scripts/vercel-ignore-build.mjs` also skips a production build when every file changed since the last deployed commit (`VERCEL_GIT_PREVIOUS_SHA`) is under `test/`, `docs/` or `.github/`, or a top-level `.md`. If that commit is missing from Vercel's shallow clone, or git cannot answer, it builds. Tested on real merges: #1128 and #1129 (tests and docs) would have skipped; #1127 (the email renderer) builds.
+- Why (owner's second efficiency pass): 27 of the 331 merges in the month before changed no file of the site. Each still made a deployment (Functions Storage, the Hobby plan's 100 deployments a day) and made every phone with the app open load the page afresh on its next tap.
+- Do not: add a path here that the build reads (scripts, supabase, config files); when unsure, build.
 
 ## 2026-12-15 - Screenshots on six machines; pictures recorded on six; the email pictures checked once
 
