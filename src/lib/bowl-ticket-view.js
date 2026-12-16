@@ -251,7 +251,7 @@ export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = nul
  * @param {Array<{ id: string, name: string, trophies?: string[], holdsTrophy?: boolean, wins: number, losses: number, you: boolean, place: number, tied: boolean, tiebreaker?: number | null }>} standings
  * @param {number} now
  * @param {string | null} viewerPlayerId
- * @returns {{ games: Array<{ id: string, name: string, day: string, locked: boolean, matchup: Array<{ team: string, line: string }> }>, todayIndex: number, rows: Array<{ id: string, name: string, trophies?: string[], holdsTrophy?: boolean, wins: number, losses: number, place: number, tied: boolean, tiebreaker: number | null, you: boolean, cells: BowlSheetCell[] }> }}
+ * @returns {{ games: Array<{ id: string, name: string, day: string, locked: boolean, matchup: Array<{ team: string, line: string }> }>, startIndex: number, rows: Array<{ id: string, name: string, trophies?: string[], holdsTrophy?: boolean, wins: number, losses: number, place: number, tied: boolean, tiebreaker: number | null, you: boolean, cells: BowlSheetCell[] }> }}
  */
 function bowlSheet(payload, games, standings, now, viewerPlayerId) {
   const raw = new Map((payload?.games ?? []).map((game) => [game.id, game]));
@@ -283,7 +283,6 @@ function bowlSheet(payload, games, standings, now, viewerPlayerId) {
   const markers = new Set((payload?.privatePickMarkers ?? []).map((pick) => `${pick.playerId}:${pick.game_id}`));
   const automatic = new Map((payload?.automaticResults ?? []).map((result) => [`${result.playerId}:${result.game_id}`, result.result]));
   const mine = new Map((payload?.ownPicks ?? []).map((pick) => [pick.game_id, pick]));
-  const today = EASTERN_DAY.format(new Date(now)).toUpperCase().replace(",", "");
   /** @type {(result: string | null | undefined) => "W" | "L" | null} */
   const mark = (result) => (result === "win" ? "W" : result === "loss" ? "L" : null);
   return {
@@ -293,7 +292,8 @@ function bowlSheet(payload, games, standings, now, viewerPlayerId) {
       const full = bowlColumnName(raw.get(game.id) ?? {}), round = full.match(/\s*\((QF|SF)\)$/)?.[0] ?? "", base = full.replace(/\s*\((QF|SF)\)$/, "").replace(/\s+presented by .*$/i, ""), name = base + round;
       return { id: game.id, name: game.round === "Quarterfinal" ? `${base} (QF)` : game.round === "Semifinal" ? `${base} (SF)` : name, day: game.day, locked: game.locked, matchup: matchup(raw.get(game.id)) };
     }),
-    todayIndex: games.findIndex((game) => game.day === today),
+    // Where the sheet opens (owner, 2026-12-16): the last bowl that has ended (final or called off) as its first column; -1 before any has.
+    startIndex: games.findLastIndex((game) => game.final || game.state === "off"),
     rows: standings.map((row) => ({
       id: row.id, name: row.name, trophies: row.trophies, holdsTrophy: row.holdsTrophy, wins: row.wins, losses: row.losses, place: row.place, tied: row.tied, tiebreaker: row.tiebreaker ?? null, you: row.id === viewerPlayerId,
       cells: games.map((game) => /** @returns {BowlSheetCell} */ {

@@ -12,7 +12,7 @@ import { nearestStop } from "@/lib/sheet-settle.js";
 export type BowlSheetCell = { kind: "pick"; team: string; result: "W" | "L" | null } | { kind: "hidden" } | { kind: "none"; result: "W" | "L" | null; missed?: boolean };
 export type BowlSheetData = {
   games: Array<{ id: string; name: string; day: string; locked: boolean; matchup: Array<{ team: string; line: string }> }>;
-  todayIndex: number;
+  startIndex: number;
   rows: Array<{ id: string; name: string; trophies?: string[]; holdsTrophy?: boolean; wins: number; losses: number; place: number; tied: boolean; tiebreaker?: number | null; you: boolean; cells: BowlSheetCell[] }>;
 };
 /**
@@ -25,19 +25,30 @@ const PAUSE_MS = 70;
 
 /**
  * The whole Bowl Pool on one sheet (the classic Bowl Card), in the ticket's navy: a row per player in standings order with their record,
- * a column per bowl under its short name and day. It scrolls sideways with the record and name held still, and opens on today's bowls.
+ * a column per bowl under its short name and day. It scrolls sideways with the record and name held still, and opens with the last bowl that has ended as its first column.
  * A kicked-off bowl shows each player's school in the result's colour; before kickoff a lit lamp means a pick is in, unlit means none
  * yet (nobody else's pick is shown before kickoff). Your own row always shows your picks.
  */
 export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPick }) {
   const scroller = useRef<HTMLDivElement>(null);
+  // Only as it opens, never as a bowl ends with the sheet open, so a player's own scrolling is never undone.
+  const startAt = useRef(sheet.startIndex);
   useLayoutEffect(() => {
     const node = scroller.current;
-    if (!node || sheet.todayIndex < 1) return;
-    const column = node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-game")[sheet.todayIndex];
-    const held = node.querySelector<HTMLElement>("thead th.club-bowl-sheet-game");
-    if (column && held) node.scrollLeft = column.offsetLeft - held.offsetLeft;
-  }, [sheet.todayIndex]);
+    if (!node || startAt.current < 1) return;
+    const place = () => {
+      const column = node.querySelectorAll<HTMLElement>("thead th.club-bowl-sheet-game")[startAt.current];
+      const held = node.querySelector<HTMLElement>("thead th.club-bowl-sheet-game");
+      if (!column || !held || node.clientWidth === 0) return false;
+      node.scrollLeft = column.offsetLeft - held.offsetLeft;
+      return true;
+    };
+    if (place()) return;
+    // Drawn in a pop-up that has not opened yet (it opens on the Sheet), it has no size to scroll in: placed the moment it has one.
+    const sized = new ResizeObserver(() => { if (place()) sized.disconnect(); });
+    sized.observe(node);
+    return () => sized.disconnect();
+  }, []);
   // The header's height, which follows the bowl names' wrapping, for the room the rows have.
   useLayoutEffect(() => {
     const node = scroller.current, head = node?.querySelector("thead");

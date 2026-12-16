@@ -301,6 +301,23 @@ test("the Bowl Card shows picks from kickoff and colours them once graded", asyn
   await expect(page.locator(".bowl-standings-player-row").getByText(/^[WL]$/)).toHaveCount(0);
 });
 
+// Owner, 2026-12-16: the Bowl Card opens with the last bowl that has ended directly beside the held player columns. Three bowls are final
+// here, so the third starts the card; with only the first final (the second still on), the first.
+for (const [scenario, start] of [["bowl-results", 2], ["bowl-final-pending", 0]] as const) {
+  test(`the Bowl Card opens at the last bowl that has ended (${scenario})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await signIn(page, "day");
+    await serve(page, scenario);
+    await settle(page);
+    const card = page.locator(".bowl-standings-scroll").first();
+    await expect.poll(() => card.evaluate((node, index) => {
+      const column = node.querySelector<HTMLElement>(`[data-bowl-game-index="${index}"]`);
+      const held = Number.parseFloat(getComputedStyle(node).scrollPaddingLeft) || 0;
+      return column ? Math.round(column.getBoundingClientRect().left - node.getBoundingClientRect().left - held) : null;
+    }, start)).toBe(0);
+  });
+}
+
 test("with reduced motion a Bowl Card tile stays still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 900 });

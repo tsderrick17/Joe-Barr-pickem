@@ -153,30 +153,26 @@ export default function BowlCard({ viewerPlayerId, isCommissioner, fallbackRows,
     return preview ? { text: preview.side === "favorite" ? "FAV" : "DOG", tone: "pick" } : { text: "·", tone: "open" };
   };
 
-  // Before the Bowl Pool begins, leave the sheet at its natural left edge.
-  // Once a Bowl game day is underway, bring that day's first game directly
-  // beside the frozen player columns. This uses Eastern time, matching the
-  // pool's kickoff and lock rules.
+  // The card opens with the last bowl that has ended (final or called off) directly beside the frozen player columns (owner, 2026-12-16).
+  // Before any bowl has ended it stays at its left edge. Only as the card opens (and opens again after being folded), never on a refresh as scores come in, so a player's own
+  // scrolling is never undone.
+  const bowlPlaced = useRef(false);
   useEffect(() => {
-    if (minimized || !bowlGames.length) return;
+    if (minimized) { bowlPlaced.current = false; return; }
+    if (bowlPlaced.current || !bowlStandings?.games?.length) return;
+    const startIndex = bowlStandings.games.findLastIndex((game) => ["final", "postponed", "cancelled", "no_contest"].includes(game.status ?? ""));
+    if (startIndex < 1) { bowlPlaced.current = true; return; }
     const frame = window.requestAnimationFrame(() => {
       const container = bowlScrollRef.current;
-      if (!container) return;
-      const todayKey = dateFormat("en-US", { timeZone: "America/New_York" }).format(new Date());
-      const currentDayIndex = bowlGames.findIndex((game) => game.kickoff_at && dateFormat("en-US", { timeZone: "America/New_York" }).format(new Date(game.kickoff_at)) === todayKey);
-      if (currentDayIndex < 0) {
-        container.scrollLeft = 0;
-        return;
-      }
-      const target = container.querySelector<HTMLElement>(`[data-bowl-game-index="${currentDayIndex}"]`);
-      if (target) {
-        const targetLeft = target.getBoundingClientRect().left - container.getBoundingClientRect().left + container.scrollLeft;
-        const stickyColumns = Number.parseFloat(window.getComputedStyle(container).scrollPaddingLeft) || 0;
-        container.scrollLeft = Math.max(0, targetLeft - stickyColumns);
-      }
+      const target = container?.querySelector<HTMLElement>(`[data-bowl-game-index="${startIndex}"]`);
+      if (!container || !target) return;
+      bowlPlaced.current = true;   // marked once placed, so a cancelled frame (a refresh before it ran) still gets its turn
+      const targetLeft = target.getBoundingClientRect().left - container.getBoundingClientRect().left + container.scrollLeft;
+      const stickyColumns = Number.parseFloat(window.getComputedStyle(container).scrollPaddingLeft) || 0;
+      container.scrollLeft = Math.max(0, targetLeft - stickyColumns);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [bowlGames, minimized]);
+  }, [bowlStandings, minimized]);
   useEffect(() => {
     // Runs only when the card itself changes: an ordinary re-render (a data
     // refresh) must never cancel the landing timer.

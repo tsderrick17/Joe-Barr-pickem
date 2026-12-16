@@ -59,6 +59,7 @@ baselines are there. Every state here has its fixture scenario, its screenshots 
 | Commissioner: pad flips to Season Snapshot | `commissioner` (+ flipped shots) |
 | Holiday skins on the Pick'em Pad (the pool week, Wednesday through Tuesday, on screen on Halloween, Thanksgiving Day, or Christmas Day): the holiday's own colours, artwork over the week's name and under the last row, its own mark for a hidden pick (ghost, covered dish, gift); the same rows and picks, the same by day and night | `skin-halloween`, `skin-thanksgiving`, `skin-christmas` (day and night) |
 | Bowl Card with graded results: each graded pick keeps its team, green for a win and red for a loss, the viewer's row too | `bowl-results` |
+| Bowl Card opening: the last bowl that has ended (final or called off) stands right beside the held player columns, once as the card opens (its left edge before any has ended; behavior test at `bowl-results` and `bowl-final-pending`) | `bowl-results` |
 | Bowl Card tile tapped: flips once round the drum and lands on the same number, built exactly as before; a tile still flipping ignores taps; with reduced motion the tiles are still and not buttons (behaviour, `standings.visual.spec.ts`) | `bowl-results` |
 | Bowl Card with a champion crowned | `bowl-champion` |
 | Viewer not joined, entry open ("Claim your seat") | `bowl-claim-open` |
@@ -97,7 +98,6 @@ Shot as the chat element alone, at phone 390 and desktop 1280, day and night. Fo
 | A postponed and a cancelled game with the picks kept (the word replaces the venue and the buttons are locked), a game with no announced time ("Time TBD") and a preliminary line (black, not teal) | `disrupted` |
 | A game that kicked off the day before and has no final yet ("Final score pending" replaces the venue, the picks stay locked), beside a final game | `final-pending` |
 | Not a participant, first kickoff passed | `entry-closed` |
-| Opening with a bowl already played: the page scrolls once to the next bowl to kick off (past any on now), just under the pinned tabs and receipt (none when it is the first bowl or every bowl has kicked off; a player's own scroll lets go of it) | behavior test in `bowl-flow.visual.spec.ts` at 390, 820 and 1280, and with a bowl on now |
 | "How it works" (every player): with Bowl picks saved, every rule is folded away; How it works and Opt out stay in view | `bowl-how-folded-day-390`, `bowl-how-folded-day-1280`, `bowl-how-folded-night-390` |
 | "How it works" opened by a tap: all six rules, the tiebreaker last | `bowl-how-opened-day-390`, `bowl-how-opened-day-1280` |
 | "How it works" with no Bowl picks saved yet: everything open | `bowl-how-new-player-day-390` |

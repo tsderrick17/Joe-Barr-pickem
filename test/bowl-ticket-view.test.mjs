@@ -98,6 +98,11 @@ test("the Bowl sheet: each player's school once a bowl kicks off, a lamp before 
   };
   const { sheet } = bowlTicketView(payload, { now: Date.parse("2026-12-31T15:00:00Z"), viewerPlayerId: "me" });
   assert.deepEqual(sheet.games.map((game) => game.name), ["Rose Bowl Game", "Sugar Bowl (SF)"]);
+  // It opens with the last bowl that has ended as its first column (owner, 2026-12-16): the Rose Bowl is final, the Sugar Bowl not yet.
+  assert.equal(sheet.startIndex, 0);
+  // Before any bowl has ended there is none (it stays at its left edge); once every one has, the last.
+  assert.equal(bowlTicketView({ ...payload, games: payload.games.map((game) => ({ ...game, status: "scheduled" })) }, { now: Date.parse("2026-12-20T15:00:00Z"), viewerPlayerId: "me" }).sheet.startIndex, -1);
+  assert.equal(bowlTicketView({ ...payload, games: payload.games.map((game) => ({ ...game, status: "final", away_score: 20, home_score: 27 })) }, { now: Date.parse("2027-01-02T15:00:00Z"), viewerPlayerId: "me" }).sheet.startIndex, 1);
   assert.deepEqual(sheet.games[0].matchup, [{ team: "OSU", line: "-3.5" }, { team: "IND", line: "+3.5" }]);   // favourite over underdog, each with its line
   const row = (name) => sheet.rows.find((candidate) => candidate.name === name).cells;
   assert.deepEqual(row("Earl"), [{ kind: "pick", team: "OSU", result: "W" }, { kind: "hidden" }]);
