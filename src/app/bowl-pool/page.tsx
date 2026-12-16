@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { bowlGameNote, bowlPoolLaunchAt, bowlTeamName } from "@/lib/bowl-pool.js";
 
 import { BowlClaimSeat, BowlCrest } from "@/components/bowl-pool-marks";
@@ -123,6 +123,32 @@ export default function BowlPoolPage() {
   const bowlReceipt = bowlReceiptSummary({ selectedCount: selectedGameCount, totalGames: games.length, tiebreaker: championshipTotalGuess, hasUnsavedChanges, isSubmitting });
   // A postponed or cancelled game has a future kickoff but is not open: a pick sent for it would refuse the whole Submit.
   const gameLocked = (game: BowlGame) => (Boolean(game.kickoff_at) && nowMs >= new Date(game.kickoff_at).getTime()) || ["postponed", "cancelled", "no_contest"].includes(game.status ?? "");
+  // The page opens at the next bowl to kick off (owner, 2026-12-16, as the clubhouse's Picks do): the first still open to pick, past any
+  // that are on now. The very first bowl needs no scroll; once every bowl has kicked off the page stays at its top.
+  const nextGameId = games.find((game) => game.status !== "final" && !gameLocked(game))?.id ?? null;
+  const placed = useRef(false);
+  const showing = !isLoading && bowlLoaded && optedIn === true;
+  useLayoutEffect(() => {
+    // Once, as the schedule first shows, never again (a save, a new minute): a player's own scrolling is never undone.
+    if (!showing || placed.current) return;
+    placed.current = true;
+    const row = nextGameId && nextGameId !== games[0]?.id ? document.querySelector<HTMLElement>(`[data-bowl-game="${nextGameId}"]`) : null;
+    if (!row) return;
+    // Just under what stays pinned at the top while the page scrolls: the phone's tabs and the receipt (measured, as they differ by screen).
+    const pinned = () => [...document.querySelectorAll<HTMLElement>(".mobile-primary-nav, .bowl-receipt-frame")]
+      .filter((node) => getComputedStyle(node).position === "sticky" && node.offsetHeight > 0)
+      .reduce((lowest, node) => Math.max(lowest, (Number.parseFloat(getComputedStyle(node).top) || 0) + node.offsetHeight), 0);
+    const place = () => { if (row.isConnected) window.scrollTo({ top: window.scrollY + row.getBoundingClientRect().top - pinned() - 8, behavior: "instant" }); };
+    place();
+    // What is above it can still settle as the page finishes drawing (the lettering, the crest): the row is held in place while it does, for a
+    // moment, and let go at once when the player scrolls or taps. (Left to end by itself, so a second run of this effect cannot cut it short.)
+    const settling = new ResizeObserver(place);
+    settling.observe(row.closest("main") ?? document.body);
+    const moves = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const stop = () => { settling.disconnect(); window.clearTimeout(timer); for (const type of moves) window.removeEventListener(type, stop); };
+    const timer = window.setTimeout(stop, 1500);
+    for (const type of moves) window.addEventListener(type, stop, { passive: true });
+  }, [showing, nextGameId, games]);
   const championshipLocked = Boolean(championshipGameId && games.find((game) => game.id === championshipGameId && gameLocked(game)));
   function chooseTeam(gameId: string, side: "favorite" | "underdog") {
     setSubmissionError("");
@@ -230,7 +256,7 @@ export default function BowlPoolPage() {
               <span>Date<br />Time</span><span>Bowl<br />Location</span><span className="text-center">Fav</span><span className="text-center">Line</span><span className="text-center">Dog</span>
             </div>
             {!optedIn ? <div className="bowl-schedule-note border-t border-slate-200 px-4 py-6 text-center text-sm text-slate-600">Check the box above to view the bowl schedule and participate.</div> : (games.length ? games : [{ id: "frisco-placeholder", bowl_name: "Frisco", kickoff_at: "", venue_city: "Frisco", venue_state: "TX", time_confirmed: true }]).map((game, index) => (
-              <div className={`bowl-selection-game-row grid min-h-16 grid-cols-[3.25rem_minmax(5rem,1.45fr)_minmax(3.75rem,1fr)_1.75rem_minmax(3.75rem,1fr)] items-center border-t border-slate-200 px-1 pb-1.5 pt-2 text-slate-600 sm:grid-cols-[minmax(6rem,0.7fr)_minmax(11rem,1.3fr)_minmax(8rem,1fr)_minmax(5rem,0.55fr)_minmax(8rem,1fr)] sm:gap-x-3 sm:px-4 sm:py-0 ${index % 2 ? "bg-(color:--themed-bg-25)" : "bg-(color:--themed-bg-26)"}`} key={game.id}>
+              <div className={`bowl-selection-game-row grid min-h-16 grid-cols-[3.25rem_minmax(5rem,1.45fr)_minmax(3.75rem,1fr)_1.75rem_minmax(3.75rem,1fr)] items-center border-t border-slate-200 px-1 pb-1.5 pt-2 text-slate-600 sm:grid-cols-[minmax(6rem,0.7fr)_minmax(11rem,1.3fr)_minmax(8rem,1fr)_minmax(5rem,0.55fr)_minmax(8rem,1fr)] sm:gap-x-3 sm:px-4 sm:py-0 ${index % 2 ? "bg-(color:--themed-bg-25)" : "bg-(color:--themed-bg-26)"}`} data-bowl-game={game.id} key={game.id}>
                 <span className="text-[11px] leading-4 sm:text-xs sm:leading-5">{game.kickoff_at ? dateFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(new Date(game.kickoff_at)) : "Date TBD"}<br />{game.time_confirmed === false ? "Time TBD" : game.kickoff_at ? shortKickoffTime(game.kickoff_at) : ""}</span>
                 <span className="min-w-0"><strong className="bowl-game-name flex min-h-8 items-center truncate text-[11px] text-slate-700 sm:text-sm sm:whitespace-normal">{displayBowlName(game)}</strong>{bowlGameNote(game, new Date(nowMs)) ? <small className="bowl-game-status block truncate font-bold">{bowlGameNote(game, new Date(nowMs))}</small> : <small className="block truncate">{game.venue_city && game.venue_state ? `${game.venue_city}, ${game.venue_state}` : "Location TBD"}</small>}</span>
                 <button aria-label={`Select favorite team${teamForSide(game, "favorite")?.full_name ? `: ${teamForSide(game, "favorite")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "favorite"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "favorite" ? "bowl-team-selection" : ""}`} disabled={gameLocked(game)} onClick={() => chooseTeam(game.id, "favorite")} title={teamForSide(game, "favorite")?.full_name ?? "Team TBD"} type="button"><span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "favorite"))}</span><HapticTap /></button>

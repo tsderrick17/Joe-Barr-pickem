@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { holdStill, imagesLoaded } from "./images-loaded";
 import { settleNetwork, signIn } from "./session";
 import { shots } from "./coverage";
@@ -7,6 +7,11 @@ import { bowlResponse } from "./standings-fixtures.mjs";
 // Mid-December: the bowl season is about to start. Scenarios that need games
 // under way set their own clock.
 const NOW = "2026-12-12T15:00:00Z";
+// The page opens at the next bowl that has not ended; each state's picture is the whole page from its top, as a player scrolling back up sees it.
+async function fromTop(page: Page) {
+  await page.mouse.wheel(0, -20_000);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+}
 const ALL_PICKS = { "bowl-0": "h0", "bowl-1": "a1", "bowl-2": "h2", "bowl-3": "h3", "bowl-4": "a4", "bowl-5": "h5" };
 type Scenario = { build: () => ReturnType<typeof bowlResponse>; now?: string; click?: string; fullGuess?: boolean };
 const SCENARIOS: Record<string, Scenario> = {
@@ -57,6 +62,7 @@ for (const [scenario, { build, now, click }] of Object.entries(SCENARIOS)) {
         await page.locator("#bowl-selections button[aria-label^='Select favorite team']").first().click();
         await holdStill(page);
       }
+      await fromTop(page);
       await expect(page).toHaveScreenshot(`bowl-${scenario}-${theme}-${label}.png`, { fullPage: true });
     });
   }
@@ -138,6 +144,7 @@ for (const [state, picks, theme, width, open] of HOW_STATES) {
     }
     if (state !== "folded") await expect(tiebreakerRule).toBeVisible();
     await expect(page.getByRole("button", { name: "Opt out" })).toBeVisible();
+    await fromTop(page);
     await expect(page).toHaveScreenshot(`bowl-how-${state}-${theme}-${width}.png`, { fullPage: true });
   });
 }
