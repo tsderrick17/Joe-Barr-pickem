@@ -12,7 +12,7 @@ import { BOWL_PENNANTS } from "../src/lib/bowl-logos.js";
 import { bowlPoolPrelaunchHealthResult } from "../src/lib/bowl-pool-health-gate.js";
 import { assessBowlPoolSettlement } from "../src/lib/bowl-pool-reconciliation.js";
 import { parseBowlPoolScheduleCsv, normalizeBowlDisplayName } from "../src/lib/bowl-pool-schedule.js";
-import { bowlRecapCopy } from "../src/lib/bowl-recap-copy.js";
+import { bowlRecapCopy, bowlRemainingShown } from "../src/lib/bowl-recap-copy.js";
 
 // The bowl rules that each needed only a test or two, kept together. Each block is one rule's tests, named for the file it came from.
 
@@ -209,5 +209,14 @@ import { bowlRecapCopy } from "../src/lib/bowl-recap-copy.js";
 // bowl-recap-copy
 {
   test("recap copy includes elimination and remaining count", () => assert.equal(bowlRecapCopy({ eliminated: ["Al"], remaining: 3 }), "Al was eliminated today. 3 entries remain."));
+  // Owner, 2026-12-16: the count of entries left waits until two thirds of the bowls are done.
+  test("recap says how many entries remain only from two thirds of the bowls done", () => {
+    assert.equal(bowlRemainingShown(2, 46), false);
+    assert.equal(bowlRemainingShown(30, 46), false);
+    assert.equal(bowlRemainingShown(31, 46), true);
+    assert.equal(bowlRemainingShown(0, 0), false);
+    assert.equal(bowlRecapCopy({ remaining: undefined }), "");
+    assert.equal(bowlRecapCopy({ eliminated: ["Al"] }), "Al was eliminated today.");
+  });
   test("recap copy announces co-champions", () => assert.match(bowlRecapCopy({ champions: ["Al", "Tyler"] }), /co-champions/));
 }

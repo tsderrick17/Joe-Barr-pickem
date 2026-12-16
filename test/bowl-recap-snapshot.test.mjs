@@ -75,11 +75,17 @@ test("the daily recap reads players by columns that exist, and builds the standi
       { entry_id: "e4", game_id: "g1", result: "loss" }, { entry_id: "e4", game_id: "g2", result: "loss" },
     ],
     bowl_pool_championships: [],
+    // Di made no pick on the Rose Bowl, so it counted as a loss.
+    bowl_pool_picks: [{ entry_id: "e1", game_id: "g2", selected_team_id: "a1" }, { entry_id: "e2", game_id: "g2", selected_team_id: "h1" }, { entry_id: "e3", game_id: "g2", selected_team_id: "h1" }],
   });
   const snapshot = await ensureBowlDailyRecapSnapshot("r-recap", null, { persist: false });
   assert.equal(snapshot.day, "December 31");
   assert.deepEqual(snapshot.games, [{ name: "Rose Bowl", time: "5:00 PM ET", favorite: "Ohio St", underdog: "Oregon", line: "-3.5", favoriteScore: 31, underdogScore: 17, status: "final" }]);
-  assert.deepEqual(snapshot.rows.map((row) => `${row.name} ${row.wins} ${row.results.join("")}`), ["Ann 2 W", "Bo 1 L", "Cy 0 L", "Di 0 L"], "most wins first, then by name");
+  // Each pick is the team picked and how it did, like the NFL recap (owner, 2026-12-16); no pick that counted as a loss is "— L".
+  assert.deepEqual(snapshot.rows.map((row) => `${row.name} ${row.wins} ${row.results.join(" | ")}`), ["Ann 2 OHIO ST W", "Bo 1 OREGON L", "Cy 0 OREGON L", "Di 0 — L"], "most wins first, then by name");
   assert.deepEqual(snapshot.eliminatedToday, ["Di"], "Cy went out in an earlier recap; Di (0 wins, 1 game left since the cancelled one never counts, leader on 2) goes out today");
   assert.equal(snapshot.remaining, 3);
+  // Three of the four bowls are done (two final, one called off), past two thirds, so the recap says how many remain.
+  assert.equal(snapshot.copy, "Di was eliminated today.");
+  assert.equal(snapshot.remainingNote, "3 entries remain.", "kept apart, for the quiet line under the results picture");
 });
