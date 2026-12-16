@@ -5,7 +5,7 @@ import { bowlResponse } from "./standings-fixtures.mjs";
 // These replace a test that matched the page's source text; no screenshots are compared here.
 const NOW = "2026-12-12T15:00:00Z";   // the bowl season is about to start: entry is open
 
-async function open(page: Page, initial: { optedIn: boolean; noLines?: boolean; width?: number; height?: number }) {
+async function open(page: Page, initial: { optedIn: boolean; noLines?: boolean; width?: number; height?: number; now?: string }) {
   const state = { optedIn: initial.optedIn, saved: [] as Array<{ gameId: string; side: string }>, posts: [] as Array<{ optedIn: boolean; selections: Array<{ gameId: string; teamId: string; side: string }>; championshipTotalGuess: number | null }> };
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const expiresAt = Math.floor(Date.parse("2099-01-01T00:00:00Z") / 1000);
@@ -29,7 +29,7 @@ async function open(page: Page, initial: { optedIn: boolean; noLines?: boolean; 
   await page.route("**/api/profile**", (route) => route.fulfill({ json: { firstName: "Tyler", isCommissioner: false, showPoolChat: false } }));
   await page.route("**/api/pool-chat**", (route) => route.fulfill({ json: { messages: [] } }));
   await page.route("https://placeholder.invalid/**", (route) => route.abort());
-  await page.clock.install({ time: new Date(NOW) });
+  await page.clock.install({ time: new Date(initial.now ?? NOW) });
   await page.goto("/bowl-pool");
   return state;
 }
@@ -75,19 +75,19 @@ test("before the lines are in, the two boxes are the game's two different teams,
   expect(state.posts[0].selections).toEqual([{ gameId: game.id, teamId: game.home_team_id, side: "underdog" }]);
 });
 
-// Owner, 2026-12-15 (as the clubhouse's Picks): the page opens at the next bowl that has not ended, just under what stays pinned at the top
-// (on a phone the tabs and the receipt, on a wider screen the receipt). The first bowl here is final, so it opens at the second. A short
-// screen, so six bowls leave room to scroll that far (a real season has forty).
-for (const width of [390, 820, 1280]) {
-  test(`the page opens at the next bowl that has not ended (${width} wide)`, async ({ page }) => {
-    await open(page, { optedIn: true, width, height: 520 });
+// Owner, 2026-12-16 (as the clubhouse's Picks): the page opens at the next bowl to kick off, just under what stays pinned at the top (on a
+// phone the tabs and the receipt, on a wider screen the receipt). The first bowl here is final, so it opens at the second; with the second
+// on (an hour after its kickoff), at the third. A short screen, so six bowls leave room to scroll that far (a real season has forty).
+for (const [width, now, next] of [[390, undefined, 1], [820, undefined, 1], [1280, undefined, 1], [390, "2026-12-20T19:00:00Z", 2]] as const) {
+  test(`the page opens at the next bowl to kick off (${width} wide${now ? ", one on now" : ""})`, async ({ page }) => {
+    await open(page, { optedIn: true, width, height: 520, now });
     const rows = page.locator("#bowl-selections [data-bowl-game]");
     await expect(rows.nth(1)).toBeVisible({ timeout: 30_000 });
-    const place = () => page.evaluate(() => {
+    const place = () => page.evaluate((index) => {
       const pinned = [...document.querySelectorAll<HTMLElement>(".mobile-primary-nav, .bowl-receipt-frame")].filter((node) => node.offsetHeight > 0).reduce((lowest, node) => Math.max(lowest, node.getBoundingClientRect().bottom), 0);
-      const [first, next] = [...document.querySelectorAll<HTMLElement>("#bowl-selections [data-bowl-game]")].map((row) => row.getBoundingClientRect().top);
-      return { justUnder: Math.abs(next - pinned - 8) <= 2, firstHidden: first < pinned };   // 8px under, give or take a part-pixel border
-    });
+      const tops = [...document.querySelectorAll<HTMLElement>("#bowl-selections [data-bowl-game]")].map((row) => row.getBoundingClientRect().top);
+      return { justUnder: Math.abs(tops[index] - pinned - 8) <= 2, firstHidden: tops[index - 1] < pinned };   // 8px under, give or take a part-pixel border
+    }, next);
     await expect.poll(place).toEqual({ justUnder: true, firstHidden: true });
     // Once: the player scrolling back up stays put.
     await page.mouse.move(100, 500);

@@ -97,7 +97,7 @@ Shot as the chat element alone, at phone 390 and desktop 1280, day and night. Fo
 | A postponed and a cancelled game with the picks kept (the word replaces the venue and the buttons are locked), a game with no announced time ("Time TBD") and a preliminary line (black, not teal) | `disrupted` |
 | A game that kicked off the day before and has no final yet ("Final score pending" replaces the venue, the picks stay locked), beside a final game | `final-pending` |
 | Not a participant, first kickoff passed | `entry-closed` |
-| Opening with a bowl already final: the page scrolls once to the next bowl that has not ended, just under the pinned tabs and receipt (none when it is the first bowl or every bowl has ended; a player's own scroll lets go of it) | behavior test in `bowl-flow.visual.spec.ts` at 390, 820 and 1280 |
+| Opening with a bowl already played: the page scrolls once to the next bowl to kick off (past any on now), just under the pinned tabs and receipt (none when it is the first bowl or every bowl has kicked off; a player's own scroll lets go of it) | behavior test in `bowl-flow.visual.spec.ts` at 390, 820 and 1280, and with a bowl on now |
 | "How it works" (every player): with Bowl picks saved, every rule is folded away; How it works and Opt out stay in view | `bowl-how-folded-day-390`, `bowl-how-folded-day-1280`, `bowl-how-folded-night-390` |
 | "How it works" opened by a tap: all six rules, the tiebreaker last | `bowl-how-opened-day-390`, `bowl-how-opened-day-1280` |
 | "How it works" with no Bowl picks saved yet: everything open | `bowl-how-new-player-day-390` |

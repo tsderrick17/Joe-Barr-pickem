@@ -123,9 +123,9 @@ export default function BowlPoolPage() {
   const bowlReceipt = bowlReceiptSummary({ selectedCount: selectedGameCount, totalGames: games.length, tiebreaker: championshipTotalGuess, hasUnsavedChanges, isSubmitting });
   // A postponed or cancelled game has a future kickoff but is not open: a pick sent for it would refuse the whole Submit.
   const gameLocked = (game: BowlGame) => (Boolean(game.kickoff_at) && nowMs >= new Date(game.kickoff_at).getTime()) || ["postponed", "cancelled", "no_contest"].includes(game.status ?? "");
-  // The page opens at the next bowl that has not ended (owner, 2026-12-15, as the clubhouse's Picks do): the first that is neither final nor
-  // called off. The very first bowl needs no scroll; once every bowl has ended the page stays at its top.
-  const nextGameId = games.find((game) => game.status !== "final" && !["postponed", "cancelled", "no_contest"].includes(game.status ?? ""))?.id ?? null;
+  // The page opens at the next bowl to kick off (owner, 2026-12-16, as the clubhouse's Picks do): the first still open to pick, past any
+  // that are on now. The very first bowl needs no scroll; once every bowl has kicked off the page stays at its top.
+  const nextGameId = games.find((game) => game.status !== "final" && !gameLocked(game))?.id ?? null;
   const placed = useRef(false);
   const showing = !isLoading && bowlLoaded && optedIn === true;
   useLayoutEffect(() => {

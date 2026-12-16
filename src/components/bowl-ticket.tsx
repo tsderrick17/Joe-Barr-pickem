@@ -94,9 +94,9 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
   useEffect(() => { onDirty?.(changed ? saveNow : null); }, [changed, onDirty, saveNow]);
   useEffect(() => () => onDirty?.(null), [onDirty]);
   const titleGame = view.games.find((game) => game.tiebreaker) ?? null;
-  // The Picks open at the next bowl that has not ended (owner, 2026-12-15): the first that is neither final nor called off. The very first
-  // bowl needs no scroll; once every bowl has ended the list stays at its top.
-  const nextId = view.games.find((game) => !game.final && game.state !== "off")?.id ?? null;
+  // The Picks open at the next bowl to kick off (owner, 2026-12-16): the first still open to pick, past any that are on now. The very first
+  // bowl needs no scroll; once every bowl has kicked off the list stays at its top.
+  const nextId = view.games.find((game) => !game.locked && !game.final)?.id ?? null;
   const scrollRef = useRef<HTMLDivElement>(null);
   // A ticket drawn again after a save (it has a saved time) stays where the player was: the Bowl pop-up puts the scroll back itself.
   const keepPlace = useRef(savedAt !== "");
