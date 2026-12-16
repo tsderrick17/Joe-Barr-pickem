@@ -43,11 +43,14 @@ The site shows three kinds of team art. Each has one yearly check, listed again 
 **Automatic:** `.github/workflows/logo-refresh.yml` (`scripts/refresh-logos.mjs`) fetches the current bowl logos (from each bowl's
 Wikipedia article, on the Friday two days before Selection Sunday) and NFL logos (from ESPN, on July 31). When any changed it
 pushes them to a `logo-refresh-...` branch, records the Linux visual baselines on it, opens a pull request (GitHub emails the
-owner) and starts its two required checks (`quality.yml` and `isolated-integration.yml` by `workflow_dispatch`, since a pull
-request opened by a workflow starts none itself; this needs the repository setting "Allow GitHub Actions to create and approve
-pull requests", on since 2026-12-02). Once every check has passed it merges the pull request itself (owner, 2026-12-05: no
-Commissioner step; `scripts/logo-refresh-merge.mjs`); a failed check leaves it open with a note saying why, and the run fails so
-GitHub emails the owner. If the pull request cannot be opened, an issue says where the branch is. A new bowl still needs its row in
+owner). The pushes, the pull request and the merge use the owner's token, the repository secret `LOGO_REFRESH_TOKEN` (owner,
+2026-12-16), so GitHub starts the pull request's checks as for any pull request; checks started by `workflow_dispatch` never count
+toward main's required checks, and nothing the workflow's own token does starts a workflow. Once every check has passed it merges the
+pull request itself (owner, 2026-12-05: no Commissioner step; `scripts/logo-refresh-merge.mjs`); a failed check leaves it open with
+a note saying why, and the run fails so GitHub emails the owner. Without the secret, or with an expired one, it still opens the pull
+request (this needs the repository setting "Allow GitHub Actions to create and approve pull requests", on since 2026-12-02), starts
+the checks by name and leaves it for the Commissioner's "Merge" with that reason. The token: a fine-grained personal access token for
+this repository only, with Contents and Pull requests read and write; renew it before it expires. If the pull request cannot be opened, an issue says where the branch is. A new bowl still needs its row in
 `src/lib/bowl-logos.js` and its article in `BOWL_ARTICLES` (by hand, below); the job can be run any time from the Actions tab.
 
 - **NFL team logos (every August, after the schedule import).** The 32 logos are `public/team-logos/<ABBR>.png`
