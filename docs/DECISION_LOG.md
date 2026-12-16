@@ -25,6 +25,10 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-15 — Bowl sheet glide check measured in time, not frames
+
+The clubhouse Bowl sheet test checks that the sheet glides onto a bowl instead of popping there (owner, 2026-12-13). It counted animation frames part way (8 or more); a busy CI machine drew only 5 frames of the same 324 ms glide where a free one draws about 14, and failed #1130. It now asks for at least 3 frames part way and at least 120 ms part way: a pop is part way for no frames and no time (checked by making the glide instant: the test fails).
+
 ## 2026-12-15 — Test database: retire the players earlier runs left active
 
 The database check kept failing now and then with "canceling statement due to statement timeout" (on #1131 and #1134 today, in ensure_survivor_entries and the August 1 rollover). Cause: the integration and browser tests add players and never retire them, about 40,000 by now, and every test season hands each active player a Survivor entry, as the rollover carries each one over. Players cannot be deleted (their audit rows are append-only), so a step before the tests makes players older than two hours inactive. Runs on the shared database take turns and make their own players, so none of a run's own players is touched. The report step now also prints the active count.
