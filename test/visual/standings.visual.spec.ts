@@ -284,8 +284,9 @@ test("a tapped Bowl Card tile does not flip again", async ({ page }) => {
   expect(await tile.evaluate((element) => element.outerHTML)).toBe(before);
 });
 
-// A Bowl pick shows to everyone from its game's kickoff (owner, 2026-12-15): the team while the game is on, W or L once it is graded.
-test("the Bowl Card shows other players' picks once a game kicks off", async ({ page }) => {
+// A Bowl pick shows to everyone from its game's kickoff (owner, 2026-12-15): the team while the game is on, and once it is graded the
+// same team in green for a win or red for a loss, the viewer's own row too (a screen reader hears "won" or "lost").
+test("the Bowl Card shows picks from kickoff and colours them once graded", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await signIn(page, "day");
   await serve(page, "bowl-final-pending");
@@ -293,7 +294,11 @@ test("the Bowl Card shows other players' picks once a game kicks off", async ({ 
   const row = (name: string) => page.locator(".bowl-standings-player-row").filter({ hasText: name });
   await expect(row("Gary").locator(".bowl-cell-pick")).toHaveText(["BUFF"]);
   await expect(row("Connor").locator(".bowl-cell-pick")).toHaveText(["TROY"]);
-  await expect(row("Connor").locator(".bowl-cell-win, .bowl-cell-loss")).toHaveCount(1);
+  await expect(row("Gary").locator(".bowl-cell-loss")).toHaveText(["TOL, lost"]);
+  await expect(row("Connor").locator(".bowl-cell-win")).toHaveText(["TOL, won"]);
+  await expect(row("Tyler").locator(".bowl-cell-win")).toHaveText(["TOL, won"]);
+  await expect(row("Tyler").locator(".bowl-cell-pick").first()).toHaveText("TROY");
+  await expect(page.locator(".bowl-standings-player-row").getByText(/^[WL]$/)).toHaveCount(0);
 });
 
 test("with reduced motion a Bowl Card tile stays still", async ({ page }) => {

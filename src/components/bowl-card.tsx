@@ -25,6 +25,8 @@ type BowlStandingsData = {
   privatePickMarkers?: Array<{ playerId: string | null; game_id: string }>;
 };
 type BowlMatrixGame = BowlStandingsData["games"][number];
+type BowlCellView = { text: string; tone: "win" | "loss" | "pick" | "open" | "locked" };
+const BOWL_CELL_CLASS: Record<BowlCellView["tone"], string> = { win: "bowl-cell-win", loss: "bowl-cell-loss", pick: "bowl-cell-pick", open: "bowl-cell-open", locked: "bowl-cell-locked" };
 
 
 const BOWL_MATRIX_GAMES = [
@@ -123,25 +125,33 @@ export default function BowlCard({ viewerPlayerId, isCommissioner, fallbackRows,
   };
   const bowlPickLabel = (game: BowlMatrixGame, teamId: string) => {
     const team = [game.awayTeam, game.homeTeam].find((candidate) => candidate?.id === teamId);
-    if (!team) return "·";
+    if (!team) return null;
     const labels = bowlGameTeamLabels(game);
     return team.id === labels.favorite?.id ? labels.favoriteLabel : team.id === labels.underdog?.id ? labels.underdogLabel : bowlTeamLabel(team);
   };
-  // Another player's pick: hidden until kickoff (the server only sends it then), the team from kickoff, W or L once graded.
-  const bowlCell = (playerId: string, game: BowlMatrixGame) => {
+  const graded = (result: string | undefined) => result === "win" ? "win" as const : result === "loss" ? "loss" as const : null;
+  const bowlResult = (playerId: string | undefined, game: BowlMatrixGame) => {
     const pick = bowlStandings?.publicPicks.find((candidate) => candidate.playerId === playerId && candidate.game_id === game.id);
-    const result = pick?.result ?? bowlStandings?.automaticResults?.find((automatic) => automatic.playerId === playerId && automatic.game_id === game.id)?.result;
-    if (result === "win") return "W";
-    if (result === "loss") return "L";
-    return pick ? bowlPickLabel(game, pick.selected_team_id) : "·";
+    const automatic = bowlStandings?.automaticResults?.find((candidate) => candidate.playerId === playerId && candidate.game_id === game.id);
+    return { pick, outcome: graded(pick?.result ?? automatic?.result) };
   };
-  const bowlOwnCell = (game: BowlMatrixGame) => {
+  // A graded pick keeps its team, in green for a win and red for a loss (owner, 2026-12-15); a result with no pick behind it is W or L.
+  const resultCell = (outcome: "win" | "loss" | null, text: string | null): BowlCellView => outcome
+    ? { text: text ?? (outcome === "win" ? "W" : "L"), tone: outcome }
+    : { text: text ?? "·", tone: text ? "pick" : "open" };
+  // Another player's pick: hidden until kickoff (the server only sends it then), the team from kickoff, coloured once graded.
+  const bowlCell = (playerId: string, game: BowlMatrixGame): BowlCellView => {
+    const { pick, outcome } = bowlResult(playerId, game);
+    return resultCell(outcome, pick ? bowlPickLabel(game, pick.selected_team_id) : null);
+  };
+  const bowlOwnCell = (game: BowlMatrixGame): BowlCellView => {
     const saved = bowlStandings?.ownPicks?.find((pick) => pick.game_id === game.id);
-    if (saved) return bowlPickLabel(game, saved.selected_team_id);
-    const preview = bowlStandings?.ownPreviewSelections?.find((pick) => pick.game_id === game.id);
-    return preview ? (preview.side === "favorite" ? "FAV" : "DOG") : "·";
+    const { pick, outcome } = bowlResult(viewerPlayerId, game);
+    const team = saved?.selected_team_id ?? pick?.selected_team_id;
+    if (team || outcome) return resultCell(outcome, team ? bowlPickLabel(game, team) : null);
+    const preview = bowlStandings?.ownPreviewSelections?.find((selection) => selection.game_id === game.id);
+    return preview ? { text: preview.side === "favorite" ? "FAV" : "DOG", tone: "pick" } : { text: "·", tone: "open" };
   };
-  const bowlCellClass = (result: string) => result === "W" ? "bowl-cell-win" : result === "L" ? "bowl-cell-loss" : result === "🔒" ? "bowl-cell-locked" : result === "·" ? "bowl-cell-open" : "bowl-cell-pick";
 
   // Before the Bowl Pool begins, leave the sheet at its natural left edge.
   // Once a Bowl game day is underway, bring that day's first game directly
@@ -215,7 +225,7 @@ export default function BowlCard({ viewerPlayerId, isCommissioner, fallbackRows,
               <div style={{ minWidth: bowlTableMinWidth }}>
                 <div className="grid bowl-standings-row bowl-standings-head-row" style={{ gridTemplateColumns: `var(--bowl-tile-col, 3rem) var(--bowl-name-col, 5rem) repeat(${bowlGames.length}, minmax(var(--bowl-game-width, 7.5rem), 1fr)) minmax(6.5rem, .72fr)` }}><span aria-hidden="true" className="bowl-standings-head-gutter bowl-standings-sticky sticky left-0 z-30 bg-(color:--themed-bg-18)" style={{ gridColumn: "span 2" }} />{bowlDateGroups.map((group, groupIndex) => <span className={`bowl-standings-date ${groupIndex === 0 ? "bowl-first-game" : ""} border-x-2 border-t-2 border-[#8d877d] bg-[#334155] px-2 py-2 text-center text-[10px] font-black uppercase tracking-wide text-white`} key={group.key} style={{ gridColumn: `span ${group.count} / span ${group.count}` }}>{group.key}</span>)}<span aria-hidden="true" className="bowl-standings-head-end bowl-edge border-l-2 border-[#8d877d] bg-transparent" /></div>
                 <div className="grid bowl-standings-row bowl-standings-games-row" style={{ gridTemplateColumns: `var(--bowl-tile-col, 3rem) var(--bowl-name-col, 5rem) repeat(${bowlGames.length}, minmax(var(--bowl-game-width, 7.5rem), 1fr)) minmax(6.5rem, .72fr)` }}><span className="bowl-standings-summary-cell bowl-standings-sticky sticky left-0 z-30 flex min-h-28 flex-col items-center justify-center bg-(color:--themed-bg-18) px-1 text-center uppercase text-slate-700" style={{ gridColumn: "span 2" }}><span className="bowl-games-remaining-label text-[9px] font-black tracking-wide"><span className="block">Games</span><span className="block">remaining</span></span><BowlScoreTile animate landDelay={0} large settled={bowlScoresSettled && bowlScheduleReady} value={Math.max(0, bowlGames.length - bowlGradedGames)} /></span>{bowlGames.map((game, index) => { const labels = bowlGameTeamLabels(game); return <span className={`bowl-standings-game-cell ${index === 0 ? "bowl-first-game" : ""} flex flex-col items-center bg-[#f7f3ea] px-2 py-1.5 text-center text-[10px] leading-4 text-slate-700 ${bowlGameBoundaryClass(index)}`} data-bowl-game-index={index} key={`${game.id}-${index}`}><b className="bowl-standings-bowl-name flex min-h-8 w-full items-center justify-center text-xs uppercase leading-4 tracking-wide text-(color:--themed-text-24)">{bowlName(game)}</b><span className="bowl-standings-team block w-full truncate font-bold text-slate-950" title={labels.favorite?.full_name}>{labels.favoriteLabel}</span><span className={`bowl-standings-line block font-mono font-black ${game.line?.locked_at && !bowlGameNote(game) ? "is-official" : "text-slate-950"}`}>{bowlGameNote(game) ?? bowlSpreadLabel(game.line?.locked_spread)}</span><span className="bowl-standings-team block w-full truncate font-bold text-slate-950" title={labels.underdog?.full_name}>{labels.underdogLabel}</span></span>; })}<span className="bowl-standings-tiebreaker-header bowl-edge flex items-center justify-center border-l-2 border-[#8d877d] bg-(color:--themed-bg-18) px-2 py-1.5 text-center text-[10px] font-black uppercase tracking-wide text-slate-700">Tiebreaker</span></div>
-                {bowlRows.map((row, rowIndex) => { const rowFill = rowIndex % 2 ? "is-alt bg-[#f3f0e8]" : "bg-(color:--themed-bg-20)"; const isViewer = row.playerId === viewerPlayerId; return <div className={`bowl-standings-player-row bowl-standings-row grid border-b border-(color:--themed-border-11) text-center text-xs ${rowIndex === 0 ? "border-t-2 border-t-[#1d1d1f]" : ""} ${rowFill}`} style={{ gridTemplateColumns: `var(--bowl-tile-col, 3rem) var(--bowl-name-col, 5rem) repeat(${bowlGames.length}, minmax(var(--bowl-game-width, 7.5rem), 1fr)) minmax(6.5rem, .72fr)` }} key={row.playerId}><span className={`bowl-standings-sticky bowl-standings-score-cell sticky left-0 z-30 px-1 py-2 text-center ${rowFill}`}><BowlScoreTile animate landDelay={(rowIndex + 1) * 90} settled={bowlScoresSettled} value={row.wins} /></span><span className={`bowl-standings-sticky sticky left-[var(--bowl-tile-col,3rem)] z-30 truncate px-1 py-2 text-left font-serif text-[13px] font-extrabold leading-tight tracking-[0.01em] sm:text-base ${rowFill}`} title={row.playerName}><PlayerTrophyName name={row.playerName} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></span>{bowlGames.map((game, index) => { const result = isViewer ? bowlOwnCell(game) : bowlCell(row.playerId, game); const locked = !isViewer && bowlStandings?.privatePickMarkers?.some((pick) => pick.playerId === row.playerId && pick.game_id === game.id); const display = result === "·" && locked ? "🔒" : result; return <span className={`px-1 py-2 font-black ${bowlCellClass(display)} ${index === 0 ? "bowl-first-game" : ""} ${bowlGameBoundaryClass(index)}`} key={`${row.playerId}-${game.id}-${index}`}>{display}</span>; })}<span className="bowl-standings-tiebreaker-cell bowl-edge flex items-center justify-center border-l-2 border-[#8d877d] px-2 py-2 font-mono text-[13px] font-extrabold tabular-nums text-slate-700 sm:text-base">{row.tiebreakerTotal ?? "—"}</span></div>; })}
+                {bowlRows.map((row, rowIndex) => { const rowFill = rowIndex % 2 ? "is-alt bg-[#f3f0e8]" : "bg-(color:--themed-bg-20)"; const isViewer = row.playerId === viewerPlayerId; return <div className={`bowl-standings-player-row bowl-standings-row grid border-b border-(color:--themed-border-11) text-center text-xs ${rowIndex === 0 ? "border-t-2 border-t-[#1d1d1f]" : ""} ${rowFill}`} style={{ gridTemplateColumns: `var(--bowl-tile-col, 3rem) var(--bowl-name-col, 5rem) repeat(${bowlGames.length}, minmax(var(--bowl-game-width, 7.5rem), 1fr)) minmax(6.5rem, .72fr)` }} key={row.playerId}><span className={`bowl-standings-sticky bowl-standings-score-cell sticky left-0 z-30 px-1 py-2 text-center ${rowFill}`}><BowlScoreTile animate landDelay={(rowIndex + 1) * 90} settled={bowlScoresSettled} value={row.wins} /></span><span className={`bowl-standings-sticky sticky left-[var(--bowl-tile-col,3rem)] z-30 truncate px-1 py-2 text-left font-serif text-[13px] font-extrabold leading-tight tracking-[0.01em] sm:text-base ${rowFill}`} title={row.playerName}><PlayerTrophyName name={row.playerName} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></span>{bowlGames.map((game, index) => { const cell = isViewer ? bowlOwnCell(game) : bowlCell(row.playerId, game); const locked = !isViewer && bowlStandings?.privatePickMarkers?.some((pick) => pick.playerId === row.playerId && pick.game_id === game.id); const shown: BowlCellView = cell.tone === "open" && locked ? { text: "🔒", tone: "locked" } : cell; return <span className={`px-1 py-2 font-black ${BOWL_CELL_CLASS[shown.tone]} ${index === 0 ? "bowl-first-game" : ""} ${bowlGameBoundaryClass(index)}`} key={`${row.playerId}-${game.id}-${index}`}>{shown.text}{shown.tone === "win" || shown.tone === "loss" ? <span className="sr-only">{shown.tone === "win" ? ", won" : ", lost"}</span> : null}</span>; })}<span className="bowl-standings-tiebreaker-cell bowl-edge flex items-center justify-center border-l-2 border-[#8d877d] px-2 py-2 font-mono text-[13px] font-extrabold tabular-nums text-slate-700 sm:text-base">{row.tiebreakerTotal ?? "—"}</span></div>; })}
               </div>
             </div>
           </Collapse>

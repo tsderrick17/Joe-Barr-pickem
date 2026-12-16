@@ -58,14 +58,14 @@ baselines are there. Every state here has its fixture scenario, its screenshots 
 | Season Snapshot key with the whole pool, eleven players, Season half: the rows come out even (six and five across on a wide screen, four, four and three on a phone), never a full line with a couple left over; a behavior test checks the rows at 800, 1000, 1280, 1700 and 390 px | `commissioner-playoff` with three added players (`withElevenPlayers`; `flipped-eleven-players`, the chart and key, day, phone-390 and desktop-1280) |
 | Commissioner: pad flips to Season Snapshot | `commissioner` (+ flipped shots) |
 | Holiday skins on the Pick'em Pad (the pool week, Wednesday through Tuesday, on screen on Halloween, Thanksgiving Day, or Christmas Day): the holiday's own colours, artwork over the week's name and under the last row, its own mark for a hidden pick (ghost, covered dish, gift); the same rows and picks, the same by day and night | `skin-halloween`, `skin-thanksgiving`, `skin-christmas` (day and night) |
-| Bowl Card with graded results | `bowl-results` |
+| Bowl Card with graded results: each graded pick keeps its team, green for a win and red for a loss, the viewer's row too | `bowl-results` |
 | Bowl Card tile tapped: flips once round the drum and lands on the same number, built exactly as before; a tile still flipping ignores taps; with reduced motion the tiles are still and not buttons (behaviour, `standings.visual.spec.ts`) | `bowl-results` |
 | Bowl Card with a champion crowned | `bowl-champion` |
 | Viewer not joined, entry open ("Claim your seat") | `bowl-claim-open` |
 | Not joined, entry closed | `bowl-closed-not-joined` |
 | Bowl Card the morning the pool opens: the viewer alone in it with a zero score tile and no picks yet | `bowl-just-joined` |
 | Bowl Card with a postponed and a cancelled game: the word stands where the line would be (black, not teal), the cancelled game counts as played, and the viewer's kept pick still shows | `bowl-disrupted` |
-| Bowl Card with a game that kicked off seven hours ago and has no final yet: "Final score pending" stands where the line would be (black, not teal), every player's pick on it shows its team (picks show from kickoff, W or L once graded), and the other games are as usual | `bowl-final-pending` |
+| Bowl Card with a game that kicked off seven hours ago and has no final yet: "Final score pending" stands where the line would be (black, not teal), every player's pick on it shows its team (picks show from kickoff, then green or red once graded), and the other games are as usual | `bowl-final-pending` |
 | Bowl Card minimized | `bowl-minimized` |
 | Display choices (hide the Survivor Table): shown at once, not undone by a refresh that lands while the save is out, a second tap ignored while saving, a failed save puts the old choice back (behavior tests, `display-preference.visual.spec.ts`) | `regular-in` |
 | The page waits behind the loading shell for the Bowl Card's first load, shown anyway after 2.5 seconds, and at once when the card answers (behavior tests, `display-preference.visual.spec.ts`, frozen clock) | `regular-in` |
