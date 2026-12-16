@@ -79,6 +79,11 @@
 .club-bowl-ticket .club-board-team.is-long { font-size: clamp(.66rem, 7cqi, .8rem); letter-spacing: 0; }
 .club-bowl-ticket .club-board-line { color: var(--bowl-gold-lt); text-shadow: none; }
 .club-bowl-ticket .club-board-final.is-covered { color: var(--bowl-gold-lt); }
+/* A final's score, then for the side that covered a green check right beside it (owner, 2026-12-15), as tall as the digits and sitting on their line. */
+.club-bowl-ticket .club-board-final { gap: 7px; justify-content: flex-start; }
+.club-bowl-covered { display: block; flex: none; height: .88rem; width: .88rem; }
+.club-bowl-covered circle { fill: rgb(34 160 90); }
+.club-bowl-covered path { fill: rgb(255 255 255); }
 .club-bowl-flag { display: inline-block; flex: none; position: relative; width: 6.75rem; }   /* a smidge bigger (owner, 2026-11-21) */
 .club-bowl-flag.is-small { width: 1.6rem; }
 .club-bowl-flag svg { display: block; overflow: visible; width: 100%; }

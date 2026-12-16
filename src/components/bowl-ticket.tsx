@@ -160,7 +160,7 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
                       <button aria-label={`${team.name} ${team.line}${team.score !== null ? `, final ${team.score}${team.covered ? ", covered" : ""}` : ""}`} aria-pressed={picked} className={`club-board-cell ${picked ? "is-picked" : ""} ${game.locked ? "is-locked" : ""}`} disabled={game.locked} onClick={() => choose(game, team.side)} style={team.colors ? { "--team-primary": team.colors.primary, "--team-secondary": team.colors.secondary } as CSSProperties : undefined} type="button">
                         <span className={`club-board-team${team.long ? " is-long" : ""}`}>{team.name}</span>
                         <span className="club-board-line">{team.line}</span>
-                        {team.score !== null ? <span className={`club-board-final ${team.covered ? "is-covered" : ""}`}><b>{team.score}</b><em>{team.covered ? "COVERED" : ""}</em></span> : null}
+                        {team.score !== null ? <span className={`club-board-final ${team.covered ? "is-covered" : ""}`}><b>{team.score}</b>{team.covered ? <CoveredCheck /> : null}</span> : null}
                         <span aria-hidden="true" className="club-board-trace" />
                       </button>
                     );
@@ -218,6 +218,19 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
       )}
       </div>
     </div>
+  );
+}
+
+/**
+ * The side that covered (owner, 2026-12-15: in place of the word COVERED): a white brush-stroke check in a filled green circle, right
+ * after the score and as tall as its digits. The cell's own name already says "covered" to a screen reader.
+ */
+function CoveredCheck() {
+  return (
+    <svg aria-hidden="true" className="club-bowl-covered" focusable="false" viewBox="0 0 20 20">
+      <circle cx="10" cy="10" r="10" />
+      <path d="M4.9 9.8Q6.6 10.6 8.3 12.4Q11 8 15.3 5.2Q15.7 5 15.5 5.5Q11.9 9.4 9.4 14.4Q8.8 15.4 8 14.6Q6.6 12.6 4.6 10.5Q4.4 10 4.9 9.8Z" />
+    </svg>
   );
 }
 
