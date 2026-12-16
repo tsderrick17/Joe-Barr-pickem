@@ -378,7 +378,6 @@ export default function HomePage() {
 
         <PickemScoreboard
           hideEliminatedRows={shown.hidePickemEliminatedRows}
-          isCommissioner={data.isCommissioner}
           seasonSnapshotReleased={data.seasonSnapshotReleased ?? false}
           isPlayoff={data.isPlayoff}
           maxPicks={pickColumns}

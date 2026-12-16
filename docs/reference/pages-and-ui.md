@@ -16,7 +16,7 @@ Read before changing how a player page looks or moves. Pool rules live in the ot
   rows, picks, lines, and results are the usual pad's. Playoff rounds never wear one. The rule is
   `src/lib/pad-skin.js`; the Standings read sends it as `padSkin`.
 - The Season Snapshot is the back of the Pick'em Pad; a round button at the pad's
-  top right turns it over. Commissioners always have it. Players get it once
+  top right turns it over. Everyone, the Commissioner included (owner, 2026-12-16), gets it once
   every Week 6 Pick'em pick has settled (every player has a full card or every
   game has kicked off, and no pick is pending), and keep it through the playoffs
   until the August 1 season rollover, when the new season's periods are all

@@ -150,6 +150,9 @@ The separate NCAA Bowl Pool is staged by the Commissioner before its December
 and CFP flags are optional so the known bowl order can be loaded before teams
 and lines are confirmed. Commissioners enter the sponsor-free display name
 they want players to see. Imports are idempotent by `game_key`, update kickoff
-and order without changing NFL picks, and are locked after launch. The empty
-standings card is commissioner-only before launch and expands responsively for
+and order without changing NFL picks, and are locked after launch. Nobody, the
+Commissioner included, sees the Bowl Pool or saves to it before launch, and the
+Commissioner's seat closes at the first kickoff like everyone's (owner,
+2026-12-16). The NCAA Bowls tab is always there for everyone; before launch its
+page says when the Bowl Pool opens. The standings card expands responsively for
 any number of opted-in players after launch.

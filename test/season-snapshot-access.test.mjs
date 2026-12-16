@@ -43,20 +43,13 @@ const { loadSeasonSnapshot } = await import("../src/lib/season-snapshot-loader.t
 const start = () => { database = recordingDatabase(respond); globalThis.snapshotFixture.supabaseAdmin = database; };
 const periodsRead = () => database.queries.filter((query) => query.table === "picks").flatMap((query) => query.calls.find(([name]) => name === "in")?.[1][1] ?? []);
 
-test("before Week 6 settles a player gets no chart and only Week 6 is read; the Commissioner always gets one; the cached chart never leaks to a player", async () => {
+test("before Week 6 settles nobody gets the chart, the Commissioner included, and only Week 6 is read", async () => {
   start();
-  const early = await loadSeasonSnapshot(false);
+  const early = await loadSeasonSnapshot();
   assert.deepEqual({ ok: early.ok, released: early.released, payload: early.payload }, { ok: true, released: false, payload: null });
-  assert.deepEqual([...new Set(periodsRead())], ["wk6"], "no earlier week's picks were read for a player");
+  assert.deepEqual([...new Set(periodsRead())], ["wk6"], "no earlier week's picks were read");
 
   start();
-  const preview = await loadSeasonSnapshot(true);
-  assert.equal(preview.ok, true);
-  assert.ok(preview.payload, "the Commissioner previews before the release");
-  assert.equal(preview.released, false);
-  assert.ok(periodsRead().includes("wk5"), "the Commissioner's chart carries the earlier weeks");
-
-  start();
-  const after = await loadSeasonSnapshot(false);
-  assert.equal(after.payload, null, "the chart cached for the Commissioner is not handed to a player");
+  const again = await loadSeasonSnapshot();
+  assert.equal(again.payload, null, "one schedule for everyone (owner, 2026-12-16)");
 });

@@ -149,7 +149,7 @@ for (const [state, picks, theme, width, open] of HOW_STATES) {
   });
 }
 
-// The Commissioner can pick a bowl before its teams are known; that pick is saved by side and comes back on the game when the page opens.
+// A side kept on a bowl before its teams are known (made in the Commissioner's preview before 2026-12-16) comes back on the game when the page opens.
 test("a Commissioner's saved pick on a game without teams comes back on that game", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await signIn(page, "day");

@@ -29,7 +29,8 @@ export async function GET(request: NextRequest) {
   const context = await seasonAndGames(pastSeason ?? currentSeasonYear());
   if (!context.season) return NextResponse.json({ error: pastSeason ? `There was no Bowl Pool in ${pastSeason}.` : "The Bowl Pool is not configured yet." }, { status: pastSeason ? 404 : 503 });
   const now = new Date();
-  if (!pastSeason && !player.is_commissioner && now < new Date(bowlPoolLaunchAt(currentSeasonYear()))) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // Before this season's opening nobody sees it, the Commissioner included (owner, 2026-12-16): the same Bowl Pool for everyone.
+  if (!pastSeason && now < new Date(bowlPoolLaunchAt(currentSeasonYear()))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const gameIds = context.games.map((game) => game.id);
   const teamIds = [...new Set(context.games.flatMap((game) => [game.away_team_id, game.home_team_id]).filter((id): id is string => Boolean(id)))];
   const reads = await Promise.all([
@@ -62,7 +63,7 @@ export async function GET(request: NextRequest) {
   const privatePickMarkers = seasonPicks.filter((pick) => {
       const game = context.games.find((candidate) => candidate.id === pick.game_id);
       const entry = (allEntries ?? []).find((candidate) => candidate.id === pick.entry_id);
-      return game && new Date(game.kickoff_at) > now && (player.is_commissioner || entry?.player_id === player.id);
+      return game && new Date(game.kickoff_at) > now && entry?.player_id === player.id;
     }).map((pick) => ({ playerId: (allEntries ?? []).find((entry) => entry.id === pick.entry_id)?.player_id ?? null, game_id: pick.game_id }));
   for (const preview of Array.isArray(ownEntry?.preview_selections) ? ownEntry.preview_selections as Array<{ game_id?: string }> : []) {
     const game = context.games.find((candidate) => candidate.id === preview.game_id);
@@ -71,11 +72,7 @@ export async function GET(request: NextRequest) {
     }
   }
   const playerIds = [...new Set((allEntries ?? []).map((entry) => entry.player_id))];
-  // Before this season's launch the Commissioner sees every active player listed; a past season lists only who played it.
-  const commissionerPreview = !pastSeason && player.is_commissioner && now < new Date(bowlPoolLaunchAt(currentSeasonYear()));
-  const { data: players, error: playersError } = commissionerPreview
-    ? await supabaseAdmin.from("players").select("id, first_name").eq("active", true).order("first_name")
-    : playerIds.length ? await supabaseAdmin.from("players").select("id, first_name").in("id", playerIds) : { data: [], error: null };
+  const { data: players, error: playersError } = playerIds.length ? await supabaseAdmin.from("players").select("id, first_name").in("id", playerIds) : { data: [], error: null };
   // Without the names every standings row would read "Player".
   if (playersError) {
     console.error("Bowl Pool player names read failed.", { code: playersError.code, message: playersError.message });
@@ -109,9 +106,7 @@ export async function GET(request: NextRequest) {
     tiebreakerTotal: entry.championship_total_guess as number | null,
     trophies: trophiesByPlayerId.get(entry.player_id) ?? [],
     holdsTrophy: bowlTrophyHolderIds.has(entry.player_id),
-  })).concat(commissionerPreview
-    ? (players ?? []).filter((candidate) => !(allEntries ?? []).some((entry) => entry.player_id === candidate.id)).map((candidate) => ({ playerId: candidate.id, playerName: candidate.first_name, wins: 0, losses: 0, tiebreakerTotal: null as number | null, trophies: trophiesByPlayerId.get(candidate.id) ?? [], holdsTrophy: bowlTrophyHolderIds.has(candidate.id) }))
-    : []).sort((a, b) => compareBowlPoolStandings(a, b, finalCombinedPoints))
+  })).sort((a, b) => compareBowlPoolStandings(a, b, finalCombinedPoints))
     // Others' tiebreaker guesses stay hidden until the title game kicks off (ranked by them only once it is final, so nothing shows early).
     .map((row) => ({ ...row, tiebreakerTotal: shownTiebreaker(row.tiebreakerTotal, { own: row.playerId === player.id, titleKickoff: titleGame?.kickoff_at ?? null, now }) }));
   return NextResponse.json({
@@ -149,10 +144,12 @@ export async function POST(request: NextRequest) {
   const context = await seasonAndGames();
   if (!context.season) return NextResponse.json({ error: "The Bowl Pool is not configured yet." }, { status: 503 });
   const now = new Date();
+  if (now < new Date(bowlPoolLaunchAt(context.season.season_year))) return NextResponse.json({ error: "The Bowl Pool has not opened yet." }, { status: 409 });
   const firstKickoff = context.season.first_kickoff_at ? new Date(context.season.first_kickoff_at) : null;
   const { data: existing, error: existingError } = await retrySafeRead(() => supabaseAdmin.from("bowl_pool_entries").select("id, status, opted_in_at, championship_total_guess, preview_selections").eq("season_id", context.season.id).eq("player_id", player.id).maybeSingle());
   if (existingError) return NextResponse.json({ error: "Your Bowl Pool entry could not be loaded." }, { status: 500 });
-  const entryClosed = Boolean(firstKickoff && now >= firstKickoff && !player.is_commissioner);
+  // Closed at the first kickoff for everyone, the Commissioner included (owner, 2026-12-16).
+  const entryClosed = Boolean(firstKickoff && now >= firstKickoff);
   if (!body.optedIn) {
     if (entryClosed) return NextResponse.json({ error: "Bowl Pool opt-out closed at the first kickoff." }, { status: 409 });
     if (existing) {
@@ -165,6 +162,7 @@ export async function POST(request: NextRequest) {
   const unique = new Map<string, (typeof body.selections)[number]>();
   for (const selection of body.selections) unique.set(selection.gameId, selection);
   const gameById = new Map(context.games.map((game) => [game.id, game]));
+  const keptPreview = new Set((Array.isArray(existing?.preview_selections) ? existing.preview_selections as Array<{ game_id?: string; side?: string }> : []).map((pick) => `${pick.game_id}:${pick.side}`));
   const previewSelections: Array<{ game_id: string; side: "favorite" | "underdog" }> = [];
   const databaseSelections: Array<{ game_id: string; team_id: string }> = [];
   for (const selection of unique.values()) {
@@ -174,7 +172,9 @@ export async function POST(request: NextRequest) {
     if (game.status !== "scheduled") continue;
     if (selection.teamId && (selection.teamId === game.away_team_id || selection.teamId === game.home_team_id)) {
       databaseSelections.push({ game_id: selection.gameId, team_id: selection.teamId });
-    } else if (player.is_commissioner && !game.away_team_id && !game.home_team_id && (selection.side === "favorite" || selection.side === "underdog")) {
+    } else if (!game.away_team_id && !game.home_team_id && selection.side && keptPreview.has(`${selection.gameId}:${selection.side}`)) {
+      // A side picked on a game without its teams, made in the Commissioner's preview before 2026-12-16, is kept as it was when sent back
+      // unchanged; no new one can be made.
       previewSelections.push({ game_id: selection.gameId, side: selection.side });
     } else {
       return NextResponse.json({ error: "A selection must be one of the teams in that game." }, { status: 400 });

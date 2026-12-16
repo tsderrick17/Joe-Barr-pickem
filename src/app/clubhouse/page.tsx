@@ -181,7 +181,7 @@ export default function ClubhousePage() {
   // The chalkboard in the room is a still chalk drawing; tapping it opens the Season Snapshot, which reads its chart when it opens, for
   // everyone who can see it on the Standings (the Commissioner, and every player once Week 6 has settled); once 10 bowls are final it
   // gains the Bowl Pool's chart, from the Bowl Pool's read above.
-  const snapshotOpen = Boolean(room && (room.home.isCommissioner || room.home.seasonSnapshotReleased));
+  const snapshotOpen = Boolean(room?.home.seasonSnapshotReleased);   // on everyone's schedule, the Commissioner's too
   const snapshotKey = room ? snapshotRefreshKey(room.home.rows) : "";
   const snapshotPlayers = useMemo(() => (room?.home.rows ?? []).map((row) => ({ id: row.id, firstName: row.firstName, wins: row.wins, eliminated: row.playoffEliminated })), [room]);
   // The Bowl Pool's chart joins once its first 10 bowls are final.
