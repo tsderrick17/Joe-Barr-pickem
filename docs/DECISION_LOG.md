@@ -25,6 +25,12 @@ half month; add to it if it exists) and add or update its row above. (It is read
 at the start of every change, so short is cheaper.)
 
 
+## 2026-12-16 — Checks audit: screenshots on eight machines; the database check runs only database tests
+
+- Decision: the `visual` check and the picture recording run as eight shards (`visual (1/8)` to `visual (8/8)`), not six. Separately (#1146), the required database check runs only the database and browser tests (`PICKEM_DRILL_DATABASE_ONLY`); the unit tests stay required through `verify`.
+- Why (owner asked for a checks audit like the tests one; measured on recent runs): with six shards the last one took about 106 s of tests against 50-75 s for the others, because shards split by count and the slow Standings pictures sit together at the end. Simulated from measured test times, eight shards bring the slowest to about 77 s. The database check repeated the whole unit suite (about a minute) on the shared test database every pull request queues for.
+- Do not: use `PWTEST_SHARD_WEIGHTS` (undocumented; it balanced to about 70 s in the simulation but could vanish in an upgrade, and fixed weights drift as tests are added).
+
 ## 2026-12-16 — Bowl Pool recap email: team chips, covering check, entries-left count later
 
 Owner, looking at the December 15 recap email: the "entries remain" line waits until two thirds of the bowls are done, and then sits under the results picture as a small grey line ("much more subtle"); a green check marks each team that covered; and the picks show as in the NFL recap, the team picked on a chip coloured by its result ("TLSA W" green, "KENN L" red; no pick that counted as a loss is "— L"). The count line is decided when each recap is built (bowls final or called off, against the whole season); recaps already sent keep what they said.
