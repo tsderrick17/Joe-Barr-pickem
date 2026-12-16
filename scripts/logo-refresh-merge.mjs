@@ -1,13 +1,13 @@
 // The yearly logo refresh merges its own pull request (owner, 2026-12-05: "we can automatically refresh the logos each year without
 // commish intervention"). It waits for the pull request's checks, and merges only when every one has passed, the two required ones
-// (verify, database-lifecycle) and all six visual shards included. A failed check, or no answer within the time allowed, leaves the
+// (verify, database-lifecycle) and all eight visual shards included. A failed check, or no answer within the time allowed, leaves the
 // pull request open for the Commissioner with a note saying why (and the run fails, so GitHub emails the owner).
 //   node scripts/logo-refresh-merge.mjs <pull request url>
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 const REQUIRED = ["verify", "database-lifecycle"];
-export const VISUAL_SHARDS = 6;
+export const VISUAL_SHARDS = 8;
 const PASSED = new Set(["SUCCESS", "SKIPPED", "NEUTRAL"]);
 
 /**

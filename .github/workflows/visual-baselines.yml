@@ -19,18 +19,18 @@ permissions:
   contents: read
 
 jobs:
-  # Records on six machines at once, split like the screenshot check (about four minutes instead of eleven). Each machine uploads only the
+  # Records on eight machines at once, split like the screenshot check (about four minutes instead of eleven). Each machine uploads only the
   # pictures it wrote (newer than the moment it started); `collect` joins them into the one `linux-baselines` artifact. Playwright's `-u`
   # rewrites only pictures that changed, so the artifact holds the changed pictures; with `prune` it holds every picture a test uses.
   record:
-    name: record (${{ matrix.shard }}/6)
+    name: record (${{ matrix.shard }}/8)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     container: mcr.microsoft.com/playwright:v1.65.2-noble
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -42,11 +42,11 @@ jobs:
       - run: npm ci
       - run: touch "$RUNNER_TEMP/recording-started"
       - if: ${{ !inputs.prune }}
-        run: npm run test:visual -- -u --shard=${{ matrix.shard }}/6
+        run: npm run test:visual -- -u --shard=${{ matrix.shard }}/8
       - if: ${{ inputs.prune }}
         run: |
           find test/visual -name "*-linux.png" -delete
-          npm run test:visual -- --update-snapshots=all --shard=${{ matrix.shard }}/6
+          npm run test:visual -- --update-snapshots=all --shard=${{ matrix.shard }}/8
       - if: matrix.shard == 1
         run: node --test test/email-artwork-baseline.test.mjs
         env:

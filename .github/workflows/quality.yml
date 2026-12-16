@@ -142,23 +142,25 @@ jobs:
   # Exact-match screenshots of every view, state, width and theme, in the same
   # pinned browser image the Linux baselines were recorded in.
   #
-  # The suite runs as six shards in parallel (each builds the site and runs a sixth of the tests), so the check takes about three and a half minutes
-  # instead of ten or more. Six, not four: shards split the test list by count, and the slow tests bunch up, so four left one shard 70 seconds behind
-  # the others. The repository is public, so the extra runners cost nothing. Nothing requires this check by name; the job names are "visual (1/6)" to
-  # "visual (6/6)". scripts/logo-refresh-merge.mjs waits for all six (a test keeps the two counts equal).
+  # The suite runs as eight shards in parallel (each builds the site and runs an eighth of the tests). Shards split the test list by count, in
+  # file order, and the slow tests bunch up: with six, the last shard (most of the Standings pictures) took about 106 seconds of tests and the
+  # others 50 to 75. Eight brings the slowest to about 77 (checks audit, 2026-12-16, simulated from measured test times). Playwright's only
+  # time-based split is an undocumented setting, so the count is the lever. The repository is public, so the extra runners cost nothing. Nothing
+  # requires this check by name; the job names are "visual (1/8)" to "visual (8/8)". scripts/logo-refresh-merge.mjs waits for all eight (a test
+  # keeps the two counts equal).
   #
   # The email artwork baselines are not compared here: `npm test` in `unit-tests` already runs that file, and the pictures are the same on both machines.
   visual:
     needs: changes
     if: needs.changes.outputs.ui == 'true'
-    name: visual (${{ matrix.shard }}/6)
+    name: visual (${{ matrix.shard }}/8)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     container: mcr.microsoft.com/playwright:v1.65.2-noble
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -169,13 +171,13 @@ jobs:
           cache: npm
       - run: npm ci
       # Each shard builds the site before its tests. Next keeps a build cache: restoring main's last one makes that build about 13 seconds
-      # instead of 40 (measured 2026-12-15). Building once for all six would be slower: the shards would wait for that build to finish.
+      # instead of 40 (measured 2026-12-15). Building once for all eight would be slower: the shards would wait for that build to finish.
       - uses: actions/cache/restore@v6
         with:
           path: .next-visual/cache
           key: next-visual-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: next-visual-${{ hashFiles('package-lock.json') }}-
-      - run: npm run test:visual -- --shard=${{ matrix.shard }}/6
+      - run: npm run test:visual -- --shard=${{ matrix.shard }}/8
       - if: ${{ !cancelled() && github.event_name == 'push' && matrix.shard == 1 }}
         uses: actions/cache/save@v6
         with:
