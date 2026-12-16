@@ -53,6 +53,22 @@ function Card({ title, subtitle, children, note, tone }: { title: string; subtit
   </div>;
 }
 
+/** The side that covered (owner, 2026-12-16, as on the clubhouse Bowl ticket): a white brush-stroke check in a filled green circle. */
+function CoveredCheck() {
+  return <svg height={20} style={{ marginLeft: 8, flexShrink: 0 }} viewBox="0 0 20 20" width={20}>
+    <circle cx="10" cy="10" fill="#22a05a" r="10" />
+    <path d="M4.9 9.8Q6.6 10.6 8.3 12.4Q11 8 15.3 5.2Q15.7 5 15.5 5.5Q11.9 9.4 9.4 14.4Q8.8 15.4 8 14.6Q6.6 12.6 4.6 10.5Q4.4 10 4.9 9.8Z" fill="#ffffff" />
+  </svg>;
+}
+
+/** Which side covered a final bowl against its locked line ("-3.5", or "PK"); a push is neither. */
+function bowlCoverer(game: { line: string; favoriteScore: number | null; underdogScore: number | null }) {
+  const spread = game.line === "PK" ? 0 : Math.abs(Number.parseFloat(game.line));
+  if (!Number.isFinite(spread) || game.favoriteScore === null || game.underdogScore === null) return null;
+  const margin = game.favoriteScore - game.underdogScore;
+  return margin > spread ? "favorite" : margin < spread ? "underdog" : null;
+}
+
 function PickChips({ picks, alignTwo }: { picks: string[]; alignTwo: boolean }) {
   const wrapColumns = picks.length >= 6 ? 3 : picks.length >= 4 ? 2 : picks.length;
   const chip = (pick: string, index: number) => {
@@ -169,14 +185,15 @@ function artworkTree(snapshot: EmailArtworkSnapshot, kind: string, options: Emai
       {snapshot.games.map((game, index) => {
         const recap = "favoriteScore" in game;
         const final = recap && game.status === "final";
+        const coverer = final ? bowlCoverer(game) : null;
         return <div key={index} style={{ ...row, minHeight: Math.max(minHeight, 72), padding: "10px 0", borderBottom: `1px solid ${BOWL_RULE}`, background: index % 2 ? BOWL_ALT : BOWL_PAPER }}>
           <div style={{ ...column, width: 110, fontSize: 17, color: MUTED, paddingRight: 12 }}>{final ? <span>Final</span> : game.time ? <span>{game.time}</span> : null}</div>
           <div style={{ ...column, flex: 1 }}>
             <span style={{ fontSize: 16, color: MUTED, marginBottom: 4 }}>{game.name}</span>
             <div style={row}>
-              <span style={{ display: "flex", flex: 1, fontWeight: 700 }}>{game.favorite}{recap ? ` ${game.favoriteScore ?? "—"}` : ""}</span>
+              <span style={{ display: "flex", flex: 1, alignItems: "center", fontWeight: 700 }}>{game.favorite}{recap ? ` ${game.favoriteScore ?? "—"}` : ""}{coverer === "favorite" ? <CoveredCheck /> : null}</span>
               <span style={{ display: "flex", width: 110, justifyContent: "center", fontSize: 26, color: TEAL, fontWeight: 700 }}>{game.line}</span>
-              <span style={{ display: "flex", flex: 1, fontWeight: 700 }}>{game.underdog}{recap ? ` ${game.underdogScore ?? "—"}` : ""}</span>
+              <span style={{ display: "flex", flex: 1, alignItems: "center", fontWeight: 700 }}>{game.underdog}{recap ? ` ${game.underdogScore ?? "—"}` : ""}{coverer === "underdog" ? <CoveredCheck /> : null}</span>
             </div>
           </div>
         </div>;
