@@ -26,6 +26,19 @@ at the start of every change, so short is cheaper.) Past 60 KB
 `test/project-reference-system.test.mjs` fails until it is archived.
 
 
+## 2026-12-16 — The Commissioner plays on everyone's schedule; NCAA Bowls never goes away; the rule book's own page is gone
+
+Owner: "I can go on the same snapshot schedule as everyone. I don't want to be able to enter bowl after first kickoff ... it shouldn't
+ever go away ... The classic rule book can go away since it's on the clubhouse permanently."
+- Season Snapshot: no early view for the Commissioner; everyone gets it once Week 6 settles (`season-snapshot-loader.ts` has one path).
+- Bowl Pool: no Commissioner preview before launch (the API answers 404 and refuses saves for everyone until the opening), no seat after
+  the first kickoff, no view of who has picked a game still to come, no new side pick on a game without teams. A side already kept from
+  the old preview comes back unchanged when sent again, so a saved entry still submits.
+- NCAA Bowls is always in the header for everyone (`data-nav-bowls` and its date rule are gone); before launch the page says when it opens.
+  Only the clubhouse's poker table follows the date.
+- `/clubhouse/rules` (the rule book on its own page, Commissioner-only) is removed; the address redirects to `/clubhouse#rules`, the
+  Rulebook in the room, which every player has.
+
 ## 2026-12-16 — The daily backup is tried four times a day (procedures audit)
 
 - Problem (measured Nov 25 - Dec 16): GitHub started the 09:17 UTC backup 10 to 21 hours late, and on Dec 1 and Dec 9 no backup ran at all that calendar day; the longest gap was 32 hours.

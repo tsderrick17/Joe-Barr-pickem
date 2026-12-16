@@ -16,7 +16,6 @@ import HowItWorksToggle from "@/components/how-it-works-toggle";
 import { howItWorksStart } from "@/lib/how-it-works.js";
 import { dateFormat } from "@/lib/date-format";
 
-type Profile = { isCommissioner?: boolean };
 type BowlGame = {
   id: string;
   provider_game_id?: string;
@@ -41,7 +40,6 @@ function shortKickoffTime(kickoffAt: string) {
 }
 
 export default function BowlPoolPage() {
-  const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasLaunched, setHasLaunched] = useState(false);
   const [optedIn, setOptedIn] = useState<boolean | null>(null);
@@ -97,20 +95,17 @@ export default function BowlPoolPage() {
     }).catch(() => setOptedIn(false)).finally(() => setBowlLoaded(true));
   }, [hasLaunched]);
 
+  // The account is read first (a signed-out visitor is sent to sign in), as before; nothing in it changes the page any more.
   useEffect(() => {
     let active = true;
     void fetchWithSession("/api/profile")
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Profile could not be loaded.");
-        return response.json() as Promise<Profile>;
-      })
-      .then((nextProfile) => { if (active) setProfile(nextProfile); })
-      .catch(() => { if (active) setProfile(null); })
+      .catch(() => undefined)
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
   }, []);
 
-  const canView = profile?.isCommissioner === true || hasLaunched;
+  // The same for everyone, the Commissioner included (owner, 2026-12-16): before the opening the page says when it opens.
+  const canView = hasLaunched;
   const rulesOpen = rulesToggled ?? howItWorks !== "folded";
   const firstKickoffMs = games.reduce<number | null>((earliest, game) => {
     if (!game.kickoff_at) return earliest;
@@ -213,7 +208,7 @@ export default function BowlPoolPage() {
     return name;
   }
 
-  if (!isLoading && !canView) return null;
+  if (!isLoading && !canView) return <main className="bowl-pool-page mx-auto max-w-6xl px-2 pb-8 pt-0 sm:px-6 sm:pb-10"><p className="mt-4 border border-slate-300 bg-(color:--themed-bg-26) p-4 text-center text-sm font-bold text-slate-600">The Bowl Pool opens {dateFormat("en-US", { timeZone: "America/New_York", month: "long", day: "numeric" }).format(new Date(bowlPoolLaunchAt(currentSeasonYear())))}.</p></main>;
   // The spinning football holds the page until both the viewer and the Bowl Pool itself have arrived, like Standings and the Slate.
   if (isLoading || !bowlLoaded) return <FootballLoadingScreen background="bg-(color:--themed-bg-18) text-(color:--themed-text-18)" />;
 

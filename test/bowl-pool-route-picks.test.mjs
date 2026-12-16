@@ -5,9 +5,9 @@ import test, { mock } from "node:test";
 import { recordingDatabase } from "./helpers/recording-database.mjs";
 
 // The Bowl Pool page's data, run through the real route against a scripted database: a pick on a game that has not
-// kicked off shows only as a private marker, and only to the Commissioner or the player who made it; the standings use
-// the shared order (wins, then the championship tiebreaker); the Commissioner's picks on a game whose teams are not
-// known yet are kept apart from real team picks and come back to them.
+// kicked off shows only as a private marker, and only to the player who made it (the Commissioner too, owner 2026-12-16); the
+// standings use the shared order (wins, then the championship tiebreaker); a side kept on a game whose teams are not known yet
+// (made in the Commissioner's preview before 2026-12-16) stays apart from real team picks, and no new one can be made.
 const NOW = "2026-12-20T12:00:00Z";
 const SEASON = { id: "s1", season_year: 2026, player_visible_at: "2026-12-07T08:00:00Z", first_kickoff_at: "2026-12-19T18:00:00Z", championship_game_id: "g1" };
 const game = (id, kickoff_at, extra) => ({ id, provider_game_id: `espn:${id}`, bowl_name: `${id} Bowl`, kickoff_at, line_lock_at: kickoff_at, order_index: 1, status: "scheduled", is_cfp: false, away_team_id: null, home_team_id: null, away_score: null, home_score: null, venue_city: null, venue_state: null, time_confirmed: true, ...extra });
@@ -65,18 +65,18 @@ const { GET, POST } = await import("../src/app/api/bowl-pool/route.ts");
 
 const ANN = { id: "p1", first_name: "Ann", is_commissioner: false };
 const COMMISSIONER = { id: "c1", first_name: "Commish", is_commissioner: true };
-async function as(player, entry, call) {
+async function as(player, entry, call, now = NOW) {
   fixture.player = player;
   ownEntry = entry;
   fixture.database = recordingDatabase(respond, { rpc: (name) => (name === "save_bowl_pool_submission" ? { data: "e-saved", error: null } : { data: null, error: null }) });
-  mock.timers.enable({ apis: ["Date"], now: new Date(NOW) });
+  mock.timers.enable({ apis: ["Date"], now: new Date(now) });
   try {
     const response = await call();
     return { status: response.status, body: await response.json() };
   } finally { mock.timers.reset(); }
 }
-const page = (player, entry) => as(player, entry, () => GET(new Request("http://localhost/api/bowl-pool", { headers: { authorization: "Bearer fixture" } })));
-const submit = (player, selections, entry = null) => as(player, entry, () => POST(new Request("http://localhost/api/bowl-pool", { method: "POST", headers: { authorization: "Bearer fixture" }, body: JSON.stringify({ optedIn: true, selections, championshipTotalGuess: 50 }) })));
+const page = (player, entry, now) => as(player, entry, () => GET(new Request("http://localhost/api/bowl-pool", { headers: { authorization: "Bearer fixture" } })), now);
+const submit = (player, selections, entry = null, now) => as(player, entry, () => POST(new Request("http://localhost/api/bowl-pool", { method: "POST", headers: { authorization: "Bearer fixture" }, body: JSON.stringify({ optedIn: true, selections, championshipTotalGuess: 50 }) })), now);
 const markers = (body) => body.privatePickMarkers.map((marker) => `${marker.playerId}:${marker.game_id}`).sort();
 
 test("a pick on a game still to come shows only to the player who made it, and nobody sees which team", async () => {
@@ -87,10 +87,23 @@ test("a pick on a game still to come shows only to the player who made it, and n
   assert.deepEqual(body.publicPicks.map((pick) => `${pick.playerId}:${pick.game_id}`).sort(), ["p1:g1", "p2:g1", "p3:g1"], "only games that have kicked off are public");
 });
 
-test("the Commissioner sees every player's marker on a game still to come, still without the team", async () => {
+test("the Commissioner sees only their own markers, like any player (owner, 2026-12-16)", async () => {
   const { body } = await page(COMMISSIONER, null);
-  assert.deepEqual(markers(body), ["p1:g2", "p2:g2"]);
+  assert.deepEqual(markers(body), []);
   assert.ok(body.publicPicks.every((pick) => pick.game_id === "g1"));
+});
+
+test("before the opening nobody sees the Bowl Pool or can save to it, the Commissioner included", async () => {
+  const early = "2026-12-01T12:00:00Z";
+  assert.equal((await page(COMMISSIONER, null, early)).status, 404);
+  assert.equal((await submit(COMMISSIONER, [{ gameId: "g2", teamId: "t3" }], null, early)).status, 409);
+  assert.equal(fixture.database.rpcCalls.length, 0, "nothing saved");
+});
+
+test("after the first kickoff the Commissioner cannot take a seat, like any player", async () => {
+  const late = await submit(COMMISSIONER, [{ gameId: "g2", teamId: "t3" }], null);
+  assert.equal(late.status, 409);
+  assert.equal(fixture.database.rpcCalls.length, 0, "nothing saved");
 });
 
 test("the standings put most wins first, then the guess closest to the championship total", async () => {
@@ -99,8 +112,10 @@ test("the standings put most wins first, then the guess closest to the champions
   assert.deepEqual(body.standings.map((row) => `${row.playerName} ${row.wins}-${row.losses}`), ["Bo 1-0", "Ann 1-0", "Cy 0-1"]);
 });
 
-test("the Commissioner's pick on a game with no teams yet is kept apart from team picks and comes back to them", async () => {
-  const saved = await submit(COMMISSIONER, [{ gameId: "g3", side: "favorite" }, { gameId: "g2", teamId: "t3" }]);
+const KEPT = { id: "e-saved", status: "active", championship_total_guess: 50, opted_in_at: null, opted_out_at: null, preview_selections: [{ game_id: "g3", side: "favorite" }] };
+
+test("a side already kept on a game with no teams yet comes back unchanged, apart from team picks", async () => {
+  const saved = await submit(COMMISSIONER, [{ gameId: "g3", side: "favorite" }, { gameId: "g2", teamId: "t3" }], KEPT);
   assert.equal(saved.status, 200);
   const [rpc] = fixture.database.rpcCalls;
   assert.deepEqual(rpc.args.target_selections, [{ game_id: "g2", team_id: "t3" }], "only a real team is a gradeable pick");
@@ -108,16 +123,18 @@ test("the Commissioner's pick on a game with no teams yet is kept apart from tea
   assert.deepEqual(update.calls.find(([name]) => name === "update")[1][0], { preview_selections: [{ game_id: "g3", side: "favorite" }] });
   assert.ok(update.calls.some(([name, args]) => name === "eq" && args[0] === "id" && args[1] === "e-saved"), "on the entry just saved");
 
-  const { body } = await page(COMMISSIONER, { id: "e-saved", status: "active", championship_total_guess: 50, opted_in_at: null, opted_out_at: null, preview_selections: [{ game_id: "g3", side: "favorite" }] });
+  const { body } = await page(COMMISSIONER, KEPT);
   assert.deepEqual(body.ownPreviewSelections, [{ game_id: "g3", side: "favorite" }]);
-  assert.ok(markers(body).includes("c1:g3"), "the placeholder pick shows as the Commissioner's own marker");
+  assert.ok(markers(body).includes("c1:g3"), "the kept side shows as the Commissioner's own marker");
 });
 
-test("only the Commissioner may pick a side on a game with no teams, and only there", async () => {
+test("nobody can make a new side pick on a game with no teams, the Commissioner included", async () => {
   const player = await submit(ANN, [{ gameId: "g3", side: "favorite" }], { id: "e1", status: "active" });
   assert.equal(player.status, 400);
   assert.equal(fixture.database.rpcCalls.length, 0, "nothing saved");
-  const known = await submit(COMMISSIONER, [{ gameId: "g2", side: "favorite" }]);
+  const commissioner = await submit(COMMISSIONER, [{ gameId: "g3", side: "underdog" }], KEPT);
+  assert.equal(commissioner.status, 400, "a different side than the one kept is a new pick");
+  const known = await submit(COMMISSIONER, [{ gameId: "g2", side: "favorite" }], KEPT);
   assert.equal(known.status, 400, "a game with its teams known takes a team, not a side");
   assert.equal(fixture.database.rpcCalls.length, 0);
 });

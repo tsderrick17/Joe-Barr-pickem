@@ -17,7 +17,6 @@
   --spring-snap: linear(0, 0.136, 0.272, 0.401, 0.522, 0.632, 0.729, 0.814, 0.886, 0.945, 0.992, 1.029, 1.058, 1.077, 1.089, 1.095, 1.096, 1.094, 1.089, 1.082, 1.073, 1.064, 1.055, 1.046, 1.038, 1.03, 1.023, 1.017, 1.011, 1.007, 1.003, 1, 0.998, 0.996, 0.995, 0.994, 0.994, 0.994, 0.994, 0.994, 0.995, 0.995, 0.996, 0.996, 0.997, 0.998, 0.998, 0.999, 1);
   --spring-open: linear(0, 0.0474, 0.0936, 0.1388, 0.1828, 0.2257, 0.2675, 0.3082, 0.3477, 0.3862, 0.4235, 0.4597, 0.4948, 0.5288, 0.5617, 0.5934, 0.6241, 0.6536, 0.682, 0.7093, 0.7355, 0.7606, 0.7845, 0.8074, 0.8291, 0.8497, 0.8692, 0.8876, 0.9048, 0.921, 0.936, 0.9499, 0.9627, 0.9744, 0.985, 0.9945, 1.0028, 1.01, 1.0161, 1.0211, 1.025, 1.0278, 1.0295, 1.03, 1.0295, 1.0283, 1.0265, 1.0243, 1.0218, 1.0192, 1.0165, 1.0139, 1.0113, 1.0088, 1.0064, 1.0044, 1.0026, 1.001, 0.9997, 0.9987, 0.9978, 0.9972, 0.9967, 0.9964, 0.9963, 0.9963, 0.9963, 0.9965, 0.9968, 0.997, 0.9974, 0.9977, 1);
 }
-.clubhouse-page.is-rules { gap: 16px; margin-inline: auto; max-width: 46rem; padding: 0 16px 32px; width: 100%; }
 .club-room-stage { align-items: center; display: flex; height: calc(100dvh - var(--stage-top, var(--site-nav-height, 0px))); justify-content: center; overflow: hidden; position: relative; }
 .club-room.is-full { border-radius: 0; box-shadow: none; flex: none; max-width: none; width: max(100%, calc((100dvh - var(--stage-top, var(--site-nav-height, 0px))) * var(--room-aspect))); }
 a.club-room-back { align-items: center; display: inline-flex; gap: 6px; text-decoration: none; }

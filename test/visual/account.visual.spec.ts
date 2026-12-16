@@ -114,13 +114,13 @@ for (const [label, width] of [["phone-390", 390], ["desktop-1280", 1280]] as con
   });
 }
 
-// The tabs are there and usable at once, already in their final places: they never wait for the account, and a commissioner's
-// NCAA Bowls tab (remembered from the last visit) never arrives late and slides the others.
+// The tabs are there and usable at once, already in their final places: they never wait for the account. NCAA Bowls is always there
+// for everyone (owner, 2026-12-16), and a commissioner's remembered tab never arrives late and slides the others.
 for (const [device, width] of [["phone", 390], ["desktop", 1280]] as const) for (const remembered of [false, true]) {
   test(`the ${device} tabs are usable at once and never move${remembered ? " (commissioner, remembered)" : device === "desktop" ? " (commissioner, first visit)" : " (first visit)"}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await signIn(page, "day");
-    if (remembered) await page.addInitScript(() => window.localStorage.setItem("pickem-nav-tabs", JSON.stringify({ bowls: true, commissioner: true })));
+    if (remembered) await page.addInitScript(() => window.localStorage.setItem("pickem-nav-tabs", JSON.stringify({ commissioner: true })));
     let answer: () => void = () => {};
     const answered = new Promise<void>((resolve) => { answer = resolve; });
     await page.route("**/api/**", async (route) => {
@@ -136,7 +136,7 @@ for (const [device, width] of [["phone", 390], ["desktop", 1280]] as const) for 
     const nav = page.locator(device === "phone" ? ".mobile-primary-nav" : "nav.site-nav");
     const slate = nav.getByRole("link", { name: "The Slate" });
     await expect(slate).toBeVisible({ timeout: 30_000 });
-    await expect(nav.getByRole("link", { name: "NCAA Bowls" })).toBeVisible({ visible: remembered });
+    await expect(nav.getByRole("link", { name: "NCAA Bowls" })).toBeVisible();
     const before = await slate.boundingBox();
     answer();
     await page.waitForTimeout(800);

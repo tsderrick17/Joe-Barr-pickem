@@ -15,8 +15,8 @@ type SeasonSnapshotResult =
  * viewer gate is evaluated per request.
  */
 let cached: { at: number; freshForMs: number; released: boolean; payload: SeasonSnapshotPayload | null } | null = null;
-// Simultaneous opens by the same kind of viewer share one set of reads.
-const inFlight: Partial<Record<"commissioner" | "player", Promise<SeasonSnapshotResult>>> = {};
+// Simultaneous opens share one set of reads.
+let inFlight: Promise<SeasonSnapshotResult> | null = null;
 
 async function loadPicks(periodIds: string[]) {
   return readAllPages((from, to) => supabaseAdmin.from("picks")
@@ -24,7 +24,7 @@ async function loadPicks(periodIds: string[]) {
     .in("scoring_period_id", periodIds).order("id").range(from, to));
 }
 
-async function load(isCommissioner: boolean): Promise<SeasonSnapshotResult> {
+async function load(): Promise<SeasonSnapshotResult> {
   const seasonResult = await supabaseAdmin.from("seasons").select("id").eq("year", currentSeasonYear()).maybeSingle();
   if (seasonResult.error || !seasonResult.data) {
     return { ok: false, status: 503, error: "The current season could not be loaded." };
@@ -43,11 +43,11 @@ async function load(isCommissioner: boolean): Promise<SeasonSnapshotResult> {
   const periods = periodsResult.data ?? [];
   const everyone = playersResult.data ?? [];
   const activePlayerIds = everyone.filter((player) => player.active).map((player) => player.id);
-  // Commissioners can always preview; players see it once Week 6 has settled.
-  // Before then a player's request reads only Week 6 itself, never earlier picks.
+  // Everyone, the Commissioner too (owner, 2026-12-16), sees it once Week 6 has settled.
+  // Before then a request reads only Week 6 itself, never earlier picks.
   const releaseWeek = snapshotReleaseWeek(periods);
   let released = seasonSnapshotReleased(periods);
-  if (releaseWeek && !isCommissioner) {
+  if (releaseWeek) {
     const [weekPicks, weekGames] = await Promise.all([
       loadPicks([releaseWeek.id]),
       supabaseAdmin.from("games").select("id, kickoff_at").eq("scoring_period_id", releaseWeek.id),
@@ -55,7 +55,7 @@ async function load(isCommissioner: boolean): Promise<SeasonSnapshotResult> {
     if (weekPicks.error || weekGames.error) return { ok: false, status: 503, error: "Graded picks could not be loaded." };
     released = activeWeekState({ now: Date.now(), maxPicks: releaseWeek.max_picks, games: weekGames.data ?? [], picks: weekPicks.data ?? [], playerIds: activePlayerIds }).settled;
   }
-  if (!isCommissioner && !released) return { ok: true, released, payload: null, freshForMs: CLOSED_CHART_MS };
+  if (!released) return { ok: true, released, payload: null, freshForMs: CLOSED_CHART_MS };
 
   const visibleIds = periods.filter((period) => period.status === "complete" || period.status === "active").map((period) => period.id);
   const activeIds = periods.filter((period) => period.status === "active").map((period) => period.id);
@@ -87,7 +87,6 @@ async function load(isCommissioner: boolean): Promise<SeasonSnapshotResult> {
     }),
   }));
   const activeWeekSettled = new Set(weekStates.filter((week) => week.settled).map((week) => week.periodId));
-  if (releaseWeek && isCommissioner) released = activeWeekSettled.has(releaseWeek.id);
   const games = activeGamesResult.data ?? [];
   const snapshot = buildSeasonSnapshot(periods, everyone.filter((player) => player.active), picks, activeWeekSettled, games, now);
   // An active playoff round is trusted game day by game day: what matters is when the next day's last pick could settle.
@@ -101,16 +100,14 @@ async function load(isCommissioner: boolean): Promise<SeasonSnapshotResult> {
 }
 
 /** Load the chart for a signed-in viewer, from the shared short-lived cache when fresh. */
-export async function loadSeasonSnapshot(isCommissioner: boolean): Promise<SeasonSnapshotResult> {
+export async function loadSeasonSnapshot(): Promise<SeasonSnapshotResult> {
   if (cached && Date.now() - cached.at < cached.freshForMs) {
     const { released, payload, freshForMs } = cached;
-    if (payload && (isCommissioner || released)) return { ok: true, released, payload, freshForMs };
-    if (!payload && !released && !isCommissioner) return { ok: true, released: false, payload: null, freshForMs };
+    return { ok: true, released, payload: released ? payload : null, freshForMs };
   }
-  const kind = isCommissioner ? "commissioner" : "player";
-  inFlight[kind] ??= load(isCommissioner).then((result) => {
+  inFlight ??= load().then((result) => {
     if (result.ok) cached = { at: Date.now(), freshForMs: result.freshForMs, released: result.released, payload: result.payload };
     return result;
-  }).finally(() => { delete inFlight[kind]; });
-  return inFlight[kind]!;
+  }).finally(() => { inFlight = null; });
+  return inFlight;
 }

@@ -41,7 +41,6 @@ type Props = {
   week: string;
   hideEliminatedRows?: boolean;
   onToggleEliminatedRows?: () => void;
-  isCommissioner?: boolean;
   seasonSnapshotReleased?: boolean;
   /** A holiday week's skin (see src/lib/pad-skin.js); the pad shows the same rows and picks either way. */
   skin?: PadSkin | null;
@@ -69,7 +68,6 @@ export default function PickemScoreboard({
   week,
   hideEliminatedRows = false,
   onToggleEliminatedRows,
-  isCommissioner = false,
   seasonSnapshotReleased = false,
   skin = null,
 }: Props) {
@@ -80,7 +78,7 @@ export default function PickemScoreboard({
   const displayedRows = eliminatedHidden ? rows.filter((row) => !row.playoffEliminated) : rows;
   const isDensePlayoffRound = isPlayoff && maxPicks >= 4;
   // Commissioners always; players once Week 6 has settled, until the Aug 1 season reset.
-  const showSeasonSnapshot = isCommissioner || seasonSnapshotReleased;
+  const showSeasonSnapshot = seasonSnapshotReleased;   // the Commissioner too, on everyone's schedule (owner, 2026-12-16)
   const snapshotRefreshKey = refreshKeyOf(rows);
   // Commissioners can turn the pad over to see the season chart on its back.
   const [flipped, setFlipped] = useState(false);
