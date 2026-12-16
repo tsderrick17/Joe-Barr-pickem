@@ -5,14 +5,14 @@ import { bowlResponse } from "./standings-fixtures.mjs";
 // These replace a test that matched the page's source text; no screenshots are compared here.
 const NOW = "2026-12-12T15:00:00Z";   // the bowl season is about to start: entry is open
 
-async function open(page: Page, initial: { optedIn: boolean; noLines?: boolean }) {
+async function open(page: Page, initial: { optedIn: boolean; noLines?: boolean; width?: number; height?: number }) {
   const state = { optedIn: initial.optedIn, saved: [] as Array<{ gameId: string; side: string }>, posts: [] as Array<{ optedIn: boolean; selections: Array<{ gameId: string; teamId: string; side: string }>; championshipTotalGuess: number | null }> };
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const expiresAt = Math.floor(Date.parse("2099-01-01T00:00:00Z") / 1000);
   const accessToken = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: "p2", exp: expiresAt, role: "authenticated" })}.visual`;
   const session = { access_token: accessToken, refresh_token: "visual", token_type: "bearer", expires_in: 3600, expires_at: expiresAt, user: { id: "p2", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" } };
   await page.addInitScript((value) => { window.localStorage.setItem("sb-placeholder-auth-token", value); window.localStorage.setItem("pickem-theme", "day"); }, JSON.stringify(session));
-  await page.setViewportSize({ width: 390, height: 900 });
+  await page.setViewportSize({ width: initial.width ?? 390, height: initial.height ?? 900 });
   await page.route("**/api/**", (route) => route.fulfill({ status: 204, body: "" }));
   await page.route("**/api/bowl-pool**", (route) => {
     if (route.request().method() === "POST") {
@@ -74,3 +74,26 @@ test("before the lines are in, the two boxes are the game's two different teams,
   await expect.poll(() => state.posts.length).toBe(1);
   expect(state.posts[0].selections).toEqual([{ gameId: game.id, teamId: game.home_team_id, side: "underdog" }]);
 });
+
+// Owner, 2026-12-15 (as the clubhouse's Picks): the page opens at the next bowl that has not ended, just under what stays pinned at the top
+// (on a phone the tabs and the receipt, on a wider screen the receipt). The first bowl here is final, so it opens at the second. A short
+// screen, so six bowls leave room to scroll that far (a real season has forty).
+for (const width of [390, 820, 1280]) {
+  test(`the page opens at the next bowl that has not ended (${width} wide)`, async ({ page }) => {
+    await open(page, { optedIn: true, width, height: 520 });
+    const rows = page.locator("#bowl-selections [data-bowl-game]");
+    await expect(rows.nth(1)).toBeVisible({ timeout: 30_000 });
+    const place = () => page.evaluate(() => {
+      const pinned = [...document.querySelectorAll<HTMLElement>(".mobile-primary-nav, .bowl-receipt-frame")].filter((node) => node.offsetHeight > 0).reduce((lowest, node) => Math.max(lowest, node.getBoundingClientRect().bottom), 0);
+      const [first, next] = [...document.querySelectorAll<HTMLElement>("#bowl-selections [data-bowl-game]")].map((row) => row.getBoundingClientRect().top);
+      return { justUnder: Math.abs(next - pinned - 8) <= 2, firstHidden: first < pinned };   // 8px under, give or take a part-pixel border
+    });
+    await expect.poll(place).toEqual({ justUnder: true, firstHidden: true });
+    // Once: the player scrolling back up stays put.
+    await page.mouse.move(100, 500);
+    await page.mouse.wheel(0, -3000);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await page.waitForTimeout(1800);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+}
