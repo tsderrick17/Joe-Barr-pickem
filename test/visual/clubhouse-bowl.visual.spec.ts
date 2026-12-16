@@ -129,6 +129,9 @@ test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the s
   const ticket = sheet.locator(".club-bowl-ticket");
   await expect(ticket).toBeVisible({ timeout: 30_000 });
   await expect(ticket.getByRole("img", { name: "3 of 4 games left" })).toBeVisible();
+  // The Picks open at the next bowl that has not ended (owner, 2026-12-15): the Rose Bowl is final, so the list starts at the playoff game's day.
+  const nextDayOffset = () => ticket.locator(".club-window-scroll").evaluate((node) => Math.abs(Math.round(node.querySelectorAll(".club-bowl-day")[1].getBoundingClientRect().top - node.getBoundingClientRect().top)));
+  await expect.poll(nextDayOffset).toBeLessThanOrEqual(1);
   await expect(ticket.locator(".club-bowl-counts .is-owed dd")).toHaveText("1");   // to pick
   await expect(ticket.locator(".club-bowl-game")).toHaveClass([/is-done/, /is-missed/, /is-owed/, /is-picked/]);
   // A known bowl flies its own logo; one with no logo file its short name.
@@ -155,6 +158,9 @@ test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the s
   await expect(ticket.getByRole("button", { name: "Standings", exact: true })).toHaveCount(0);
   await ticket.getByRole("button", { name: "Sheet", exact: true }).click();
   await expect(ticket.locator(".club-bowl-sheet tbody tr.is-you")).toContainText("Tyler");
+  // Back on the Picks, they open at the next bowl again.
+  await ticket.getByRole("button", { name: "Picks", exact: true }).click();
+  await expect.poll(nextDayOffset).toBeLessThanOrEqual(1);
 });
 
 // Each bowl day's heading says the weekday once (owner, 2026-12-03: it showed twice) and fits on one short line: the calendar leaf (month and
