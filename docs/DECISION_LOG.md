@@ -4,6 +4,21 @@ This log records project rules that future changes must not casually reverse.
 Entries preserve the original reasoning; a later change marks an older detail
 as superseded and records the current contract rather than rewriting history.
 
+## 2026-12-17 — Competition parity, Bowl Pool part: line history, locked lines, append-only pick history, no Commissioner exceptions
+
+The owner asked whether Pick'em, Survivor and the Bowl Pool are held to the same standard. Measured from code, the live Health page and backup row
+counts: kickoff locks, hidden picks, missed-pick rules, row security and backups are equal; six gaps were not. Owner: fix all of them, Bowl first,
+corrections applied by the Commissioner's tap like the NFL, no pick-changes list on the Commissioner pages, and the optional locked-line guard.
+This change covers the Bowl part:
+- Locked Bowl lines were never recorded (0 history rows): the schedule pull saves a line already locked once its lock time has come, so the lock
+  step that wrote the history found nothing to lock. The database now writes `bowl_pool_spread_history` whenever a line becomes locked; lines
+  locked before are filled in "(recorded late)". The app no longer writes it.
+- A locked line cannot change, Bowl or NFL (a future audited correction may, inside its own transaction). Deleting an NFL line stays allowed
+  for a rescheduled game.
+- `bowl_pool_pick_history` is append-only like `audit_logs`; its `pick_id` foreign key (ON DELETE SET NULL, which edited history rows on
+  every clear) is dropped.
+- `save_bowl_pool_submission` and `validate_bowl_pool_entry` lose the Commissioner's early-entry and late-opt-out exceptions (ruling 2026-12-16).
+
 ## Where older decisions are
 
 This file holds the most recent entries, newest first (the last day or two).

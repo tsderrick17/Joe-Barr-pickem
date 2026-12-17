@@ -53,11 +53,11 @@ test("a preliminary line stays preliminary until game day: nothing is locked or 
   assert.equal(lines.get("game-1").locked_at, null);
 });
 
-test("at 8 AM Eastern on game day the line becomes official once, with one history row; a repeat run changes nothing", async () => {
+test("at 8 AM Eastern on game day the line becomes official once; a repeat run changes nothing (the database writes the history row)", async () => {
   lines = new Map([["game-1", { ...PRELIMINARY }]]);
   assert.deepEqual(await sync("2026-12-15T13:05:00Z"), { scheduleGames: 0, linesLocked: 1 });
   assert.equal(lines.get("game-1").locked_at, "2026-12-15T13:05:00.000Z");
-  assert.deepEqual(historyRows().map((row) => ({ game_id: row.game_id, pool_spread: row.pool_spread, source: row.source })), [{ game_id: "game-1", pool_spread: 3.5, source: "ESPN" }]);
+  assert.deepEqual(historyRows(), [], "the record_bowl_line_lock trigger writes it, whichever step locks the line");
   assert.deepEqual(await sync("2026-12-15T13:20:00Z"), { scheduleGames: 0, linesLocked: 0 }, "already official");
   assert.equal(lineUpdates().length, 0, "an official line is never touched again");
   assert.deepEqual(historyRows(), []);

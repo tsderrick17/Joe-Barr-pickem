@@ -33,8 +33,8 @@ export async function syncScheduleAndLines(now: Date) {
   const lineByGame = new Map((lockedLines ?? []).map((line) => [line.game_id, line]));
   const alreadyLocked = new Set((lockedLines ?? []).filter((line) => line.locked_at).map((line) => line.game_id));
   const used = new Set<string>(); let scheduleGames = 0; let linesLocked = 0;
-  // Makes a game's preliminary line official. Callers check that its lock time has come; a line that is already locked is left alone, and the history
-  // row is written only when this run really locked it (so a repeat run adds nothing).
+  // Makes a game's preliminary line official. Callers check that its lock time has come; a line that is already locked is left alone. The database
+  // records the locked line in bowl_pool_spread_history itself, whichever step locks it (competition parity audit, 2026-12-17).
   const lockProvisional = async (gameId: string) => {
     const provisional = lineByGame.get(gameId);
     if (!provisional || alreadyLocked.has(gameId)) return false;
@@ -42,8 +42,6 @@ export async function syncScheduleAndLines(now: Date) {
     const { data: locked, error: fallbackError } = await supabaseAdmin.from("bowl_pool_game_lines").update({ locked_at: lockedAt }).eq("game_id", gameId).is("locked_at", null).select("game_id");
     if (fallbackError || !locked?.length) return false;
     alreadyLocked.add(gameId);
-    const { error: historyError } = await supabaseAdmin.from("bowl_pool_spread_history").insert({ game_id: gameId, favorite_team_id: provisional.favorite_team_id, source_spread: provisional.source_spread, pool_spread: provisional.locked_spread, source: provisional.source, captured_at: provisional.source_captured_at });
-    if (historyError) await noteOperationalWarning("bowl_scores", "A Bowl Pool line-history snapshot could not be saved.", { gameId });
     linesLocked += 1;
     return true;
   };
@@ -75,11 +73,7 @@ export async function syncScheduleAndLines(now: Date) {
     const sourceSpread = Math.abs(favorite.point);
     const lockedSpread = lockedSpreadFromOdds(sourceSpread);
     const { error: lineError } = await supabaseAdmin.from("bowl_pool_game_lines").upsert({ game_id: game.id, favorite_team_id: favoriteId, source_spread: sourceSpread, locked_spread: lockedSpread, source: "The Odds API", source_captured_at: now.toISOString(), locked_at: now.toISOString() }, { onConflict: "game_id" });
-    if (!lineError) {
-      const { error: historyError } = await supabaseAdmin.from("bowl_pool_spread_history").insert({ game_id: game.id, favorite_team_id: favoriteId, source_spread: sourceSpread, pool_spread: lockedSpread, source: "The Odds API", captured_at: now.toISOString() });
-      if (historyError) await noteOperationalWarning("bowl_scores", "A Bowl Pool line-history snapshot could not be saved.", { gameId: game.id });
-      linesLocked += 1;
-    }
+    if (!lineError) linesLocked += 1;
   }
   return { scheduleGames, linesLocked };
 }

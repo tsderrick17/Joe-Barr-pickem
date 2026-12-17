@@ -137,7 +137,10 @@ rebuilt for the new time. The Commissioner does this on the Bowl Pool page: a po
 game lists a date and a time (Eastern) with a Reschedule button. A game ESPN and the odds
 feed gave no line shows under "Bowl Pool lines" from the evening before its line locks (or
 once it is final); pick the favorite, type the spread with a half point (3.5, never 3), and
-Set line. That line is official at once and is never replaced by a feed. The reminders' schedule for the whole season
+Set line. That line is official at once and is never replaced by a feed. Every locked line, whichever step locked it, is written to
+`bowl_pool_spread_history` by the database itself (trigger `record_bowl_line_lock`), and a locked line can no longer be changed, for the
+NFL's `game_lines` too (`protect_locked_line`). The Bowl pick history only grows, like `audit_logs`, and the Commissioner has no Bowl date
+exceptions (competition parity audit, 2026-12-17; `test/integration/competition-parity-bowl.test.mjs`). The reminders' schedule for the whole season
 (December 1 to January 27) is rehearsed by `test/bowl-season-calendar.test.mjs`,
 and the database side (games kicking off one at a time, postponement,
 cancellation, reschedule, reminder keys) by
