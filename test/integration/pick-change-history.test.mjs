@@ -34,28 +34,28 @@ test("each Pick'em and Survivor change is recorded for good; an unchanged save r
     const entry = (await one(client, "insert into public.survivor_entries (player_id, season_id) values ($1, $2) returning id", [player, season.id])).id;
     const saveAts = (picks) => client.query("select public.replace_unlocked_picks($1, $2, $3::jsonb)", [player, period.id, JSON.stringify(picks.map(([g, t]) => ({ game_id: g, selected_team_id: t })))]);
     const saveSurvivor = (pick) => client.query("select public.replace_unlocked_survivor_pick($1, $2, $3::jsonb)", [entry, period.id, pick ? JSON.stringify({ game_id: pick[0], selected_team_id: pick[1] }) : null]);
-    const changes = async (action) => (await client.query("select details from public.audit_logs where action = $1 and entity_id = $2 order by created_at, id", [action, period.id])).rows.map((row) => row.details.changes);
+    // Every row's changes as one sorted line each, the rows sorted too: inside one test transaction the rows share a created_at, so their order is not theirs.
+    const changes = async (action) => (await client.query("select details from public.audit_logs where action = $1 and entity_id = $2", [action, period.id])).rows
+      .map((row) => row.details.changes.map((change) => `${change.game_id}:${change.from_team_id}>${change.to_team_id}`).sort().join(" ")).sort();
+    const line = (...items) => items.map(([game, from, to]) => `${game}:${from}>${to}`).sort().join(" ");
 
     await saveAts([[first.id, first.away], [second.id, second.home]]);
     await saveAts([[first.id, first.away], [second.id, second.home]]);   // the same slate again
     await saveAts([[first.id, first.home], [third.id, third.away]]);     // one flipped side, one game swapped
-    const ats = await changes("ats_pick_changes");
-    assert.equal(ats.length, 2, "two saves changed something; the repeat wrote nothing");
-    assert.deepEqual(new Set(ats[0].map((change) => `${change.game_id}:${change.from_team_id}>${change.to_team_id}`)),
-      new Set([`${first.id}:null>${first.away}`, `${second.id}:null>${second.home}`]));
-    assert.deepEqual(new Set(ats[1].map((change) => `${change.game_id}:${change.from_team_id}>${change.to_team_id}`)),
-      new Set([`${first.id}:${first.away}>${first.home}`, `${second.id}:${second.home}>null`, `${third.id}:null>${third.away}`]));
+    assert.deepEqual(await changes("ats_pick_changes"), [
+      line([first.id, null, first.away], [second.id, null, second.home]),
+      line([first.id, first.away, first.home], [second.id, second.home, null], [third.id, null, third.away]),
+    ].sort(), "two saves changed something; the repeat wrote nothing");
 
     await saveSurvivor([first.id, first.away]);
     await saveSurvivor([first.id, first.away]);
     await saveSurvivor([second.id, second.away]);
     await saveSurvivor(null);
-    const survivor = await changes("survivor_pick_changes");
-    assert.deepEqual(survivor.map((list) => list.map((change) => [change.game_id, change.from_team_id, change.to_team_id]).sort()), [
-      [[first.id, null, first.away]],
-      [[first.id, first.away, null], [second.id, null, second.away]].sort(),
-      [[second.id, second.away, null]],
-    ]);
+    assert.deepEqual(await changes("survivor_pick_changes"), [
+      line([first.id, null, first.away]),
+      line([first.id, first.away, null], [second.id, null, second.away]),
+      line([second.id, second.away, null]),
+    ].sort());
     const actor = await one(client, "select actor_player_id, details->>'survivor_entry_id' as entry from public.audit_logs where action = 'survivor_pick_changes' and entity_id = $1 limit 1", [period.id]);
     assert.deepEqual(actor, { actor_player_id: player, entry });
 
