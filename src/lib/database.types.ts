@@ -495,13 +495,6 @@ export type Database = {
             referencedRelation: "bowl_pool_entries"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "bowl_pool_pick_history_pick_id_fkey"
-            columns: ["pick_id"]
-            isOneToOne: false
-            referencedRelation: "bowl_pool_picks"
-            referencedColumns: ["id"]
-          },
         ]
       }
       bowl_pool_picks: {
