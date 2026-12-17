@@ -56,6 +56,17 @@ re-checks a graded final against ESPN for three days and asks the Commissioner (
   is final; that case is settled by hand). Keep as is never asks again for the same score.
 - The look never stops a worker run: a failure is a `bowl_scores` warning and the run's result says `scoreCorrections.failed`.
 - The Game day card is the same component, given the Bowl endpoint and wording.
+## 2026-12-17 — Competition parity, part 3: every Pick'em and Survivor pick change is kept for good
+
+Owner, 2026-12-17 ("Yes address all three except a pick changes list in the commish view"). The Bowl Pool keeps every pick change in
+`bowl_pool_pick_history`; Pick'em and Survivor logged the whole slate after each save, but the annual turnover keeps only the last save per
+week, so how a pick changed was lost after the season.
+
+- `replace_unlocked_picks` and `replace_unlocked_survivor_pick` now wrap the earlier functions (renamed `*_before_history_20261217`): a save
+  that changes anything writes one `ats_pick_changes` / `survivor_pick_changes` audit row listing each game's team before and after (null =
+  no pick). A save that changes nothing writes none. These actions are not in the turnover's prune list, and audit rows are append-only.
+- Records only: no list of pick changes in the Commissioner's view (owner).
+- `pick_history` (supabase/006) was never written and had no rows; it is dropped.
 
 ## 2026-12-16 — The logo refresh uses the owner's token, so it can really merge itself
 

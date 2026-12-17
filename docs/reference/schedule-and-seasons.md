@@ -124,7 +124,8 @@ may enrich spreads but cannot override canonical schedule assignments.
   A blocker is recorded and alerted; it never causes automation to guess.
 - Certified cleanup removes only superseded pre-kickoff save snapshots,
   redundant preliminary spreads, expired worker/security state, and eligible
-  180-day operational records. The final player save snapshot and every
+  180-day operational records. The final player save snapshot, every pick
+  change record (`ats_pick_changes`, `survivor_pick_changes`), and every
   official game, line, pick, score, championship, and delivery receipt remain.
 - The turnover creates missing active-player Survivor entries for the new
   season and stores one permanent kept/deleted-count receipt. Retrying returns
