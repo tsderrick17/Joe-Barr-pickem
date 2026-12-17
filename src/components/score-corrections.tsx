@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchWithSession } from "@/lib/auth-session";
 import { changesLine } from "@/lib/score-corrections.js";
 import { Line, Plate, Switch } from "@/components/commissioner/desk-kit";
@@ -12,20 +12,21 @@ type Correction = {
 
 /**
  * Score corrections on Game day (autopilot 5, owner 2026-12-02): a final ESPN changed after the pool graded it, with old vs new and whose picks
- * it changes, and one tap each way. Shown only while one is waiting, so a quiet week keeps the page as it was.
+ * it changes, and one tap each way. Shown only while one is waiting, so a quiet week keeps the page as it was. The Bowl Pool page shows the
+ * bowls' own (competition parity audit, 2026-12-17) through the same card.
  */
-export default function ScoreCorrections() {
+export default function ScoreCorrections({ endpoint = "/api/admin/score-corrections", pools = "Pick'em and Survivor" }: { endpoint?: string; pools?: string }) {
   const [corrections, setCorrections] = useState<Correction[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function load() {
-    const response = await fetchWithSession("/api/admin/score-corrections");
+  const load = useCallback(async () => {
+    const response = await fetchWithSession(endpoint);
     const data = await response.json().catch(() => ({})) as { corrections?: Correction[]; error?: string };
     if (!response.ok) throw new Error(data.error ?? "Score corrections could not be loaded.");
     setCorrections(data.corrections ?? []);
-  }
+  }, [endpoint]);
 
   useEffect(() => {
     let active = true;
@@ -35,16 +36,16 @@ export default function ScoreCorrections() {
     }
     void loadInitial();
     return () => { active = false; };
-  }, []);
+  }, [load]);
 
   async function decide(item: Correction, action: "apply" | "keep") {
     const words = action === "apply"
-      ? `Change the final of ${item.matchup} from ${item.saved} to ${item.espn}? ${changesLine(item.changes)} Every pick on the game is regraded and the standings update right away. Players see a scoring-correction note in the chat.`
+      ? `Change the final of ${item.matchup} from ${item.saved} to ${item.espn}? ${changesLine(item.changes)} Every ${pools} pick on the game is regraded and the standings update right away. Players see a scoring-correction note in the chat.`
       : `Keep ${item.matchup} at ${item.saved}? ESPN's ${item.espn} is set aside and will not ask again.`;
     if (!window.confirm(words)) return;
     setBusy(item.id); setError(""); setMessage("");
     try {
-      const response = await fetchWithSession("/api/admin/score-corrections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reviewId: item.id, action }) });
+      const response = await fetchWithSession(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reviewId: item.id, action }) });
       const data = await response.json().catch(() => ({})) as { message?: string; error?: string };
       if (!response.ok) throw new Error(data.error ?? "The score correction could not be saved.");
       setMessage(data.message ?? "Saved.");

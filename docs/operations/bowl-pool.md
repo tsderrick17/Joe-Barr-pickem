@@ -32,6 +32,18 @@ the earlier rounds), so launch day with the later playoff rounds still open is
 healthy. The public monitor contract is `GET /api/health/bowl-pool`; it returns
 only `ok` or `unavailable` and is safe to monitor externally.
 
+A bowl final ESPN changes after the pool graded it is handled as the NFL's is. On every
+Bowl worker run the finals of the last three days are compared with ESPN's; a different
+score opens a review (`bowl_score_correction_reviews`). Once ESPN has given the same new
+score on two looks 10+ minutes apart, and CollegeFootballData (when set up) does not
+disagree, the Commissioner gets one "Bowl Pool score correction" note with old vs new and
+whose picks it changes. Nothing changes until the Commissioner chooses on the Bowl Pool page:
+Apply (`apply_bowl_score_correction_review`: new score, every graded pick on the bowl graded
+again by the game-day rule with its pick history, the audit row
+`bowl_final_score_corrected`, a chat note) or Keep as is (never asked again for that score).
+A season whose champion is already crowned refuses Apply; that rare case is settled by hand.
+A failed look is a `bowl_scores` warning and never stops the worker run.
+
 The encrypted backup workflow restores and verifies the Bowl Pool tables in its
 disposable PostgreSQL database. A restore that lacks Bowl Pool tables fails the
 backup job even when the general database export is readable.
