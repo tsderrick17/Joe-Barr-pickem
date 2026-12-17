@@ -67,6 +67,16 @@ week, so how a pick changed was lost after the season.
   no pick). A save that changes nothing writes none. These actions are not in the turnover's prune list, and audit rows are append-only.
 - Records only: no list of pick changes in the Commissioner's view (owner).
 - `pick_history` (supabase/006) was never written and had no rows; it is dropped.
+## 2026-12-17 — Competition parity, part 4: the backup check covers every competition and catches lost rows
+
+Owner, 2026-12-17 ("Yes address all three except a pick changes list in the commish view"). The daily backup's own check required rows only
+in Pick'em's core tables; a backup missing Survivor or the Bowl Pool would have passed.
+
+- `REQUIRED_TABLES` adds Survivor entries and picks and the Bowl Pool's seasons, games, teams, entries and picks (all hold rows in the
+  2026-12-16 backup, so no false failure).
+- New shrink check: the tables kept for good (`KEPT_TABLES`) are compared with the previous backup's counts. Under three quarters of the
+  earlier rows, or none, fails the run in its last step, after the backup is saved; the health check then reports it. Counts are the only
+  thing uploaded unencrypted, and the public log prints them already.
 
 ## 2026-12-16 — The logo refresh uses the owner's token, so it can really merge itself
 
