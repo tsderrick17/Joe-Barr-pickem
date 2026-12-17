@@ -41,6 +41,22 @@ at the start of every change, so short is cheaper.) Past 60 KB
 `test/project-reference-system.test.mjs` fails until it is archived.
 
 
+## 2026-12-17 — Competition parity, part 2: a bowl final ESPN changes is caught and fixed with one tap, as for the NFL
+
+Owner, 2026-12-17 ("Yes address all three except a pick changes list in the commish view"), from the competition parity audit: the NFL
+re-checks a graded final against ESPN for three days and asks the Commissioner (autopilot 5, 2026-12-02); the Bowl Pool never looked again.
+
+- The Bowl worker now compares each final of the last three days with ESPN on every run (`checkBowlScoreCorrections`, after the scores
+  stage). A difference is a review in `bowl_score_correction_reviews`, confirmed by two looks 10+ minutes apart; CollegeFootballData, when
+  set up, must not disagree before the Commissioner is told. The note is its own kind, "Bowl Pool score correction", pointing at the Bowl
+  Pool page.
+- Applying is the Commissioner's tap, never automatic (owner's choice, same as the NFL): `apply_bowl_score_correction_review` changes the
+  score and grades every graded pick on that bowl again with `grade_bowl_pool_final_picks`, so the rule cannot drift and the pick history
+  records each new result. It refuses a review already settled, a saved score that moved, and a season whose champion is crowned (the crown
+  is final; that case is settled by hand). Keep as is never asks again for the same score.
+- The look never stops a worker run: a failure is a `bowl_scores` warning and the run's result says `scoreCorrections.failed`.
+- The Game day card is the same component, given the Bowl endpoint and wording.
+
 ## 2026-12-16 — The logo refresh uses the owner's token, so it can really merge itself
 
 Found while merging #1151: checks started by `workflow_dispatch` land on the commit but GitHub never counts them toward main's required

@@ -4,6 +4,8 @@ import { checkpoint } from "@/lib/execution-context";
 import { ProviderUnavailable } from "@/lib/provider-unavailable";
 import { syncAnnualSchedule } from "./bowl-sync-schedule";
 import { syncScheduleAndLines, syncScores } from "./bowl-sync-lines-and-scores";
+import { checkBowlScoreCorrections } from "./bowl-score-correction-autopilot";
+import { noteOperationalWarning } from "./operational-warnings";
 export { BACKUP_WAIT_MINUTES, syncScheduleAndLines } from "./bowl-sync-lines-and-scores";
 export { syncAnnualSchedule } from "./bowl-sync-schedule";
 
@@ -40,6 +42,12 @@ export async function syncBowlPool(now = new Date()) {
   const provider = await syncScheduleAndLines(now);
   checkpoint("scores");
   const scores = await whenEspnAnswers({ finalized: 0, cancelled: 0, heldForBackup: 0, savedOnEspnAlone: 0, disagreements: 0 }, () => syncScores(now));
+  // A final ESPN later changes waits for the Commissioner's Apply (competition parity audit, 2026-12-17); a failure here never stops the run.
+  checkpoint("score corrections");
+  const scoreCorrections = await checkBowlScoreCorrections(now).catch(async (error) => {
+    await noteOperationalWarning("bowl_scores", "ESPN's bowl finals could not be compared with the saved ones.", { reason: error instanceof Error ? error.message : String(error) });
+    return { compared: 0, open: 0, notified: 0, failed: true };
+  });
   checkpoint("kickoff transitions");
   const { data: scheduled, error: scheduleError } = await supabaseAdmin.from("bowl_pool_games").select("id").eq("status", "scheduled").lte("kickoff_at", evaluatedAt);
   if (scheduleError) throw new Error("Bowl Pool kickoff transitions could not be loaded.");
@@ -69,5 +77,5 @@ export async function syncBowlPool(now = new Date()) {
   }
   await refreshSeasonStatus(now);
   if (espnProblems.length) throw new ProviderUnavailable("ESPN", [...new Set(espnProblems.map((problem) => problem.message))].join(" "));
-  return { checkedAt: evaluatedAt, scheduleImported, gamesStarted: scheduled?.length ?? 0, missingPickLosses: Number(missing ?? 0), picksGraded, finalizedGames: scores.finalized, gamesCancelled: scores.cancelled, heldForScoreBackup: scores.heldForBackup, savedOnEspnAlone: scores.savedOnEspnAlone, scoreDisagreements: scores.disagreements, ...provider };
+  return { checkedAt: evaluatedAt, scheduleImported, gamesStarted: scheduled?.length ?? 0, missingPickLosses: Number(missing ?? 0), picksGraded, finalizedGames: scores.finalized, gamesCancelled: scores.cancelled, heldForScoreBackup: scores.heldForBackup, savedOnEspnAlone: scores.savedOnEspnAlone, scoreDisagreements: scores.disagreements, scoreCorrections, ...provider };
 }

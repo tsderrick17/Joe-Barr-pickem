@@ -727,6 +727,66 @@ export type Database = {
         }
         Relationships: []
       }
+      bowl_score_correction_reviews: {
+        Row: {
+          first_seen_at: string
+          game_id: string
+          id: string
+          last_seen_at: string
+          notified_at: string | null
+          provider_away_score: number
+          provider_home_score: number
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          saved_away_score: number
+          saved_home_score: number
+        }
+        Insert: {
+          first_seen_at?: string
+          game_id: string
+          id?: string
+          last_seen_at?: string
+          notified_at?: string | null
+          provider_away_score: number
+          provider_home_score: number
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          saved_away_score: number
+          saved_home_score: number
+        }
+        Update: {
+          first_seen_at?: string
+          game_id?: string
+          id?: string
+          last_seen_at?: string
+          notified_at?: string | null
+          provider_away_score?: number
+          provider_home_score?: number
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          saved_away_score?: number
+          saved_home_score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bowl_score_correction_reviews_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "bowl_pool_games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bowl_score_correction_reviews_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_reminder_deliveries: {
         Row: {
           attempt_count: number
@@ -2492,6 +2552,13 @@ export type Database = {
           blocked_reason: string
         }[]
       }
+      apply_bowl_score_correction_review: {
+        Args: { reviewer_id: string; target_review_id: string }
+        Returns: {
+          picks_regraded: number
+          results_changed: number
+        }[]
+      }
       apply_score_correction_review: {
         Args: { reviewer_id: string; target_review_id: string }
         Returns: {
@@ -2676,6 +2743,10 @@ export type Database = {
         Args: { reviewer_id: string; target_review_id: string }
         Returns: undefined
       }
+      keep_bowl_score_as_is: {
+        Args: { reviewer_id: string; target_review_id: string }
+        Returns: undefined
+      }
       keep_score_as_is: {
         Args: { reviewer_id: string; target_review_id: string }
         Returns: undefined
@@ -2703,6 +2774,19 @@ export type Database = {
       normalize_bowl_pool_spread: {
         Args: { raw_spread: number }
         Returns: number
+      }
+      note_bowl_score_correction_seen: {
+        Args: {
+          provider_away: number
+          provider_home: number
+          seen_at?: string
+          target_game_id: string
+        }
+        Returns: {
+          confirmed: boolean
+          needs_notice: boolean
+          review_id: string
+        }[]
       }
       note_score_correction_seen: {
         Args: {

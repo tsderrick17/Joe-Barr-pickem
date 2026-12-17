@@ -79,6 +79,7 @@ export async function notifyCommissioners(signal: WatchdogSignal, { reminder = f
 const NOTE_KINDS = {
   weekly: { subject: "Pick'em weekly note", footer: "Sent every Tuesday morning in season. A real problem never waits for it: the watchdog tells you at once.", tag: "weekly-note", mailTag: "pickem-weekly-note" },
   limits: { subject: "Pick'em free limits", footer: "Sent once a month for an account past 80% of its free limit. Nothing paid is ever turned on.", tag: "free-limits", mailTag: "pickem-free-limits" },
+  bowlCorrection: { subject: "Bowl Pool score correction", footer: "Sent when ESPN changes a bowl final the pool already graded. Nothing changes until you choose on the Bowl Pool page.", tag: "bowl-score-correction", mailTag: "pickem-bowl-score-correction" },
   correction: { subject: "Pick'em score correction", footer: "Sent when ESPN changes a final the pool already graded. Nothing changes until you choose on Game day.", tag: "score-correction", mailTag: "pickem-score-correction" },
   readiness: { subject: "Pick'em Week 1 readiness", footer: "Sent a week before Week 1's first line lock, and again the day before when something needed fixing. The checks only read; nothing is changed.", tag: "week-one-readiness", mailTag: "pickem-week-one-readiness" },
 } as const;

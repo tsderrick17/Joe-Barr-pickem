@@ -89,7 +89,7 @@ test("the worker stops to check its deadline before every stage, and every provi
   try {
     const run = runInExecutionContext(60_000, () => syncBowlPool(NOW));
     await run.result;
-    assert.deepEqual(bowlStatusFixture.stages, ["annual schedule", "schedule and lines", "scores", "kickoff transitions", "missing-pick losses", "withdrawn drafts", "grade final picks", "champion refresh"]);
+    assert.deepEqual(bowlStatusFixture.stages, ["annual schedule", "schedule and lines", "scores", "score corrections", "kickoff transitions", "missing-pick losses", "withdrawn drafts", "grade final picks", "champion refresh"]);
     assert.ok(signals.length > 0 && signals.every((signal) => signal && !signal.aborted), "every request carries a live signal");
     run.cancel(new Error("deadline"));
     assert.ok(signals.every((signal) => signal.aborted), "cancelling the run drops every request it made");

@@ -47,6 +47,14 @@ test("every database read on a game-day run stops the run when it fails", async 
   assert.ok(clean.reads.length >= 8, `the run reads the season, games, lines, scores and statuses (${clean.reads.length} reads)`);
   for (let index = 0; index < clean.reads.length; index += 1) {
     const { failed, error, result } = await run(index);
+    // The score-correction look (competition parity audit, 2026-12-17) is the one deliberate exception, like the NFL's: its failed read is a
+    // warning and the run carries on, because a correction can always wait for the next run while scores and grades cannot.
+    const read = clean.reads[index];
+    if (/^(bowl_score_correction_reviews: |bowl_pool_games: select\.eq\.gte)/.test(read)) {
+      assert.equal(error, undefined, `${read}: the correction look never stops the run`);
+      assert.equal(result.scoreCorrections.failed, true, `${read}: and says it failed`);
+      continue;
+    }
     assert.ok(error, `${failed}: a failed read let the run finish as ${JSON.stringify(result)?.slice(0, 120)}`);
     assert.match(error.message, /could not be loaded/, `${failed}: the run stops naming what could not be read`);
   }
