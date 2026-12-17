@@ -52,7 +52,6 @@ export async function POST(request: NextRequest) {
   const { error: lineError } = await supabaseAdmin.from("bowl_pool_game_lines").insert({ game_id: game.id, favorite_team_id: body.favoriteTeamId, source_spread: body.spread, locked_spread: body.spread, source: "Commissioner", source_captured_at: now, locked_at: now, manual_override: true });
   if (lineError?.code === "23505") return NextResponse.json({ error: "That game already has a line." }, { status: 409 });
   if (lineError) return NextResponse.json({ error: "The line could not be saved." }, { status: 500 });
-  const { error: historyError } = await supabaseAdmin.from("bowl_pool_spread_history").insert({ game_id: game.id, favorite_team_id: body.favoriteTeamId, source_spread: body.spread, pool_spread: body.spread, source: "Commissioner", captured_at: now });
-  if (historyError) console.error("A Bowl Pool line-history snapshot could not be saved.", { gameId: game.id });
+  // The database records the locked line in bowl_pool_spread_history (competition parity audit, 2026-12-17).
   return NextResponse.json({ message: `${game.bowl_name}: line set to ${body.spread}. It is official now.` });
 }

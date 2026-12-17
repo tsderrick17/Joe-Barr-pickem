@@ -52,7 +52,7 @@ test("a game is offered once its line locks within a day and it has no line, or 
   assert.deepEqual(games.find((game) => game.id === "due"), { id: "due", bowlName: "Frisco Bowl", kickoffAt: "2026-12-19T18:00:00Z", lineLockAt: "2026-12-19T13:00:00Z", status: "scheduled", away: { id: "mem", name: "Memphis" }, home: { id: "tol", name: "Toledo" } });
 });
 
-test("a saved line is official at once, marked as the Commissioner's, and written to the spread history", async () => {
+test("a saved line is official at once and marked as the Commissioner's; the database, not the route, records it in the line history", async () => {
   start();
   const result = await post({ gameId: "due", favoriteTeamId: "tol", spread: 3.5 });
   assert.equal(result.status, 200);
@@ -60,8 +60,7 @@ test("a saved line is official at once, marked as the Commissioner's, and writte
   const [line] = inserted("bowl_pool_game_lines");
   assert.deepEqual({ ...line, source_captured_at: undefined, locked_at: undefined }, { game_id: "due", favorite_team_id: "tol", source_spread: 3.5, locked_spread: 3.5, source: "Commissioner", source_captured_at: undefined, locked_at: undefined, manual_override: true });
   assert.equal(line.locked_at, "2026-12-18T20:00:00.000Z", "locked now, not left preliminary");
-  const [history] = inserted("bowl_pool_spread_history");
-  assert.deepEqual({ game_id: history.game_id, favorite_team_id: history.favorite_team_id, source_spread: history.source_spread, pool_spread: history.pool_spread, source: history.source }, { game_id: "due", favorite_team_id: "tol", source_spread: 3.5, pool_spread: 3.5, source: "Commissioner" });
+  assert.deepEqual(inserted("bowl_pool_spread_history"), [], "the record_bowl_line_lock trigger writes it (test/integration/competition-parity-bowl.test.mjs)");
 });
 
 test("a pick'em is saved with no favorite and a spread of 0", async () => {
