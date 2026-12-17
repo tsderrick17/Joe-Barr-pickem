@@ -53,12 +53,14 @@ test("new logos merge themselves once every check has passed (owner, 2026-12-05)
 // name never do), so the pushes, the pull request and the merge use LOGO_REFRESH_TOKEN when it works, and the workflow's token otherwise.
 test("the refresh pushes, opens and merges with the owner's token when it works, and says so when it does not", () => {
   assert.match(workflow, /LOGO_TOKEN: \$\{\{ secrets\.LOGO_REFRESH_TOKEN \}\}[\s\S]*?GH_TOKEN="\$LOGO_TOKEN" gh api "repos\/\$GITHUB_REPOSITORY"/, "the token is tried before it is trusted");
-  assert.equal((workflow.match(/persist-credentials: false/g) ?? []).length, 2, "neither checkout leaves the workflow's own token in charge of git push");
+  assert.equal((workflow.match(/persist-credentials: false/g) ?? []).length, 3, "neither checkout leaves the workflow's own token in charge of git push");
   const chosen = /secrets\.LOGO_REFRESH_TOKEN \|\| github\.token/g;
   assert.equal((workflow.match(chosen) ?? []).length, 4, "the logo push, the baselines push, the pull request and the merge");
   assert.match(workflow, /PUSH_TOKEN: \$\{\{ steps\.token\.outputs\.usable == 'true' && secrets\.LOGO_REFRESH_TOKEN \|\| github\.token \}\}/);
   assert.match(workflow, /git remote set-url origin "https:\/\/x-access-token:\$\{PUSH_TOKEN\}@github\.com/);
   assert.match(workflow, /OWN_TOKEN: \$\{\{ needs\.refresh\.outputs\.token \}\}[\s\S]*node scripts\/logo-refresh-merge\.mjs/);
+  // A change to the refresh tries the token on its own pull request without changing anything.
+  assert.match(workflow, /name: Try the owner's token[\s\S]*?push --dry-run[\s\S]*?-X PATCH "repos\/\$GITHUB_REPOSITORY\/pulls\/\$PR" -f state=open/);
   const merge = readFileSync(new URL("../scripts/logo-refresh-merge.mjs", import.meta.url), "utf8");
   assert.match(merge, /if \(!ownToken\) return leave\(url, "every check passed, but the LOGO_REFRESH_TOKEN secret is missing or expired/);
 });
