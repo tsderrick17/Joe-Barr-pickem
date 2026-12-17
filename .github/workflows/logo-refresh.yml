@@ -1,9 +1,14 @@
 name: Logo refresh
 
 # Fetches the current logos and, when any changed, pushes them to a branch, records the Linux visual baselines on it, opens a pull
-# request (GitHub emails the owner), starts its required checks and, once every check has passed, merges it (owner 2026-12-05: "we can
-# automatically refresh the logos each year without commish intervention"; scripts/logo-refresh-merge.mjs). A failed check leaves the
-# pull request open for the Commissioner with a note saying why. If the pull request cannot be opened, an issue says where the branch is.
+# request (GitHub emails the owner), and once every check has passed, merges it (owner 2026-12-05: "we can automatically refresh the
+# logos each year without commish intervention"; scripts/logo-refresh-merge.mjs). A failed check leaves the pull request open for the
+# Commissioner with a note saying why. If the pull request cannot be opened, an issue says where the branch is.
+#   The pushes, the pull request and the merge use the owner's token, the repository secret LOGO_REFRESH_TOKEN (owner, 2026-12-16: "fully
+#   automatic"). GitHub starts no workflow for anything the workflow's own token does, and checks started by name (workflow_dispatch)
+#   never count toward main's required checks, so only a person's token gets the pull request checks that can merge it. Without the
+#   secret, or with an expired one, the refresh still runs: it starts the checks by name and leaves the pull request for the
+#   Commissioner's "Merge", saying why.
 #   Bowl logos: from the Friday two days before Selection Sunday (Selection Sunday is the day after the first Saturday of December,
 #   so that Friday falls Nov 30 - Dec 6). NFL logos: from July 31.
 #   GitHub starts scheduled jobs hours late and sometimes not at all (automation audit 2026-12-06, item 2), so the job wakes every day
@@ -47,8 +52,24 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The owner's token is tried the way the refresh uses it, changing nothing: it reads the repository, may push (a dry run), and
+      # may edit pull requests (this one's state set to what it already is). A warning, not a failure, when it is missing or short.
+      - name: Try the owner's token
+        env:
+          LOGO_TOKEN: ${{ secrets.LOGO_REFRESH_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$LOGO_TOKEN" ]; then echo "::warning::LOGO_REFRESH_TOKEN is not set: new logos will wait for the Commissioner's Merge."; exit 0; fi
+          ok=true
+          if GH_TOKEN="$LOGO_TOKEN" gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null; then echo "reads the repository: yes"; else echo "::warning::LOGO_REFRESH_TOKEN cannot read this repository (expired, or made for another repository)."; ok=false; fi
+          if git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$LOGO_TOKEN" | base64 -w0)" push --dry-run "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/logo-token-dry-run" >/dev/null 2>&1; then echo "may push: yes"; else echo "::warning::LOGO_REFRESH_TOKEN cannot push: it needs Contents read and write."; ok=false; fi
+          if GH_TOKEN="$LOGO_TOKEN" gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -f state=open --jq .number >/dev/null; then echo "may edit pull requests: yes"; else echo "::warning::LOGO_REFRESH_TOKEN cannot edit pull requests: it needs Pull requests read and write."; ok=false; fi
+          $ok && echo "LOGO_REFRESH_TOKEN works."
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -74,8 +95,23 @@ jobs:
       branch: ${{ steps.push.outputs.branch }}
       kind: ${{ steps.pick.outputs.kind }}
       largest: ${{ steps.refresh.outputs.largest }}
+      token: ${{ steps.token.outputs.usable }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check the owner's token
+        id: token
+        env:
+          LOGO_TOKEN: ${{ secrets.LOGO_REFRESH_TOKEN }}
+        run: |
+          # Usable only if set and still able to read this repository (an expired token answers 401).
+          if [ -n "$LOGO_TOKEN" ] && GH_TOKEN="$LOGO_TOKEN" gh api "repos/$GITHUB_REPOSITORY" --jq .full_name >/dev/null 2>&1; then
+            echo "usable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "usable=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::LOGO_REFRESH_TOKEN is missing or expired: new logos will wait for the Commissioner's Merge."
+          fi
       - name: Decide which logos
         id: pick
         env:
@@ -115,9 +151,11 @@ jobs:
         id: push
         env:
           KIND: ${{ steps.pick.outputs.kind }}
+          PUSH_TOKEN: ${{ steps.token.outputs.usable == 'true' && secrets.LOGO_REFRESH_TOKEN || github.token }}
         run: |
           set -euo pipefail
           branch="logo-refresh-${KIND}-$(date -u +%Y-%m-%d)"
+          git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
@@ -142,7 +180,9 @@ jobs:
         name: Mark this year's refresh done
         env:
           TAG: logo-refresh-${{ steps.pick.outputs.kind }}-${{ steps.pick.outputs.year }}
+          PUSH_TOKEN: ${{ github.token }}
         run: |
+          git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git tag "$TAG" "${{ github.sha }}"
           git push origin "refs/tags/$TAG"
 
@@ -166,6 +206,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.refresh.outputs.branch }}
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -177,9 +218,12 @@ jobs:
         run: npm run test:visual -- -u
       - name: Commit them to the logo branch
         id: commit
+        env:
+          PUSH_TOKEN: ${{ needs.refresh.outputs.token == 'true' && secrets.LOGO_REFRESH_TOKEN || github.token }}
         run: |
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git remote set-url origin "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add test/visual
@@ -192,7 +236,8 @@ jobs:
           git push origin HEAD:${{ needs.refresh.outputs.branch }}
           echo "recorded=${{ steps.record.outcome }}" >> "$GITHUB_OUTPUT"
 
-  # The pull request, ready for "Merge", and its required checks (a pull request opened by this workflow does not start them itself).
+  # The pull request. Opened with the owner's token, GitHub starts its checks as for any pull request; without it they are started by
+  # name, which shows the results but cannot satisfy main's required checks.
   open-pr:
     needs: [refresh, baselines]
     if: ${{ !cancelled() && needs.refresh.outputs.branch != '' }}
@@ -209,10 +254,11 @@ jobs:
       - name: Open the pull request and start its checks
         id: open
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ needs.refresh.outputs.token == 'true' && secrets.LOGO_REFRESH_TOKEN || github.token }}
           BRANCH: ${{ needs.refresh.outputs.branch }}
           KIND: ${{ needs.refresh.outputs.kind }}
           RECORDED: ${{ needs.baselines.outputs.recorded }}
+          OWN_TOKEN: ${{ needs.refresh.outputs.token }}
         run: |
           set -euo pipefail
           {
@@ -224,13 +270,16 @@ jobs:
               *) echo "**The visual baselines could not all be recorded; the checks below will show which pictures differ.**" ;;
             esac
             echo
-            echo "Opened by the yearly logo refresh. It merges itself once every check has passed; if one fails it stays open for the Commissioner."
+            if [ "$OWN_TOKEN" = "true" ]; then echo "Opened by the yearly logo refresh. It merges itself once every check has passed; if one fails it stays open for the Commissioner."
+            else echo "Opened by the yearly logo refresh. The LOGO_REFRESH_TOKEN secret is missing or expired, so it cannot merge itself: it waits for the Commissioner's \"Merge\"."; fi
           } > pr.md
           if url=$(gh pr create --base main --head "$BRANCH" --title "New ${KIND} logos from the yearly logo refresh" --body-file pr.md); then
             echo "Opened $url"
             echo "url=$url" >> "$GITHUB_OUTPUT"
-            gh workflow run quality.yml --ref "$BRANCH"
-            gh workflow run isolated-integration.yml --ref "$BRANCH"
+            if [ "$OWN_TOKEN" != "true" ]; then
+              gh workflow run quality.yml --ref "$BRANCH"
+              gh workflow run isolated-integration.yml --ref "$BRANCH"
+            fi
           else
             {
               cat pr.md
@@ -253,7 +302,8 @@ jobs:
           node-version: 24
       - name: Wait for the checks, then merge
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ needs.refresh.outputs.token == 'true' && secrets.LOGO_REFRESH_TOKEN || github.token }}
+          OWN_TOKEN: ${{ needs.refresh.outputs.token }}
           LARGEST: ${{ needs.refresh.outputs.largest }}
           OUTSIDE: ${{ needs.baselines.outputs.outside }}
         run: node scripts/logo-refresh-merge.mjs "${{ needs.open-pr.outputs.url }}"

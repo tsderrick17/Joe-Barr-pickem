@@ -26,6 +26,17 @@ at the start of every change, so short is cheaper.) Past 60 KB
 `test/project-reference-system.test.mjs` fails until it is archived.
 
 
+## 2026-12-16 — The logo refresh uses the owner's token, so it can really merge itself
+
+Found while merging #1151: checks started by `workflow_dispatch` land on the commit but GitHub never counts them toward main's required
+checks (the pull request's check list stays empty and it reads BLOCKED; tried again on a probe branch without "[skip ci]": same). The
+yearly logo refresh relied on them, and nothing the workflow's own token does starts a workflow, so its "merges itself" (2026-12-05)
+could never have merged. Owner chose "fully automatic": the logo push, the baselines push, the pull request and the merge use the
+repository secret `LOGO_REFRESH_TOKEN` (a fine-grained token the owner creates; Claude never handles it), tried first and used only if
+it still reads the repository. Without it, or expired, the refresh starts the checks by name, reads them from the commit, and leaves the
+pull request for the Commissioner's "Merge" saying why. The same finding changed the local recording routine: it rewords the newest
+commit to drop "[skip ci]" and force-pushes from a person's clone, so the pull request's own checks run.
+
 ## 2026-12-16 — The clubhouse is part of the site for every player; its way in is a light switch again
 
 The clubhouse beta is gone (owner: "get rid of the beta mode altogether and just make it part of the site now"). Every signed-in player has

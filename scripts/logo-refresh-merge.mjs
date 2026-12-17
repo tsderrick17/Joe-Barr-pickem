@@ -2,6 +2,9 @@
 // commish intervention"). It waits for the pull request's checks, and merges only when every one has passed, the two required ones
 // (verify, database-lifecycle) and all eight visual shards included. A failed check, or no answer within the time allowed, leaves the
 // pull request open for the Commissioner with a note saying why (and the run fails, so GitHub emails the owner).
+// It works with the owner's token (LOGO_REFRESH_TOKEN, owner 2026-12-16): only then are the checks the pull request's own, the kind main's
+// rule counts. Without it (OWN_TOKEN is not "true") the checks were started by name: they are read from the commit, and when they pass
+// the pull request is left for the Commissioner's "Merge" with that reason.
 //   node scripts/logo-refresh-merge.mjs <pull request url>
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
@@ -47,13 +50,38 @@ export function needsAPerson({ largest = "", outside = "" }) {
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" }).trim();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * The pull request's checks plus the check runs on its newest commit (checks started by name land only there), newest run per name.
+ * @param {Array<{ name?: string, context?: string }>} rollup
+ * @param {Array<{ name: string, status: string, conclusion: string | null, started_at?: string | null }>} commitRuns from the REST check-runs list
+ */
+export function withCommitRuns(rollup, commitRuns) {
+  const named = new Set(rollup.map((check) => check.name ?? check.context));
+  const newest = new Map();
+  for (const run of commitRuns) {
+    const seen = newest.get(run.name);
+    if (!seen || (run.started_at ?? "") > (seen.started_at ?? "")) newest.set(run.name, run);
+  }
+  const extra = [...newest.values()].filter((run) => !named.has(run.name))
+    .map((run) => ({ name: run.name, status: run.status.toUpperCase(), conclusion: run.conclusion ? run.conclusion.toUpperCase() : null }));
+  return [...rollup, ...extra];
+}
+
+function readChecks(url) {
+  const { statusCheckRollup, headRefOid } = JSON.parse(gh("pr", "view", url, "--json", "statusCheckRollup,headRefOid"));
+  const repo = url.replace(/^https:\/\/github\.com\//, "").replace(/\/pull\/\d+$/, "");
+  const runs = JSON.parse(gh("api", `repos/${repo}/commits/${headRefOid}/check-runs?per_page=100`, "--jq", ".check_runs")) ?? [];
+  return withCommitRuns(statusCheckRollup ?? [], runs);
+}
+
 async function main(url) {
   const person = needsAPerson({ largest: process.env.LARGEST, outside: process.env.OUTSIDE });
   if (person) return leave(url, person);
+  const ownToken = process.env.OWN_TOKEN === "true";
   const deadline = Date.now() + 80 * 60_000;
   let updates = 0;
   for (;;) {
-    const rollup = JSON.parse(gh("pr", "view", url, "--json", "statusCheckRollup")).statusCheckRollup ?? [];
+    const rollup = readChecks(url);
     const { verdict, why } = checksVerdict(rollup);
     console.log(`${new Date().toISOString()} ${verdict}: ${why}`);
     if (verdict === "ready") {
@@ -62,13 +90,12 @@ async function main(url) {
         console.log("Merged.");
         return;
       } catch (error) {
-        // main moved on since the branch was made: bring the branch up to date once (or twice), start its checks again, and wait.
-        const branch = gh("pr", "view", url, "--json", "headRefName", "--jq", ".headRefName");
+        // Without the owner's token the checks cannot count toward main's rule, whatever they say.
+        if (!ownToken) return leave(url, "every check passed, but the LOGO_REFRESH_TOKEN secret is missing or expired, so GitHub does not count the checks toward main's rule");
+        // main moved on since the branch was made: bring the branch up to date once (or twice), which starts its checks again, and wait.
         if (updates >= 2) return leave(url, `it could not be merged (${String(error.message).split("\n")[0]})`);
         updates += 1;
         gh("pr", "update-branch", url);
-        gh("workflow", "run", "quality.yml", "--ref", branch);
-        gh("workflow", "run", "isolated-integration.yml", "--ref", branch);
         await sleep(60_000);
         continue;
       }
