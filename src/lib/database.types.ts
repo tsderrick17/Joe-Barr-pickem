@@ -1089,48 +1089,6 @@ export type Database = {
           },
         ]
       }
-      pick_history: {
-        Row: {
-          action: string
-          actor_player_id: string | null
-          created_at: string
-          details: Json
-          id: string
-          pick_id: string
-        }
-        Insert: {
-          action: string
-          actor_player_id?: string | null
-          created_at?: string
-          details?: Json
-          id?: string
-          pick_id: string
-        }
-        Update: {
-          action?: string
-          actor_player_id?: string | null
-          created_at?: string
-          details?: Json
-          id?: string
-          pick_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "pick_history_actor_player_id_fkey"
-            columns: ["actor_player_id"]
-            isOneToOne: false
-            referencedRelation: "players"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "pick_history_pick_id_fkey"
-            columns: ["pick_id"]
-            isOneToOne: false
-            referencedRelation: "picks"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       pick_submission_receipts: {
         Row: {
           created_at: string
@@ -2739,11 +2697,11 @@ export type Database = {
           preliminary_spreads_saved: number
         }[]
       }
-      keep_schedule_as_is: {
+      keep_bowl_score_as_is: {
         Args: { reviewer_id: string; target_review_id: string }
         Returns: undefined
       }
-      keep_bowl_score_as_is: {
+      keep_schedule_as_is: {
         Args: { reviewer_id: string; target_review_id: string }
         Returns: undefined
       }
@@ -2803,6 +2761,10 @@ export type Database = {
       }
       perform_annual_season_turnover: {
         Args: { evaluated_at?: string }
+        Returns: Json
+      }
+      pick_changes_between: {
+        Args: { after_picks: Json; before_picks: Json }
         Returns: Json
       }
       pick_kept_on_postponed_game: {
@@ -2958,6 +2920,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      replace_unlocked_picks_before_history_20261217: {
+        Args: {
+          replacement_picks: Json
+          target_player_id: string
+          target_scoring_period_id: string
+        }
+        Returns: undefined
+      }
       replace_unlocked_picks_unchecked_20260826: {
         Args: {
           replacement_picks: Json
@@ -2967,6 +2937,14 @@ export type Database = {
         Returns: undefined
       }
       replace_unlocked_survivor_pick: {
+        Args: {
+          replacement_pick: Json
+          target_scoring_period_id: string
+          target_survivor_entry_id: string
+        }
+        Returns: undefined
+      }
+      replace_unlocked_survivor_pick_before_history_20261217: {
         Args: {
           replacement_pick: Json
           target_scoring_period_id: string

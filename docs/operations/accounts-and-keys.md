@@ -49,7 +49,8 @@ triggers when the last period completes.
 
 Kept forever: seasons, scoring periods, games, official lines, every graded
 Pick'em and Survivor selection, championships, Bowl Pool records, email and push
-delivery receipts, the final pre-kickoff save for each pick, the last spread per
+delivery receipts, the final pre-kickoff save for each pick, every pick change
+(`ats_pick_changes`, `survivor_pick_changes`: each game's team before and after), the last spread per
 game, and one turnover receipt per year. Removed: superseded pre-kickoff save
 snapshots and preliminary spreads (at turnover), score backoffs, expired leases
 and provider circuit state, PIN attempts after 24 hours, PIN incidents after 180
