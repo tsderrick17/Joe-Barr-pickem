@@ -80,6 +80,7 @@ test("a locked line cannot change, Bowl or NFL, except inside an audited correct
     [`parity-${token}-${Date.now()}`, period.id, away, home, at(30 * HOUR), at(-HOUR)]);
   await client.query("insert into public.game_lines (game_id, favorite_team_id, locked_spread, source, source_captured_at, locked_at) values ($1, $2, 3.5, 'The Odds API', clock_timestamp(), clock_timestamp())", [nfl.id, home]);
   await refuses(client, "nfl_spread", "update public.game_lines set locked_spread = 6.5 where game_id = $1", [nfl.id], /A locked line cannot be changed/);
+  await client.query("update public.game_lines set manual_override = true where game_id = $1", [nfl.id]);   // NFL lines have no source_spread: the guard still reads them
   await client.query("savepoint correction");
   await client.query("select set_config('pickem.line_correction', 'on', true)");
   await client.query("update public.game_lines set locked_spread = 4.5 where game_id = $1", [nfl.id]);
