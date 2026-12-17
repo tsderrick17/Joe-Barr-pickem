@@ -2697,11 +2697,11 @@ export type Database = {
           preliminary_spreads_saved: number
         }[]
       }
-      keep_schedule_as_is: {
+      keep_bowl_score_as_is: {
         Args: { reviewer_id: string; target_review_id: string }
         Returns: undefined
       }
-      keep_bowl_score_as_is: {
+      keep_schedule_as_is: {
         Args: { reviewer_id: string; target_review_id: string }
         Returns: undefined
       }
