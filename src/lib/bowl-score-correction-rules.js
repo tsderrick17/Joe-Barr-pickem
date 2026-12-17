@@ -12,7 +12,8 @@ export const BOWL_CORRECTION_WINDOW_DAYS = 3;
  * @returns {"win" | "loss" | "pending"}
  */
 export function gradeBowlPick({ selectedTeamId, favoriteTeamId, lockedSpread, awayTeamId, homeTeamId, awayScore, homeScore }) {
-  if (!Number.isInteger(awayScore) || !Number.isInteger(homeScore) || typeof lockedSpread !== "number" || !Number.isFinite(lockedSpread)) return "pending";
+  if (typeof awayScore !== "number" || typeof homeScore !== "number" || !Number.isInteger(awayScore) || !Number.isInteger(homeScore)) return "pending";
+  if (typeof lockedSpread !== "number" || !Number.isFinite(lockedSpread)) return "pending";
   if (selectedTeamId !== awayTeamId && selectedTeamId !== homeTeamId) return "pending";
   const margin = selectedTeamId === awayTeamId ? awayScore - homeScore : homeScore - awayScore;
   if (lockedSpread === 0) return margin > 0 ? "win" : "loss";
