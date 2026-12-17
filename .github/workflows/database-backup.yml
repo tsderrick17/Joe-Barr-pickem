@@ -43,6 +43,10 @@ jobs:
     needs: due
     if: needs.due.outputs.backup == 'true'
     runs-on: ubuntu-24.04
+    # actions: read, to fetch the previous backup's row counts for the shrink check.
+    permissions:
+      contents: read
+      actions: read
     environment: production
     services:
       restore-check:
@@ -100,6 +104,18 @@ jobs:
         run: |
           set -o pipefail
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000             -in production-backup.tar.enc -pass env:BACKUP_ENCRYPTION_KEY | tar -tf -
+      - name: Read the previous backup's row counts
+        # The kept tables' counts from the last backup (competition parity audit, 2026-12-17). None yet, or unreadable: the shrink check is skipped.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          id=$(gh api "repos/$REPO/actions/artifacts?name=pickem-backup-row-counts&per_page=5" --jq '[.artifacts[] | select(.expired | not)][0].id // empty') || id=""
+          if [ -n "$id" ] && gh api "repos/$REPO/actions/artifacts/$id/zip" > previous-counts.zip && unzip -o -q previous-counts.zip -d previous-counts; then
+            echo "Read the previous backup's row counts."
+          else
+            echo "No previous backup row counts: the shrink check is skipped this time."
+          fi
       - name: Restore encrypted export into a disposable database and check every row came back
         env:
           PGHOST: localhost
@@ -122,7 +138,8 @@ jobs:
             exit 1
           fi
           # Count the rows in the backup and in the restored copy: a schema-only or short backup fails here.
-          node scripts/backup-verify.mjs restore
+          # Also writes restore/row-counts.json and lists in restore/shrank.txt any kept table that shrank sharply since the previous backup.
+          node scripts/backup-verify.mjs restore previous-counts/row-counts.json
       # One fixed name, so the newest backup is one lookup for the try above and for /api/health/backup (each run keeps its own copy).
       # Monday's export is kept for 90 days (GitHub's maximum for a public repository); the other days' for 30, so the newest month is daily
       # and the three months before it weekly.
@@ -135,3 +152,20 @@ jobs:
           name: pickem-production-backup
           path: production-backup.tar.enc
           retention-days: ${{ steps.keep.outputs.days }}
+      # Only the kept tables' row counts (this public log prints them anyway), for the next backup's shrink check.
+      - name: Keep this backup's row counts
+        uses: actions/upload-artifact@v7
+        with:
+          name: pickem-backup-row-counts
+          path: restore/row-counts.json
+          retention-days: 90
+      # Last, so the backup above is saved either way: a kept table that lost a quarter of its rows fails the run, and /api/health/backup
+      # then reports the backup unavailable, which the watchdog raises with the Commissioner.
+      - name: Fail when a kept table shrank sharply
+        run: |
+          if [ -s restore/shrank.txt ]; then
+            echo "::error::A table that keeps its rows for good shrank sharply since the previous backup (this backup was still saved):"
+            cat restore/shrank.txt
+            exit 1
+          fi
+          echo "No kept table shrank sharply."

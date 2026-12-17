@@ -44,7 +44,14 @@ The workflow proves each export before keeping it: it decrypts it, restores it
 into a disposable database, then `scripts/backup-verify.mjs` counts the rows of
 every table in the export and in the restored copy and fails if any table came
 back with a different count or if a table that must have rows (players,
-seasons, games, scoring periods, teams, picks, sign-in accounts) has none.
+seasons, games, scoring periods, teams, picks, sign-in accounts, Survivor
+entries and picks, and the Bowl Pool's seasons, games, teams, entries and
+picks) has none. It then compares the tables kept for good with the previous
+backup's counts (the small `pickem-backup-row-counts` file, kept 90 days):
+one holding under three quarters of its earlier rows, or none, fails the run
+in its last step, after this backup is saved, so `/api/health/backup` reports
+it and the watchdog tells the Commissioner. No earlier counts: the comparison
+is skipped.
 Not backed up: Vault secrets (the cron secret; re-create them from where they
 are stored), Supabase Storage files, and the sessions players re-create by
 signing in.
