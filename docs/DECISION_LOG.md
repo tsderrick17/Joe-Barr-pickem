@@ -4,6 +4,14 @@ This log records project rules that future changes must not casually reverse.
 Entries preserve the original reasoning; a later change marks an older detail
 as superseded and records the current contract rather than rewriting history.
 
+## 2026-12-17 — Bowl Pool: everyone sees whose pick is in
+
+Zac saved his bowl picks and the owner's sheet still showed him with none. Since #1151 the Commissioner saw only their own "pick in" lamps like
+every player, so nobody could see whether anyone else had picked until kickoff. Owner: show everyone a gold lamp when a player's pick is in, the team
+still hidden until kickoff, as Survivor's lamp already does. The Bowl Pool read now sends a marker (never the team) for every active entry's pick on
+a bowl still to come; an opted-out player's picks show to them alone. Supersedes "only to the player who made it" in 2026-12-16.
+Regression: `test/bowl-pool-route-picks.test.mjs`.
+
 ## 2026-12-17 — Competition parity, Bowl Pool part: line history, locked lines, append-only pick history, no Commissioner exceptions
 
 The owner asked whether Pick'em, Survivor and the Bowl Pool are held to the same standard. Measured from code, the live Health page and backup row

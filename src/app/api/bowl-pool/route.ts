@@ -60,10 +60,12 @@ export async function GET(request: NextRequest) {
     const game = context.games.find((candidate) => candidate.id === pick.game_id);
     return activeEntryIds.has(pick.entry_id) && game && new Date(game.kickoff_at) <= now;
   }).map((pick) => ({ ...pick, playerId: (allEntries ?? []).find((entry) => entry.id === pick.entry_id)?.player_id ?? null }));
+  // A pick on a bowl still to come shows everyone that it is in, never which team (owner, 2026-12-17: as Survivor's gold lamp does);
+  // the team shows at kickoff. An opted-out player's picks show to them alone.
   const privatePickMarkers = seasonPicks.filter((pick) => {
       const game = context.games.find((candidate) => candidate.id === pick.game_id);
       const entry = (allEntries ?? []).find((candidate) => candidate.id === pick.entry_id);
-      return game && new Date(game.kickoff_at) > now && entry?.player_id === player.id;
+      return game && new Date(game.kickoff_at) > now && (activeEntryIds.has(pick.entry_id) || entry?.player_id === player.id);
     }).map((pick) => ({ playerId: (allEntries ?? []).find((entry) => entry.id === pick.entry_id)?.player_id ?? null, game_id: pick.game_id }));
   for (const preview of Array.isArray(ownEntry?.preview_selections) ? ownEntry.preview_selections as Array<{ game_id?: string }> : []) {
     const game = context.games.find((candidate) => candidate.id === preview.game_id);
