@@ -5,7 +5,7 @@ import test, { mock } from "node:test";
 import { recordingDatabase } from "./helpers/recording-database.mjs";
 
 // The Bowl Pool page's data, run through the real route against a scripted database: a pick on a game that has not
-// kicked off shows only as a private marker, and only to the player who made it (the Commissioner too, owner 2026-12-16); the
+// kicked off shows to everyone only as a marker that it is in, never which team (owner, 2026-12-17); the
 // standings use the shared order (wins, then the championship tiebreaker); a side kept on a game whose teams are not known yet
 // (made in the Commissioner's preview before 2026-12-16) stays apart from real team picks, and no new one can be made.
 const NOW = "2026-12-20T12:00:00Z";
@@ -79,18 +79,27 @@ const page = (player, entry, now) => as(player, entry, () => GET(new Request("ht
 const submit = (player, selections, entry = null, now) => as(player, entry, () => POST(new Request("http://localhost/api/bowl-pool", { method: "POST", headers: { authorization: "Bearer fixture" }, body: JSON.stringify({ optedIn: true, selections, championshipTotalGuess: 50 }) })), now);
 const markers = (body) => body.privatePickMarkers.map((marker) => `${marker.playerId}:${marker.game_id}`).sort();
 
-test("a pick on a game still to come shows only to the player who made it, and nobody sees which team", async () => {
+test("a pick on a game still to come shows everyone it is in, and nobody sees which team", async () => {
   const { status, body } = await page(ANN, { id: "e1", status: "active", championship_total_guess: 60, opted_in_at: null, opted_out_at: null, preview_selections: [] });
   assert.equal(status, 200);
-  assert.deepEqual(markers(body), ["p1:g2"], "Ann sees her own marker, not Bo's");
+  assert.deepEqual(markers(body), ["p1:g2", "p2:g2"], "Ann sees her own marker and Bo's (owner, 2026-12-17)");
   assert.ok(body.privatePickMarkers.every((marker) => !("selected_team_id" in marker)), "a marker never says which team");
   assert.deepEqual(body.publicPicks.map((pick) => `${pick.playerId}:${pick.game_id}`).sort(), ["p1:g1", "p2:g1", "p3:g1"], "only games that have kicked off are public");
 });
 
-test("the Commissioner sees only their own markers, like any player (owner, 2026-12-16)", async () => {
+test("the Commissioner sees the same markers as any player, and no teams before kickoff", async () => {
   const { body } = await page(COMMISSIONER, null);
-  assert.deepEqual(markers(body), []);
+  assert.deepEqual(markers(body), ["p1:g2", "p2:g2"]);
   assert.ok(body.publicPicks.every((pick) => pick.game_id === "g1"));
+});
+
+test("an opted-out player's pick shows as in to nobody but them", async () => {
+  const bo = ENTRIES.find((entry) => entry.id === "e2");
+  bo.status = "opted_out";
+  try {
+    assert.deepEqual(markers((await page(ANN, null)).body), ["p1:g2"], "Ann no longer sees Bo's marker");
+    assert.deepEqual(markers((await page({ id: "p2", first_name: "Bo", is_commissioner: false }, null)).body), ["p1:g2", "p2:g2"], "Bo still sees his own");
+  } finally { bo.status = "active"; }
 });
 
 test("before the opening nobody sees the Bowl Pool or can save to it, the Commissioner included", async () => {
