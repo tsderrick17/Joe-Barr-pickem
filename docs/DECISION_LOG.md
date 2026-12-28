@@ -15,6 +15,11 @@ snapshot the loader now runs the same math live (read only). Regression: `test/p
 The owner: all Bowl Pool flip boards animate only once per day, on first load. Each board (the sheet's wins, the games-left count, and the classic
 Bowl Card's two) spins on its first showing of the day on that phone, then stands on its number until the next day. The Workshop's try-out tiles
 still replay. Regression: `test/bowl-flip-once-a-day.test.mjs`.
+## 2026-12-28 — The page never zooms out
+
+The owner: the app can zoom out past normal and there is never a need for it. Something wider than the phone widened the page, and the phone
+shrank it all onto blank space. The page now has a minimum scale of 1 and clips sideways overflow at its root; wide tables still scroll in their
+own boxes and pinching in still works. Regression: `test/no-zoom-out.test.mjs`.
 
 ## 2026-12-17 — Bowl Pool: everyone sees whose pick is in
 
