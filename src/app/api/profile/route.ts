@@ -15,6 +15,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     firstName: player.first_name,
     isCommissioner: player.is_commissioner,
+    isTreasurer: player.is_treasurer,
     trophyRoomOpen: trophyRoomOpen(Date.now(), player.is_commissioner),   // the Trophy Room link in the name menu
     notificationEmail: player.notification_email ?? "",
     // Brevo can replace a free-address sender with its compliant delivery

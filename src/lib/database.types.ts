@@ -1351,6 +1351,7 @@ export type Database = {
           hide_survivor_eliminated_rows: boolean
           id: string
           is_commissioner: boolean
+          is_treasurer: boolean
           last_active_at: string | null
           last_browser: string | null
           last_device: string | null
@@ -1401,6 +1402,7 @@ export type Database = {
           hide_survivor_eliminated_rows?: boolean
           id?: string
           is_commissioner?: boolean
+          is_treasurer?: boolean
           last_active_at?: string | null
           last_browser?: string | null
           last_device?: string | null
@@ -1451,6 +1453,7 @@ export type Database = {
           hide_survivor_eliminated_rows?: boolean
           id?: string
           is_commissioner?: boolean
+          is_treasurer?: boolean
           last_active_at?: string | null
           last_browser?: string | null
           last_device?: string | null
@@ -2495,6 +2498,51 @@ export type Database = {
           full_name?: string
           id?: string
           mascot?: string
+        }
+        Relationships: []
+      }
+      treasurer_payments: {
+        Row: {
+          marked_at: string
+          marked_by: string | null
+          player_id: string
+          pool: string
+          season_year: number
+        }
+        Insert: {
+          marked_at?: string
+          marked_by?: string | null
+          player_id: string
+          pool: string
+          season_year: number
+        }
+        Update: {
+          marked_at?: string
+          marked_by?: string | null
+          player_id?: string
+          pool?: string
+          season_year?: number
+        }
+        Relationships: []
+      }
+      treasurer_payouts: {
+        Row: {
+          marked_at: string
+          marked_by: string | null
+          pool: string
+          season_year: number
+        }
+        Insert: {
+          marked_at?: string
+          marked_by?: string | null
+          pool: string
+          season_year: number
+        }
+        Update: {
+          marked_at?: string
+          marked_by?: string | null
+          pool?: string
+          season_year?: number
         }
         Relationships: []
       }

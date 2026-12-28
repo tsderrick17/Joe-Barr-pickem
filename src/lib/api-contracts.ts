@@ -100,6 +100,7 @@ export type StandingsResponse = {
   serverTime: string;
   viewerPlayerId: string;
   isCommissioner: boolean;
+  isTreasurer?: boolean;
   seasonSnapshotReleased?: boolean;
   showSurvivorStandings: boolean;
   showBowlCard: boolean;

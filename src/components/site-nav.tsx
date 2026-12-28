@@ -49,6 +49,7 @@ export default function SiteNav() {
 
   const [playerName, setPlayerName] = useState("");
   const [isCommissioner, setIsCommissioner] = useState(false);
+  const [isTreasurer, setIsTreasurer] = useState(false);
   const [trophyRoomOpen, setTrophyRoomOpen] = useState(false);
   const [accountRead, setAccountRead] = useState(false);   // the light switch shows once the account has answered
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -78,11 +79,12 @@ export default function SiteNav() {
         const response = await fetchWithSession("/api/profile");
         if (response.status === 401) throw new SessionUnavailableError();
         if (!response.ok) throw new Error("Account navigation could not be loaded.");
-        const player = await response.json() as { firstName?: string; isCommissioner?: boolean; trophyRoomOpen?: boolean };
+        const player = await response.json() as { firstName?: string; isCommissioner?: boolean; isTreasurer?: boolean; trophyRoomOpen?: boolean };
 
         if (active) {
           setPlayerName(player.firstName ?? "");
           setIsCommissioner(player.isCommissioner ?? false);
+          setIsTreasurer(player.isTreasurer ?? false);
           setTrophyRoomOpen(player.trophyRoomOpen ?? false);
           setAccountRead(true);
           rememberTabs(Boolean(player.isCommissioner));
@@ -92,6 +94,7 @@ export default function SiteNav() {
           if (active) {
             setPlayerName("");
             setIsCommissioner(false);
+            setIsTreasurer(false);
             setAccountRead(false);
             router.replace("/login");
           }
@@ -278,7 +281,7 @@ export default function SiteNav() {
           </button>
           {viewSwitch("is-large")}
 
-          {playerName ? <div className="border-l border-zinc-500 pl-3 sm:pl-4"><AccountMenu getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showTreasurer={pathname === "/clubhouse"} showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /></div> : null}
+          {playerName ? <div className="border-l border-zinc-500 pl-3 sm:pl-4"><AccountMenu getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showTreasurer={isTreasurer || (isCommissioner && pathname === "/clubhouse")} showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /></div> : null}
         </div>
       </div>
     </nav>
@@ -303,7 +306,7 @@ export default function SiteNav() {
             <HapticTap />
           </button>
           {viewSwitch("is-small")}
-          {playerName ? <AccountMenu compact getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showTreasurer={pathname === "/clubhouse"} showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /> : null}
+          {playerName ? <AccountMenu compact getTheApp={getTheApp} isCommissioner={isCommissioner} isSigningOut={isSigningOut} onSignOut={signOut} playerName={playerName} showCommissionerLink showTreasurer={isTreasurer || (isCommissioner && pathname === "/clubhouse")} showNotifications={pathname !== "/clubhouse"} showTrophyRoom={trophyRoomOpen && !inClubhouse} /> : null}
           </div>
         </div>
       </div>

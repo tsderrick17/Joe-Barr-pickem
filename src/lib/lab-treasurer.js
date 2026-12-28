@@ -2,7 +2,7 @@
  * The Treasurer try-out's sample book (owner, 2026-12-05: Steve keeps the pool's money; for each player a paid box for Pick'em, Survivor and
  * the Bowl Pool, the Bowl box only for players in it; for each pool a paid-out box; checkmarks only, the app never moves money).
  * @typedef {"pickem" | "survivor" | "bowl"} TreasurerPool
- * @typedef {{ name: string, paid: Record<TreasurerPool, boolean | null> }} TreasurerPlayer   null: not in that pool
+ * @typedef {{ id?: string, name: string, paid: Record<TreasurerPool, boolean | null> }} TreasurerPlayer   null: not in that pool
  */
 import { LAB_PLAYERS } from "./lab-samples.js";
 

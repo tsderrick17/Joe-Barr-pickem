@@ -59,7 +59,7 @@ export default function AccountMenu({ playerName, isCommissioner, showCommission
               {showTrophyRoom ? <Link className={item} href="/trophy-room" onClick={() => setOpen(false)} role="menuitem">Trophy Room</Link> : null}
               {showNotifications ? <Link className={item} href="/profile" onClick={() => setOpen(false)} role="menuitem">Notifications</Link> : null}
               {isCommissioner && showCommissionerLink ? <Link className={item} href="/admin" onClick={() => setOpen(false)} role="menuitem">Commissioner</Link> : null}
-              {isCommissioner && showTreasurer ? <a className={item} href="/clubhouse#treasurer" onClick={() => setOpen(false)} role="menuitem">Treasurer</a> : null}
+              {showTreasurer ? <a className={item} href="/clubhouse#treasurer" onClick={() => setOpen(false)} role="menuitem">Treasurer</a> : null}
               <button className={item} onClick={() => setConfirming(true)} role="menuitem" type="button">Sign out</button>
             </>
           )}
