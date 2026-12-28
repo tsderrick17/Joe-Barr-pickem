@@ -1,4 +1,7 @@
+/* Nothing widens the page (owner, 2026-12-28): anything wider than the phone let it zoom out onto blank space. Wide tables scroll inside their
+   own boxes; `clip`, not `hidden`, so sticky headings still stick (on the body it carries to the whole page). */
 body {
+  overflow-x: clip;
   background: var(--themed-bg-28);
   color: var(--themed-text-33);
   font-family: Arial, Helvetica, sans-serif;

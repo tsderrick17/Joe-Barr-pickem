@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -44,6 +44,9 @@ export const metadata: Metadata = {
   // Added to an iPhone's home screen it opens full-screen; a solid black status bar keeps the page clear of the notch.
   appleWebApp: { capable: true, title: "Lead Pipe Locks", statusBarStyle: "black" },
 };
+
+// The page never zooms out past the phone's own width (owner, 2026-12-28); pinching in still works.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, minimumScale: 1 };
 
 export default function RootLayout({
   children,
