@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BOARD_PACE, digitPace, flipJitter, nextFlip } from "@/lib/split-flap.js";
+import { BOARD_PACE, digitPace, flipJitter, nextFlip, rememberSpin, spunToday } from "@/lib/split-flap.js";
 
 type Feel = { pace: number; start: number };
 
@@ -124,15 +124,19 @@ function StillDigit({ digit }: { digit: number }) {
  * run on their own until `settled`; then, `landDelay` milliseconds later, each
  * flips forward to the real total, so the rows stop down the line. Once landed,
  * It is not interactive: a tap does nothing (owner, 2026-11-22). It spins in when
- * the view showing it opens, and only then.
+ * the view showing it opens; a tile naming its board (`once`) does so on that board's first showing of the day only
+ * (owner, 2026-12-28), and stands on its number after that.
  */
-export default function BowlScoreTile({ value, settled, landDelay = 0, large = false, animate = true, pace = BOARD_PACE, label }: { value: number; settled: boolean; landDelay?: number; large?: boolean; animate?: boolean; /** what the number counts, read aloud (default: wins) */ label?: string; /** ms per flip for the whole board */ pace?: number }) {
+export default function BowlScoreTile({ value, settled, landDelay = 0, large = false, animate = true, pace = BOARD_PACE, label, once }: { value: number; settled: boolean; landDelay?: number; large?: boolean; animate?: boolean; /** what the number counts, read aloud (default: wins) */ label?: string; /** ms per flip for the whole board */ pace?: number; /** the board's name: spin once a day, then stand still */ once?: string }) {
   const total = Math.max(0, Math.min(99, value));
   const digits = [Math.floor(total / 10), total % 10];
   const [landing, setLanding] = useState(false);
   const [landedDigits, setLandedDigits] = useState(0);
   const [reduced] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const still = reduced || !animate;
+  // Read once as the tile appears, so every tile of a board showing together decides alike.
+  const [spun] = useState(() => Boolean(once) && typeof window !== "undefined" && spunToday(once!));
+  useEffect(() => { if (once && !reduced && animate) rememberSpin(once); }, [once, reduced, animate]);
+  const still = reduced || !animate || spun;
   const markLanded = useCallback(() => setLandedDigits((count) => count + 1), []);
 
   useEffect(() => {
