@@ -261,7 +261,7 @@ export default function ClubhousePage() {
       {popup("notifications") ? <Sheet bare onClose={() => leave("notifications")} open title="Notifications"><ClubNotifications /></Sheet> : null}
       {popup("app") ? <Sheet bare onClose={() => leave("app")} open title="Get the app"><ClubGetTheApp /></Sheet> : null}
       {popup("commissioner") && room.home.isCommissioner ? <Sheet bare fromTop onClose={() => leave("commissioner")} open title="Commissioner"><ClubCommissioner /></Sheet> : null}
-      {popup("treasurer") && room.home.isCommissioner ? <Sheet bare fromTop onClose={() => leave("treasurer")} open title="Treasurer"><ClubTreasurer /></Sheet> : null}
+      {popup("treasurer") && (room.home.isCommissioner || room.home.isTreasurer) ? <Sheet bare fromTop onClose={() => leave("treasurer")} open title="Treasurer"><ClubTreasurer /></Sheet> : null}
       {classic ? <section aria-label="Standings" className="clubhouse-pane" style={{ top: frame.top, ["--site-nav-height" as string]: `${frame.bar}px` }}>
         <header className="club-room-bar" ref={bar}>
           <button className="club-room-back" onClick={close} type="button"><span aria-hidden="true">‹</span> Back to Clubhouse</button>

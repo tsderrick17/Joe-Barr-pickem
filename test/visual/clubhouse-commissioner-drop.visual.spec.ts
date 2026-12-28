@@ -6,7 +6,8 @@ import { commissionerApi } from "./commissioner-fixtures.mjs";
 test("Commissioner and Treasurer in the name menu drop down from the top of the clubhouse, and go back up", async ({ page }) => {
   await openClubhouse(page, { homeExtra: { isCommissioner: true } });
   await page.route("**/api/admin/operations-map**", (route) => route.fulfill({ json: (commissionerApi("healthy") as Record<string, unknown>)["admin/operations-map"] }));
-  for (const [item, inside] of [["Commissioner", /running smoothly|Game day/], ["Treasurer", /players owe|Everyone has paid/]] as const) {
+  await page.route("**/api/treasurer", (route) => route.fulfill({ json: { book: [{ id: "p1", name: "Earl", paid: { pickem: false, survivor: true, bowl: null } }], paidOut: { pickem: false, survivor: false, bowl: false } } }));
+  for (const [item, inside] of [["Commissioner", /running smoothly|Game day/], ["Treasurer", /player owes|Everyone has paid/]] as const) {
     await page.getByRole("button", { name: "Tyler", exact: true }).first().click({ timeout: 30_000 });
     await page.getByRole("menuitem", { name: item }).click();
     const sheet = page.getByRole("dialog", { name: item });

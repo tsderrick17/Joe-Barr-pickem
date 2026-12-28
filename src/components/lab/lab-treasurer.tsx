@@ -6,23 +6,18 @@ import { LAB_TREASURER_BOOK, TREASURER_POOLS, treasurerTally, type TreasurerPlay
 
 const POOL_NAME = Object.fromEntries(TREASURER_POOLS.map((pool) => [pool.id, pool.name])) as Record<TreasurerPool, string>;
 
+export type PaidOut = Record<TreasurerPool, boolean>;
+
 /**
- * Lab try-out: the Treasurer's page (owner, 2026-12-05). Steve, the pool's treasurer, would open it from his name menu ("Treasurer"), the
- * way the Commissioner opens Commissioner. On the Commissioner's desk: the answer first (who still owes), a gauge for each pool with its
- * paid-out switch, then the book, one row a player with a box to tick for each pool they are in. Checkmarks only: the app never moves money.
- * Sample players; a tick here lasts until the page is left and is never saved.
+ * The Treasurer's page (owner, 2026-12-05; live 2026-12-28): on the Commissioner's desk, the answer first (who still owes), a gauge for each
+ * pool with its paid-out switch, then the book, one row a player with a box to tick for each pool they are in. Checkmarks only: the app never
+ * moves money.
  */
-export function LabTreasurer() {
-  const [book, setBook] = useState<TreasurerPlayer[]>(LAB_TREASURER_BOOK);
-  const [paidOut, setPaidOut] = useState<Record<TreasurerPool, boolean>>({ pickem: false, survivor: false, bowl: false });
+export function TreasurerDesk({ book, paidOut, onTick, onPaidOut, label = "Treasurer" }: { book: TreasurerPlayer[]; paidOut: PaidOut; onTick: (player: TreasurerPlayer, pool: TreasurerPool) => void; onPaidOut: (pool: TreasurerPool) => void; label?: string }) {
   const { pools, owing } = treasurerTally(book);
 
-  function tick(name: string, pool: TreasurerPool) {
-    setBook(book.map((player) => player.name === name ? { ...player, paid: { ...player.paid, [pool]: !player.paid[pool] } } : player));
-  }
-
   return (
-    <section aria-label="Treasurer try-out" className="cd-page lab-treasurer">
+    <section aria-label={label} className="cd-page lab-treasurer">
       <div className="cd-plate cd-verdict">
         <div className="cd-verdict-head">
           <span aria-hidden="true" className={`cd-lamp is-lg ${owing.length ? "is-warn" : "is-ok"}`} />
@@ -41,7 +36,7 @@ export function LabTreasurer() {
               <span className="cd-gauge-name"><span aria-hidden="true" className={`cd-lamp is-sm ${pool.paid === pool.of ? "is-ok" : "is-warn"}`} />{POOL_NAME[pool.id]}</span>
               <Readout label={`${pool.paid} of ${pool.of} paid`} value={`${pool.paid}/${pool.of}`} />
               <small>paid in</small>
-              <button aria-pressed={out} className={`cd-switch ${out ? "is-lit" : ""}`} onClick={() => setPaidOut({ ...paidOut, [pool.id]: !out })} type="button">{out ? "✓ Paid out" : "Paid out"}</button>
+              <button aria-pressed={out} className={`cd-switch ${out ? "is-lit" : ""}`} onClick={() => onPaidOut(pool.id)} type="button">{out ? "✓ Paid out" : "Paid out"}</button>
             </div>
           );
         })}
@@ -57,12 +52,12 @@ export function LabTreasurer() {
           {book.map((player) => {
             const owes = TREASURER_POOLS.some(({ id }) => player.paid[id] === false);
             return (
-              <li className="lab-treasurer-row" key={player.name}>
+              <li className="lab-treasurer-row" key={player.id ?? player.name}>
                 <span aria-hidden="true" className={`cd-lamp is-sm ${owes ? "is-warn" : "is-ok"}`} />
                 <b>{player.name}</b>
                 {TREASURER_POOLS.map(({ id }) => player.paid[id] === null
                   ? <span aria-label={`${player.name} is not in the ${POOL_NAME[id]}`} className="lab-treasurer-none" key={id} role="img">—</span>
-                  : <button aria-label={`${player.name}, ${POOL_NAME[id]} paid`} aria-pressed={player.paid[id] === true} className="lab-treasurer-box" key={id} onClick={() => tick(player.name, id)} type="button">{player.paid[id] ? "✓" : ""}</button>)}
+                  : <button aria-label={`${player.name}, ${POOL_NAME[id]} paid`} aria-pressed={player.paid[id] === true} className="lab-treasurer-box" key={id} onClick={() => onTick(player, id)} type="button">{player.paid[id] ? "✓" : ""}</button>)}
               </li>
             );
           })}
@@ -70,4 +65,17 @@ export function LabTreasurer() {
       </div>
     </section>
   );
+}
+
+/** The Lab's copy: sample players; a tick here lasts until the page is left and is never saved. */
+export function LabTreasurer() {
+  const [book, setBook] = useState<TreasurerPlayer[]>(LAB_TREASURER_BOOK);
+  const [paidOut, setPaidOut] = useState<PaidOut>({ pickem: false, survivor: false, bowl: false });
+  return <TreasurerDesk
+    book={book}
+    label="Treasurer try-out"
+    onPaidOut={(pool) => setPaidOut({ ...paidOut, [pool]: !paidOut[pool] })}
+    onTick={(who, pool) => setBook(book.map((player) => player.name === who.name ? { ...player, paid: { ...player.paid, [pool]: !player.paid[pool] } } : player))}
+    paidOut={paidOut}
+  />;
 }

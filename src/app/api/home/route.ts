@@ -514,6 +514,7 @@ export async function GET(request: NextRequest) {
     serverTime: currentTime.toISOString(),
     viewerPlayerId: viewer.id,
     isCommissioner: viewer.is_commissioner,
+    isTreasurer: viewer.is_treasurer,
     seasonPhase: seasonPhaseFromRows(season, periods),
     seasonSnapshotReleased: snapshotReleased,
     showSurvivorStandings: viewer.show_survivor_standings,

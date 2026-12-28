@@ -1,12 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useState, type ComponentType, type MouseEvent } from "react";
+import { useCallback, useState, type ComponentType, type MouseEvent, useEffect } from "react";
 import CommissionerWheel from "@/components/commissioner/commissioner-wheel";
 import { CommissionerInPlace } from "@/components/commissioner/commissioner-nav";
 import { PageHead } from "@/components/commissioner/commissioner-shell";
 import { CommissionerStatusProvider } from "@/components/commissioner/commissioner-status";
-import { LabTreasurer } from "@/components/lab/lab-treasurer";
+import { TreasurerDesk, type PaidOut } from "@/components/lab/lab-treasurer";
+import { fetchWithSession } from "@/lib/auth-session";
+import type { TreasurerPlayer, TreasurerPool } from "@/lib/lab-treasurer.js";
 import { SPOKES } from "@/lib/commissioner-wheel.js";
 
 // Each spoke's page, loaded only when it is opened.
@@ -61,10 +63,48 @@ export function ClubCommissioner() {
   </CommissionerInPlace.Provider>;
 }
 
-/** The Treasurer's page, dropped down the same way: the try-out with sample players for now (nothing is saved), for the Commissioner only. */
+/** The Treasurer's page, dropped down the same way, for the treasurer and the Commissioner. Each tick is saved as it is made. */
 export function ClubTreasurer() {
+  const [page, setPage] = useState<{ book: TreasurerPlayer[]; paidOut: PaidOut } | null>(null);
+  const [problem, setProblem] = useState("");
+  const load = useCallback(async () => {
+    try {
+      const response = await fetchWithSession("/api/treasurer");
+      const body = await response.json() as { book: TreasurerPlayer[]; paidOut: PaidOut; error?: string };
+      if (!response.ok) throw new Error(body.error);
+      setPage(body);
+    } catch {
+      setProblem("The Treasurer's book could not be read. Close this and try again.");
+    }
+  }, []);
+  useEffect(() => { void Promise.resolve().then(load); }, [load]);
+  // The box ticks at once; if the save fails, the book is read again so it shows what is really kept.
+  const save = async (tick: { playerId?: string; pool: TreasurerPool; ticked: boolean }) => {
+    setProblem("");
+    try {
+      const response = await fetchWithSession("/api/treasurer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(tick) });
+      if (!response.ok) throw new Error();
+    } catch {
+      setProblem("That tick was not saved. Please try again.");
+      void load();
+    }
+  };
   return <div className="cw-shell cw-desk club-drop">
     <header className="club-drop-head"><div><small>Treasurer</small><b>Who has paid</b></div></header>
-    <LabTreasurer />
+    {problem ? <p className="cd-page" role="alert">{problem}</p> : null}
+    {page ? <TreasurerDesk
+      book={page.book}
+      onPaidOut={(pool) => {
+        const ticked = !page.paidOut[pool];
+        setPage({ ...page, paidOut: { ...page.paidOut, [pool]: ticked } });
+        void save({ pool, ticked });
+      }}
+      onTick={(who, pool) => {
+        const ticked = !who.paid[pool];
+        setPage({ ...page, book: page.book.map((player) => player.id === who.id ? { ...player, paid: { ...player.paid, [pool]: ticked } } : player) });
+        void save({ playerId: who.id, pool, ticked });
+      }}
+      paidOut={page.paidOut}
+    /> : problem ? null : <p className="cd-page" role="status">Opening the book…</p>}
   </div>;
 }

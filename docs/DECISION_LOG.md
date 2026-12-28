@@ -24,6 +24,11 @@ own boxes and pinching in still works. Regression: `test/no-zoom-out.test.mjs`.
 
 The owner: on a sideways phone no picks could be scrolled into view. The heading took the whole short screen. On a screen 520px tall or less the
 Bowl pop-up now scrolls as a whole and the sheet is sized to the screen. Regression: the sideways test in `test/visual/clubhouse-bowl.visual.spec.ts`.
+## 2026-12-28 — The Treasurer page goes live
+
+The owner: go live with the Treasurer page for Steve. The Lab try-out of 2026-12-05 is now stored (`treasurer_payments`, `treasurer_payouts`,
+server-only). Steve carries `players.is_treasurer` and opens it from his name menu; the Commissioner can too. Checkmarks only: the app never moves
+money. Every tick is written to the history. Regression: `test/treasurer-route.test.mjs`.
 
 ## 2026-12-17 — Bowl Pool: everyone sees whose pick is in
 

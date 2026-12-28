@@ -1351,6 +1351,7 @@ export type Database = {
           hide_survivor_eliminated_rows: boolean
           id: string
           is_commissioner: boolean
+          is_treasurer: boolean
           last_active_at: string | null
           last_browser: string | null
           last_device: string | null
@@ -1401,6 +1402,7 @@ export type Database = {
           hide_survivor_eliminated_rows?: boolean
           id?: string
           is_commissioner?: boolean
+          is_treasurer?: boolean
           last_active_at?: string | null
           last_browser?: string | null
           last_device?: string | null
@@ -1451,6 +1453,7 @@ export type Database = {
           hide_survivor_eliminated_rows?: boolean
           id?: string
           is_commissioner?: boolean
+          is_treasurer?: boolean
           last_active_at?: string | null
           last_browser?: string | null
           last_device?: string | null
@@ -2497,6 +2500,74 @@ export type Database = {
           mascot?: string
         }
         Relationships: []
+      }
+      treasurer_payments: {
+        Row: {
+          marked_at: string
+          marked_by: string | null
+          player_id: string
+          pool: string
+          season_year: number
+        }
+        Insert: {
+          marked_at?: string
+          marked_by?: string | null
+          player_id: string
+          pool: string
+          season_year: number
+        }
+        Update: {
+          marked_at?: string
+          marked_by?: string | null
+          player_id?: string
+          pool?: string
+          season_year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "treasurer_payments_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treasurer_payments_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      treasurer_payouts: {
+        Row: {
+          marked_at: string
+          marked_by: string | null
+          pool: string
+          season_year: number
+        }
+        Insert: {
+          marked_at?: string
+          marked_by?: string | null
+          pool: string
+          season_year: number
+        }
+        Update: {
+          marked_at?: string
+          marked_by?: string | null
+          pool?: string
+          season_year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "treasurer_payouts_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

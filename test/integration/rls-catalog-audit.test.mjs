@@ -20,6 +20,8 @@ const sensitiveTables = [
   "push_reminder_deliveries",
   "playoff_day_eligibility",
   "score_check_backoff",
+  "treasurer_payments",
+  "treasurer_payouts",
 ];
 
 const privilegedFunctions = [
