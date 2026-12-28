@@ -797,3 +797,13 @@ test("on a computer the Bowl sheet holds still while the mouse is down on it (dr
   await page.evaluate(() => window.dispatchEvent(new PointerEvent("pointerup", { pointerType: "mouse" })));
   await expect.poll(() => scroller.evaluate((node) => node.scrollLeft), { timeout: 2_000 }).toBe(0);
 });
+
+test("on a phone held sideways the Bowl sheet's pick rows can be scrolled into view", async ({ page }) => {
+  await openClubhouse(page, { at: "/clubhouse#bowl", size: { width: 844, height: 390 }, bowl: bowlRead() });
+  const ticket = page.getByRole("dialog", { name: "Bowl Pool" }).locator(".club-bowl-ticket");
+  await expect(ticket).toBeVisible({ timeout: 30_000 });
+  await ticket.getByRole("button", { name: "Sheet", exact: true }).click();
+  const row = ticket.locator(".club-bowl-sheet tbody tr").first();
+  await row.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await expect(row).toBeInViewport({ ratio: 0.8 });
+});

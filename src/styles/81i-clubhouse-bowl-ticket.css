@@ -176,6 +176,12 @@
 .clubhouse-page .cw-sheet-body > .club-bigboard > .club-window-scroll:has(> .club-bowl-sheet) { display: flex; flex-direction: column; overflow: hidden; padding-right: 0; }
 .club-window-scroll > .club-bowl-sheet { display: flex; flex-direction: column; min-height: 0; }
 .club-window-scroll > .club-bowl-sheet > .club-bowl-sheet-scroll { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+/* A phone held sideways has no room for rows under the ticket's heading (owner, 2026-12-28): the whole pop-up scrolls, and the sheet takes
+   most of the screen once it is scrolled up (bowl-ticket-sheet.tsx sizes it). */
+@media (max-height: 520px) {
+  .clubhouse-page .cw-sheet-body:has(.club-bowl-sheet):has(> .club-bigboard) { overflow-y: auto; }
+  .clubhouse-page.clubhouse-page .cw-sheet-body > .club-bigboard:has(.club-bowl-sheet), .clubhouse-page.clubhouse-page .cw-sheet-body > .club-bigboard > .club-window-scroll:has(> .club-bowl-sheet) { flex: none; overflow: visible; }
+}
 .club-bowl-ticket .club-bowl-standings li { border-bottom: 1px solid rgba(240, 232, 214, .08); color: var(--bowl-ink); grid-template-columns: 2.5rem 1fr auto; padding: 9px 4px; }
 .club-bowl-standings span { color: var(--bowl-gold-lt); font-size: .8rem; }
 .club-bowl-standings b { font-family: Georgia, serif; font-size: 1.05rem; }
