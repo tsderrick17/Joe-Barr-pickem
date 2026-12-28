@@ -12,6 +12,8 @@ const CROWDED = new Set(["regular-in", "playoff-wildcard", "bowl-results", "comm
 const NIGHT = new Set(["regular-in", "playoff-wildcard", "commissioner", "bowl-results", "bowl-claim-open", "off-season", "skin-halloween", "skin-thanksgiving", "skin-christmas"]);
 
 async function serve(page: Page, scenario: string) {
+  // Each load here is a first showing of the day, so the Bowl flip boards spin as pictured (the test loads the page twice).
+  await page.addInitScript(() => Object.keys(window.localStorage).filter((key) => key.startsWith("pickem-flips:")).forEach((key) => window.localStorage.removeItem(key)));
   const home = homeResponse(scenario);
   // Registered first so the specific routes below win: nothing under /api reaches a server.
   await page.route("**/api/**", (route) => route.fulfill({ status: 204, body: "" }));
