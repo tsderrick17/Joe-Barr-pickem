@@ -2503,6 +2503,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      pickem_season_win_totals: {
+        Args: { target_season_id: string }
+        Returns: {
+          player_id: string
+          wins: number
+        }[]
+      }
       activate_scoring_period_atomically: {
         Args: { activated_at?: string; target_scoring_period_id: string }
         Returns: {

@@ -104,9 +104,9 @@ function WeekFace({ view, open }: { view: BoardView; open: (() => void) | null }
           const cell = (label: string, body: ReactNode) => tap ? <button aria-label={label} className="club-tote-mine" onClick={tap} type="button">{body}</button> : body;
           const survivor = row.survivor;
           return (
-            <tr className={row.you ? "is-you" : ""} key={row.id}>
+            <tr className={`${row.you ? "is-you" : ""}${row.out ? " is-out" : ""}`} key={row.id}>
               <td className="club-tote-wins">{row.wins}</td>
-              <th className="club-tote-name" scope="row"><PlayerTrophyName name={row.name.toUpperCase()} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} /></th>
+              <th className="club-tote-name" scope="row"><PlayerTrophyName name={row.name.toUpperCase()} showTrophy={Boolean(row.holdsTrophy)} titles={row.trophies} />{row.out ? <small>OUT</small> : null}</th>
               {row.slats.map((slat, index) => (
                 <td className="lab-tote-pick" key={index}>
                   {slat === null ? (index >= row.slots ? null   // a Pick column only some players have (an extra pick): nothing for those who do not

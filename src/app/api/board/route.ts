@@ -4,6 +4,7 @@ import { playerAccessErrorMessage } from "@/lib/player-access-result";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { shouldShowSurvivorSlateChips } from "@/lib/survivor-chip-visibility";
 import { loadPlayoffEligibility } from "@/lib/playoff-eligibility";
+import { eliminationApplies } from "@/lib/playoff-math.js";
 import { recordPlayerActivity } from "@/lib/player-activity";
 import {
   selectAvailableScoringPeriods,
@@ -246,7 +247,7 @@ export async function GET(request: NextRequest) {
     .select("survivor_champion_player_id, survivor_champion_crowned_at")
     .eq("id", period.season_id)
     .maybeSingle());
-  const eligibilityRead = period.period_type === "playoff" && period.status === "active"
+  const eligibilityRead = !pastYear && eliminationApplies(period)
     ? loadPlayoffEligibility(period.season_id, weekId, players).then(
       (eligibility) => ({ ok: true as const, eligibility }),
       (error: unknown) => ({ ok: false as const, error }),
@@ -346,7 +347,7 @@ export async function GET(request: NextRequest) {
     playoffEliminated = result.eligibility.eliminatedPlayerIds.has(player.id);
     playoffForfeited = result.eligibility.forfeitedPlayerIds.has(player.id);
     // The Forfeit link is there once the playoffs are open for picks, for a player still in the race who has not already forfeited.
-    forfeitAvailable = !playoffEliminated && !playoffForfeited;
+    forfeitAvailable = period.period_type === "playoff" && !playoffEliminated && !playoffForfeited;
   }
 
   let survivor: SlateSurvivor = unavailableSurvivor(survivorChipsVisible);

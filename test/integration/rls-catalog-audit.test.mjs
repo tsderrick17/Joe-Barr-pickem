@@ -33,6 +33,7 @@ const privilegedFunctions = [
   "correct_final_game_score_atomically",
   "record_verified_final",
   "snapshot_playoff_day_eligibility",
+  "pickem_season_win_totals",
 ];
 
 test("isolated database protects personal records and privileged functions with RLS and grants", {

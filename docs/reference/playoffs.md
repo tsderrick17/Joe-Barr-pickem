@@ -4,6 +4,10 @@ Read before changing playoff rounds, day-start eligibility, the race note, or fo
 
 ## Playoff eligibility
 
+The same day-start rule runs in the late regular season (from week 12; nobody can be out sooner): a player who cannot tie the leader at the
+start of a day makes no more Pick'em picks and picks from that day on are voided. There is no snapshot then; the math runs live. Survivor is
+unaffected, and forfeiting stays a playoff choice.
+
 Playoff competition uses cumulative season ATS wins and the remaining possible
 playoff wins.
 

@@ -332,7 +332,9 @@ export default function HomePage() {
   // away and the Pick'em Pad stays as it is, with no note; the ticket comes back with the new season on August 1.
   const viewerEliminated = Boolean(viewerRow?.playoffEliminated);
   const viewerForfeited = Boolean(viewerRow?.forfeited);
-  const seasonClosedForViewer = offSeason || viewerEliminated || viewerForfeited;
+  // Out before the playoffs, a player still alive in Survivor keeps the ticket for it.
+  const survivorStillOn = !data.isPlayoff && !data.survivorComplete && (viewerSurvivor?.status ?? "active") === "active";
+  const seasonClosedForViewer = offSeason || (viewerEliminated && !survivorStillOn) || viewerForfeited;
   const shown = offSeason ? { ...data, showSurvivorStandings: true, hidePickemEliminatedRows: false, hideSurvivorEliminatedRows: false, showBowlCard: true } : data;
 
   return (
@@ -366,7 +368,7 @@ export default function HomePage() {
 
         {offSeason || seasonClosedForViewer ? null : <MyTicket
           isPlayoff={data.isPlayoff}
-          maxPicks={data.maxPicks}
+          maxPicks={viewerEliminated ? ticketPicks.length : data.maxPicks}
           picks={ticketPicks}
           readOnly={data.weekStatus === "complete"}
           survivorAvailable={data.survivorAvailable}

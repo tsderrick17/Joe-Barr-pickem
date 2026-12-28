@@ -1,3 +1,4 @@
+import { scratchEliminatedPicks } from "@/lib/playoff-eligibility";
 import type { GameStatus } from "@/lib/db-statuses";
 import {
   advanceScoringPeriods,
@@ -147,6 +148,7 @@ async function recoverPendingFinalPickGrades() {
 }
 
 async function snapshotActivePlayoffEligibility() {
+  await scratchEliminatedPicks();
   const { data: activePlayoffPeriods, error: periodsError } = await supabaseAdmin
     .from("scoring_periods")
     .select("id")
