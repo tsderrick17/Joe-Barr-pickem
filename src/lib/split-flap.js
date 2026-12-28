@@ -42,3 +42,22 @@ export function nextFlip({ current, target, landing, flipsSinceLanding, minFlips
   const duration = pace * (left <= 3 ? 1 + (4 - left) * 0.35 : 1);
   return { stop: false, next, duration };
 }
+
+/** A board spins on its first showing of the day on this phone (owner, 2026-12-28); after that it stands on its number. */
+const spinKey = (/** @type {string} */ board) => `pickem-flips:${board}`;
+
+/**
+ * @param {string} board
+ * @param {Date} [now]
+ */
+export function spunToday(board, now = new Date()) {
+  try { return window.localStorage.getItem(spinKey(board)) === now.toDateString(); } catch { return false; }
+}
+
+/**
+ * @param {string} board
+ * @param {Date} [now]
+ */
+export function rememberSpin(board, now = new Date()) {
+  try { window.localStorage.setItem(spinKey(board), now.toDateString()); } catch { /* private browsing: it spins again */ }
+}

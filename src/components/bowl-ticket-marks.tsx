@@ -144,7 +144,7 @@ export function BowlGauge({ played, total, bare = false, plain = false }: { play
         <circle className="club-bowl-gauge-hub" cx="60" cy="58" fill={`url(#${id}-hub)`} r="3.6" />
         <circle className="club-bowl-gauge-pin" cx="60" cy="58" r="1.2" />
       </svg>
-      {bare ? null : <figcaption>{left ? <><BowlScoreTile label={`${left} left`} large settled value={left} /> {left === 1 ? "GAME" : "GAMES"} LEFT</> : "ALL PLAYED"}</figcaption>}
+      {bare ? null : <figcaption>{left ? <><BowlScoreTile label={`${left} left`} large once="games-left" settled value={left} /> {left === 1 ? "GAME" : "GAMES"} LEFT</> : "ALL PLAYED"}</figcaption>}
     </figure>
   );
 }

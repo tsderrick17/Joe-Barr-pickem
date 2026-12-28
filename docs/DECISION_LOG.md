@@ -10,6 +10,11 @@ The owner asked that a player who is about to be eliminated, likely before the p
 rule, so it takes effect when the Wild Card round opens for picks. It could not: the database takes no eligibility snapshot on a day without a playoff
 game, and the loader treated that as an error, which would have stopped The Slate, Standings and pick saves on most days of every playoff week. With no
 snapshot the loader now runs the same math live (read only). Regression: `test/playoff-eligibility-off-days.test.mjs`.
+## 2026-12-28 — Bowl flip boards spin once a day
+
+The owner: all Bowl Pool flip boards animate only once per day, on first load. Each board (the sheet's wins, the games-left count, and the classic
+Bowl Card's two) spins on its first showing of the day on that phone, then stands on its number until the next day. The Workshop's try-out tiles
+still replay. Regression: `test/bowl-flip-once-a-day.test.mjs`.
 
 ## 2026-12-17 — Bowl Pool: everyone sees whose pick is in
 
