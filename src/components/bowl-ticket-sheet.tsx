@@ -61,7 +61,9 @@ export function BowlSheet({ sheet, year }: { sheet: BowlSheetData; year?: YearPi
       const row = node.querySelector("tbody tr")?.getBoundingClientRect().height ?? 0;
       if (!area || row <= 0) return;
       const chrome = (node.offsetHeight - node.clientHeight) + parseFloat(getComputedStyle(node).paddingBottom || "0");   // the sideways bar and the room kept for it
-      const room = area.getBoundingClientRect().bottom - node.getBoundingClientRect().top - chrome - headHeight;
+      // Sideways (a short screen) the pop-up itself scrolls, so the sheet is sized to the screen, not to what is left under the heading.
+      const tall = window.matchMedia("(max-height: 520px)").matches ? window.innerHeight * 0.8 : area.getBoundingClientRect().bottom - node.getBoundingClientRect().top;
+      const room = tall - chrome - headHeight;
       const rows = Math.max(1, Math.floor(room / row + 0.01));
       node.style.maxHeight = `${headHeight + rows * row + chrome}px`;
     };

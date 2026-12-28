@@ -20,6 +20,10 @@ still replay. Regression: `test/bowl-flip-once-a-day.test.mjs`.
 The owner: the app can zoom out past normal and there is never a need for it. Something wider than the phone widened the page, and the phone
 shrank it all onto blank space. The page now has a minimum scale of 1 and clips sideways overflow at its root; wide tables still scroll in their
 own boxes and pinching in still works. Regression: `test/no-zoom-out.test.mjs`.
+## 2026-12-28 — The Bowl sheet on a sideways phone
+
+The owner: on a sideways phone no picks could be scrolled into view. The heading took the whole short screen. On a screen 520px tall or less the
+Bowl pop-up now scrolls as a whole and the sheet is sized to the screen. Regression: the sideways test in `test/visual/clubhouse-bowl.visual.spec.ts`.
 
 ## 2026-12-17 — Bowl Pool: everyone sees whose pick is in
 
