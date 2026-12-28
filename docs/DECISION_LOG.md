@@ -4,6 +4,13 @@ This log records project rules that future changes must not casually reverse.
 Entries preserve the original reasoning; a later change marks an older detail
 as superseded and records the current contract rather than rewriting history.
 
+## 2026-12-28 — Playoff elimination also answers on days without a game
+
+The owner asked that a player who is about to be eliminated, likely before the playoffs, be put out accurately and on time. Elimination is a playoff
+rule, so it takes effect when the Wild Card round opens for picks. It could not: the database takes no eligibility snapshot on a day without a playoff
+game, and the loader treated that as an error, which would have stopped The Slate, Standings and pick saves on most days of every playoff week. With no
+snapshot the loader now runs the same math live (read only). Regression: `test/playoff-eligibility-off-days.test.mjs`.
+
 ## 2026-12-17 — Bowl Pool: everyone sees whose pick is in
 
 Zac saved his bowl picks and the owner's sheet still showed him with none. Since #1151 the Commissioner saw only their own "pick in" lamps like
