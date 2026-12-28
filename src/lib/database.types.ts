@@ -2523,7 +2523,22 @@ export type Database = {
           pool?: string
           season_year?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "treasurer_payments_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "treasurer_payments_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       treasurer_payouts: {
         Row: {
@@ -2544,7 +2559,15 @@ export type Database = {
           pool?: string
           season_year?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "treasurer_payouts_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
