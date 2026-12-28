@@ -91,12 +91,14 @@ export default function BoardPage() {
   }, [hasUnsavedChanges]);
 
   // The week's limit is what a ticket owes; the most it may hold also counts any extra picks the Commissioner gave this player.
-  const requiredPicks = week?.max_picks ?? 2;
+  const requiredPicks = playoffEliminated ? 0 : week?.max_picks ?? 2;
   const selectionLimit = requiredPicks + extraPicks;
 
-  const isReadOnly = week?.status === "complete" || playoffEliminated || forfeited || seasonOver;
+  // Out before the playoffs, a player still alive in Survivor keeps the Slate for it; only the Pick'em choosing closes.
+  const survivorOnly = playoffEliminated && week?.period_type === "regular" && survivorStatus === "active" && survivorAvailable;
+  const isReadOnly = week?.status === "complete" || (playoffEliminated && !survivorOnly) || forfeited || seasonOver;
   // The off-season, and a player out of the playoff race, get a quiet page with no receipt; only a player who is out also gets a banner.
-  const seasonClosedForViewer = seasonOver || playoffEliminated || forfeited;
+  const seasonClosedForViewer = seasonOver || (playoffEliminated && !survivorOnly) || forfeited;
   const survivorSelectedGame = survivorPick
     ? games.find((game) => game.id === survivorPick.gameId) ?? null
     : null;
@@ -178,6 +180,7 @@ export default function BoardPage() {
 
   function chooseTeam(gameId: string, teamId: string) {
     if (isReadOnly) return;
+    if (survivorOnly) { haptic("warning"); dispatch({ type: "warned", message: "You're out of the Pick'em race. Survivor picks still count." }); return; }
 
     dispatch({ type: "warning-cleared" });
     setPendingSwap(null);

@@ -23,7 +23,7 @@
       "rounds": 4
     },
     "board/late_regular": {
-      "requests": 18,
+      "requests": 19,
       "rows": 205,
       "databaseBytes": 22296,
       "responseBytes": 14242,
@@ -51,7 +51,7 @@
       "rounds": 4
     },
     "board/multi_season": {
-      "requests": 18,
+      "requests": 19,
       "rows": 205,
       "databaseBytes": 22296,
       "responseBytes": 14242,

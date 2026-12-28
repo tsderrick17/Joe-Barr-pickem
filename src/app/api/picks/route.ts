@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prepareAtsReplacements } from "@/lib/slate-submission";
 import { loadPlayoffEligibility } from "@/lib/playoff-eligibility";
+import { eliminationApplies } from "@/lib/playoff-math.js";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { recordPlayerActivity } from "@/lib/player-activity";
 import { retrySafeRead } from "@/lib/retry-safe-read";
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest) {
   const closed = await refuseWhenSeasonClosed();
   if (closed) return closed;
 
-  const { data: period, error: periodError } = await retrySafeRead(() => supabaseAdmin.from("scoring_periods").select("max_picks, season_id, status, period_type").eq("id", scoringPeriodId).maybeSingle());
+  const { data: period, error: periodError } = await retrySafeRead(() => supabaseAdmin.from("scoring_periods").select("max_picks, season_id, status, period_type, display_order").eq("id", scoringPeriodId).maybeSingle());
   if (periodError) return NextResponse.json({ error: "Pick'em is having trouble reaching its records right now. Please try again in a minute." }, { status: 503 });
   if (!period) return NextResponse.json({ error: "That week could not be found." }, { status: 404 });
   if (period.status === "complete") return NextResponse.json({ error: "This completed week is read-only." }, { status: 400 });
@@ -72,7 +73,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (period.period_type === "playoff" && period.status === "active") {
+  // Out of the race: no more Pick'em picks. In the regular season a Survivor-only save still goes through.
+  if (eliminationApplies(period) && (period.period_type === "playoff" || selections.length > 0)) {
     const { data: activePlayers, error: activePlayersError } = await supabaseAdmin
       .from("players")
       .select("id")
@@ -84,7 +86,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "You forfeited this season's Pick'em, so your picks are final." }, { status: 403 });
       }
       if (eligibility.eliminatedPlayerIds.has(player.id)) {
-        return NextResponse.json({ error: "You are mathematically eliminated from the playoff race. Your existing selections remain available for audit." }, { status: 403 });
+        return NextResponse.json({ error: "You are mathematically eliminated from the Pick'em race. Your existing selections remain available for audit." }, { status: 403 });
       }
     } catch {
       return NextResponse.json({ error: "Playoff eligibility could not be verified safely." }, { status: 503 });

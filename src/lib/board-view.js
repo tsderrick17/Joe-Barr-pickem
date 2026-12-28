@@ -13,7 +13,7 @@
  * @typedef {{ id: string, kickoff: string, kickedOff: boolean, postponed?: boolean, venue?: string | null, action: boolean, away: string, home: string, awayLine: string, homeLine: string, lineFinal: boolean, results: Record<string, TeamResult> }} BoardGame   // action: a game to come, or one the pool has picks in (the Slate's Pool action); lineFinal: the official line is in (locked), not the preliminary one that can still move
  * @typedef {{ id: string, name: string, status: string }} BoardWeek
  * @typedef {{
- *   week: string, status: string, maxPicks: number, pickLimit: number, columns: number, canPick: boolean, weekId: string | null,   // maxPicks: owed; pickLimit: the viewer's most (extras optional); columns: Pick columns the board draws
+ *   week: string, status: string, maxPicks: number, pickLimit: number, pickemOut?: boolean, columns: number, canPick: boolean, weekId: string | null,   // maxPicks: owed; pickLimit: the viewer's most (extras optional); columns: Pick columns the board draws
  *   weeks: BoardWeek[], poolAction: boolean,   // the regular-season weeks the board can show, and the player's saved All games / Pool action choice
  *   games: BoardGame[], names: Record<string, string>, rows: BoardRow[], showSurvivor: boolean, championId: string | null, champion: string | null,
  *   mine: { picks: string[], survivor: string | null },
@@ -129,7 +129,9 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
   const maxPicks = playoff ? boardGames.length : lookBack ? Math.min(2, shownWeek?.max_picks ?? home.maxPicks) : home.maxPicks;
   // Extra picks the Commissioner gave players: optional on top of the week's limit, the current week only.
   const extraFor = (/** @type {string} */ playerId) => (playoff || lookBack ? 0 : home.extraPicks?.[playerId] ?? 0);
-  const pickLimit = maxPicks + extraFor(home.viewerPlayerId);
+  // Out before the playoffs: the viewer may make no more Pick'em picks.
+  const pickemOut = !playoff && !lookBack && Boolean(board.pickem?.playoffEliminated);
+  const pickLimit = pickemOut ? 0 : maxPicks + extraFor(home.viewerPlayerId);
   const byGame = (/** @type {PlacedPick[]} */ picks) => {
     /** @type {Array<PlacedPick | null>} */
     const columns = boardGames.map(() => null);
@@ -174,7 +176,7 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
     let cell = { kind: "none" };
     if (you) cell = out ? { kind: "out" } : mySurvivorTeam ? { kind: "pick", team: mySurvivorTeam, result: mySurvivorGame ? mySurvivorGame.view.results[mySurvivorTeam]?.su ?? null : null } : playing ? { kind: "owed" } : { kind: "none" };
     else if (seat) cell = seat.status === "eliminated" ? { kind: "out" } : !seat.pick ? { kind: "none" } : seat.pick.isHidden ? { kind: "hidden" } : { kind: "pick", team: seat.pick.abbreviation ?? "", result: mark(seat.pick.resultMark) };
-    const race = playoff ? { out: Boolean(row.playoffEliminated) && !row.forfeited, forfeited: Boolean(row.forfeited), back: row.playoffEliminated || row.forfeited ? null : leaderWins - row.wins } : {};
+    const race = playoff ? { out: Boolean(row.playoffEliminated) && !row.forfeited, forfeited: Boolean(row.forfeited), back: row.playoffEliminated || row.forfeited ? null : leaderWins - row.wins } : !lookBack && row.playoffEliminated ? { out: true } : {};
     // How many picks this player may make: the week's, plus any extras the Commissioner gave them (this week only, never a playoff round).
     const slots = playoff ? slats.length : Math.max(maxPicks + (extraFor(row.id)), slats.length);
     return { id: row.id, name: row.firstName, wins: row.wins, trophies: row.trophies ?? [], holdsTrophy: Boolean(row.holdsPickemTrophy), you, slats, slots, survivor: cell, ...race };
@@ -219,6 +221,7 @@ export function realBoardView({ home, board }, { weekId = null, totals = null, p
     status: lookBack ? STATUS[shownWeek?.status ?? ""] ?? "" : STATUS[home.weekStatus] ?? "",
     maxPicks,
     pickLimit,
+    pickemOut,
     columns,
     canPick: open,
     weekId: shownWeek?.id ?? null,

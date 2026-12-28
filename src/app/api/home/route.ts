@@ -11,6 +11,7 @@ import { currentSeasonYear } from "@/lib/season";
 import { seasonPhaseFromRows } from "@/lib/season-phase";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { loadForfeitedPlayerIds, loadPlayoffEligibility } from "@/lib/playoff-eligibility";
+import { eliminationApplies, gapIsWideEnough } from "@/lib/playoff-math.js";
 import { championNames } from "@/lib/champion-names.js";
 import { readAllPages } from "@/lib/read-all-pages";
 import { loadExtraPicks } from "@/lib/pick-allowances";
@@ -237,6 +238,19 @@ export async function GET(request: NextRequest) {
   const currentWeekPicks = currentWeekResult.data ?? [];
   const allPicks = seasonWinsResult.data ?? [];
 
+  // Before the playoffs a player can be out too (owner, 2026-12-28). The season totals just read say whether anyone's gap is wide enough to
+  // matter, so the fuller read happens only then.
+  const winsBy = new Map<string, number>(players.map((player) => [player.id, 0]));
+  for (const pick of allPicks) if (winsBy.has(pick.player_id)) winsBy.set(pick.player_id, winsBy.get(pick.player_id)! + 1);
+  let regularEliminatedPlayerIds = new Set<string>();
+  if (!pastSeason && !playoffWeek && eliminationApplies(currentWeek) && gapIsWideEnough(periods, currentWeek.display_order, [...winsBy.values()])) {
+    try {
+      regularEliminatedPlayerIds = (await loadPlayoffEligibility(season.id, currentWeek.id, players)).eliminatedPlayerIds;
+    } catch {
+      return NextResponse.json({ error: "Pick'em eligibility could not be calculated safely." }, { status: 503 });
+    }
+  }
+
   const gameIds = [
     ...new Set(currentWeekPicks.map((pick) => pick.game_id)),
   ];
@@ -287,7 +301,7 @@ export async function GET(request: NextRequest) {
     trophiesByPlayerId.set(championship.player_id, titles);
   }
 
-  let playoffEliminatedPlayerIds = new Set<string>();
+  let playoffEliminatedPlayerIds = regularEliminatedPlayerIds;
   let forfeitedPlayerIds = new Set<string>();
   if (forfeitsRead) {
     const forfeits = await forfeitsRead;

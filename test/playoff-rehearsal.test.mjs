@@ -71,8 +71,8 @@ test("cancelled and postponed games never count as wins still to be had", () => 
   assert.equal(result.remainingPossibleWins, 1 + 4 + 2 + 1, "game s, then the Divisional (4), Conference (2) and Super Bowl (1) picks");
 });
 
-test("the rule only applies to an active playoff round", () => {
-  const regular = calculatePlayoffEligibility({ players, periods: [{ id: "w18", display_order: 18, period_type: "regular", status: "active", max_picks: 2 }], games: [], picks: [], targetPeriodId: "w18" });
+test("the rule applies to an active playoff round and the late regular season, never an early week", () => {
+  const regular = calculatePlayoffEligibility({ players, periods: [{ id: "w4", display_order: 4, period_type: "regular", status: "active", max_picks: 2 }], games: [], picks: [], targetPeriodId: "w4" });
   assert.equal(regular.applies, false);
   assert.deepEqual([...regular.eliminatedPlayerIds], []);
   assert.equal(run("div", "2027-01-16T16:00:00Z", [], []).applies, true);

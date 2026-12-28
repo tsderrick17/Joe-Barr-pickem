@@ -1,3 +1,5 @@
+import { loadPlayoffEligibility } from "@/lib/playoff-eligibility";
+import { eliminationApplies } from "@/lib/playoff-math.js";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isSurvivorReminderApplicable } from "./reminder-rules.js";
 
@@ -31,7 +33,7 @@ export type ReminderAudience =
 async function activePeriod() {
   const { data, error } = await supabaseAdmin
     .from("scoring_periods")
-    .select("id, season_id, max_picks, period_type")
+    .select("id, season_id, max_picks, period_type, status, display_order")
     .eq("status", "active")
     .order("display_order", { ascending: true })
     .limit(1)
@@ -82,8 +84,10 @@ export async function eligiblePlayerIds(audience: ReminderAudience, selectableGa
       }
     }
 
+    // A player out of the race owes no Pick'em pick.
+    const out = eliminationApplies(period) ? (await loadPlayoffEligibility(period.season_id, period.id, activePlayers ?? [])).eliminatedPlayerIds : new Set<string>();
     return activeIds.filter(
-      (playerId) => (counts.get(playerId) ?? 0) < period.max_picks,
+      (playerId) => !out.has(playerId) && (counts.get(playerId) ?? 0) < period.max_picks,
     );
   };
 

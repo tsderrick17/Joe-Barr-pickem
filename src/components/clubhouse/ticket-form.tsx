@@ -26,9 +26,11 @@ function coverNote(result: BoardView["games"][number]["results"][string]) {
  * saved), or null once nothing is waiting. The clubhouse uses it to ask before the ticket is put away with picks still on it.
  * `survivorOnly` shows the Survivor half alone (the Commissioner's Survivor practice in the Workshop Lab): no Pick'em lines, lamps or switches, and every game shown.
  */
-export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, year, startOn = "pickem", footer = null, onDirty, survivorOnly = false }: { view: BoardView; onSubmit: (ticket: Ticket) => void | string | Promise<void | string>; poolAction?: boolean; onPoolAction?: (on: boolean) => void; onWeek?: (weekId: string) => void; year?: YearPick; startOn?: "pickem" | "survivor"; footer?: ReactNode; onDirty?: (send: (() => Promise<boolean>) | null) => void; survivorOnly?: boolean }) {
+export function TicketForm({ view, onSubmit, poolAction, onPoolAction, onWeek, year, startOn = "pickem", footer = null, onDirty, survivorOnly: onlySurvivor = false }: { view: BoardView; onSubmit: (ticket: Ticket) => void | string | Promise<void | string>; poolAction?: boolean; onPoolAction?: (on: boolean) => void; onWeek?: (weekId: string) => void; year?: YearPick; startOn?: "pickem" | "survivor"; footer?: ReactNode; onDirty?: (send: (() => Promise<boolean>) | null) => void; survivorOnly?: boolean }) {
   // The Slate's All games / Pool action: Pool action leaves out a game that has kicked off with nobody's pick in it. Saved the Slate's way when `onPoolAction` is given.
   const [localAction, setLocalAction] = useState(view.poolAction);
+  // Out of the Pick'em race before the playoffs: the ticket is Survivor's alone.
+  const survivorOnly = onlySurvivor || Boolean(view.pickemOut);
   const actionOnly = !survivorOnly && (poolAction ?? localAction);
   const chooseAction = (on: boolean) => { setLocalAction(on); onPoolAction?.(on); };
   const shownGames = actionOnly ? view.games.filter((game) => game.action) : view.games;

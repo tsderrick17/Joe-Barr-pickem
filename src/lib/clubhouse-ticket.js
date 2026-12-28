@@ -43,7 +43,9 @@ export function roomTicket({ home, board }) {
   const survivor = board.survivor;
   const inSurvivor = !playoff && Boolean(survivor?.available && survivor.status === "active");
   const forfeited = Boolean(board.pickem?.forfeit?.forfeited);
-  const raceOver = forfeited || Boolean(board.pickem?.playoffEliminated);
+  // Out before the playoffs, the ticket stays for Survivor.
+  const out = Boolean(board.pickem?.playoffEliminated);
+  const raceOver = forfeited || (out && !inSurvivor);
   const weekFinal = home.weekStatus === "complete" || games.every((game) => game.status === "final");
   const anyUpcoming = games.some(upcoming);
   const canPick = !raceOver && !weekFinal && anyUpcoming;
@@ -94,7 +96,7 @@ export function roomTicket({ home, board }) {
     // A place a game: picked, or open until its own game kicks off.
     places = games.map((game) => { const pick = pickIn(game); return pick ? pickemPlace(pick) : empty(`${game.awayTeamAbbreviation} @ ${game.homeTeamAbbreviation}`, canPick && upcoming(game)); });
   } else {
-    const wanted = Math.max(home.maxPicks ?? 0, picks.length);
+    const wanted = out ? picks.length : Math.max(home.maxPicks ?? 0, picks.length);
     const picked = [...picks].sort((a, b) => Date.parse(gameOf(a.gameId).kickoffAt) - Date.parse(gameOf(b.gameId).kickoffAt));
     // A regular week's picks can go on any game still to kick off, so a place stays open while any game does.
     places = [

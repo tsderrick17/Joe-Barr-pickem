@@ -30,6 +30,14 @@ The owner: go live with the Treasurer page for Steve. The Lab try-out of 2026-12
 server-only). Steve carries `players.is_treasurer` and opens it from his name menu; the Commissioner can too. Checkmarks only: the app never moves
 money. Every tick is written to the history. Regression: `test/treasurer-route.test.mjs`.
 
+## 2026-12-28 — Elimination is a day-start rule before the playoffs too
+
+The owner: a player who can still tie for the lead at the start of a day picks that whole day; once they cannot at the start of a day they are out,
+may pick no more, and their picks from that day on are voided. This now applies in the late regular season as well as the playoffs (supersedes
+"playoffs only"). The math runs live from the start of each Eastern day, counting every pick still to come and, this week, only picks not used on an
+earlier day. The score sync voids the picks before grading. Survivor is not affected. The Slate asks one small total (`pickem_season_win_totals`)
+first, so its late-season read budget rose from 18 requests to 19. Regression: `test/playoff-eligibility-off-days.test.mjs`.
+
 ## 2026-12-17 — Bowl Pool: everyone sees whose pick is in
 
 Zac saved his bowl picks and the owner's sheet still showed him with none. Since #1151 the Commissioner saw only their own "pick in" lamps like
