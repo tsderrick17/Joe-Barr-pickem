@@ -16,6 +16,18 @@ export async function loadForfeitedPlayerIds(seasonId: string) {
   return new Set((data ?? []).map((row) => row.player_id));
 }
 
+async function liveEligibility(seasonId: string, targetPeriodId: string, players: Player[], periods: Parameters<typeof calculatePlayoffEligibility>[0]["periods"]) {
+  const periodIds = periods.map((period) => period.id);
+  const [gamesRead, picksRead] = await Promise.all([
+    supabaseAdmin.from("games").select("id, scoring_period_id, kickoff_at, status").in("scoring_period_id", periodIds),
+    supabaseAdmin.from("picks").select("player_id, game_id, result").in("scoring_period_id", periodIds).in("result", ["win", "pending"]),
+  ]);
+  if (gamesRead.error || picksRead.error || !gamesRead.data || !picksRead.data) {
+    throw new Error("Playoff eligibility could not be calculated.");
+  }
+  return calculatePlayoffEligibility({ players, periods, games: gamesRead.data, picks: picksRead.data, targetPeriodId });
+}
+
 export async function loadPlayoffEligibility(seasonId: string, targetPeriodId: string, players: Player[]) {
   const { data: periods, error: periodsError } = await supabaseAdmin
     .from("scoring_periods")
@@ -37,8 +49,12 @@ export async function loadPlayoffEligibility(seasonId: string, targetPeriodId: s
     "snapshot_playoff_day_eligibility",
     { target_scoring_period_id: targetPeriodId },
   );
+  if (snapshotError) throw new Error("Playoff eligibility could not be snapshotted safely.");
   const snapshotDay = snapshotRun?.[0]?.snapshot_day as string | undefined;
-  if (snapshotError || !snapshotDay) throw new Error("Playoff eligibility could not be snapshotted safely.");
+  // No snapshot is taken on a day without a playoff game, or while an earlier day is still being graded. The same
+  // math then runs without saving or voiding anything, so a player who can no longer catch the leader is out as soon
+  // as the playoffs open; the next game day's snapshot records it.
+  if (!snapshotDay) return { ...(await liveEligibility(seasonId, targetPeriodId, players, periods)), forfeitedPlayerIds };
 
   const { data: snapshotRows, error: rowsError } = await supabaseAdmin
     .from("playoff_day_eligibility")

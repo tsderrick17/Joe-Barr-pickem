@@ -10,6 +10,11 @@ playoff wins.
 - At the beginning of each Eastern game day that actually contains a playoff
   game, the database creates one immutable eligibility snapshot for every
   active player. It waits for all earlier game days to finish reconciling first.
+- On a day with no playoff game (and while an earlier day is still being
+  graded) there is no snapshot. The site runs the same math live without saving
+  or voiding anything, so a player who can no longer catch the leader is out as
+  soon as the playoffs open for picks; the next game day's snapshot records it.
+  A pick still waiting for its grade counts for its own player only.
 - Wins from games on that same day do not change who may compete later that
   day. If a player could tie the leader at day start, every eligible game that
   day still counts for that player.

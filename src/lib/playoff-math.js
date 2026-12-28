@@ -37,16 +37,20 @@ export function calculatePlayoffEligibility({ players, periods, games, picks, ta
   const playoffPeriods = periods.filter((period) => period.period_type === "playoff" && period.display_order >= target.display_order);
   const winsAtDayStart = new Map(players.map((player) => [player.id, 0]));
 
+  // An earlier day's pick still waiting for its grade may yet be a win: it keeps its own player alive, but never
+  // raises the leader.
+  const ungraded = new Map();
   for (const pick of picks) {
     const game = gameById.get(pick.game_id);
-    if (pick.result !== "win" || !game || easternDay(game.kickoff_at) >= day) continue;
-    winsAtDayStart.set(pick.player_id, (winsAtDayStart.get(pick.player_id) ?? 0) + 1);
+    if (!game || easternDay(game.kickoff_at) >= day) continue;
+    const tally = pick.result === "win" ? winsAtDayStart : pick.result === "pending" ? ungraded : null;
+    tally?.set(pick.player_id, (tally.get(pick.player_id) ?? 0) + 1);
   }
 
   const leaderWinsAtDayStart = Math.max(0, ...players.map((player) => winsAtDayStart.get(player.id) ?? 0));
   const remainingPossibleWins = playoffPeriods.reduce((total, period) => {
     if (period.status === "complete") return total;
-    const periodGames = games.filter((game) => game.scoring_period_id === period.id && !["cancelled", "postponed"].includes(game.status));
+    const periodGames = games.filter((game) => game.scoring_period_id === period.id && !["cancelled", "postponed", "no_contest"].includes(game.status));
     if (period.id === target.id) {
       return total + periodGames.filter((game) => easternDay(game.kickoff_at) >= day).length;
     }
@@ -57,6 +61,6 @@ export function calculatePlayoffEligibility({ players, periods, games, picks, ta
     applies: true,
     leaderWinsAtDayStart,
     remainingPossibleWins,
-    eliminatedPlayerIds: new Set(players.filter((player) => (winsAtDayStart.get(player.id) ?? 0) + remainingPossibleWins < leaderWinsAtDayStart).map((player) => player.id)),
+    eliminatedPlayerIds: new Set(players.filter((player) => (winsAtDayStart.get(player.id) ?? 0) + (ungraded.get(player.id) ?? 0) + remainingPossibleWins < leaderWinsAtDayStart).map((player) => player.id)),
   };
 }
