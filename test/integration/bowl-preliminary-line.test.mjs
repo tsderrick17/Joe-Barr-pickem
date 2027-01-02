@@ -33,13 +33,17 @@ test("a Bowl line is preliminary (locked_at empty) until it locks, and only a lo
     const column = await one("select is_nullable, column_default from information_schema.columns where table_schema = 'public' and table_name = 'bowl_pool_game_lines' and column_name = 'locked_at'");
     assert.deepEqual(column, { is_nullable: "YES", column_default: null });
 
-    // While it is preliminary, a provider can move the kickoff and the matchup is not frozen.
+    // While it is preliminary, a provider can move the kickoff and replace a team: the matchup is not frozen.
     await client.query("update public.bowl_pool_games set kickoff_at = $2 where id = $1", [game, at(31 * HOUR)]);
+    const other = await team("other");
+    await client.query("savepoint open_matchup");
+    await client.query("update public.bowl_pool_games set away_team_id = $2 where id = $1", [game, other]);
+    await client.query("rollback to savepoint open_matchup");
 
-    // Once locked, the matchup is protected.
+    // Once locked, the teams are protected.
     await client.query("update public.bowl_pool_game_lines set locked_at = clock_timestamp() where game_id = $1", [game]);
     await client.query("savepoint frozen");
-    await assert.rejects(() => client.query("update public.bowl_pool_games set kickoff_at = $2 where id = $1", [game, at(32 * HOUR)]), /cannot be replaced/);
+    await assert.rejects(() => client.query("update public.bowl_pool_games set away_team_id = $2 where id = $1", [game, other]), /cannot be replaced/);
     await client.query("rollback to savepoint frozen");
   } finally {
     await client.query("rollback");

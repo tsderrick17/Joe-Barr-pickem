@@ -10,7 +10,7 @@ const enabled = process.env.PICKEM_WEEKLY_REHEARSAL === "true"
 const HOUR = 60 * 60 * 1000;
 const at = (offsetMs) => new Date(Date.now() + offsetMs).toISOString();
 
-test("a Bowl game whose time is not announced can have its kickoff corrected even once its line is locked; a confirmed kickoff and any matchup cannot", {
+test("a Bowl game whose time is not announced can have its kickoff corrected even once its line is locked; a confirmed one moves only to another future time, and the teams never change", {
   skip: !enabled && "Set the isolated PICKEM_TEST_* variables with PICKEM_WEEKLY_REHEARSAL=true.",
 }, async () => {
   const client = new pg.Client({ connectionString: process.env.PICKEM_TEST_DATABASE_URL });
@@ -34,10 +34,11 @@ test("a Bowl game whose time is not announced can have its kickoff corrected eve
     await assert.rejects(() => client.query("update public.bowl_pool_games set home_team_id = $2 where id = $1", [game, other]), /cannot be replaced/);
     await client.query("rollback to savepoint teams");
 
-    // Once ESPN confirms the time, it is as frozen as ever.
+    // Once ESPN confirms the time, it can still move to another future time (a postponed bowl, owner 2027-01-01), but never into the past.
     await client.query("update public.bowl_pool_games set kickoff_at = $2, time_confirmed = true where id = $1", [game, at(27 * HOUR)]);
+    await client.query("update public.bowl_pool_games set kickoff_at = $2 where id = $1", [game, at(28 * HOUR)]);
     await client.query("savepoint confirmed");
-    await assert.rejects(() => client.query("update public.bowl_pool_games set kickoff_at = $2 where id = $1", [game, at(28 * HOUR)]), /cannot be replaced/);
+    await assert.rejects(() => client.query("update public.bowl_pool_games set kickoff_at = $2 where id = $1", [game, at(-HOUR)]), /cannot be replaced/);
     await client.query("rollback to savepoint confirmed");
   } finally {
     await client.query("rollback");
