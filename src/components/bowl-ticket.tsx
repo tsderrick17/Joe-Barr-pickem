@@ -68,7 +68,7 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
   const [guess, setGuess] = useState(view.guess);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState("");
-  const open = (game: BowlTicketGame) => !game.locked;
+  const open = (game: BowlTicketGame) => !game.locked && game.state !== "waiting";   // a game without its teams has nothing to pick yet
   const changed = view.games.some((game) => open(game) && picks[game.id] !== view.saved[game.id]) || guess !== view.guess;
   const changes = view.games.filter((game) => open(game) && picks[game.id] !== view.saved[game.id]).length + (guess !== view.guess ? 1 : 0);
   const days = useMemo(() => [...new Set(view.games.map((game) => game.day))], [view.games]);
@@ -184,7 +184,7 @@ export function BowlTicketCard({ view, onSave, onOptOut, flagStyle = "logo", onD
                     const team = game.cells[index];
                     const picked = picks[game.id] === team.side;
                     return (
-                      <button aria-label={`${team.name} ${team.line}${team.score !== null ? `, final ${team.score}${team.covered ? ", covered" : ""}` : ""}`} aria-pressed={picked} className={`club-board-cell ${picked ? "is-picked" : ""} ${game.locked ? "is-locked" : ""}`} disabled={game.locked} onClick={() => choose(game, team.side)} style={team.colors ? { "--team-primary": team.colors.primary, "--team-secondary": team.colors.secondary } as CSSProperties : undefined} type="button">
+                      <button aria-label={`${team.name} ${team.line}${team.score !== null ? `, final ${team.score}${team.covered ? ", covered" : ""}` : ""}`} aria-pressed={picked} className={`club-board-cell ${picked ? "is-picked" : ""} ${game.locked ? "is-locked" : ""}`} disabled={!open(game)} onClick={() => choose(game, team.side)} style={team.colors ? { "--team-primary": team.colors.primary, "--team-secondary": team.colors.secondary } as CSSProperties : undefined} type="button">
                         <span className={`club-board-team${team.long ? " is-long" : ""}`}>{team.name}</span>
                         <span className="club-board-line">{team.line}</span>
                         {team.score !== null ? <span className={`club-board-final ${team.covered ? "is-covered" : ""}`}><b>{team.score}</b>{team.covered ? <CoveredCheck /> : null}</span> : null}

@@ -121,29 +121,17 @@ test("the standings put most wins first, then the guess closest to the champions
   assert.deepEqual(body.standings.map((row) => `${row.playerName} ${row.wins}-${row.losses}`), ["Bo 1-0", "Ann 1-0", "Cy 0-1"]);
 });
 
-const KEPT = { id: "e-saved", status: "active", championship_total_guess: 50, opted_in_at: null, opted_out_at: null, preview_selections: [{ game_id: "g3", side: "favorite" }] };
+const KEPT = { id: "e-saved", status: "active", championship_total_guess: 50, opted_in_at: null, opted_out_at: null, preview_selections: [{ game_id: "g3", side: "favorite" }, { game_id: "g2", side: "favorite" }] };
 
-test("a side already kept on a game with no teams yet comes back unchanged, apart from team picks", async () => {
-  const saved = await submit(COMMISSIONER, [{ gameId: "g3", side: "favorite" }, { gameId: "g2", teamId: "t3" }], KEPT);
-  assert.equal(saved.status, 200);
-  const [rpc] = fixture.database.rpcCalls;
-  assert.deepEqual(rpc.args.target_selections, [{ game_id: "g2", team_id: "t3" }], "only a real team is a gradeable pick");
-  const update = fixture.database.queries.find((query) => query.table === "bowl_pool_entries" && query.calls.some(([name]) => name === "update"));
-  assert.deepEqual(update.calls.find(([name]) => name === "update")[1][0], { preview_selections: [{ game_id: "g3", side: "favorite" }] });
-  assert.ok(update.calls.some(([name, args]) => name === "eq" && args[0] === "id" && args[1] === "e-saved"), "on the entry just saved");
-
+test("a side kept from the old preview is never a pick: no marker and nothing sent back, before or after the game has its teams (owner, 2027-01-02)", async () => {
   const { body } = await page(COMMISSIONER, KEPT);
-  assert.deepEqual(body.ownPreviewSelections, [{ game_id: "g3", side: "favorite" }]);
-  assert.ok(markers(body).includes("c1:g3"), "the kept side shows as the Commissioner's own marker");
+  assert.deepEqual(markers(body), ["p1:g2", "p2:g2"], "no marker of the Commissioner's own");
+  assert.ok(!("ownPreviewSelections" in body), "no side comes back");
 });
 
-test("nobody can make a new side pick on a game with no teams, the Commissioner included", async () => {
-  const player = await submit(ANN, [{ gameId: "g3", side: "favorite" }], { id: "e1", status: "active" });
-  assert.equal(player.status, 400);
-  assert.equal(fixture.database.rpcCalls.length, 0, "nothing saved");
-  const commissioner = await submit(COMMISSIONER, [{ gameId: "g3", side: "underdog" }], KEPT);
-  assert.equal(commissioner.status, 400, "a different side than the one kept is a new pick");
-  const known = await submit(COMMISSIONER, [{ gameId: "g2", side: "favorite" }], KEPT);
-  assert.equal(known.status, 400, "a game with its teams known takes a team, not a side");
-  assert.equal(fixture.database.rpcCalls.length, 0);
+test("a side sent for a game with no teams yet is left out, and the rest of the Submit is saved", async () => {
+  const saved = await submit(COMMISSIONER, [{ gameId: "g3", teamId: "", side: "underdog" }, { gameId: "g2", teamId: "t3", side: "favorite" }], KEPT);
+  assert.equal(saved.status, 200);
+  assert.deepEqual(fixture.database.rpcCalls[0].args.target_selections, [{ game_id: "g2", team_id: "t3" }]);
+  assert.equal(saved.body.saved, 1, "only the real team counts as saved");
 });

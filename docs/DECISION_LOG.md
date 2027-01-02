@@ -4,6 +4,15 @@ This log records project rules that future changes must not casually reverse.
 Entries preserve the original reasoning; a later change marks an older detail
 as superseded and records the current contract rather than rewriting history.
 
+## 2027-01-02 — A bowl without its teams cannot be picked
+
+The owner's Sheet showed a lit lamp on the Sugar Bowl semifinal while Picks showed nothing chosen. The lamp was a side ("favorite") chosen in the old
+Commissioner preview before the teams were known: Picks dropped it when the teams came in (2026-12-07), the Sheet did not. Any player could also tap a
+TBD box, and Save then refused every pick sent with it. Now a game waiting on its teams has nothing to pick: its boxes do not press, it is not counted
+in To pick, and the old preview sides are no longer read anywhere (the `preview_selections` column stays, unused; supersedes the kept sides of
+2026-12-16). Once both teams are set it is a pick owed like any other. Do not: let a side stand in for a team. Regression: `test/bowl-ticket-view.test.mjs`,
+`test/bowl-pool-route-picks.test.mjs`.
+
 ## 2027-01-02 — A rolled-back database test makes its own teams
 
 The Survivor practice test failed once on "games_away_team_id_fkey" (#1167). The database test files run side by side, and it borrowed the first teams in

@@ -8,9 +8,10 @@ import { dateFormat } from "./date-format.js";
  * Bowl Card use, so it can never show more than they do. A pick is "favorite" or "underdog", as the classic page saves it.
  *
  * @typedef {"favorite" | "underdog"} BowlSide
- * @typedef {"owed" | "picked" | "missed" | "done" | "off"} BowlRowState
+ * @typedef {"owed" | "picked" | "missed" | "done" | "off" | "waiting"} BowlRowState
  *   owed: still open and no saved pick; picked: still open, picked; missed: kicked off with no pick (a loss); done: kicked off with a
- *   pick; off: postponed, cancelled or no contest, nothing to pick.
+ *   pick; off: postponed, cancelled or no contest, nothing to pick;
+ *   waiting: a playoff game whose teams are not set yet, nothing to pick until they are.
  * @typedef {{ side: BowlSide, teamId: string | null, name: string, long: boolean, line: string, score: number | null, covered: boolean | null, colors: { primary: string, secondary: string } | null }} BowlTeamCell   // colors: the school's own, once the import saved them
  * @typedef {{ id: string, bowl: string, flag: string, logo: string | null, cloth: string | null, hoist: string | null, day: string, time: string, place: string,
  *   cells: BowlTeamCell[], locked: boolean, final: boolean, note: string | null, state: BowlRowState, mine: BowlSide | null,
@@ -26,7 +27,6 @@ import { dateFormat } from "./date-format.js";
  *   venue_city?: string | null, venue_state?: string | null }} BowlReadGame
  * @typedef {{ game_id: string, selected_team_id: string, result?: string | null }} BowlReadPick
  * @typedef {{ games?: BowlReadGame[], season?: { championship_game_id?: string | null } | null, ownPicks?: BowlReadPick[],
- *   ownPreviewSelections?: Array<{ game_id?: string | null, side?: string | null } | null>,
  *   standings?: Array<{ playerId: string, playerName: string, wins?: number | null, losses?: number | null, trophies?: string[], holdsTrophy?: boolean, tiebreakerTotal?: number | null }>,
  *   entry?: { championship_total_guess?: number | null } | null, optedIn?: boolean, entryOpen?: boolean,
  *   publicPicks?: Array<BowlReadPick & { playerId: string }>, privatePickMarkers?: Array<{ playerId: string, game_id: string }>,
@@ -39,6 +39,9 @@ const OFF = new Set(["postponed", "cancelled", "no_contest"]);
 
 const awayIdOf = (/** @type {BowlReadGame} */ game) => game.away_team_id ?? game.awayTeam?.id ?? null;
 const homeIdOf = (/** @type {BowlReadGame} */ game) => game.home_team_id ?? game.homeTeam?.id ?? null;
+/** Whether both teams are set. Until they are (a playoff game waiting on the round before it) nobody can pick it and nobody has a pick on it.
+ * @param {BowlReadGame} game */
+export const bowlTeamsSet = (game) => Boolean(awayIdOf(game) && homeIdOf(game));
 /** The favourite's team id: the line's favourite when it is one of the two teams, else the away team (before there is a line, or a line
  * whose favourite is neither school). The two sides are therefore always the two different teams, never both the same side.
  * @param {BowlReadGame} game */
@@ -95,14 +98,13 @@ function lineFor(game, side) {
 }
 
 /**
- * The viewer's saved picks, by game: the picks themselves, then any placeholder picks made before a game had its teams and line.
+ * The viewer's saved picks, by game.
  * @param {BowlRead} payload
  */
 export function bowlSavedPicks(payload) {
   const games = payload?.games ?? [];
   /** @type {Record<string, BowlSide>} */
   const saved = {};
-  for (const pick of payload?.ownPreviewSelections ?? []) if (pick?.game_id && (pick.side === "favorite" || pick.side === "underdog")) saved[pick.game_id] = pick.side;
   for (const pick of payload?.ownPicks ?? []) {
     const game = games.find((candidate) => candidate.id === pick.game_id);
     if (game) saved[pick.game_id] = sideOf(game, pick.selected_team_id);
@@ -192,7 +194,7 @@ export function bowlTicketView(payload, { now = Date.now(), viewerPlayerId = nul
     const mine = saved[game.id] ?? null;
     const result = ownResults.get(game.id) === "win" ? "W" : ownResults.get(game.id) === "loss" ? "L" : null;
     /** @type {BowlRowState} */
-    const state = off ? "off" : locked ? (mine ? "done" : "missed") : mine ? "picked" : "owed";
+    const state = off ? "off" : locked ? (mine ? "done" : "missed") : mine ? "picked" : bowlTeamsSet(game) ? "owed" : "waiting";
     return {
       id: game.id,
       bowl: (game.bowl_name || "Bowl game").replace(/\s+presented by .*$/i, "").replace(/\s*\((QF|SF)\)$/, ""),   // the round is said in the gold tag above

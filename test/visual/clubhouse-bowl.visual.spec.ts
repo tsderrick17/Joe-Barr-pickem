@@ -166,6 +166,27 @@ test("the Bowl Pool's spot opens the Bowl ticket: pennants for picks owed, the s
   await expect.poll(nextDayOffset).toBeLessThanOrEqual(1);
 });
 
+// A semifinal waits on the round before it: until both teams are set there is nothing to press, nothing owed, and the Sheet says the same
+// (owner, 2027-01-02: a lit lamp on the Sheet over an open game on the Picks).
+test("a playoff game whose teams are not set cannot be picked, is not owed, and never costs the rest of a save", async ({ page }) => {
+  const read = bowlRead();
+  const waiting = { ...read.games[2], id: "g5", bowl_name: "Capital One Orange Bowl", is_cfp: true, kickoff_at: "2026-10-04T00:30:00Z", away_team_id: null, home_team_id: null, awayTeam: null, homeTeam: null, line: null };
+  await openClubhouse(page, { at: "/clubhouse#bowl", bowl: { ...read, games: [...read.games.slice(0, 3), waiting, read.games[3]] } });
+  const ticket = page.locator(".club-bowl-ticket");
+  await expect(ticket).toBeVisible({ timeout: 30_000 });
+  await expect(ticket.locator(".club-bowl-counts .is-owed dd")).toHaveText("1");
+  const boxes = ticket.getByRole("button", { name: "TBD —" });
+  await expect(boxes).toHaveCount(2);
+  for (const box of await boxes.all()) await expect(box).toBeDisabled();
+  await ticket.getByRole("button", { name: "Arizona -2.5" }).click();
+  await ticket.getByRole("button", { name: "Save picks" }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect((sent[0] as { selections: Array<{ gameId: string }> }).selections.map((pick) => pick.gameId)).toEqual(["g3", "g4"]);
+  await ticket.getByRole("button", { name: "Sheet", exact: true }).click();
+  await expect(ticket.getByText("Teams TBD")).toBeVisible();
+  await expect(ticket.locator(".club-bowl-sheet tbody tr.is-you td").nth(3).locator(".is-lit, .is-hidden")).toHaveCount(0);
+});
+
 // Each bowl day's heading says the weekday once (owner, 2026-12-03: it showed twice) and fits on one short line: the calendar leaf (month and
 // date), the day spelled out, and the game count at the right.
 test("a bowl day's heading names its weekday once, on one line with its game count", async ({ page }) => {
