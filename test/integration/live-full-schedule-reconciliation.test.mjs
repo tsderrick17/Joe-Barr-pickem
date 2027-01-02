@@ -18,6 +18,13 @@ test("canonical schedule reconciliation moves safe games and quarantines locked 
     const season = await client.query("insert into public.seasons(year, state) values ($1, 'regular_season') returning id", [await freshYear(client, 8000, 1000)]);
     const teamResult = await client.query("select id from public.teams where active order by abbreviation limit 32");
     assert.equal(teamResult.rows.length, 32, "isolated schema must have all NFL teams");
+    // The games use 32 teams of their own, gone with the rollback: a team read above can be another test file's, deleted before they go in.
+    const teams = [];
+    for (let index = 0; index < 32; index += 1) {
+      const team = await client.query("insert into public.teams(abbreviation, city, mascot, full_name) values ($1, 'Reconcile', $2, $3) returning id",
+        [`${token.slice(-4)}${index}`.toUpperCase(), `Team ${index}`, `Reconcile ${index} ${token}`]);
+      teams.push(team.rows[0].id);
+    }
     const periods = [];
     for (let week = 0; week < 18; week += 1) {
       const start = new Date(Date.UTC(2030, 8, 3 + week * 7, 4));
@@ -37,7 +44,7 @@ test("canonical schedule reconciliation moves safe games and quarantines locked 
         const lock = new Date(kickoff.getTime() - 6 * 60 * 60 * 1000);
         const row = {
           schedule_source_event_id: eventId, scoring_period_id: periods[week].id,
-          away_team_id: teamResult.rows[game % 32].id, home_team_id: teamResult.rows[(31 - game) % 32].id,
+          away_team_id: teams[game % 32], home_team_id: teams[(31 - game) % 32],
           kickoff_at: kickoff.toISOString(), line_lock_at: lock.toISOString(), is_international: false,
         };
         payload.push(row);

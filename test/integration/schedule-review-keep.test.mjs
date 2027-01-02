@@ -21,7 +21,12 @@ test("isolated schedule reviews: Keep as is settles a locked game's new time, th
     const start = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
     const period = await one(`insert into public.scoring_periods(season_id, display_name, period_type, max_picks, status, display_order, starts_at, ends_at)
       values ($1, 'Keep week', 'regular', 2, 'active', 1, $2, $3) returning id`, [season.id, start, new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000)]);
-    const teams = (await client.query("select id from public.teams where active order by abbreviation limit 4")).rows.map((row) => row.id);
+    // Its own teams, gone with the rollback: a team read from the shared table can be another test file's, deleted before the games go in.
+    const teams = [];
+    for (let index = 0; index < 4; index += 1) {
+      teams.push((await one("insert into public.teams(abbreviation, city, mascot, full_name) values ($1, 'Keep', $2, $3) returning id",
+        [`${token.slice(-4)}${index}`.toUpperCase(), `Team ${index}`, `Keep ${index} ${token}`])).id);
+    }
     const commissioner = await one("insert into public.players(first_name, is_commissioner) values ($1, true) returning id", [`Keep ${token}`]);
 
     // Two games: one already locked (its new time needs the Commissioner), one far ahead (the importer moves it by itself).

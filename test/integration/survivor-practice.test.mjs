@@ -24,7 +24,12 @@ test("isolated Survivor practice: Survivor's rules (each team once a season, loc
     const weekOne = await period("Practice week 1", "regular", 1);
     const weekTwo = await period("Practice week 2", "regular", 2);
     const playoff = await period("Practice playoff", "playoff", 19);
-    const teams = (await client.query("select id from public.teams where active order by abbreviation limit 6")).rows.map((row) => row.id);
+    // Its own teams, gone with the rollback: a team read from the shared table can be another test file's, deleted before the games go in.
+    const teams = [];
+    for (let index = 0; index < 6; index += 1) {
+      teams.push((await one("insert into public.teams(abbreviation, city, mascot, full_name) values ($1, 'Practice', $2, $3) returning id",
+        [`${token.slice(-4)}${index}`.toUpperCase(), `Team ${index}`, `Practice ${index} ${token}`])).id);
+    }
     const commissioner = await one("insert into public.players(first_name, is_commissioner) values ($1, true) returning id", [`Practice ${token}`]);
     let index = 0;
     const game = async (periodId, away, home, hoursAhead) => {
