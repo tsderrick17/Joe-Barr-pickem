@@ -120,8 +120,19 @@ test("games kick off one at a time: a player who comes back can change what is s
   // A player who never joined cannot claim a seat once the first game has started.
   await refuses(client, "late_seat", "select public.save_bowl_pool_submission($1, $2, true, '[]'::jsonb, null)", [B, season.id], /closed at the first kickoff/);
 
-  // An unstarted game's matchup and kickoff are frozen once it holds a pick or a locked line.
-  await refuses(client, "kickoff_frozen", "update public.bowl_pool_games set kickoff_at = $2 where id = $1", [games[3], at(100 * HOUR)], /cannot be replaced/);
+  // ESPN moved the kickoff of a game still to start (the Rose Bowl, 2027-01-01): it moves, and its picks and locked line are untouched.
+  const held = async () => [(await client.query("select entry_id, selected_team_id, result from public.bowl_pool_picks where game_id = $1 order by entry_id", [games[3]])).rows, (await client.query("select favorite_team_id, locked_spread, locked_at from public.bowl_pool_game_lines where game_id = $1", [games[3]])).rows];
+  const before = await held();
+  assert.ok(before[0].length || before[1].some((line) => line.locked_at), "the game holds a pick or a locked line, so the freeze applies to it");
+  const movedTo = at(100 * HOUR);
+  await client.query("savepoint kickoff_moves");
+  await client.query("update public.bowl_pool_games set kickoff_at = $2 where id = $1", [games[3], movedTo]);
+  assert.deepEqual(await held(), before);
+  assert.equal((await one(client, "select count(*)::int as n from public.bowl_pool_schedule_changes where game_id = $1 and new_kickoff_at = $2 and reviewed_at is null", [games[3], movedTo])).n, 1, "the Commissioner has a card to review");
+  await client.query("rollback to savepoint kickoff_moves");
+  // A move into the past, or of a game that has started, is still refused.
+  await refuses(client, "kickoff_into_past", "update public.bowl_pool_games set kickoff_at = $2 where id = $1", [games[3], at(-HOUR)], /cannot be replaced/);
+  await refuses(client, "started_kickoff_frozen", "update public.bowl_pool_games set kickoff_at = $2 where id = $1", [games[0], at(100 * HOUR)], /cannot be replaced/);
 }));
 
 test("a postponed game keeps its picks, can be rescheduled by the Commissioner only, locks its line at 8 AM on the new day, and is open again until the new kickoff", {
