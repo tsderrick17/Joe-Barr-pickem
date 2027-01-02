@@ -82,8 +82,9 @@ Read before changing anything in the Bowl Pool: its lines, picks, schedule pull,
   instead of refusing the player's whole Submit; and `save_bowl_pool_submission` deletes an omitted pick only on a game that is still open, so a
   postponed game's pick survives, and a cancelled game's voided pick stays in view. The Commissioner's Reschedule (`reschedule_bowl_game`) moves a
   postponed game back to `scheduled` with the new kickoff marked confirmed and its line locking at 8 AM Eastern on the new game day (a line already
-  locked is kept); the matchup freeze (`protect_bowl_game_identity`) lets that one step change the kickoff although the game has picks, and nothing
-  else. Rescheduling, like a moved kickoff in the schedule pull, cancels the game's queued reminders (lines-are-set, pick-due, recap) and gives up
+  locked is kept); the matchup freeze (`protect_bowl_game_identity`) lets that step change the kickoff although the game has picks. It also lets ESPN's confirmed
+  new time move a scheduled game that has not started to another future kickoff (owner, 2027-01-01): picks and a locked line are kept, and the move waits
+  under Fix a bowl to be reviewed. Teams, a started game, a move into the past and a postponed game stay frozen. Rescheduling, like a moved kickoff in the schedule pull, cancels the game's queued reminders (lines-are-set, pick-due, recap) and gives up
   their keys (`cancelQueuedBowlReminders`), so the reminder sweep queues fresh ones for the new time. Known limit: a game moved onto a day that
   already has games is not added to that day's already-queued lines-are-set email (the page still shows its line).
 - Only ESPN's `STATUS_FINAL` settles a Bowl game; a score on a cancelled, postponed or unfinished game is never graded. ESPN's `STATUS_CANCELED`

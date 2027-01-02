@@ -23,7 +23,8 @@ in a row that sees it so (`espn_cancelled_seen_at` holds the first sighting and 
 when ESPN stops saying it); it is the Commissioner's Cancelled button (picks voided, history,
 audit) plus an open schedule-change note ("... was cancelled automatically because ESPN lists
 it as cancelled"), which shows in the exceptions panel and the readiness "Schedule changes"
-count until marked reviewed. `STATUS_POSTPONED` is never automatic: the overdue-final alert
+count until marked reviewed. A new kickoff ESPN gives before the old one arrives is applied automatically (picks and
+locked line kept, a schedule-change card to review). `STATUS_POSTPONED` with no new time is never automatic: the overdue-final alert
 names the game and the Commissioner records the postponement. Players see "Final score
 pending" on the game once it is overdue.
 A team-less game is a problem at once for an ordinary bowl, but a College Football

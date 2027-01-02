@@ -4,6 +4,13 @@ This log records project rules that future changes must not casually reverse.
 Entries preserve the original reasoning; a later change marks an older detail
 as superseded and records the current contract rather than rewriting history.
 
+## 2027-01-01 — A bowl's new kickoff from ESPN is applied by itself
+
+The Rose Bowl moved from January 1 to January 2 for weather. ESPN had the new time, but the matchup freeze refused it because the game had picks and a
+locked line, and the owner had to record it by hand minutes before the old kickoff. A scheduled game that has not started now follows ESPN to another
+future kickoff, keeping its picks and locked line, with a card for the Commissioner to review (supersedes the freeze on a confirmed kickoff). Teams, a
+started game and a postponed game stay frozen. Regression: `test/integration/bowl-pool-season-rehearsal.test.mjs`.
+
 ## 2026-12-28 — Playoff elimination also answers on days without a game
 
 The owner asked that a player who is about to be eliminated, likely before the playoffs, be put out accurately and on time. Elimination is a playoff
