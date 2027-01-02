@@ -4,6 +4,13 @@ This log records project rules that future changes must not casually reverse.
 Entries preserve the original reasoning; a later change marks an older detail
 as superseded and records the current contract rather than rewriting history.
 
+## 2027-01-02 — A rolled-back database test makes its own teams
+
+The Survivor practice test failed once on "games_away_team_id_fkey" (#1167). The database test files run side by side, and it borrowed the first teams in
+the shared table: `scoring-scenarios.test.mjs` commits teams whose codes sort ahead of Arizona's and deletes them when it ends. A test that runs in a
+rolled-back transaction now inserts its own teams there, with codes from its token; a test that commits its teams still uses `insertTestTeams`
+(2026-12-15 rule below). Do not: take teams for a fixture from the shared table.
+
 ## 2027-01-01 — A bowl's new kickoff from ESPN is applied by itself
 
 The Rose Bowl moved from January 1 to January 2 for weather. ESPN had the new time, but the matchup freeze refused it because the game had picks and a
