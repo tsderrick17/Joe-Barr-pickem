@@ -20,7 +20,6 @@ type BowlStandingsData = {
   championships?: Array<{ playerId: string; seasonYear: number; playerName: string }>;
   publicPicks: Array<{ playerId: string | null; game_id: string; selected_team_id: string; result: string }>;
   ownPicks?: Array<{ game_id: string; selected_team_id: string }>;
-  ownPreviewSelections?: Array<{ game_id: string; side: "favorite" | "underdog" }>;
   automaticResults?: Array<{ playerId: string | null; game_id: string; result: string }>;
   privatePickMarkers?: Array<{ playerId: string | null; game_id: string }>;
 };
@@ -148,9 +147,7 @@ export default function BowlCard({ viewerPlayerId, isCommissioner, fallbackRows,
     const saved = bowlStandings?.ownPicks?.find((pick) => pick.game_id === game.id);
     const { pick, outcome } = bowlResult(viewerPlayerId, game);
     const team = saved?.selected_team_id ?? pick?.selected_team_id;
-    if (team || outcome) return resultCell(outcome, team ? bowlPickLabel(game, team) : null);
-    const preview = bowlStandings?.ownPreviewSelections?.find((selection) => selection.game_id === game.id);
-    return preview ? { text: preview.side === "favorite" ? "FAV" : "DOG", tone: "pick" } : { text: "·", tone: "open" };
+    return resultCell(outcome, team ? bowlPickLabel(game, team) : null);
   };
 
   // The card opens with the last bowl that has ended (final or called off) directly beside the frozen player columns (owner, 2026-12-16).

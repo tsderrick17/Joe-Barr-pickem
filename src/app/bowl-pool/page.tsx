@@ -6,7 +6,7 @@ import { bowlGameNote, bowlPoolLaunchAt, bowlTeamName } from "@/lib/bowl-pool.js
 import { BowlClaimSeat, BowlCrest } from "@/components/bowl-pool-marks";
 import { bowlSpreadLabel } from "@/components/bowl-card";
 import { bowlReceiptSummary, bowlSelectionsEqual } from "@/lib/bowl-receipt.js";
-import { bowlTeamForSide, cfpRounds, titleGameId } from "@/lib/bowl-ticket-view.js";
+import { bowlTeamForSide, bowlTeamsSet, cfpRounds, titleGameId } from "@/lib/bowl-ticket-view.js";
 import { fetchWithSession } from "@/lib/auth-session";
 import { currentSeasonYear } from "@/lib/season";
 import { FootballLoadingScreen } from "@/components/football-loader";
@@ -73,22 +73,22 @@ export default function BowlPoolPage() {
   useEffect(() => {
     void fetchWithSession("/api/bowl-pool").then(async (response) => {
       if (!response.ok) { setOptedIn(false); return; }
-      const payload = await response.json() as { isCommissioner?: boolean; games?: BowlGame[]; season?: { championship_game_id?: string | null }; optedIn?: boolean; entry?: { championship_total_guess?: number | null } | null; ownPicks?: Array<{ game_id: string; selected_team_id: string }>; ownPreviewSelections?: Array<{ game_id: string; side: "favorite" | "underdog" }> };
+      const payload = await response.json() as { isCommissioner?: boolean; games?: BowlGame[]; season?: { championship_game_id?: string | null }; optedIn?: boolean; entry?: { championship_total_guess?: number | null } | null; ownPicks?: Array<{ game_id: string; selected_team_id: string }> };
       const nextGames = payload.games ?? [];
       setGames(nextGames);
       setChampionshipGameId(payload.season?.championship_game_id ?? null);
       if (payload.optedIn !== undefined) setOptedIn(payload.optedIn);
-      setHowItWorks(howItWorksStart({ familiar: Boolean(payload.ownPicks?.length || payload.ownPreviewSelections?.length) }));
+      setHowItWorks(howItWorksStart({ familiar: Boolean(payload.ownPicks?.length) }));
       const guess = payload.entry?.championship_total_guess == null ? "" : String(payload.entry.championship_total_guess);
       setChampionshipTotalGuess(guess);
       setSavedChampionshipTotalGuess(guess);
       if (payload.ownPicks) {
-        const next = Object.fromEntries([...(payload.ownPreviewSelections ?? []).map((pick) => [pick.game_id, pick.side] as const), ...payload.ownPicks.flatMap((pick) => {
+        const next = Object.fromEntries(payload.ownPicks.flatMap((pick) => {
           const game = nextGames.find((candidate) => candidate.id === pick.game_id);
           if (!game) return [];
           const side = pick.selected_team_id === bowlTeamForSide(game, "favorite").id ? "favorite" : "underdog";
           return [[pick.game_id, side as "favorite" | "underdog"]];
-        })]);
+        }));
         setSelections(next);
         setSavedSelections(next);
       }
@@ -115,9 +115,11 @@ export default function BowlPoolPage() {
   const poolLocked = firstKickoffMs !== null && nowMs >= firstKickoffMs;
   const hasUnsavedChanges = !bowlSelectionsEqual(selections, savedSelections) || championshipTotalGuess !== savedChampionshipTotalGuess;
   const selectedGameCount = games.filter((game) => Boolean(selections[game.id])).length;
-  const bowlReceipt = bowlReceiptSummary({ selectedCount: selectedGameCount, totalGames: games.length, tiebreaker: championshipTotalGuess, hasUnsavedChanges, isSubmitting });
+  const bowlReceipt = bowlReceiptSummary({ selectedCount: selectedGameCount, totalGames: games.filter(bowlTeamsSet).length || games.length, tiebreaker: championshipTotalGuess, hasUnsavedChanges, isSubmitting });
   // A postponed or cancelled game has a future kickoff but is not open: a pick sent for it would refuse the whole Submit.
   const gameLocked = (game: BowlGame) => (Boolean(game.kickoff_at) && nowMs >= new Date(game.kickoff_at).getTime()) || ["postponed", "cancelled", "no_contest"].includes(game.status ?? "");
+  // A playoff game without its teams yet has nothing to pick.
+  const canPick = (game: BowlGame) => !gameLocked(game) && bowlTeamsSet(game);
   // The page opens at the next bowl to kick off (owner, 2026-12-16, as the clubhouse's Picks do): the first still open to pick, past any
   // that are on now. The very first bowl needs no scroll; once every bowl has kicked off the page stays at its top.
   const nextGameId = games.find((game) => game.status !== "final" && !gameLocked(game))?.id ?? null;
@@ -161,7 +163,7 @@ export default function BowlPoolPage() {
     try {
       const selectionsToSave = Object.entries(selections).flatMap(([gameId, side]) => {
         const game = games.find((candidate) => candidate.id === gameId);
-        if (!game || gameLocked(game)) return [];
+        if (!game || !canPick(game)) return [];
         return [{ gameId, teamId: teamForSide(game, side)?.id ?? "", side }];
       });
       const parsedGuess = championshipTotalGuess.trim() === "" ? null : Number(championshipTotalGuess);
@@ -182,7 +184,7 @@ export default function BowlPoolPage() {
   async function changeOptIn(nextOptedIn: boolean) {
     setOptedIn(nextOptedIn);
     try {
-      const selectionsToSave = Object.entries(selections).flatMap(([gameId, side]) => { const game = games.find((candidate) => candidate.id === gameId); return game && !gameLocked(game) ? [{ gameId, teamId: teamForSide(game, side)?.id ?? "", side }] : []; });
+      const selectionsToSave = Object.entries(selections).flatMap(([gameId, side]) => { const game = games.find((candidate) => candidate.id === gameId); return game && canPick(game) ? [{ gameId, teamId: teamForSide(game, side)?.id ?? "", side }] : []; });
       const response = await fetchWithSession("/api/bowl-pool", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ optedIn: nextOptedIn, selections: nextOptedIn ? selectionsToSave : [], championshipTotalGuess: championshipTotalGuess.trim() === "" ? null : Number(championshipTotalGuess) }) });
       if (!response.ok) { setOptedIn(!nextOptedIn); throw new Error("Your Bowl Pool participation could not be saved."); }
       if (nextOptedIn) { setSavedSelections(selections); setSavedChampionshipTotalGuess(championshipTotalGuess); }
@@ -254,9 +256,9 @@ export default function BowlPoolPage() {
               <div className={`bowl-selection-game-row grid min-h-16 grid-cols-[3.25rem_minmax(5rem,1.45fr)_minmax(3.75rem,1fr)_1.75rem_minmax(3.75rem,1fr)] items-center border-t border-slate-200 px-1 pb-1.5 pt-2 text-slate-600 sm:grid-cols-[minmax(6rem,0.7fr)_minmax(11rem,1.3fr)_minmax(8rem,1fr)_minmax(5rem,0.55fr)_minmax(8rem,1fr)] sm:gap-x-3 sm:px-4 sm:py-0 ${index % 2 ? "bg-(color:--themed-bg-25)" : "bg-(color:--themed-bg-26)"}`} data-bowl-game={game.id} key={game.id}>
                 <span className="text-[11px] leading-4 sm:text-xs sm:leading-5">{game.kickoff_at ? dateFormat("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }).format(new Date(game.kickoff_at)) : "Date TBD"}<br />{game.time_confirmed === false ? "Time TBD" : game.kickoff_at ? shortKickoffTime(game.kickoff_at) : ""}</span>
                 <span className="min-w-0"><strong className="bowl-game-name flex min-h-8 items-center truncate text-[11px] text-slate-700 sm:text-sm sm:whitespace-normal">{displayBowlName(game)}</strong>{bowlGameNote(game, new Date(nowMs)) ? <small className="bowl-game-status block truncate font-bold">{bowlGameNote(game, new Date(nowMs))}</small> : <small className="block truncate">{game.venue_city && game.venue_state ? `${game.venue_city}, ${game.venue_state}` : "Location TBD"}</small>}</span>
-                <button aria-label={`Select favorite team${teamForSide(game, "favorite")?.full_name ? `: ${teamForSide(game, "favorite")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "favorite"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "favorite" ? "bowl-team-selection" : ""}`} disabled={gameLocked(game)} onClick={() => chooseTeam(game.id, "favorite")} title={teamForSide(game, "favorite")?.full_name ?? "Team TBD"} type="button"><span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "favorite"))}</span><HapticTap /></button>
+                <button aria-label={`Select favorite team${teamForSide(game, "favorite")?.full_name ? `: ${teamForSide(game, "favorite")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "favorite"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "favorite" ? "bowl-team-selection" : ""}`} disabled={!canPick(game)} onClick={() => chooseTeam(game.id, "favorite")} title={teamForSide(game, "favorite")?.full_name ?? "Team TBD"} type="button"><span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "favorite"))}</span><HapticTap /></button>
                 <span className={`bowl-game-line text-center text-xs sm:text-sm ${game.line?.locked_at ? "is-official" : ""}`} aria-label="Spread">{bowlSpreadLabel(game.line?.locked_spread)}</span>
-                <button aria-label={`Select underdog team${teamForSide(game, "underdog")?.full_name ? `: ${teamForSide(game, "underdog")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "underdog"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "underdog" ? "bowl-team-selection" : ""}`} disabled={gameLocked(game)} onClick={() => chooseTeam(game.id, "underdog")} title={teamForSide(game, "underdog")?.full_name ?? "Team TBD"} type="button"><span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "underdog"))}</span><HapticTap /></button>
+                <button aria-label={`Select underdog team${teamForSide(game, "underdog")?.full_name ? `: ${teamForSide(game, "underdog")?.full_name}` : ""}`} aria-pressed={selections[game.id] === "underdog"} className={`bowl-pick-box relative min-w-0 overflow-hidden text-center text-[11px] text-slate-950 disabled:cursor-not-allowed disabled:text-slate-950 disabled:opacity-100 sm:text-sm ${selections[game.id] === "underdog" ? "bowl-team-selection" : ""}`} disabled={!canPick(game)} onClick={() => chooseTeam(game.id, "underdog")} title={teamForSide(game, "underdog")?.full_name ?? "Team TBD"} type="button"><span className="bowl-team-label block truncate">{bowlTeamName(teamForSide(game, "underdog"))}</span><HapticTap /></button>
               </div>
             ))}
           </div>

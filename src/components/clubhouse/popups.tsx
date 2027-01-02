@@ -16,7 +16,7 @@ import type { BoardView } from "@/lib/board-view.js";
 import { haptic } from "@/lib/haptics-client";
 import { buildSlateSubmission } from "@/lib/slate-submission.js";
 import { bowlPoolLaunchAt } from "@/lib/bowl-pool.js";
-import { bowlTeamForSide, bowlTicketView, type BowlRead, type BowlSide } from "@/lib/bowl-ticket-view.js";
+import { bowlTeamForSide, bowlTeamsSet, bowlTicketView, type BowlRead, type BowlSide } from "@/lib/bowl-ticket-view.js";
 import { dateFormat } from "@/lib/date-format.js";
 import { currentSeasonYear } from "@/lib/season";
 
@@ -283,7 +283,7 @@ export function BowlPopup({ viewerPlayerId, onDirty, year }: { viewerPlayerId: s
     const selections = (payload?.games ?? []).flatMap((game) => {
       const side = picks[game.id];
       const open = game.kickoff_at && now < Date.parse(game.kickoff_at) && !["postponed", "cancelled", "no_contest"].includes(game.status ?? "");
-      return side && open ? [{ gameId: game.id, teamId: bowlTeamForSide(game, side).id ?? "", side }] : [];
+      return side && open && bowlTeamsSet(game) ? [{ gameId: game.id, teamId: bowlTeamForSide(game, side).id ?? "", side }] : [];
     });
     try {
       await send({ optedIn: true, selections, championshipTotalGuess: guess.trim() === "" ? null : Number(guess) });

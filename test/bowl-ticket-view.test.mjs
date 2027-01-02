@@ -23,7 +23,6 @@ const payload = {
     { id: "g5", bowl_name: "Sun Bowl", kickoff_at: "2026-12-31T19:00:00Z", status: "cancelled", away_team_id: "a5", home_team_id: "h5", awayTeam: team("a5", "LSU"), homeTeam: team("h5", "Utah"), line: null },
   ],
   ownPicks: [{ game_id: "g1", selected_team_id: "h1", result: "win" }, { game_id: "g4", selected_team_id: "a4", result: null }],
-  ownPreviewSelections: [],
   standings: [{ playerId: "p1", playerName: "Earl", wins: 3, losses: 1 }, { playerId: "p2", playerName: "Walt", wins: 3, losses: 1 }, { playerId: "p3", playerName: "Bev", wins: 1, losses: 3 }],
 };
 
@@ -54,8 +53,18 @@ test("the standings place ties together and mark the viewer", () => {
   assert.deepEqual(standings.map((row) => [row.name, row.place, row.tied, row.you]), [["Earl", 1, true, false], ["Walt", 1, true, true], ["Bev", 3, false, false]]);
 });
 
-test("saved picks come from the picks and from placeholder picks made before a game had its line", () => {
-  assert.deepEqual(bowlSavedPicks({ ...payload, ownPreviewSelections: [{ game_id: "g3", side: "favorite" }] }), { g3: "favorite", g1: "favorite", g4: "underdog" });
+test("a playoff game without its teams is waiting: not a pick, not owed, and its teams arriving make it a pick owed", () => {
+  const blank = { away_team_id: null, home_team_id: null, awayTeam: null, homeTeam: null, line: null };
+  const before = { ...payload, games: payload.games.map((game) => (game.id === "g3" ? { ...game, ...blank } : game)) };
+  const view = bowlTicketView(before, { now: NOW, viewerPlayerId: "p2" });
+  assert.equal(view.games[2].state, "waiting");
+  assert.equal(view.owed, 0);
+  assert.equal(view.picked, 1);
+  assert.deepEqual(view.sheet.rows.find((row) => row.you).cells[2], { kind: "none", result: null, missed: false }, "the Sheet agrees: no pick");
+  assert.deepEqual(bowlSavedPicks(before), { g1: "favorite", g4: "underdog" });
+  const half = { ...payload, games: payload.games.map((game) => (game.id === "g3" ? { ...game, home_team_id: null, homeTeam: null } : game)) };
+  assert.equal(bowlTicketView(half, { now: NOW }).games[2].state, "waiting", "one team known is still waiting");
+  assert.equal(bowlTicketView(payload, { now: NOW }).games[2].state, "owed");
 });
 
 test("a known bowl flies its logo in its own colours, whatever the sponsor; an unknown one its short name", () => {
